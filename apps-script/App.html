@@ -396,7 +396,7 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 @keyframes popin{0%{transform:scaleY(.1);opacity:.3}100%{transform:scaleY(1);opacity:1}}
 .cstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
 .cstats div{background:#F8FAFC;border-radius:12px;padding:8px 10px}.cstats b{display:block;font-size:15px;margin-top:2px}
-.cbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.cbar2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .q.hot{background:#FEF3C7;color:#92400E;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 4px rgba(245,158,11,.25)}}
 .biz{display:grid;grid-template-columns:42px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #EEF2F6;font-size:14px}
@@ -479,6 +479,15 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 .mback{background:#FEF3C7;color:#92400E;border-radius:12px;padding:8px 12px;font-size:13px;margin-bottom:10px}
 .mcard.rec.back{box-shadow:0 0 0 2px #F59E0B,0 12px 30px rgba(245,158,11,.15)}
 .msel{animation:mselp 1s ease-in-out infinite;filter:drop-shadow(0 0 6px #F59E0B)}@keyframes mselp{50%{opacity:.75}}.mdim{opacity:.8}
+.big3{display:inline-flex}.big3 button{height:40px;padding:0 18px;font-size:15px;font-weight:700}
+.recp{display:flex;flex-direction:column;gap:14px}.rpl,.rpr{display:flex;flex-direction:column;gap:14px;min-width:0}
+.dk .recp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+.dk .rec .mt2{height:86px;font-size:14px}.dk .rec .mt2 i{font-size:30px}.dk .rec .amt2{height:76px;font-size:40px}
+.remind{background:#FEF3C7;color:#92400E;border-radius:16px;padding:12px 16px;font-weight:700;font-size:14px;animation:pulse 1.8s ease-in-out infinite}
+.cmini{display:flex;gap:14px;align-items:center;cursor:pointer;transition:transform .12s}.cmini:hover{transform:translateY(-2px)}
+.cav.sm{width:60px;height:100px}
+.go2{flex:none;align-self:center;font-weight:800;color:#B45309;background:#FEF3C7;border-radius:12px;padding:8px 12px;font-size:13px}
+@media (max-width:900px){.big3{display:flex;width:100%}.big3 button{flex:1;padding:0 6px;font-size:14px}}
 .scrim{position:fixed;inset:0;background:rgba(15,34,64,.25);z-index:44}
 .side{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:#fff;z-index:45;overflow:auto;padding:20px;box-shadow:-12px 0 30px rgba(15,34,64,.18)}
 .xbtn{flex:none;width:36px;height:36px;border-radius:10px;border:0;background:#F1F5F9;font-size:22px;color:#475569}
@@ -1285,65 +1294,98 @@ function cityArt(A,OX,OY){
   return K;
 }
 
-/* ---------- 🧍 角色（成人比例的扁平插畫，不是 Q 版） ---------- */
-var SKIN='#E8C29E';
+/* ---------- 🧍 角色 v2：寫實一點的時尚插畫（8 頭身左右、有光影） ---------- */
+var SKIN='#E9C3A1';
 function avatarG(av){
-  av=av||{};var s='',tc=av.tc||'#F8FAFC',hc=av.hc||'#1F1B16',top=av.top||'tee';
-  var pc={jeans:'#2F4A6D',chino:'#C4AE86',black:'#1F2937',slacks:'#3A4250'}[av.bot]||'#2F4A6D';
-  var shc={sneaker:'#F8FAFC',boots:'#6B4423',oxfords:'#1C1917',limited:'#DC2626'}[av.sh]||'#F8FAFC';
-  var jacket=/^(blazer|suit|leather)$/.test(top),longS=!/^(tee|polo)$/.test(top),sleeve=jacket?tc:tc;
-  s+='<ellipse cx="60" cy="256" rx="34" ry="4" fill="rgba(15,23,42,.18)"/>';
-  // 鞋
-  s+='<path d="M41 244h17v7.5a2.5 2.5 0 0 1-2.5 2.5H35a3 3 0 0 1-3-3c0-3.6 3.6-7 9-7z" fill="'+shc+'" stroke="rgba(15,23,42,.35)" stroke-width=".8"/>';
-  s+='<path d="M62 244h17c5.4 0 9 3.4 9 7a3 3 0 0 1-3 3H64.5a2.5 2.5 0 0 1-2.5-2.5z" fill="'+shc+'" stroke="rgba(15,23,42,.35)" stroke-width=".8"/>';
-  if(av.sh==='limited')s+='<path d="M37 250l14-3M66 247l14 3" stroke="#fff" stroke-width="1.6"/>';
-  if(av.sh==='sneaker')s+='<path d="M33 251.5h25M62 251.5h25" stroke="#CBD5E1" stroke-width="1.4"/>';
-  // 腿
-  s+='<path d="M42 146h18l-1.5 99H43.5z" fill="'+pc+'"/><path d="M60 146h18l-1 99H61.5z" fill="'+cShade(pc,.9)+'"/>';
-  if(av.bot==='jeans'||!av.bot)s+='<path d="M51 160v82M69 160v82" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>';
-  if(av.bot==='slacks')s+='<path d="M51 150v94M69 150v94" stroke="#fff" stroke-opacity=".18" stroke-width=".8"/>';
-  // 手臂（在身體後）
-  var arm=function(col){var sh='';
-    if(longS)sh+='<path d="M31 74L21 138l9 1.5 8-55z" fill="'+col+'"/>';
-    else sh+='<path d="M31 74l-6 31 11 1 3-22z" fill="'+col+'"/><path d="M25.5 104l-4.5 34 9 1.5 5-35z" fill="'+SKIN+'"/>';
-    sh+='<ellipse cx="25.5" cy="143" rx="5" ry="6" fill="'+SKIN+'"/>';return sh;};
-  s+=arm(cShade(sleeve,.95))+'<g transform="translate(120,0) scale(-1,1)">'+arm(cShade(sleeve,.86))+'</g>';
-  // 脖子
-  s+='<path d="M53 50h14v18H53z" fill="'+cShade(SKIN,.9)+'"/>';
-  // 上衣
-  var body='M33 72c7-6 47-6 54 0l3 4 1 72H29l1-72z';
-  if(top==='hoodie')s+='<path d="M41 70c2-12 36-12 38 0l-6 6H47z" fill="'+cShade(tc,.8)+'"/>';
-  s+='<path d="'+body+'" fill="'+tc+'"/>';
-  s+='<path d="M60 72v76" stroke="rgba(0,0,0,.06)" stroke-width="16"/>';
-  if(top==='tee')s+='<path d="M52 69q8 6 16 0" fill="none" stroke="'+cShade(tc,.75)+'" stroke-width="1.6"/>';
-  if(top==='polo')s+='<path d="M51 68l9 9 9-9-4-2-5 5-5-5z" fill="'+cShade(tc,.82)+'"/><path d="M60 77v14" stroke="'+cShade(tc,.7)+'" stroke-width="1"/><circle cx="60" cy="82" r="1" fill="'+cShade(tc,.6)+'"/><circle cx="60" cy="88" r="1" fill="'+cShade(tc,.6)+'"/>';
-  if(top==='oxford')s+='<path d="M50 67l10 10 10-10-3-3-7 7-7-7z" fill="'+cShade(tc,.9)+'" stroke="'+cShade(tc,.7)+'" stroke-width=".6"/><path d="M60 77v68" stroke="'+cShade(tc,.75)+'" stroke-width=".8"/>'+[86,100,114,128].map(function(y){return '<circle cx="60" cy="'+y+'" r="1" fill="'+cShade(tc,.6)+'"/>';}).join('');
-  if(top==='hoodie')s+='<path d="M45 118h30l3 22H42z" fill="'+cShade(tc,.88)+'"/><path d="M55 74v16M65 74v16" stroke="'+cShade(tc,.55)+'" stroke-width="1.2"/>';
-  if(top==='leather')s+='<path d="M60 70v76" stroke="#9CA3AF" stroke-width="1.2"/><path d="M47 68l13 10 13-10-3 14-10-4-10 4z" fill="'+cShade(tc,.75)+'"/><path d="M35 120h10M75 120h10" stroke="'+cShade(tc,.65)+'" stroke-width="1.4"/>';
-  if(top==='blazer'||top==='suit'){s+='<path d="M51 68l9 50 9-50z" fill="#F8FAFC"/>';
-    if(top==='suit')s+='<path d="M58 72h4l2 4-2 36-2 4-2-4-2-36z" fill="#7F1D1D"/>';
-    s+='<path d="M50 68l10 48-6-2-10-40zM70 68l-10 48 6-2 10-40z" fill="'+cShade(tc,.8)+'"/><circle cx="60" cy="124" r="1.6" fill="'+cShade(tc,.55)+'"/><circle cx="60" cy="134" r="1.6" fill="'+cShade(tc,.55)+'"/><path d="M72 92h8" stroke="#F8FAFC" stroke-width="2"/>';}
-  if(!jacket&&top!=='hoodie')s+='<path d="M29 146h62v4H29z" fill="#1C1917"/><rect x="57" y="145.5" width="6" height="5" rx="1" fill="#A8A29E"/>';
-  // 配件：手錶
-  if(av.acc==='watch'||av.acc==='rolex')s+='<rect x="20" y="131" width="9" height="5" rx="1.5" fill="'+(av.acc==='rolex'?'#D4AF37':'#475569')+'"/>';
-  // 頭
-  s+='<ellipse cx="46" cy="37" rx="2.6" ry="4.2" fill="'+cShade(SKIN,.93)+'"/><ellipse cx="74" cy="37" rx="2.6" ry="4.2" fill="'+cShade(SKIN,.93)+'"/>';
-  s+='<path d="M46 34c0-11 6-19 14-19s14 8 14 19c0 9-5 18-14 18s-14-9-14-18z" fill="'+SKIN+'"/>';
-  s+='<path d="M52 31.5l5-.8M63 30.7l5 .8" stroke="'+cShade(hc,1.1)+'" stroke-width="1.5" stroke-linecap="round"/>';
-  if(av.acc==='shades')s+='<rect x="49.5" y="33" width="9" height="5" rx="2" fill="#111827"/><rect x="61.5" y="33" width="9" height="5" rx="2" fill="#111827"/><path d="M58.5 35h3" stroke="#111827" stroke-width="1"/>';
-  else s+='<ellipse cx="54.5" cy="35.5" rx="1.4" ry="1.6" fill="#1F2937"/><ellipse cx="65.5" cy="35.5" rx="1.4" ry="1.6" fill="#1F2937"/>';
-  s+='<path d="M60 37v5.5l-2 .8" fill="none" stroke="'+cShade(SKIN,.8)+'" stroke-width="1"/><path d="M56 46.5q4 1.4 8 0" fill="none" stroke="#9A5B45" stroke-width="1.2" stroke-linecap="round"/>';
-  // 頭髮
+  av=av||{};
+  var sh=cShade,top=av.top||'tee',tc=av.tc||'#F8FAFC',hc=av.hc||'#1F1B16',suit=top==='suit',jacket=/^(suit|blazer|leather)$/.test(top);
+  var pc=suit?tc:({jeans:'#33507A',chino:'#BFA47A',black:'#1F2430',slacks:'#373E4C'}[av.bot]||'#33507A');
+  var S=SKIN,Sd=sh(S,.88),Sdd=sh(S,.74),s='';
+  var P=function(d,f,x){return '<path d="'+d+'" fill="'+f+'"'+(x||'')+'/>';};
+  s+='<ellipse cx="60" cy="257.5" rx="31" ry="3.6" fill="rgba(15,23,42,.2)"/>';
+  // ===== 腿＋褲子 =====
+  s+=P('M44.5 140h15.5l-1 106h-13.2z',pc)+P('M60 140h15.5l-1.3 106H61z',sh(pc,.9));
+  s+=P('M44.5 140h31l-.3 12H44.6z',sh(pc,1.04));
+  s+=P('M56.5 150l1.6 96h-2z',sh(pc,.82),' opacity=".7"')+P('M72.5 150l1.2 96h-2z',sh(pc,.78),' opacity=".7"');
+  if(suit||av.bot==='slacks')s+='<path d="M52 152v92M68 152v92" stroke="'+sh(pc,1.35)+'" stroke-width=".7" opacity=".7"/>';
+  if(!suit&&(av.bot==='jeans'||!av.bot))s+='<ellipse cx="52" cy="196" rx="5" ry="10" fill="#fff" opacity=".07"/><ellipse cx="68" cy="196" rx="5" ry="10" fill="#fff" opacity=".07"/><path d="M45 150q7 4 14-1M61 149q7 5 14 1" stroke="#E0B470" stroke-width=".6" fill="none" opacity=".6"/>';
+  // ===== 鞋 =====
+  var shoe=av.sh||'sneaker',shc={sneaker:'#F4F5F7',boots:'#6A4426',oxfords:'#1A1614',limited:'#D7263D'}[shoe];
+  if(shoe==='oxfords'){s+=P('M45.5 244h13.5v5.5c0 2.6-1.6 4.2-4.2 4.2H39.2c-3.4 0-5.6-1.4-5.2-3.4.7-3.6 5.4-5.6 11.5-6.3z',shc)+P('M61 244h13.5c6.1.7 10.8 2.7 11.5 6.3.4 2-1.8 3.4-5.2 3.4H65.2c-2.6 0-4.2-1.6-4.2-4.2z',shc);
+    s+='<path d="M38 249.5q4-2 9-1.6M74 247.9q5-.4 9 1.6" stroke="#fff" stroke-width="1" opacity=".35" fill="none"/>';}
+  else if(shoe==='boots'){s+=P('M45 236h14v14c0 2.4-1.6 4-4 4H38.5c-3.2 0-5.4-1.4-5-3.4.6-3.2 4.6-5 9.5-5.6z',shc)+P('M61 236h14v9c4.9.6 8.9 2.4 9.5 5.6.4 2-1.8 3.4-5 3.4H65c-2.4 0-4-1.6-4-4z',sh(shc,.9))+'<path d="M33.6 252.5h25.4M61 252.5h23.4" stroke="#3A2414" stroke-width="2.2"/>';}
+  else{s+=P('M45 243h14v7.5c0 2.3-1.5 3.8-3.8 3.8H37.4c-3 0-5-1.4-4.6-3.4.7-3.6 5.2-6.4 12.2-7.9z',shc)+P('M61 243h14c7 1.5 11.5 4.3 12.2 7.9.4 2-1.6 3.4-4.6 3.4H64.8c-2.3 0-3.8-1.5-3.8-3.8z',sh(shc,.95));
+    s+='<path d="M33 251.6h26M61 251.6h26" stroke="'+(shoe==='limited'?'#fff':'#D5D9DF')+'" stroke-width="2"/>';
+    if(shoe==='limited')s+='<path d="M38 248.4q6 1 13-3M69 245.4q7 4 13 3" stroke="#fff" stroke-width="1.4" fill="none"/>';}
+  // ===== 手臂（在身體後面） =====
+  var sleeveC=tc,longS=!/^(tee|polo)$/.test(top);
+  var arm=function(dark){var c=sh(sleeveC,dark?.86:.97),o='';
+    if(longS){o+=P('M34 62c-5.5 3-8.2 9-9.3 19L22.6 132h9.6l2.8-48 3.6-17z',c);
+      o+=P('M25.2 84c-.6 15-1.6 31-2.6 48h2.6l2-46z',sh(c,.8),' opacity=".55"');
+      if(jacket&&top!=='leather')o+=P('M22.4 131.5h9.8l-.3 4.4h-9.7z','#F4F6F8');}
+    else{o+=P('M34 62c-5.5 3-8 9-9 18l-1 17.5 13 .8 2-25.5z',c)+P('M24.8 96.5l-2.2 37.5h8.6l3.8-37z',S)+P('M24.8 96.5l-2.2 37.5h2.6l2.5-37.3z',Sd);
+      o+='<path d="M24 97.3q6.5 1.8 13.2.6" stroke="'+sh(c,.8)+'" stroke-width="1" fill="none"/>';}
+    o+=P('M22.2 133.5c-1.2 4.3-1 10.3 1.6 13.4 2.2 2.6 6.2 1.6 6.9-1.6l.8-5.8.4-6z',S)+P('M22.2 133.5c-1.2 4.3-1 10.3 1.6 13.4 1 1.2 2.4 1.6 3.6 1.4-2.3-3.6-2.6-9.4-1.6-14.8z',Sd);
+    return o;};
+  s+=arm(0)+'<g transform="translate(120,0) scale(-1,1)">'+arm(1)+'</g>';
+  if(av.acc==='watch'||av.acc==='rolex'){var wc=av.acc==='rolex'?'#D4AF37':'#5B6472';s+='<rect x="22.2" y="128" width="9.6" height="4.6" rx="1.4" fill="'+wc+'"/><circle cx="27" cy="130.3" r="1.7" fill="'+(av.acc==='rolex'?'#F5E6A8':'#E5E7EB')+'" stroke="'+sh(wc,.7)+'" stroke-width=".4"/>';}
+  // ===== 脖子 =====
+  s+=P('M54 40h12l1 20H53z',Sd)+P('M54 44q6 6 12 0v5q-6 5-12 0z',Sdd,' opacity=".55"');
+  // ===== 上衣 =====
+  if(jacket&&top!=='leather'){
+    var jc=tc,lp=sh(jc,.84),jd=sh(jc,.9);
+    s+=P('M52 58l8 54 8-54z','#F6F7F9')+P('M52 58l4.2 12.4L60 62zM68 58l-4.2 12.4L60 62z','#FFFFFF',' stroke="#D9DEE4" stroke-width=".5"');
+    if(suit)s+=P('M57.6 61.2h4.8l-.9 4.6h-3z','#7A1F2B')+P('M58.6 65.8h2.8l2.2 33-3.6 5.6-3.6-5.6z','#8E2433')+'<path d="M58.5 72l4 3M58 80l4.6 3.4M58 88l4.6 3.4" stroke="#6B1A25" stroke-width=".8" opacity=".6"/>';
+    else s+=P('M57 58l3 7 3-7z',S);
+    s+=P('M31 63c7-4 16-5.2 22-5L60 112v40H30.5c.3-12 1-24 1.6-36l-1.6-35c-.6-5.2-.8-12.8.5-18z',jc);
+    s+=P('M89 63c-7-4-16-5.2-22-5L60 112v40h29.5c-.3-12-1-24-1.6-36l1.6-35c.6-5.2.8-12.8-.5-18z',jd);
+    s+=P('M53 57.4L45.6 63l3.2 9.6-3.6 3.2L59.4 112l.6-6z',lp,' stroke="'+sh(jc,1.25)+'" stroke-width=".5"');
+    s+=P('M67 57.4L74.4 63l-3.2 9.6 3.6 3.2L60.6 112l-.6-6z',sh(lp,.92),' stroke="'+sh(jc,1.15)+'" stroke-width=".5"');
+    s+=P('M60 136l-6 16h12z',sh(pc,.8))+'<path d="M60 112v24" stroke="'+sh(jc,.6)+'" stroke-width=".9"/>';
+    s+='<circle cx="60.3" cy="118.5" r="1.5" fill="'+sh(jc,.55)+'"/><circle cx="60.3" cy="130" r="1.5" fill="'+sh(jc,.55)+'"/>';
+    s+='<path d="M69.5 92.6l9.5-.8" stroke="'+sh(jc,.7)+'" stroke-width="1"/>'+P('M70.6 92.4l1.8-3.6 1.6 2.6 1.8-3.4 1.6 3 1.2-2 .4 3.1z','#F8FAFC');
+    s+='<path d="M36 126.5h12.5M71.5 126.5H84" stroke="'+sh(jc,.62)+'" stroke-width="1.2"/><path d="M36 126.5h12.5v3H36zM71.5 126.5H84v3H71.5z" fill="'+sh(jc,.95)+'" opacity=".6"/>';
+    s+=P('M31 63c-.8 4-1 8-.6 12 3-5 5.4-9.4 6.6-14z','#fff',' opacity=".12"');
+  }else{
+    var tc2=tc,td=sh(tc,.9);
+    if(top==='hoodie')s+=P('M42 64c1-12 35-12 36 0l-7 6H49z',sh(tc,.78));
+    s+=P('M34 61c7-3.4 13.5-4 20-3.8h12c6.5-.2 13 .4 20 3.8 2.6 1.4 4 4.4 4 8.6L88.6 144H31.4L30 69.6c0-4.2 1.4-7.2 4-8.6z',tc2);
+    s+=P('M66 57.4c6.5-.2 13 .4 20 3.6 2.6 1.4 4 4.4 4 8.6L88.6 144H70c2-28 0-60-4-86.6z',td,' opacity=".6"');
+    s+=P('M38 100q-1 22 0 44h-4.4l-1-42z',sh(tc,.8),' opacity=".35"');
+    if(top==='tee')s+='<path d="M51.5 58.4q8.5 7.4 17 0" fill="none" stroke="'+sh(tc,.72)+'" stroke-width="2.2"/><path d="M44 80q8 3 16 2M62 84q9-1 15-6" stroke="'+sh(tc,.8)+'" stroke-width=".7" fill="none" opacity=".6"/>';
+    if(top==='polo')s+=P('M50 58.5l10 9 10-9-2.6-2.8L60 62.5l-7.4-6.8z',sh(tc,.86),' stroke="'+sh(tc,.7)+'" stroke-width=".5"')+'<path d="M60 67v16" stroke="'+sh(tc,.68)+'" stroke-width="1"/><circle cx="60" cy="72" r="1" fill="'+sh(tc,.55)+'"/><circle cx="60" cy="78" r="1" fill="'+sh(tc,.55)+'"/>';
+    if(top==='oxford')s+=P('M49.6 57.8l10.4 11 10.4-11-2.8-3L60 62l-7.6-7.2z',sh(tc,1.04),' stroke="'+sh(tc,.72)+'" stroke-width=".6"')+'<path d="M60 68.8V144" stroke="'+sh(tc,.74)+'" stroke-width=".8"/>'+[78,92,106,120,134].map(function(y){return '<circle cx="60" cy="'+y+'" r="1" fill="'+sh(tc,.58)+'"/>';}).join('')+'<path d="M66 84h9v8h-9z" fill="none" stroke="'+sh(tc,.75)+'" stroke-width=".6"/>';
+    if(top==='hoodie')s+=P('M44 112h32l3.4 24H40.6z',sh(tc,.86))+'<path d="M55 64v22M65 64v22" stroke="'+sh(tc,.55)+'" stroke-width="1.2"/><circle cx="55" cy="86.5" r="1.2" fill="'+sh(tc,.5)+'"/><circle cx="65" cy="86.5" r="1.2" fill="'+sh(tc,.5)+'"/>'+P('M31.4 139h57.2l.1 5H31.3z',sh(tc,.82));
+    if(!/hoodie/.test(top))s+=P('M31.2 139.5h57.6v5.2H31.2z','#1C1917')+'<rect x="56.8" y="139.6" width="6.4" height="5" rx="1" fill="#B8B0A6"/>';
+  }
+  if(top==='leather'){var lc=tc,ld=sh(lc,.82);
+    s+=P('M31 63c7-4 16-5.2 22-5h14c6 .2 15 1 22 5 1.6 5 1.4 12 .6 18L88 108l1.4 38H30.6L32 108l-1.6-27c-.8-6-1-13 .6-18z',lc);
+    s+=P('M60 58h7c6 .2 15 1 22 5 1.6 5 1.4 12 .6 18L88 108l1.4 38H60z',ld,' opacity=".8"');
+    s+=P('M52 58l8 9 8-9-1.8 18L60 80l-6.2-4z',sh(lc,.6))+P('M53 57.4L44 64l5 14 11-11zM67 57.4L76 64l-5 14-11-11z',sh(lc,1.18));
+    s+='<path d="M61.5 67v79" stroke="#B8BEC6" stroke-width="1.2"/><path d="M36 118l10 1M74 119l10-1" stroke="#B8BEC6" stroke-width="1"/><path d="M37 70q-3 20-1 40" stroke="#fff" stroke-width="1.2" opacity=".15" fill="none"/>';}
+  // ===== 頭 =====
+  s+=P('M45.5 25.5c-2.4-.4-3.4 2.4-2.6 5.6.6 2.4 2 4.4 3.6 4.6z',Sd)+P('M74.5 25.5c2.4-.4 3.4 2.4 2.6 5.6-.6 2.4-2 4.4-3.6 4.6z',Sdd);
+  s+=P('M46 24c0-11 6.2-17 14-17s14 6 14 17l-.4 7.6c-.5 6.4-5 13.4-13.6 14.4-8.6-1-13.1-8-13.6-14.4z',S);
+  s+=P('M60 7c7.8 0 14 6 14 17l-.4 7.6c-.5 6.4-5 13.4-13.6 14.4 4-3 6.6-8 7-14.8.4-8.2-1.4-17.6-7-24.2z',Sd,' opacity=".55"');
+  s+='<ellipse cx="51.5" cy="35" rx="3" ry="1.6" fill="#E39A84" opacity=".22"/><ellipse cx="68.5" cy="35" rx="3" ry="1.6" fill="#E39A84" opacity=".2"/>';
+  var bc=sh(hc,hc==='#8B6B4A'?.75:1);
+  s+='<path d="M50 24.6q4-2.2 8.4-.6M61.6 24q4.4-1.6 8.4.6" stroke="'+bc+'" stroke-width="1.7" fill="none" stroke-linecap="round"/>';
+  if(av.acc==='shades')s+=P('M49 27.4h9.6c.6 0 1 .5.9 1.1l-.8 3.6c-.3 1.4-1.5 2.3-2.9 2.3h-3.4c-1.5 0-2.7-1-2.9-2.5l-.4-3.4c-.1-.6.3-1.1.9-1.1zM61.4 27.4H71c.6 0 1 .5.9 1.1l-.4 3.4c-.2 1.5-1.4 2.5-2.9 2.5h-3.4c-1.4 0-2.6-.9-2.9-2.3l-.8-3.6c-.1-.6.3-1.1.9-1.1z','#111827')+'<path d="M59.5 28.6h1" stroke="#111827" stroke-width="1.2"/><path d="M50.5 28.4l2 2" stroke="#fff" stroke-width=".6" opacity=".5"/>';
+  else s+=P('M51 29.6q3.2-2 6.4 0-3.2 1.7-6.4 0z','#FBFBFB')+P('M62.6 29.6q3.2-2 6.4 0-3.2 1.7-6.4 0z','#FBFBFB')+'<circle cx="54.3" cy="29.7" r="1.35" fill="#2B1D14"/><circle cx="65.7" cy="29.7" r="1.35" fill="#2B1D14"/><path d="M50.8 29.4q3.4-2.4 6.8 0M62.4 29.4q3.4-2.4 6.8 0" stroke="#3A2A20" stroke-width=".8" fill="none"/>';
+  s+='<path d="M60.2 30.5l-1.4 7.4q1.2 1.3 3 .6" stroke="'+Sdd+'" stroke-width=".9" fill="none" stroke-linecap="round"/>';
+  s+=P('M55.6 41.2q4.4-1.4 8.8 0-4.4 2.6-8.8 0z','#B5705A')+'<path d="M55.6 41.2q4.4 1 8.8 0" stroke="#8E4E3C" stroke-width=".6" fill="none"/>';
+  // ===== 頭髮 =====
   var H={
-    side:'M45.5 33c-1.5-12 5-20 15-20 9 0 15.5 6 14.5 18-1.5-5-4-7.5-7-8-5 .5-12 3-17 4-2 1-4.5 3-5.5 6z',
-    slick:'M45.5 31c-.5-12 6-19 15-19s15 6 14.5 18c-2-5-6-8-14.5-8s-12.5 3-15 9z',
-    buzz:'M46.5 29c1-10 6.5-14 13.5-14s12.5 4 13.5 14c-3-4-8-5.5-13.5-5.5s-10.5 1.5-13.5 5.5z',
-    curl:'M45 32c-3-6 0-11 3-12 0-5 5-8 9-6 3-3 8-3 10 0 4-1 8 3 7 7 3 2 3 7 1 11-2-4-5-6-8-6-3 1-5 0-7-1-3 2-6 2-8 1-3 1-5 3-7 6z',
-    wolf:'M45.5 34c-2-13 5-21 14.5-21s16 7 14.5 20c1 5 0 11-3 14 0-6-1-12-3-15-5 0-14-1-19-3-1 4-2 7-4 9-1-1-1.5-2-.5-4z',
-    spike:'M45.5 31l1-8 3 3 1-7 3.5 4 2-7 3 5 3-6 2 6 3-5 1 7 3-3 1 8c-2-3-6-5-14.5-5s-12.5 2-15 5z'
+    side:['M45.6 27C44 14.6 50.4 6 60.6 6c10.2 0 15.6 7.6 14 19.6-1-4.4-2.6-7.4-5-8.8-6 2-14 1.6-18.6-.4-2.4 2.8-4.2 6.4-5.4 10.6zM45.6 24.8l1.8-.2.2 7.4-1.6-1.2zM74.4 24.6l-1.8-.2-.2 7.4 1.6-1.2z','M50.6 15.8c5-5.4 13.8-6.4 20-1.4M53 12q7-3.6 15-.4'],
+    slick:['M45.4 24.4C44.6 13 51 5.6 60.4 5.6S75.6 12.6 74.6 24c-1.6-4-4-6.2-7-7-5-.8-10.8-.8-15.2.4-3 1-5.6 3.2-7 7z','M50.4 13.6q9-5 18.6-.4M50 17.4q9.6-3.6 19.6 0'],
+    buzz:['M46.4 22.4c.8-9.6 6.6-14.4 13.6-14.4s12.8 4.8 13.6 14.4c-2.8-3.4-7.6-5-13.6-5s-10.8 1.6-13.6 5z',''],
+    curl:['M45 26c-3.4-5-1.6-10.4 2.2-12-.2-4.6 4.4-7.8 8.6-6.2 2.6-2.8 7.6-2.8 9.8.2 4.4-.8 8.2 3 7.2 7.2 3.2 2 3.4 7.2.8 11-1.2-3.6-3.8-5.6-6.6-5.8-2.6 1-5 .6-7-.6-2.8 1.6-5.6 1.6-7.6.6-3 .6-5.6 2.4-7.4 5.6z','M49 14q3 2 6 0M57 11q3 2 6 0M65 13q3 2 5.6.4'],
+    wolf:['M45.4 27c-2-13 4.6-21.4 14.6-21.4S76.8 12.6 74.8 26c1 4.4.6 10.4-2.4 14 .4-6.4-.4-12-2.4-15-5.2-.6-14.2-1.6-19-3.6-1.2 4-2.4 7-4.2 9-.8-1.4-1.4-2.6-1.4-3.4z','M50 12q9-4 18 0'],
+    spike:['M45.6 24l.6-8.6 3.2 3 .8-7.4 3.8 4.2 2-7.6 3.4 5.4 3.2-6.6 2.4 6.6 3.4-5.2 1 7.6 3.4-3 .8 8.6c-2.6-3-6.8-5-14.6-5s-12.8 2-15.4 5z','']
   };
-  s+='<path d="'+(H[av.hair]||H.side)+'" fill="'+hc+'"/>';
-  if(av.hair==='slick')s+='<path d="M50 20c4-3 12-4 18-1M49 24c5-2 13-3 20 0" stroke="'+cShade(hc,1.6)+'" stroke-width=".8" fill="none" opacity=".6"/>';
+  var hh=H[av.hair]||H.side;
+  s+=P(hh[0],hc);
+  if(hh[1])s+='<path d="'+hh[1]+'" stroke="'+sh(hc,hc==='#1F1B16'?2.6:1.5)+'" stroke-width="1" fill="none" opacity=".45" stroke-linecap="round"/>';
   return s;
 }
 function avatarSvg(av,h){return '<svg viewBox="0 0 120 262" height="'+h+'" width="'+Math.round(h*120/262)+'" style="display:block">'+avatarG(av)+'</svg>';}
@@ -1459,7 +1501,7 @@ function cityPage(){
   var city='<section class="mcard ccard"><div class="news">'+esc(news.txt)+'</div><div class="cbox" id="cbox">'+citySvg()+'</div>'+
     '<div class="cstats"><div><span class="lbl">每小時收入</span><b class="mono" style="color:#059669">+'+fm(cRate())+'</b></div><div><span class="lbl">加成</span><b class="mono">×'+cMul().toFixed(2)+'</b></div><div><span class="lbl">建築</span><b class="mono">'+Object.keys(s.b).length+' 棟</b></div><div><span class="lbl">土地</span><b class="mono">'+s.size+'×'+s.size+'</b></div></div>'+
     ((G2.move||G2.edit)?'<div class="gbar on">'+(G2.move?'↔️ 點綠色空地把「'+esc(cDef(s.b[G2.move].k).n)+'」搬過去，點另一棟就互換':'✏️ 編輯城市：先點要搬的建築')+'<button onclick="G2.move=null;G2.edit=false;render()">完成</button></div>':'')+
-    '<div class="cbar"><button class="gb" onclick="U.modal=\'build\';U.form={};render()">🏗️ 開新店</button><button class="gb" onclick="G2.edit=!G2.edit;G2.move=null;render()">✏️ '+(G2.edit?'結束編輯':'編輯城市')+'</button>'+(s.size<12?'<button class="gb" onclick="cExpand()">🗺️ 買地 '+(s.size+2)+'×'+(s.size+2)+'</button>':'')+'<span class="gtip">點空地開店・點建築升級</span></div></section>';
+    '<div class="cbar2"><button class="gb" onclick="U.modal=\'build\';U.form={};render()">🏗️ 開新店</button><button class="gb" onclick="G2.edit=!G2.edit;G2.move=null;render()">✏️ '+(G2.edit?'結束編輯':'編輯城市')+'</button>'+(s.size<12?'<button class="gb" onclick="cExpand()">🗺️ 買地 '+(s.size+2)+'×'+(s.size+2)+'</button>':'')+'<span class="gtip">點空地開店・點建築升級</span></div></section>';
   var boxOK=rec&&s.box!==D.today;
   var st=cStreak(),nextS=st<3?3:st<7?7:st<30?30:0;
   var quest='<section class="mcard quest"><h3>🎯 今天</h3>'+
@@ -1471,7 +1513,7 @@ function cityPage(){
   var biz='<section class="mcard"><h3>🏢 我的事業<small>'+bl.length+' 間</small></h3>'+bl.map(function(x){var d=cDef(x.b.k),hq=x.b.k==='hq',c=hq?cHQCost():cUpCost(x.b),max=(x.b.lv||1)>=10;
       return '<div class="biz"><div class="ic">'+d.ic+'</div><div onclick="cOpen(\''+x.key+'\')" style="cursor:pointer">'+esc(d.n)+' <span class="lv">Lv.'+x.b.lv+'</span><small>+'+fm(cInc(x.b)*cMul())+'/小時'+(hq?'・全城 +'+Math.round(cBonus()*100)+'%':'')+'</small></div>'+
         (max?'<span class="lbl">滿級</span>':'<button class="up2'+(s.cash<c?' poor':'')+'" onclick="cUpgrade(\''+x.key+'\')">升級 '+fm(c)+'</button>')+'</div>';}).join('')+'</section>';
-  return '<div class="cityp"><div class="cpl">'+head+city+'</div><div class="cpr">'+quest+recCard()+histCard()+biz+'</div></div>';
+  return '<div class="cityp"><div class="cpl">'+head+city+'</div><div class="cpr">'+quest+histCard()+biz+'</div></div>';
 }
 /* 城市畫面 */
 function citySvg(){
@@ -1731,8 +1773,25 @@ function anaInsights(rows,tot,cs2,ck,R){
 function anaBudget(){var cur=(D.money&&D.money.budget)||'';var v=prompt('每個月預算想設多少？（只填數字，例如 20000）',cur);if(v===null)return;var n=Math.round(Number(String(v).replace(/[^\d]/g,'')));if(!(n>=0))return toast('要填數字',true);
   D.money.budget=n;render();send({act:'budget',amount:n},n?'✓ 每月預算 '+money(n):'✓ 已取消預算');}
 function moneyPage(){
-  var sub=U.msub||'city',b=function(v,l){return '<button class="'+(sub===v?'on':'')+'" onclick="U.msub=\''+v+'\';render();window.scrollTo(0,0)">'+l+'</button>';};
-  return '<div class="msub"><span class="seg">'+b('city','🏙️ 我的城市')+b('ana','📊 花費分析')+'</span></div>'+(sub==='ana'?anaPage():cityPage());
+  var sub=U.msub||'rec',b=function(v,l){return '<button class="'+(sub===v?'on':'')+'" onclick="U.msub=\''+v+'\';render();window.scrollTo(0,0)">'+l+'</button>';};
+  return '<div class="msub"><span class="seg big3">'+b('rec','🧾 記帳')+b('city','🏙️ 城市')+b('ana','📊 分析')+'</span></div>'+(sub==='ana'?anaPage():sub==='city'?cityPage():recPage());
+}
+/* 記帳頁：記一筆放最前面，城市、本月摘要放旁邊 */
+function recPage(){
+  cTick();
+  var s=cs(),nw=cNW(),mo=D.money||{},rec=cRecToday(),boxOK=rec&&s.box!==D.today,st=cStreak();
+  var remind=rec?'':'<div class="remind">⏰ 今天還沒記帳'+(st?'，別讓連續 '+st+' 天斷掉':'')+'（城市現在半速運轉）</div>';
+  var mini='<section class="mcard cmini" onclick="U.msub=\'city\';render();window.scrollTo(0,0)"><div class="cav sm">'+avatarSvg(s.av,96)+'</div>'+
+    '<div class="cinfo"><div class="lbl">融氏集團・<b style="color:#B45309">'+cTitle(nw)+'</b></div><div class="nw mono" style="font-size:24px">'+fm(nw)+'</div>'+
+    '<div class="nwd">💰 待領 <b class="mono" id="pend">'+fm(cPend())+'</b>'+(boxOK?'・<span style="color:#B45309;font-weight:700">📦 補給箱可以開</span>':'')+'</div>'+
+    '<div class="nwd">'+(rec?'🔥 連續 '+st+' 天・收入 ×'+cStMul():'🐢 還沒記帳，城市半速')+'</div></div><span class="go2">進城市 ›</span></section>';
+  var ym=D.today.slice(0,7),rows=anaRows().filter(function(r){return r[0].slice(0,7)===ym;}),tot=rows.reduce(function(a,r){return a+r[4];},0),bud=mo.budget||0,cs2={};
+  rows.forEach(function(r){cs2[r[2]]=(cs2[r[2]]||0)+r[4];});var ck=Object.keys(cs2).sort(function(a,b){return cs2[b]-cs2[a];}).slice(0,4),mx=ck.length?cs2[ck[0]]:1;
+  var month='<section class="mcard" onclick="U.msub=\'ana\';render();window.scrollTo(0,0)" style="cursor:pointer"><h3>📊 這個月<small>看分析 ›</small></h3>'+
+    '<div class="nw mono" style="font-size:24px">'+money(tot)+'</div>'+
+    (bud?'<div class="bud" style="margin-top:6px"><i style="width:'+Math.min(100,Math.round(tot/bud*100))+'%;background:'+(tot>bud?'#F59E0B':'#34D399')+'"></i></div><div class="lbl">預算 '+money(bud)+'・'+(tot<=bud?'還剩 '+money(bud-tot):'超出 '+money(tot-bud))+'</div>':'<div class="lbl">還沒設預算，到「分析」設定</div>')+
+    (ck.length?ck.map(function(c){return '<div class="cbar"><span>'+esc(c)+'</span><span class="tr2"><i style="width:'+Math.round(cs2[c]/mx*100)+'%;background:'+(CATC[c]||'#94A3B8')+'"></i></span><b class="num">'+money(cs2[c])+'</b></div>';}).join(''):'')+'</section>';
+  return '<div class="recp"><div class="rpl">'+remind+recCard()+'</div><div class="rpr">'+mini+month+'</div></div>';
 }
 
 /* ---------- 新增：事項（問題）／機台／公司 ---------- */
@@ -1850,7 +1909,7 @@ function moneySide(){
   return '<div class="sbl">我的集團</div><div class="tcard gside"><div class="tdate"><span style="background:rgba(255,255,255,.08);border-radius:12px;display:flex">'+avatarSvg(st.av,66)+'</span><span><b>'+cTitle(nw)+'</b><small class="mono" style="color:#FDE68A;font-size:14px">'+fm(nw)+'</small></span></div>'+
     '<div class="trow"><span class="ti2">💵</span><span>現金 '+fm(st.cash)+'</span></div><div class="trow"><span class="ti2">⏱</span><span>每小時 +'+fm(cRate())+'</span></div>'+
     '<div class="trow"><span class="ti2">🔥</span><span>連續 '+(mo.streak||0)+' 天・×'+cMul().toFixed(2)+'</span></div></div>'+
-    '<div class="sbl">今天</div><div class="tcard"><button class="trow" onclick="U.msub=\'city\';render();focusLater(\'amt\')"><span class="ti2">🧾</span><span>今天 '+money(mo.dayOut)+'・'+((mo.list||[]).length)+' 筆</span></button><button class="trow" onclick="U.msub=\'ana\';render()"><span class="ti2">📊</span><span>本月 '+money(mo.monthOut)+'・看分析</span></button></div>';
+    '<div class="sbl">今天</div><div class="tcard"><button class="trow" onclick="U.msub=\'rec\';render();focusLater(\'amt\')"><span class="ti2">🧾</span><span>今天 '+money(mo.dayOut)+'・'+((mo.list||[]).length)+' 筆</span></button><button class="trow" onclick="U.msub=\'ana\';render()"><span class="ti2">📊</span><span>本月 '+money(mo.monthOut)+'・看分析</span></button></div>';
 }
 function deskHtml(M){
   var t=D.today,d=pd(t),mm=U.mode==='money',tree=!mm&&U.tab==='tree',mo=D.money||{};
@@ -1876,7 +1935,7 @@ function deskHtml(M){
     :U.tab==='today'?'今天做了什麼？':'行程月曆';
   var hero='<div class="hero"><div class="ht"><div class="greet">'+greet+'・'+esc(mdw(t))+'</div><h1>'+head+'</h1></div><div class="ha">'+
     (tree?'<label class="sbox">'+IC.search+'<input id="q" placeholder="搜尋公司、機台、問題" value="'+esc(U.q)+'" oninput="U.q=this.value;render()"></label>':'')+
-    (mm?'<button class="sbtn" onclick="U.msub=U.msub===\'ana\'?\'city\':\'ana\';render()">'+(U.msub==='ana'?'🏙️ 回城市':'📊 花費分析')+'</button><button class="pbtn gpb" onclick="U.msub=\'city\';U.modal=\'build\';U.form={};render()">🏗️ 開新店</button>':'<button class="sbtn" onclick="U.log={};setMode(\'work\');setTab(\'today\')">✍️ 記工作</button>'+
+    (mm?(U.msub&&U.msub!=='rec'?'<button class="pbtn gpb" onclick="U.msub=\'rec\';render();focusLater(\'amt\')">🧾 記一筆</button>':''):'<button class="sbtn" onclick="U.log={};setMode(\'work\');setTab(\'today\')">✍️ 記工作</button>'+
     '<button class="pbtn" onclick="openNew()">＋ 新增事項</button>')+'</div></div>';
   var body=mm?moneyPage():tree?'<div class="treepane">'+(U.view==='cust'?listByCust(M):listByTime(M))+'</div>':U.tab==='today'?todayTab():calendar();
   return '<div class="dk'+(tree?'':' nodp')+(mm?' mm':'')+'">'+sb+'<main class="mn">'+hero+body+'</main>'+(tree?'<aside class="dp" id="dp">'+detail(M)+'</aside>':'')+'</div>'+modalHtml();
@@ -1886,14 +1945,14 @@ window.addEventListener('resize',function(){var w=WIDE();if(w!==wasWide){wasWide
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'){if(U.modal){closeModal();}else if(U.sel!=='root'||U.panel){closeSide();}return;}
   if(typing()||U.modal||e.metaKey||e.ctrlKey||e.altKey||!D)return;
-  if(e.key==='n'||e.key==='N'){e.preventDefault();if(U.mode==='money')focusLater('amt');else openNew();}
+  if(e.key==='n'||e.key==='N'){e.preventDefault();if(U.mode==='money'){U.msub='rec';render();focusLater('amt');}else openNew();}
   else if(e.key==='/'){e.preventDefault();if(U.tab!=='tree')setTab('tree');if(!WIDE()){U.showQ=true;render();}focusLater('q');}
 });
 
 /* ---------- 畫面 ---------- */
 function pick(id){U.sel=id;U.act=null;if(id.indexOf('m:')!==0)U.form={};if(U.tab!=='tree'){U.tab='tree';saveUI();}U.panel=id!=='root';render();var dpp=document.getElementById('dp');if(dpp)dpp.scrollTop=0;var s=document.querySelector('.side');if(s)s.scrollTop=0;}
 function closeSide(){U.panel=false;U.sel='root';U.act=null;render();}
-function setMode(m){U.mode=m;U.panel=false;U.modal=false;U.fab=false;G2.place=null;G2.move=null;saveUI();render();window.scrollTo(0,0);}
+function setMode(m){U.mode=m;if(m==='money')U.msub='rec';U.panel=false;U.modal=false;U.fab=false;G2.place=null;G2.move=null;saveUI();render();window.scrollTo(0,0);}
 function setTab(t){U.tab=t;U.panel=false;saveUI();render();window.scrollTo(0,0);}
 function setView(v){U.view=v;saveUI();render();}
 function allOpen(v){var M=buildModel();M.order.forEach(function(n){U.open['c:'+n]=v;var c=M.custs[n];c.mOrder.forEach(function(k){U.open['mo:'+n+':'+k]=v;});c.machines.forEach(function(m){U.open['m:'+m.i]=v;});});render();}
@@ -1920,6 +1979,7 @@ function render(){
   if(!D)return;
   var ae=document.activeElement,aid=ae&&ae.id,pos=aid&&ae.selectionStart;
   var y=window.scrollY,tp=document.querySelector('.treepane'),tx=tp?tp.scrollLeft:0;
+  if(U.mode==='money')cTick();
   var M=buildModel(),wide=WIDE(),dp=document.getElementById('dp'),dy=dp?dp.scrollTop:0;
   document.body.classList.toggle('wide',wide);document.body.classList.toggle('mm',U.mode==='money');
   if(wide){
