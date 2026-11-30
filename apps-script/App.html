@@ -364,6 +364,117 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 @keyframes up{to{transform:translate(-50%,-80px);opacity:0}}
 .bst{position:absolute;z-index:80;font-size:26px;pointer-events:none;animation:fly 1.2s ease-out forwards}
 @keyframes fly{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2) rotate(40deg);opacity:0}}
+/* ===== 🏙️ 城市 ===== */
+.mono{font-family:'SF Mono','Menlo','Consolas',monospace}
+.msub{margin-bottom:14px}
+.seg.sm{margin-left:auto;transform:scale(.9);transform-origin:right center}
+.seg.sm button{height:28px;font-size:12px;padding:0 10px}
+.cityp{display:flex;flex-direction:column;gap:14px}
+.cpl,.cpr{display:flex;flex-direction:column;gap:14px;min-width:0}
+.dk .cityp{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+.dk .cpl{position:sticky;top:24px}
+.chead{display:flex;gap:14px;align-items:center}
+.cav{position:relative;flex:none;width:72px;height:128px;border-radius:18px;background:linear-gradient(#EEF4FB,#DCE7F3);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;cursor:pointer}
+.cav svg{margin-bottom:-6px}
+.cavb{position:absolute;left:6px;right:6px;bottom:6px;font-size:11px;font-weight:700;text-align:center;background:rgba(15,34,64,.75);color:#fff;border-radius:8px;padding:2px 0}
+.cinfo{flex:1;min-width:0}
+.nw{font-size:30px;font-weight:800;letter-spacing:-1px;color:#0F2240;line-height:1.15;margin:2px 0}
+.nwd{font-size:12.5px;color:#64748B}.nwd b{color:#0F2240}.upc{color:#059669;font-weight:700}.dnc{color:#DC2626;font-weight:700}
+.cbtns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.cbtns button{border:1px solid #E2E8F0;background:#F8FAFC;border-radius:10px;height:32px;padding:0 10px;font-size:12.5px;font-weight:700;color:#0F2240}
+.cbtns button:hover{border-color:#F59E0B;background:#FFFBEB}
+.claim{flex:none;border:0;border-radius:18px;padding:12px 16px;background:linear-gradient(135deg,#F59E0B,#EA580C);color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 10px 22px rgba(234,88,12,.3);transition:transform .12s;min-width:120px}
+.claim:hover{transform:translateY(-2px)}.claim:active{transform:scale(.96)}
+.claim span{font-size:13px;font-weight:700}.claim b{font-size:19px}.claim small{font-size:10.5px;opacity:.85}
+.ccard{padding:12px}
+.news{font-size:13px;background:#F1F5F9;border-radius:12px;padding:8px 12px;margin-bottom:10px;color:#334155}
+.cbox{border-radius:18px;background:linear-gradient(#BFDCF5 0%,#E6F1FB 50%,#F5F9FC 100%);overflow:auto;display:flex;justify-content:center;-webkit-overflow-scrolling:touch}
+.cbox svg{display:block;flex:none}
+.pt{cursor:pointer}.pt:hover{filter:brightness(1.07)}
+.bld{cursor:pointer}.bld:hover{filter:brightness(1.06) saturate(1.05)}
+.popin{animation:popin .6s cubic-bezier(.3,1.5,.5,1);transform-box:fill-box;transform-origin:50% 100%}
+@keyframes popin{0%{transform:scaleY(.1);opacity:.3}100%{transform:scaleY(1);opacity:1}}
+.cstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.cstats div{background:#F8FAFC;border-radius:12px;padding:8px 10px}.cstats b{display:block;font-size:15px;margin-top:2px}
+.cbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.q.hot{background:#FEF3C7;color:#92400E;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(245,158,11,.25)}}
+.biz{display:grid;grid-template-columns:42px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #EEF2F6;font-size:14px}
+.mcard h3+.biz{border-top:0}
+.biz .ic{width:42px;height:42px;border-radius:12px;background:#F1F5F9;display:flex;align-items:center;justify-content:center;font-size:20px}
+.biz small{display:block;color:#059669;font-size:12px;font-weight:600}
+.lv{font-size:11px;font-weight:800;color:#B45309;background:#FEF3C7;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+.up2{border:0;background:#0F2240;color:#fff;border-radius:10px;height:34px;padding:0 12px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.up2.poor{background:#CBD5E1;color:#fff}
+.sgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sit2{position:relative;border:1px solid #E2E8F0;background:#fff;border-radius:14px;padding:10px;display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto auto;column-gap:8px;text-align:left;transition:.12s}
+.sit2:hover{border-color:#F59E0B;transform:translateY(-1px)}
+.sit2 .se{grid-row:1/4;font-size:26px;align-self:center}.sit2 .sn{font-weight:800;font-size:14px}.sit2 .sc2{font-size:12.5px;font-weight:700;color:#B45309}.sit2 .sd{font-size:11.5px;color:#059669}
+.sit2 em{grid-column:1/3;font-style:normal;font-size:11px;color:#6366F1;margin-top:4px}
+.sit2.poor .sc2{color:#DC2626}.sit2.lock{opacity:.5;cursor:not-allowed}.sit2.lock .sc2{color:#94A3B8}
+.kv2{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;background:#F8FAFC;border-radius:14px;padding:12px 14px}.kv2 span{color:#64748B}.kv2 b{text-align:right}
+.go.dis{opacity:.45}
+.gin2{max-width:720px!important;border-radius:24px!important}
+.wear{display:grid;grid-template-columns:200px 1fr;gap:18px}
+.wl{display:flex;flex-direction:column;align-items:center;gap:10px}
+.wav{background:linear-gradient(#EEF4FB,#DCE7F3);border-radius:20px;padding:14px 20px 4px;width:100%;display:flex;justify-content:center}
+.wcol{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.wcol button{width:28px;height:28px;border-radius:50%;border:2px solid #E2E8F0}.wcol button.on{border-color:#F59E0B;box-shadow:0 0 0 2px #FDE68A}
+.wr h2{margin:0 0 10px}.wr .seg{margin-bottom:10px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.wit{border:1px solid #E2E8F0;background:#fff;border-radius:12px;padding:10px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.wit b{font-size:14px}.wit span{font-size:12px;color:#B45309;font-weight:700}
+.wit.on{border-color:#0F2240;box-shadow:0 0 0 2px #0F2240 inset}.wit.lock{opacity:.5}
+.boxr{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.boxr h2{margin:0}.boxr .kv2{width:100%}.boxr .go{width:100%;margin-top:6px}
+.boxi{font-size:64px;animation:boxpop .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes boxpop{0%{transform:scale(.2) rotate(-20deg)}60%{transform:scale(1.2) rotate(8deg)}100%{transform:scale(1)}}
+/* ===== 📊 分析 ===== */
+.anap{display:flex;flex-direction:column;gap:14px}
+.ahead{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.ahead>b{font-size:16px}
+.anav{display:inline-flex;align-items:center;gap:8px}.anav b{font-size:16px;min-width:110px;text-align:center}
+.anav button{width:34px;height:34px;border-radius:10px;border:1px solid #E2E8F0;background:#fff;font-size:18px}.anav button:disabled{opacity:.3}
+.kpis2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpis2 .k{background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 1px 2px rgba(15,34,64,.04),0 8px 22px rgba(15,34,64,.06)}
+.kpis2 .k.click{cursor:pointer}
+.kpis2 .l{font-size:12px;color:#64748B}.kpis2 .v{font-size:26px;font-weight:800;margin-top:2px;letter-spacing:-.5px}.kpis2 .s{font-size:12px;color:#64748B;margin-top:2px}
+.kpis2 .s b{color:#DC2626}.kpis2 .s i{font-style:normal;color:#059669;font-weight:700}.kpis2 .s a{color:#0E7490;cursor:pointer;text-decoration:underline}
+.arow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px}
+.arow3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card2{background:#fff;border-radius:20px;padding:18px;box-shadow:0 1px 2px rgba(15,34,64,.04),0 8px 22px rgba(15,34,64,.06);min-width:0}
+.card2 h3{margin:0 0 12px;font-size:16px;display:flex;justify-content:space-between;align-items:baseline}.card2 h3 small{font-size:12px;color:#94A3B8;font-weight:500}
+.donut{display:flex;gap:18px;align-items:center}
+.dn{width:170px;height:170px;border-radius:50%;position:relative;flex:none}
+.dn:after{content:'';position:absolute;inset:32px;background:#fff;border-radius:50%}
+.dn .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1;font-size:12px;color:#64748B}.dn .c b{font-size:20px;color:#0F2240}
+.lg{flex:1;display:flex;flex-direction:column;gap:4px;font-size:13.5px;min-width:0}
+.lg div{display:flex;gap:8px;align-items:center;padding:4px 6px;border-radius:8px;cursor:pointer}.lg div:hover,.lg div.on{background:#F1F5F9}
+.lg i{width:10px;height:10px;border-radius:3px;flex:none}.lg span{flex:1}.lg b{text-align:right}.lg em{font-style:normal;color:#94A3B8;width:38px;text-align:right}
+.cal2{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal2 .w{font-size:11px;color:#94A3B8;text-align:center}
+.cal2 .d{height:46px;border-radius:9px;font-size:10px;color:#64748B;padding:4px 5px;display:flex;flex-direction:column;justify-content:space-between}
+.cal2 .d b{font-size:11px;color:#0F2240;text-align:right}.cal2 .d.x{background:transparent}.cal2 .d.hot,.cal2 .d.hot b{color:#fff}.cal2 .d.td{box-shadow:0 0 0 2px #0F2240 inset}
+.vbars{display:flex;align-items:flex-end;gap:10px;height:180px;padding-top:6px}
+.vbars>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:11.5px;color:#64748B;min-width:0}
+.vbars>div>b{font-size:11px;color:#0F2240;white-space:nowrap}
+.vbars i{display:block;width:100%;max-width:44px;border-radius:7px 7px 0 0;background:linear-gradient(#34D399,#059669)}
+.vbars .stk{display:flex;flex-direction:column-reverse;width:100%;max-width:44px;border-radius:7px 7px 0 0;overflow:hidden}
+.vbars .stk i{max-width:none;border-radius:0;background:none}
+.fx{display:flex;height:34px;border-radius:12px;overflow:hidden;margin:4px 0 10px}.fx div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden}
+.top5>div{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #EEF2F6;font-size:14px}.top5>div:first-child{border-top:0}
+.top5 em{font-style:normal;font-size:12px;color:#94A3B8;margin-left:6px}
+.ins{display:flex;flex-direction:column;gap:8px}
+.in{display:flex;gap:10px;background:#F8FAFC;border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.55}.in .ic{font-size:18px}
+.in.warn{background:#FFF7ED}.in.good{background:#ECFDF5}
+@media (max-width:900px){
+  .kpis2{grid-template-columns:repeat(2,minmax(0,1fr))}.arow,.arow3{grid-template-columns:minmax(0,1fr)}
+  .donut{flex-direction:column}.dn{width:150px;height:150px}.lg{width:100%}
+  .chead{flex-wrap:wrap}.claim{width:100%;flex-direction:row;justify-content:center;gap:10px}
+  .cstats{grid-template-columns:repeat(2,1fr)}
+  .wear{grid-template-columns:1fr}.wav{padding-top:8px}.wav svg{height:200px;width:auto}
+  .nw{font-size:26px}
+}
+@media (max-width:440px){header #sync .sync:not(.warn){display:none}header h1 small{display:none}.modes button{padding:0 11px}}
 .scrim{position:fixed;inset:0;background:rgba(15,34,64,.25);z-index:44}
 .side{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:#fff;z-index:45;overflow:auto;padding:20px;box-shadow:-12px 0 30px rgba(15,34,64,.18)}
 .xbtn{flex:none;width:36px;height:36px;border-radius:10px;border:0;background:#F1F5F9;font-size:22px;color:#475569}
@@ -1042,157 +1153,555 @@ function calendar(){
 }
 function calMove(n){var m=(U.calM||D.today.slice(0,7)).split('-');var d=new Date(+m[0],+m[1]-1+n,1);U.calM=ymd(d).slice(0,7);render();}
 
-/* ================= 🌱 記帳小鎮 =================
- * 金幣＝後台照記帳紀錄算（每記帳一天 +10，連續 3/7/30 天每天再多加，集滿一週 7 天 +30）
- * 花掉的金幣、蓋了什麼、蓋在哪 → 存在後台（GAME），手機電腦看到的是同一個小鎮
- * 要加新東西：在 GI 加一行就好
- */
-var GI=[
-  {k:'sprout',e:'🌱',n:'種一棵樹',c:10,lv:1,d:'每記帳一天就長大，長大會結果，可以收成金幣'},
-  {k:'tulip',e:'🌷',n:'鬱金香',c:8,lv:1},{k:'daisy',e:'🌼',n:'小雛菊',c:8,lv:1},
-  {k:'rock',e:'🪨',n:'石頭',c:5,lv:1},{k:'tent',e:'⛺',n:'帳篷',c:30,lv:1},{k:'hut',e:'🛖',n:'小木屋',c:40,lv:1},
-  {k:'pine',e:'🌲',n:'松樹',c:25,lv:2},{k:'mush',e:'🍄',n:'蘑菇',c:15,lv:2},{k:'chick',e:'🐥',n:'小雞',c:25,lv:2,pet:1},{k:'house',e:'🏠',n:'房子',c:80,lv:2},
-  {k:'home',e:'🏡',n:'花園洋房',c:120,lv:3},{k:'shop',e:'🏪',n:'便利商店',c:150,lv:3},{k:'fount',e:'⛲',n:'噴水池',c:180,lv:3},
-  {k:'dog',e:'🐕',n:'狗狗',c:40,lv:3,pet:1},{k:'cat',e:'🐈',n:'貓咪',c:40,lv:3,pet:1},{k:'custom',e:'🎨',n:'自訂建築',c:100,lv:3,d:'任選一個 emoji 蓋在小鎮上'},
-  {k:'school',e:'🏫',n:'學校',c:300,lv:4},{k:'hosp',e:'🏥',n:'醫院',c:300,lv:4},{k:'torii',e:'⛩️',n:'鳥居',c:260,lv:4},{k:'carou',e:'🎠',n:'旋轉木馬',c:350,lv:4},
-  {k:'stad',e:'🏟️',n:'體育館',c:600,lv:5},{k:'ferris',e:'🎡',n:'摩天輪',c:700,lv:5},{k:'castle',e:'🏰',n:'城堡',c:1000,lv:5},
-  {k:'tower',e:'🗼',n:'鐵塔',c:1500,lv:6},{k:'rocket',e:'🚀',n:'火箭基地',c:2000,lv:6},
-  {k:'unicorn',e:'🦄',n:'獨角獸',c:2500,lv:7,pet:1},{k:'rainbow',e:'🌈',n:'彩虹',c:3000,lv:7},
-  {k:'pumpkin',e:'🎃',n:'南瓜燈',c:30,lv:1,m:[10]},{k:'xmas',e:'🎄',n:'聖誕樹',c:60,lv:1,m:[12]},{k:'snowman',e:'⛄',n:'雪人',c:40,lv:1,m:[12,1,2]},
-  {k:'lantern',e:'🏮',n:'燈籠',c:30,lv:1,m:[1,2]},{k:'sakura',e:'🌸',n:'櫻花',c:30,lv:1,m:[3,4]},{k:'sunflower',e:'🌻',n:'向日葵',c:20,lv:1,m:[6,7,8]}
-];
-var GLV=[0,7,20,45,80,130,200],GLN=['空地','小村莊','小鎮','熱鬧小鎮','城市','大城市','夢幻之都'];
-var GEXP={6:[100,2],7:[200,3],8:[350,4],9:[500,5],10:[800,6]};
-var G2={place:null,ce:'',move:null};
-function gItem(k){return GI.filter(function(x){return x.k===k;})[0];}
-function gData(){var g=D.game||(D.game={earned:0,days:0,best:0,state:{}});g.state=g.state||{};var s=g.state;s.size=s.size||5;s.tiles=s.tiles||{};s.spent=s.spent||0;s.bonus=s.bonus||0;return g;}
-function gLevel(days){var l=1;GLV.forEach(function(v,i){if(days>=v)l=i+1;});return l;}
-function gCoins(){var g=gData();return (g.earned||0)+g.state.bonus-g.state.spent;}
-function gMonth(){return +D.today.slice(5,7);}
-function gTreeStage(tile){var age=gData().days-(tile.p||0);return age<2?['🌱','樹苗',2-age]:age<5?['🌿','小樹',5-age]:age<10?['🌳','大樹',10-age]:['🍎','結果了！點一下收成',0];}
-function gTileE(tile){if(tile.k==='sprout')return gTreeStage(tile)[0];if(tile.k==='custom')return tile.e||'🎨';var it=gItem(tile.k);return it?it.e:'❓';}
-function gTileN(tile){if(tile.k==='sprout')return gTreeStage(tile)[1];var it=gItem(tile.k);return tile.k==='custom'?'自訂建築':(it?it.n:'');}
-function gSave(msg){send({act:'game',state:gData().state},msg);}
-
-function townHtml(){
-  var g=gData(),s=g.state,n=s.size,lv=gLevel(g.days),nx=GLV[lv],hr=new Date().getHours(),mo=gMonth();
-  var avail=WIDE()?Math.min(720,(innerWidth-260-90)*0.58):Math.min(innerWidth-40,520);
-  var t=Math.max(26,Math.min(62,Math.floor(avail/(n*1.45))));
-  var tiles='',items='',K=0.7071,CX=Math.cos(55*Math.PI/180);
-  for(var y=0;y<n;y++)for(var x=0;x<n;x++){
-    var key=x+','+y,tl=s.tiles[key],cls='tl'+((x+y)%2?' t2':'')+(G2.move===key?' mv':'')+(tl&&tl.k==='sprout'&&gTreeStage(tl)[2]===0?' ripe':'');
-    var it=tl?gItem(tl.k):null;
-    tiles+='<div class="'+cls+'" onclick="gTap('+x+','+y+')"></div>';
-    if(tl){var u=(x+0.5-n/2)*t,v=(y+0.5-n/2)*t,sx=(u+v)*K,sy=(v-u)*K*CX;
-      items+='<span class="gi'+(it&&it.pet?' pet':'')+(G2.justKey===key?' pop':'')+'" style="left:'+sx.toFixed(1)+'px;top:'+sy.toFixed(1)+'px;z-index:'+(x+y+1)+';animation-delay:'+(((x*7+y*3)%10)/10)+'s"><b>'+gTileE(tl)+'</b></span>';}
-  }
-  var night=hr>=19||hr<6,snow=mo===12||mo<=2;
-  var fx='';
-  if(snow)for(var i=0;i<16;i++)fx+='<i class="snow" style="left:'+((i*37)%100)+'%;animation-delay:'+(i*0.7%6)+'s;animation-duration:'+(6+i%5)+'s">❄</i>';
-  if(night)for(var j=0;j<10;j++)fx+='<i class="star" style="left:'+((j*29+7)%100)+'%;top:'+((j*13)%38)+'%;animation-delay:'+(j*0.4)+'s">✦</i>';
-  var placing=G2.place?gItem(G2.place):null;
-  var bar=placing?'<div class="gbar on">放 <b>'+(G2.place==='custom'?G2.ce:placing.e)+' '+esc(placing.n)+'</b>：點一塊空地（🪙'+placing.c+'）<button onclick="G2.place=null;render()">完成</button></div>'
-    :G2.move?'<div class="gbar on">點一塊空地，把它搬過去 <button onclick="G2.move=null;render()">取消</button></div>'
-    :'<div class="gbar"><button class="gb" onclick="openShop()">🛒 商店</button>'+(n<10?'<button class="gb" onclick="gExpand()">🏗️ 擴建土地 '+(n+1)+'×'+(n+1)+'</button>':'')+'<span class="gtip">點空地＝蓋東西・點建築＝移動／收起</span></div>';
-  return '<section class="town">'+
-    '<div class="thead"><div><div class="tname">🏘️ 融的小鎮</div><div class="tlv">Lv.'+lv+' '+GLN[lv-1]+'・記帳 '+g.days+' 天</div></div><div class="coins" id="coins">🪙 <b>'+gCoins()+'</b></div></div>'+
-    '<div class="lvbar"><i style="width:'+(nx?Math.round((g.days-GLV[lv-1])/(nx-GLV[lv-1])*100):100)+'%"></i></div>'+
-    '<div class="lvtxt">'+(nx?'再記 <b>'+(nx-g.days)+'</b> 天升到 Lv.'+(lv+1)+' '+GLN[lv]+'，解鎖 '+GI.filter(function(x){return x.lv===lv+1&&!x.m;}).map(function(x){return x.e;}).join(''):'🎉 已經是最高等級！想加新東西就跟 Claude 說')+'</div>'+
-    '<div class="scene'+(night?' night':'')+'"><div class="cloud c1">☁️</div><div class="cloud c2">☁️</div>'+fx+
-    '<div class="board" style="--n:'+n+';--t:'+t+'px"><div class="iso">'+tiles+'</div><div class="gitems">'+items+'</div></div></div>'+bar+'</section>';
-}
-function gTap(x,y){
-  var g=gData(),s=g.state,key=x+','+y,tl=s.tiles[key];
-  if(G2.move){if(tl){if(G2.move===key){G2.move=null;render();}else toast('這格有東西了，換一格',true);return;}
-    s.tiles[key]=s.tiles[G2.move];delete s.tiles[G2.move];G2.move=null;G2.justKey=key;render();G2.justKey=null;gSave('✓ 搬好了');return;}
-  if(G2.place){
-    if(tl)return toast('這格有東西了，換一格',true);
-    var it=gItem(G2.place);if(gCoins()<it.c){G2.place=null;render();return toast('金幣不夠，還差 🪙'+(it.c-gCoins())+'，多記幾天帳吧',true);}
-    s.tiles[key]=G2.place==='sprout'?{k:'sprout',p:g.days}:G2.place==='custom'?{k:'custom',e:G2.ce}:{k:G2.place};
-    s.spent+=it.c;G2.justKey=key;
-    if(G2.place==='custom'||gCoins()<it.c)G2.place=null;
-    render();G2.justKey=null;burst(['✨','🌟','✨'],6);gSave('✓ 蓋好了 '+gTileE(s.tiles[key]));return;
-  }
-  if(tl){U.modal='gtile';U.form={key:key};render();return;}
-  openShop();
-}
-function gTileSheet(){
-  var g=gData(),s=g.state,key=U.form.key,tl=s.tiles[key];if(!tl){U.modal=false;return '';}
-  var it=gItem(tl.k)||{c:0},st=tl.k==='sprout'?gTreeStage(tl):null,ripe=st&&st[2]===0;
-  return '<div class="gsheet"><div class="gbig">'+gTileE(tl)+'</div><h2>'+esc(gTileN(tl))+'</h2>'+
-    (st&&!ripe?'<div class="lbl">再記帳 '+st[2]+' 天會長大</div>':'')+
-    (ripe?'<button class="go green" onclick="gHarvest()">🍎 收成 +15 🪙</button>':'')+
-    '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="G2.move=\''+key+'\';closeModal()">↔️ 移動</button>'+
-    '<button class="go ghostbtn" style="flex:1" onclick="gRemove()">📦 收起（退 🪙'+Math.floor(it.c/2)+'）</button></div>'+
-    '<button class="go ghostbtn" onclick="closeModal()">關閉</button></div>';
-}
-function gHarvest(){var g=gData(),tl=g.state.tiles[U.form.key];if(!tl)return;g.state.bonus+=15;tl.p=g.days-5;closeModal();coinFx('+15');burst(['🍎','🪙','✨'],8);gSave('🍎 收成 +15 金幣');}
-function gRemove(){var g=gData(),s=g.state,tl=s.tiles[U.form.key];if(!tl)return;var it=gItem(tl.k)||{c:0};
-  if(!confirm('把「'+gTileN(tl)+'」收起來？會退一半金幣 🪙'+Math.floor(it.c/2)))return;
-  delete s.tiles[U.form.key];s.spent-=Math.floor(it.c/2);closeModal();gSave('📦 收起來了');}
-function gExpand(){
-  var g=gData(),s=g.state,n=s.size+1,e=GEXP[n];if(!e)return;
-  if(gLevel(g.days)<e[1])return toast('要 Lv.'+e[1]+' 才能擴建到 '+n+'×'+n,true);
-  if(gCoins()<e[0])return toast('擴建要 🪙'+e[0]+'，還差 '+(e[0]-gCoins()),true);
-  if(!confirm('花 🪙'+e[0]+' 把土地擴建成 '+n+'×'+n+'？'))return;
-  s.size=n;s.spent+=e[0];render();burst(['🏗️','✨','🌟'],10);gSave('🏗️ 土地變大了！');
-}
-function openShop(){G2.move=null;U.modal='shop';U.form={};render();}
-function shopHtml(){
-  var g=gData(),lv=gLevel(g.days),c=gCoins(),mo=gMonth();
-  var list=GI.filter(function(x){return !x.m||x.m.indexOf(mo)>=0;});
-  return '<div class="shop"><div class="shead"><h2>🛒 小鎮商店</h2><span class="coins sm">🪙 <b>'+c+'</b></span></div>'+
-    '<div class="sgrid">'+list.map(function(x){var lock=x.lv>lv,poor=x.c>c;
-      return '<button class="sit'+(lock?' lock':poor?' poor':'')+'" onclick="buy(\''+x.k+'\')"'+(lock?' disabled':'')+'>'+(x.m?'<em>限定</em>':'')+'<span class="se">'+(lock?'🔒':x.e)+'</span><span class="sn">'+esc(x.n)+'</span><span class="sc2">'+(lock?'Lv.'+x.lv+' 解鎖':'🪙 '+x.c)+'</span></button>';}).join('')+'</div>'+
-    '<div class="lbl" style="text-align:center">每記帳一天 +10 🪙・連續 3 天起每天加碼・一週 7 天全記 +30 🪙</div>'+
-    '<button class="go ghostbtn" onclick="closeModal()">關閉</button></div>';
-}
-function buy(k){
-  var it=gItem(k);if(gCoins()<it.c)return toast('還差 🪙'+(it.c-gCoins())+'，多記幾天帳就有了',true);
-  if(k==='custom'){var e=prompt('輸入一個 emoji 當你的建築（例如 🗿 🏯 🛸 🐉）','');if(!e||!e.trim())return;G2.ce=Array.from(e.trim()).slice(0,2).join('');}
-  G2.place=k;U.modal=false;U.form={};render();toast('點一塊空地放下去');
-}
-/* 特效：金幣飛、彩帶 */
-function coinFx(txt){var c=document.getElementById('coins');var r=c?c.getBoundingClientRect():{left:innerWidth/2,top:80,width:0};
-  var e=document.createElement('div');e.className='cfx';e.textContent=txt+' 🪙';e.style.left=(r.left+r.width/2)+'px';e.style.top=(r.top+window.scrollY)+'px';document.body.appendChild(e);setTimeout(function(){e.remove();},1400);}
-function burst(list,n){for(var i=0;i<n;i++){var e=document.createElement('div');e.className='bst';e.textContent=list[i%list.length];
-  var a=Math.random()*Math.PI*2,d=80+Math.random()*120;e.style.setProperty('--dx',Math.cos(a)*d+'px');e.style.setProperty('--dy',(Math.sin(a)*d-60)+'px');
-  e.style.left=(innerWidth/2)+'px';e.style.top=(innerHeight*0.42+window.scrollY)+'px';document.body.appendChild(e);(function(x){setTimeout(function(){x.remove();},1300);})(e);}}
-/* 今天第一筆：馬上加金幣（後台之後會再算一次確認） */
-function gOnRecord(){
-  var mo=D.money;if(!mo||mo.recorded)return;
-  mo.recorded=true;var s=(mo.streak||0)+1;mo.streak=s;
-  var g=gData(),add=10+(s>=3?5:0)+(s>=7?5:0)+(s>=30?10:0);g.days++;g.earned+=add;
-  if(mo.week)mo.week.forEach(function(w){if(w.today)w.done=true;});
-  setTimeout(function(){coinFx('+'+add);burst(['🎉','🪙','✨','🌟'],12);},60);
-}
-function gCheckLevel(){var lv=gLevel(gData().days),old=lsGet('wa_glv',0);if(old&&lv>old){setTimeout(function(){burst(['🎉','🎊','🌟','✨'],18);toast('🎉 升級了！小鎮變成 Lv.'+lv+' '+GLN[lv-1]+'，商店有新東西');},300);}if(lv!==old)lsSet('wa_glv',lv);}
-
-/* ================= 🧾 記帳頁 ================= */
 var CATC={'飲食':'#F59E0B','交通':'#3B82F6','購物':'#EC4899','娛樂':'#8B5CF6','居家':'#2F6B4F','個人':'#14B8A6','副業':'#6366F1','收入':'#10B981'};
-function moneyPage(){
-  var mo=D.money||{},top=(mo.top||[]).slice(0,8),cats=mo.cats||{},s=mo.streak||0,wk=mo.week||[];
-  var wdone=wk.filter(function(w){return w.done;}).length,nextS=s<3?3:s<7?7:s<30?30:0;
-  var quest='<section class="mcard quest"><h3>🎯 今天的任務</h3>'+
-    '<div class="q'+(mo.recorded?' ok':'')+'"><span class="qi">'+(mo.recorded?'✅':'⬜')+'</span><span>今天記一筆帳（或按「今天沒花錢」）</span><b>+10 🪙</b></div>'+
-    '<div class="q'+(s>=3?' ok':'')+'"><span class="qi">🔥</span><span>連續記帳 <b>'+s+'</b> 天'+(nextS?'，再 '+(nextS-s)+' 天每天多 +'+(nextS===30?10:5):'，每天 +30 🪙 滿級加碼')+'</span></div>'+
-    '<div class="q'+(wdone===7?' ok':'')+'"><span class="qi">🎁</span><span>這週 '+wdone+'/7 天'+(wdone===7?'，寶箱到手！':'，集滿 7 天開寶箱')+'</span><b>+30 🪙</b></div>'+
-    '<div class="wdots">'+wk.map(function(w){return '<span class="'+(w.done?'on':'')+(w.today?' td':'')+(w.future?' fu':'')+'"><i>'+(w.done?'🌱':'')+'</i>'+w.d+'</span>';}).join('')+'</div></section>';
-  var rec='<section class="mcard rec"><h3>🧾 記一筆<small>今天 '+money(mo.dayOut)+'</small></h3>'+
+/* ---------- 🏙️ 城市繪圖（等角 3D，純 SVG） ---------- */
+function cShade(c,f){var r,g,b,m=/rgb\((\d+),(\d+),(\d+)/.exec(c);if(m){r=+m[1];g=+m[2];b=+m[3];}else{var n=parseInt(c.slice(1),16);r=n>>16;g=(n>>8)&255;b=n&255;}
+  var h=function(v){v=Math.max(0,Math.min(255,Math.round(v*f)));return ('0'+v.toString(16)).slice(-2);};return '#'+h(r)+h(g)+h(b);}
+var BT={
+  hq:{col:'#1E3A5F',win:'#C7DDF5',fp:.74,fl:function(l){return 7+l*2;},tower:1,cap:'#D4AF37',heli:1},
+  cafe:{col:'#A94F33',win:'#FDE7B0',fp:.7,fl:function(l){return 2+Math.floor(l/4);},awn:'#1F5136',par:1,umb:1},
+  mart:{col:'#F4F6F8',win:'#7CC4EC',fp:.8,fl:function(l){return 1+Math.floor(l/4);},band:'#16A34A',band2:'#F97316',glassG:1},
+  barber:{col:'#E3D6C2',win:'#6E93B8',fp:.6,fl:function(l){return 2+Math.floor(l/3);},pole:1,par:1,awn:'#1E3A5F'},
+  diner:{col:'#F1E6D6',win:'#9A6B3F',fp:.74,fl:function(l){return 2+Math.floor(l/3);},awn:'#A31D1D',par:1,glassG:1},
+  boutique:{col:'#262A33',win:'#F3D58A',fp:.7,fl:function(l){return 2+Math.floor(l/3);},band:'#C9A548',glassG:1},
+  gym:{col:'#4B5563',win:'#7DD3FC',fp:.84,fl:function(l){return 2+Math.floor(l/4);},band:'#F97316'},
+  cars:{col:'#E5E9EE',win:'#9CC8F0',fp:.86,fl:function(l){return 1+Math.floor(l/5);},show:1,flags:1},
+  logi:{col:'#CFCAC3',win:'#6B655E',fp:.88,fl:function(l){return 1+Math.floor(l/4);},doors:1,roof:1},
+  fab:{col:'#F3F5F8',win:'#7FB2E5',fp:.88,fl:function(l){return 2+Math.floor(l/4);},roof:1,stacks:1,band:'#2563EB'},
+  tech:{col:'#4A86D8',win:'#E1EEFC',fp:.68,fl:function(l){return 7+l*2;},tower:1,cap:'#A7C8F2'},
+  bank:{col:'#E8E4DE',win:'#8A8178',fp:.8,fl:function(l){return 3+Math.floor(l/2);},cols:1,ped:1},
+  hotel:{col:'#E6D7BD',win:'#8A5A2B',fp:.7,fl:function(l){return 9+l*2;},tower:1,cap:'#C9A548',balc:1}
+};
+function cityArt(A,OX,OY){
+  var FH=A*.3,K={};
+  var P=function(x,y,z){return [OX+(x-y)*A,OY+(x+y)*A/2-(z||0)];};
+  var Q=function(pts){return pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ');};
+  var poly=function(pts,fill,extra){return '<polygon points="'+Q(pts)+'" fill="'+fill+'"'+(extra||'')+'/>';};
+  var line=function(a,b,col,w,extra){return '<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke="'+col+'" stroke-width="'+w+'"'+(extra||'')+'/>';};
+  K.P=P;K.FH=FH;K.poly=poly;K.line=line;K.Q=Q;
+  // 方塊：+y 面（左前）、+x 面（右前）、頂面
+  K.box=function(x,y,w,d,z0,h,col,o){
+    o=o||{};var s='',z1=z0+h;
+    var L=[P(x,y+d,z0),P(x+w,y+d,z0),P(x+w,y+d,z1),P(x,y+d,z1)],R=[P(x+w,y,z0),P(x+w,y+d,z0),P(x+w,y+d,z1),P(x+w,y,z1)],T=[P(x,y,z1),P(x+w,y,z1),P(x+w,y+d,z1),P(x,y+d,z1)];
+    s+=poly(L,o.lc||cShade(col,.93))+poly(R,o.rc||cShade(col,.76))+poly(T,o.tc||cShade(col,1.1),' stroke="'+cShade(col,1.2)+'" stroke-width=".5"');
+    if(o.win){
+      var fh=o.fh||FH,dash=(A*.13).toFixed(1)+' '+(A*.075).toFixed(1),sw=(fh*.42).toFixed(1),from=o.from||0;
+      for(var z=z0+fh*(.58+from);z<z1-fh*.35;z+=fh){
+        s+=line(P(x+w*.06,y+d,z),P(x+w*.94,y+d,z),o.win,sw,' stroke-dasharray="'+dash+'" opacity=".92"');
+        s+=line(P(x+w,y+d*.06,z),P(x+w,y+d*.94,z),o.win,sw,' stroke-dasharray="'+dash+'" opacity=".62"');
+      }
+    }
+    if(o.edge)s+=line(P(x+w,y+d,z0),P(x+w,y+d,z1),'rgba(255,255,255,.35)',.8);
+    return s;
+  };
+  K.shadow=function(x,y,w,d,h){var k=Math.min(1.2,h/(A*2.2))+.12;return poly([P(x+w,y,0),P(x+w+k,y+k*.3,0),P(x+w+k,y+d+k*.3,0),P(x+w,y+d,0)],'rgba(30,41,59,.13)');};
+  K.tree=function(x,y,sc){sc=sc||1;var b=P(x,y),r=A*.2*sc,h=A*.62*sc,s='';
+    s+='<ellipse cx="'+b[0].toFixed(1)+'" cy="'+(b[1]+1).toFixed(1)+'" rx="'+(r*1.1).toFixed(1)+'" ry="'+(r*.45).toFixed(1)+'" fill="rgba(30,41,59,.15)"/>';
+    s+='<rect x="'+(b[0]-1.2).toFixed(1)+'" y="'+(b[1]-h*.35).toFixed(1)+'" width="2.4" height="'+(h*.35).toFixed(1)+'" fill="#7A5A3A"/>';
+    s+='<ellipse cx="'+b[0].toFixed(1)+'" cy="'+(b[1]-h*.6).toFixed(1)+'" rx="'+r.toFixed(1)+'" ry="'+(h*.38).toFixed(1)+'" fill="#3F8F57"/>';
+    s+='<ellipse cx="'+(b[0]+r*.3).toFixed(1)+'" cy="'+(b[1]-h*.55).toFixed(1)+'" rx="'+(r*.6).toFixed(1)+'" ry="'+(h*.3).toFixed(1)+'" fill="#2F7647"/>';
+    s+='<ellipse cx="'+(b[0]-r*.35).toFixed(1)+'" cy="'+(b[1]-h*.72).toFixed(1)+'" rx="'+(r*.35).toFixed(1)+'" ry="'+(h*.16).toFixed(1)+'" fill="#5FAE72" opacity=".8"/>';
+    return s;};
+  // 一般店面／大樓
+  K.store=function(x,y,b){
+    var t=BT[b.k];if(!t)return '';
+    var f=t.fp,i=(1-f)/2,x0=x+i,y0=y+i,w=f,d=f,fl=t.fl(b.lv||1),h=fl*FH,s='';
+    s+=K.shadow(x0,y0,w,d,h);
+    if(t.tower){
+      var ph=FH*1.6;s+=K.box(x0,y0,w,d,0,ph,'#9AA7B5',{win:'#E2E8F0',fh:ph});
+      var ti=.1;s+=K.box(x0+ti,y0+ti,w-2*ti,d-2*ti,ph,h-ph,t.col,{win:t.win,edge:1});
+      if(t.balc)for(var z=ph+FH;z<h-FH;z+=FH*2)s+=line(P(x0+ti,y0+d-ti+.02,z),P(x0+w-ti,y0+d-ti+.02,z),'rgba(255,255,255,.55)',1);
+      var cw=w-2*ti-.14;s+=K.box(x0+ti+.07,y0+ti+.07,cw,cw,h,FH*.9,t.cap,{});
+      if(t.heli){var c=P(x0+w/2,y0+d/2,h+FH*.9);s+='<ellipse cx="'+c[0].toFixed(1)+'" cy="'+c[1].toFixed(1)+'" rx="'+(A*.2).toFixed(1)+'" ry="'+(A*.1).toFixed(1)+'" fill="none" stroke="#fff" stroke-width="1.2"/><text x="'+c[0].toFixed(1)+'" y="'+(c[1]+2.5).toFixed(1)+'" font-size="'+(A*.16).toFixed(1)+'" text-anchor="middle" fill="#fff" font-weight="800" font-family="sans-serif">H</text>';}
+      var tp=P(x0+w/2,y0+d/2,h+FH*.9);s+=line(tp,[tp[0],tp[1]-FH*1.6],'#94A3B8',1.2)+'<circle cx="'+tp[0].toFixed(1)+'" cy="'+(tp[1]-FH*1.6).toFixed(1)+'" r="1.6" fill="#EF4444"><animate attributeName="opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/></circle>';
+      return s;
+    }
+    if(t.show){ // 車行：玻璃展示間
+      s+=K.box(x0,y0,w,d,0,h*.95+FH*.4,t.col,{lc:'rgba(173,210,245,.75)',rc:'rgba(140,185,230,.75)'});
+      var cc=P(x0+w*.5,y0+d*.75,FH*.12);s+='<rect x="'+(cc[0]-A*.2).toFixed(1)+'" y="'+(cc[1]-A*.12).toFixed(1)+'" width="'+(A*.4).toFixed(1)+'" height="'+(A*.13).toFixed(1)+'" rx="3" fill="#DC2626"/><rect x="'+(cc[0]-A*.1).toFixed(1)+'" y="'+(cc[1]-A*.19).toFixed(1)+'" width="'+(A*.2).toFixed(1)+'" height="'+(A*.08).toFixed(1)+'" rx="2" fill="#B91C1C"/>';
+      s+=K.box(x0-.02,y0-.02,w+.04,d+.04,h*.95+FH*.4,FH*.3,'#334155',{});
+      for(var k=0;k<3;k++){var fp=P(x0+w*(.15+k*.35),y0+d+.08,0);s+=line(fp,[fp[0],fp[1]-FH*2.2],'#94A3B8',1)+'<polygon points="'+fp[0].toFixed(1)+','+(fp[1]-FH*2.2).toFixed(1)+' '+(fp[0]+A*.18).toFixed(1)+','+(fp[1]-FH*1.95).toFixed(1)+' '+fp[0].toFixed(1)+','+(fp[1]-FH*1.7).toFixed(1)+'" fill="'+['#DC2626','#F8FAFC','#1E3A5F'][k]+'"/>';}
+      return s;
+    }
+    s+=K.box(x0,y0,w,d,0,h,t.col,{win:t.win,from:t.glassG?1:0});
+    if(t.glassG){ // 一樓整片玻璃
+      s+=line(P(x0+w*.05,y0+d,FH*.45),P(x0+w*.95,y0+d,FH*.45),t.win,FH*.7,' opacity=".9"');
+      s+=line(P(x0+w,y0+d*.05,FH*.45),P(x0+w,y0+d*.95,FH*.45),t.win,FH*.7,' opacity=".6"');
+    }
+    if(t.doors)for(var dk=0;dk<3;dk++){var a1=x0+w*(.1+dk*.3);s+=poly([P(a1,y0+d,0),P(a1+w*.22,y0+d,0),P(a1+w*.22,y0+d,FH*.75),P(a1,y0+d,FH*.75)],'#A8A29E',' stroke="#78716C" stroke-width=".5"');}
+    if(t.band){s+=line(P(x0,y0+d,h-FH*.28),P(x0+w,y0+d,h-FH*.28),t.band,FH*.34)+line(P(x0+w,y0,h-FH*.28),P(x0+w,y0+d,h-FH*.28),cShade(t.band,.8),FH*.34);
+      if(t.band2)s+=line(P(x0,y0+d,h-FH*.55),P(x0+w,y0+d,h-FH*.55),t.band2,FH*.14);}
+    if(t.par)s+=K.box(x0-.015,y0-.015,w+.03,d+.03,h,FH*.18,cShade(t.col,1.12),{});
+    if(t.awn){var az=FH*1.05,o=.13;
+      s+=poly([P(x0,y0+d,az),P(x0+w,y0+d,az),P(x0+w,y0+d+o,az-FH*.35),P(x0,y0+d+o,az-FH*.35)],t.awn);
+      s+=line(P(x0,y0+d+o*.5,az-FH*.17),P(x0+w,y0+d+o*.5,az-FH*.17),'#fff',FH*.32,' stroke-dasharray="'+(A*.06).toFixed(1)+' '+(A*.06).toFixed(1)+'" opacity=".55"');
+      s+=poly([P(x0+w,y0,az),P(x0+w,y0+d,az),P(x0+w+o,y0+d,az-FH*.35),P(x0+w+o,y0,az-FH*.35)],cShade(t.awn,.8));}
+    if(t.pole){var pp=P(x0+w*.12,y0+d+.05,0);s+=line(pp,[pp[0],pp[1]-FH*1.1],'#fff',A*.07)+line(pp,[pp[0],pp[1]-FH*1.1],'#DC2626',A*.07,' stroke-dasharray="2 2"')+'<circle cx="'+pp[0].toFixed(1)+'" cy="'+(pp[1]-FH*1.15).toFixed(1)+'" r="'+(A*.04).toFixed(1)+'" fill="#94A3B8"/>';}
+    if(t.umb){var u=P(x0+w*.75,y0+d+.22,0);s+=line(u,[u[0],u[1]-FH*.9],'#57534E',1)+'<path d="M'+(u[0]-A*.14).toFixed(1)+' '+(u[1]-FH*.85).toFixed(1)+' Q'+u[0].toFixed(1)+' '+(u[1]-FH*1.4).toFixed(1)+' '+(u[0]+A*.14).toFixed(1)+' '+(u[1]-FH*.85).toFixed(1)+'Z" fill="#F8FAFC" stroke="#1F5136" stroke-width=".8"/>';}
+    if(t.roof){s+=K.box(x0+w*.15,y0+d*.15,w*.25,d*.2,h,FH*.45,'#CBD5E1',{});s+=K.box(x0+w*.55,y0+d*.2,w*.22,d*.22,h,FH*.35,'#E2E8F0',{});}
+    if(t.stacks){s+=K.box(x0+w*.08,y0+d*.6,w*.1,d*.1,h,FH*2.2,'#F8FAFC',{});s+=line(P(x0+w*.13,y0+d*.7,h+FH*1.7),P(x0+w*.18,y0+d*.7,h+FH*1.7),'#DC2626',2);}
+    if(t.cols){for(var ci=0;ci<6;ci++){var cx=x0+w*(.08+ci*.168);s+=line(P(cx,y0+d+.03,0),P(cx,y0+d+.03,h*.82),'#FAFAF9',A*.05);}
+      s+=K.box(x0-.03,y0-.03,w+.06,d+.06,h*.82,h*.18,'#F5F5F4',{});}
+    if(t.ped)s+=poly([P(x0,y0+d,h),P(x0+w,y0+d,h),P(x0+w*.5,y0+d,h+FH*.9)],'#F5F5F4',' stroke="#D6D3D1" stroke-width=".6"');
+    return s;
+  };
+  // 地標
+  K.mark=function(x,y,k){var s='',c=P(x+.5,y+.5);
+    if(k==='park'){s+=line(P(x+.1,y+.5),P(x+.9,y+.5),'#E7DCC8',A*.12,' stroke-linecap="round"');[[.25,.25],[.75,.28],[.3,.78],[.72,.8],[.5,.55]].forEach(function(p,i){s+=K.tree(x+p[0],y+p[1],i===4?1.15:.9);});}
+    else if(k==='plaza'){s+=poly([P(x+.08,y+.08),P(x+.92,y+.08),P(x+.92,y+.92),P(x+.08,y+.92)],'#ECE7DF');
+      s+='<ellipse cx="'+c[0].toFixed(1)+'" cy="'+c[1].toFixed(1)+'" rx="'+(A*.5).toFixed(1)+'" ry="'+(A*.25).toFixed(1)+'" fill="#CBD5E1"/><ellipse cx="'+c[0].toFixed(1)+'" cy="'+(c[1]-1).toFixed(1)+'" rx="'+(A*.42).toFixed(1)+'" ry="'+(A*.2).toFixed(1)+'" fill="#60A5FA"/>';
+      s+='<path d="M'+c[0].toFixed(1)+' '+(c[1]-2).toFixed(1)+' q-'+(A*.15).toFixed(1)+' -'+(A*.5).toFixed(1)+' -'+(A*.28).toFixed(1)+' -'+(A*.05).toFixed(1)+'M'+c[0].toFixed(1)+' '+(c[1]-2).toFixed(1)+' q'+(A*.15).toFixed(1)+' -'+(A*.5).toFixed(1)+' '+(A*.28).toFixed(1)+' -'+(A*.05).toFixed(1)+'M'+c[0].toFixed(1)+' '+(c[1]-2).toFixed(1)+' v-'+(A*.5).toFixed(1)+'" stroke="#BFDBFE" stroke-width="1.6" fill="none"><animate attributeName="opacity" values="1;.55;1" dur="1.4s" repeatCount="indefinite"/></path>';}
+    else if(k==='wheel'){var R=A*.95,hc=[c[0],c[1]-R-FH*.5],sp='';
+      s+=line([c[0]-A*.4,c[1]],hc,'#64748B',2.2)+line([c[0]+A*.4,c[1]],hc,'#64748B',2.2);
+      for(var a=0;a<12;a++){var an=a*Math.PI/6,ex=hc[0]+Math.cos(an)*R,ey=hc[1]+Math.sin(an)*R;sp+='<line x1="'+hc[0].toFixed(1)+'" y1="'+hc[1].toFixed(1)+'" x2="'+ex.toFixed(1)+'" y2="'+ey.toFixed(1)+'" stroke="#CBD5E1" stroke-width=".8"/><rect x="'+(ex-2.5).toFixed(1)+'" y="'+(ey-2).toFixed(1)+'" width="5" height="4" rx="1" fill="'+['#F43F5E','#3B82F6','#F59E0B','#10B981'][a%4]+'"/>';}
+      s+='<g><circle cx="'+hc[0].toFixed(1)+'" cy="'+hc[1].toFixed(1)+'" r="'+R.toFixed(1)+'" fill="none" stroke="#94A3B8" stroke-width="1.6"/>'+sp+'<animateTransform attributeName="transform" type="rotate" from="0 '+hc[0].toFixed(1)+' '+hc[1].toFixed(1)+'" to="360 '+hc[0].toFixed(1)+' '+hc[1].toFixed(1)+'" dur="40s" repeatCount="indefinite"/></g><circle cx="'+hc[0].toFixed(1)+'" cy="'+hc[1].toFixed(1)+'" r="2.5" fill="#475569"/>';}
+    else if(k==='airport'){s+=poly([P(x+.05,y+.05),P(x+.95,y+.05),P(x+.95,y+.95),P(x+.05,y+.95)],'#9CA3AF');
+      s+=line(P(x+.1,y+.5),P(x+.9,y+.5),'#F8FAFC',1.6,' stroke-dasharray="4 3"');
+      var pl=P(x+.5,y+.45,FH*.3);s+='<path d="M'+(pl[0]-A*.3).toFixed(1)+' '+pl[1].toFixed(1)+' l'+(A*.55).toFixed(1)+' -'+(A*.04).toFixed(1)+' l'+(A*.08).toFixed(1)+' '+(A*.04).toFixed(1)+' l-'+(A*.6).toFixed(1)+' '+(A*.05).toFixed(1)+'z M'+(pl[0]-A*.05).toFixed(1)+' '+(pl[1]-A*.02).toFixed(1)+' l'+(A*.1).toFixed(1)+' -'+(A*.2).toFixed(1)+' l'+(A*.06).toFixed(1)+' 0 l-'+(A*.03).toFixed(1)+' '+(A*.22).toFixed(1)+'z" fill="#F8FAFC" stroke="#64748B" stroke-width=".6"/>';
+      s+=K.box(x+.72,y+.12,.12,.12,0,FH*3,'#E2E8F0',{})+K.box(x+.69,y+.09,.18,.18,FH*3,FH*.6,'#7DD3FC',{});}
+    else if(k==='marina'){s+=poly([P(x+.02,y+.02),P(x+.98,y+.02),P(x+.98,y+.98),P(x+.02,y+.98)],'#7CC6EE');
+      s+=line(P(x+.15,y+.2),P(x+.85,y+.2),'#A16207',A*.08);
+      [[.3,.5],[.65,.62],[.45,.82]].forEach(function(p){var bp=P(x+p[0],y+p[1],1);s+='<path d="M'+(bp[0]-A*.16).toFixed(1)+' '+bp[1].toFixed(1)+' h'+(A*.32).toFixed(1)+' l-'+(A*.05).toFixed(1)+' '+(A*.07).toFixed(1)+' h-'+(A*.22).toFixed(1)+'z" fill="#fff"/>'+line([bp[0],bp[1]],[bp[0],bp[1]-A*.35],'#475569',.8)+'<polygon points="'+bp[0].toFixed(1)+','+(bp[1]-A*.33).toFixed(1)+' '+(bp[0]+A*.12).toFixed(1)+','+(bp[1]-A*.05).toFixed(1)+' '+bp[0].toFixed(1)+','+(bp[1]-A*.05).toFixed(1)+'" fill="#F8FAFC" stroke="#CBD5E1" stroke-width=".5"/>';});}
+    else if(k==='spire'){var sh=FH*42;s+=K.shadow(x+.3,y+.3,.4,.4,sh)+K.box(x+.25,y+.25,.5,.5,0,FH*2,'#94A3B8',{})+K.box(x+.32,y+.32,.36,.36,FH*2,sh*.7,'#5B7FA8',{win:'#E0F2FE'})+K.box(x+.38,y+.38,.24,.24,FH*2+sh*.7,sh*.25,'#7DA3CC',{win:'#E0F2FE'});
+      var sp2=P(x+.5,y+.5,FH*2+sh*.95);s+=line(sp2,[sp2[0],sp2[1]-FH*4],'#CBD5E1',1.5)+'<circle cx="'+sp2[0].toFixed(1)+'" cy="'+(sp2[1]-FH*4).toFixed(1)+'" r="2" fill="#EF4444"><animate attributeName="opacity" values="1;.2;1" dur="1.2s" repeatCount="indefinite"/></circle>';}
+    return s;};
+  K.height=function(b){var t=BT[b.k];if(t)return t.fl(b.lv||1)*FH+(t.tower?FH*3.5:FH*1.5);if(b.k==='spire')return FH*48;if(b.k==='wheel')return A*2.4;return FH*2;};
+  return K;
+}
+
+/* ---------- 🧍 角色（成人比例的扁平插畫，不是 Q 版） ---------- */
+var SKIN='#E8C29E';
+function avatarG(av){
+  av=av||{};var s='',tc=av.tc||'#F8FAFC',hc=av.hc||'#1F1B16',top=av.top||'tee';
+  var pc={jeans:'#2F4A6D',chino:'#C4AE86',black:'#1F2937',slacks:'#3A4250'}[av.bot]||'#2F4A6D';
+  var shc={sneaker:'#F8FAFC',boots:'#6B4423',oxfords:'#1C1917',limited:'#DC2626'}[av.sh]||'#F8FAFC';
+  var jacket=/^(blazer|suit|leather)$/.test(top),longS=!/^(tee|polo)$/.test(top),sleeve=jacket?tc:tc;
+  s+='<ellipse cx="60" cy="256" rx="34" ry="4" fill="rgba(15,23,42,.18)"/>';
+  // 鞋
+  s+='<path d="M41 244h17v7.5a2.5 2.5 0 0 1-2.5 2.5H35a3 3 0 0 1-3-3c0-3.6 3.6-7 9-7z" fill="'+shc+'" stroke="rgba(15,23,42,.35)" stroke-width=".8"/>';
+  s+='<path d="M62 244h17c5.4 0 9 3.4 9 7a3 3 0 0 1-3 3H64.5a2.5 2.5 0 0 1-2.5-2.5z" fill="'+shc+'" stroke="rgba(15,23,42,.35)" stroke-width=".8"/>';
+  if(av.sh==='limited')s+='<path d="M37 250l14-3M66 247l14 3" stroke="#fff" stroke-width="1.6"/>';
+  if(av.sh==='sneaker')s+='<path d="M33 251.5h25M62 251.5h25" stroke="#CBD5E1" stroke-width="1.4"/>';
+  // 腿
+  s+='<path d="M42 146h18l-1.5 99H43.5z" fill="'+pc+'"/><path d="M60 146h18l-1 99H61.5z" fill="'+cShade(pc,.9)+'"/>';
+  if(av.bot==='jeans'||!av.bot)s+='<path d="M51 160v82M69 160v82" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>';
+  if(av.bot==='slacks')s+='<path d="M51 150v94M69 150v94" stroke="#fff" stroke-opacity=".18" stroke-width=".8"/>';
+  // 手臂（在身體後）
+  var arm=function(col){var sh='';
+    if(longS)sh+='<path d="M31 74L21 138l9 1.5 8-55z" fill="'+col+'"/>';
+    else sh+='<path d="M31 74l-6 31 11 1 3-22z" fill="'+col+'"/><path d="M25.5 104l-4.5 34 9 1.5 5-35z" fill="'+SKIN+'"/>';
+    sh+='<ellipse cx="25.5" cy="143" rx="5" ry="6" fill="'+SKIN+'"/>';return sh;};
+  s+=arm(cShade(sleeve,.95))+'<g transform="translate(120,0) scale(-1,1)">'+arm(cShade(sleeve,.86))+'</g>';
+  // 脖子
+  s+='<path d="M53 50h14v18H53z" fill="'+cShade(SKIN,.9)+'"/>';
+  // 上衣
+  var body='M33 72c7-6 47-6 54 0l3 4 1 72H29l1-72z';
+  if(top==='hoodie')s+='<path d="M41 70c2-12 36-12 38 0l-6 6H47z" fill="'+cShade(tc,.8)+'"/>';
+  s+='<path d="'+body+'" fill="'+tc+'"/>';
+  s+='<path d="M60 72v76" stroke="rgba(0,0,0,.06)" stroke-width="16"/>';
+  if(top==='tee')s+='<path d="M52 69q8 6 16 0" fill="none" stroke="'+cShade(tc,.75)+'" stroke-width="1.6"/>';
+  if(top==='polo')s+='<path d="M51 68l9 9 9-9-4-2-5 5-5-5z" fill="'+cShade(tc,.82)+'"/><path d="M60 77v14" stroke="'+cShade(tc,.7)+'" stroke-width="1"/><circle cx="60" cy="82" r="1" fill="'+cShade(tc,.6)+'"/><circle cx="60" cy="88" r="1" fill="'+cShade(tc,.6)+'"/>';
+  if(top==='oxford')s+='<path d="M50 67l10 10 10-10-3-3-7 7-7-7z" fill="'+cShade(tc,.9)+'" stroke="'+cShade(tc,.7)+'" stroke-width=".6"/><path d="M60 77v68" stroke="'+cShade(tc,.75)+'" stroke-width=".8"/>'+[86,100,114,128].map(function(y){return '<circle cx="60" cy="'+y+'" r="1" fill="'+cShade(tc,.6)+'"/>';}).join('');
+  if(top==='hoodie')s+='<path d="M45 118h30l3 22H42z" fill="'+cShade(tc,.88)+'"/><path d="M55 74v16M65 74v16" stroke="'+cShade(tc,.55)+'" stroke-width="1.2"/>';
+  if(top==='leather')s+='<path d="M60 70v76" stroke="#9CA3AF" stroke-width="1.2"/><path d="M47 68l13 10 13-10-3 14-10-4-10 4z" fill="'+cShade(tc,.75)+'"/><path d="M35 120h10M75 120h10" stroke="'+cShade(tc,.65)+'" stroke-width="1.4"/>';
+  if(top==='blazer'||top==='suit'){s+='<path d="M51 68l9 50 9-50z" fill="#F8FAFC"/>';
+    if(top==='suit')s+='<path d="M58 72h4l2 4-2 36-2 4-2-4-2-36z" fill="#7F1D1D"/>';
+    s+='<path d="M50 68l10 48-6-2-10-40zM70 68l-10 48 6-2 10-40z" fill="'+cShade(tc,.8)+'"/><circle cx="60" cy="124" r="1.6" fill="'+cShade(tc,.55)+'"/><circle cx="60" cy="134" r="1.6" fill="'+cShade(tc,.55)+'"/><path d="M72 92h8" stroke="#F8FAFC" stroke-width="2"/>';}
+  if(!jacket&&top!=='hoodie')s+='<path d="M29 146h62v4H29z" fill="#1C1917"/><rect x="57" y="145.5" width="6" height="5" rx="1" fill="#A8A29E"/>';
+  // 配件：手錶
+  if(av.acc==='watch'||av.acc==='rolex')s+='<rect x="20" y="131" width="9" height="5" rx="1.5" fill="'+(av.acc==='rolex'?'#D4AF37':'#475569')+'"/>';
+  // 頭
+  s+='<ellipse cx="46" cy="37" rx="2.6" ry="4.2" fill="'+cShade(SKIN,.93)+'"/><ellipse cx="74" cy="37" rx="2.6" ry="4.2" fill="'+cShade(SKIN,.93)+'"/>';
+  s+='<path d="M46 34c0-11 6-19 14-19s14 8 14 19c0 9-5 18-14 18s-14-9-14-18z" fill="'+SKIN+'"/>';
+  s+='<path d="M52 31.5l5-.8M63 30.7l5 .8" stroke="'+cShade(hc,1.1)+'" stroke-width="1.5" stroke-linecap="round"/>';
+  if(av.acc==='shades')s+='<rect x="49.5" y="33" width="9" height="5" rx="2" fill="#111827"/><rect x="61.5" y="33" width="9" height="5" rx="2" fill="#111827"/><path d="M58.5 35h3" stroke="#111827" stroke-width="1"/>';
+  else s+='<ellipse cx="54.5" cy="35.5" rx="1.4" ry="1.6" fill="#1F2937"/><ellipse cx="65.5" cy="35.5" rx="1.4" ry="1.6" fill="#1F2937"/>';
+  s+='<path d="M60 37v5.5l-2 .8" fill="none" stroke="'+cShade(SKIN,.8)+'" stroke-width="1"/><path d="M56 46.5q4 1.4 8 0" fill="none" stroke="#9A5B45" stroke-width="1.2" stroke-linecap="round"/>';
+  // 頭髮
+  var H={
+    side:'M45.5 33c-1.5-12 5-20 15-20 9 0 15.5 6 14.5 18-1.5-5-4-7.5-7-8-5 .5-12 3-17 4-2 1-4.5 3-5.5 6z',
+    slick:'M45.5 31c-.5-12 6-19 15-19s15 6 14.5 18c-2-5-6-8-14.5-8s-12.5 3-15 9z',
+    buzz:'M46.5 29c1-10 6.5-14 13.5-14s12.5 4 13.5 14c-3-4-8-5.5-13.5-5.5s-10.5 1.5-13.5 5.5z',
+    curl:'M45 32c-3-6 0-11 3-12 0-5 5-8 9-6 3-3 8-3 10 0 4-1 8 3 7 7 3 2 3 7 1 11-2-4-5-6-8-6-3 1-5 0-7-1-3 2-6 2-8 1-3 1-5 3-7 6z',
+    wolf:'M45.5 34c-2-13 5-21 14.5-21s16 7 14.5 20c1 5 0 11-3 14 0-6-1-12-3-15-5 0-14-1-19-3-1 4-2 7-4 9-1-1-1.5-2-.5-4z',
+    spike:'M45.5 31l1-8 3 3 1-7 3.5 4 2-7 3 5 3-6 2 6 3-5 1 7 3-3 1 8c-2-3-6-5-14.5-5s-12.5 2-15 5z'
+  };
+  s+='<path d="'+(H[av.hair]||H.side)+'" fill="'+hc+'"/>';
+  if(av.hair==='slick')s+='<path d="M50 20c4-3 12-4 18-1M49 24c5-2 13-3 20 0" stroke="'+cShade(hc,1.6)+'" stroke-width=".8" fill="none" opacity=".6"/>';
+  return s;
+}
+function avatarSvg(av,h){return '<svg viewBox="0 0 120 262" height="'+h+'" width="'+Math.round(h*120/262)+'" style="display:block">'+avatarG(av)+'</svg>';}
+
+/* ================= 🏙️ 融氏集團：記帳 × 經營城市 =================
+ * 錢從哪來：每記帳一天 → 創業資金；店家每小時自動賺錢（要回來「領取」，金庫有上限）
+ * 加成：今天有記帳＝全速（連續 3/7/30 天 ×1.2/×1.5/×2）；今天還沒記＝半速
+ * 存檔：後台 GAME（城市）＋ GAMEH（身價歷程），手機電腦同一份
+ * 想加新店：在 CST 加一行；新地標：在 CMK 加一行
+ */
+var CST=[
+  {k:'cafe',n:'咖啡店',ic:'☕',c:20000,i:500,u:0},
+  {k:'mart',n:'便利商店',ic:'🏪',c:35000,i:800,u:0},
+  {k:'barber',n:'理髮廳',ic:'💈',c:50000,i:1100,u:0,d:'自己的店，剪頭髮免費'},
+  {k:'diner',n:'餐廳',ic:'🍽️',c:60000,i:1250,u:0},
+  {k:'boutique',n:'服裝店',ic:'👔',c:80000,i:1600,u:0,d:'自己的店，買衣服 7 折'},
+  {k:'gym',n:'健身房',ic:'🏋️',c:150000,i:2700,u:3e5},
+  {k:'cars',n:'進口車行',ic:'🚘',c:300000,i:4800,u:1e6},
+  {k:'logi',n:'物流中心',ic:'📦',c:600000,i:8600,u:2e6},
+  {k:'fab',n:'半導體設備廠',ic:'🔬',c:1.2e6,i:15000,u:5e6},
+  {k:'tech',n:'科技公司',ic:'💻',c:2.5e6,i:27000,u:1e7},
+  {k:'bank',n:'銀行',ic:'🏦',c:5e6,i:48000,u:2.5e7},
+  {k:'hotel',n:'五星飯店',ic:'🏨',c:1e7,i:85000,u:5e7}
+];
+var CMK=[
+  {k:'park',n:'城市公園',ic:'🌳',c:100000,b:.02,u:3e5},
+  {k:'plaza',n:'噴水廣場',ic:'⛲',c:300000,b:.03,u:1e6},
+  {k:'wheel',n:'摩天輪',ic:'🎡',c:2e6,b:.05,u:5e6},
+  {k:'airport',n:'私人機場',ic:'✈️',c:2e7,b:.10,u:5e7},
+  {k:'marina',n:'遊艇港',ic:'🛥️',c:6e7,b:.12,u:1e8},
+  {k:'spire',n:'天際塔',ic:'🗼',c:3e8,b:.2,u:5e8}
+];
+var CHQ={k:'hq',n:'融氏總部',ic:'🏢',c:100000,i:1000};
+var CLAND={8:[500000,1e6],10:[3e6,5e6],12:[1.5e7,3e7]};
+var CTITLE=[[0,'街頭小販'],[1e5,'小老闆'],[3e5,'店長'],[1e6,'企業家'],[1e7,'集團總裁'],[5e7,'大亨'],[1e8,'財閥'],[1e9,'首富']];
+var WR={
+  top:[{k:'tee',n:'素 T',p:0},{k:'polo',n:'Polo 衫',p:3000},{k:'hoodie',n:'帽 T',p:4500},{k:'oxford',n:'牛津襯衫',p:6000},{k:'leather',n:'皮夾克',p:25000},{k:'blazer',n:'西裝外套',p:60000},{k:'suit',n:'訂製西裝',p:300000,u:1e7}],
+  bot:[{k:'jeans',n:'牛仔褲',p:0},{k:'chino',n:'卡其褲',p:3000},{k:'black',n:'黑色窄管褲',p:4000},{k:'slacks',n:'西裝褲',p:8000}],
+  sh:[{k:'sneaker',n:'白球鞋',p:0},{k:'boots',n:'工作靴',p:9000},{k:'oxfords',n:'皮鞋',p:12000},{k:'limited',n:'限量球鞋',p:50000,u:1e6}],
+  acc:[{k:'none',n:'不戴',p:0},{k:'shades',n:'墨鏡',p:8000},{k:'watch',n:'手錶',p:20000},{k:'rolex',n:'名錶',p:500000,u:5e7}]
+};
+var WCOL=['#F8FAFC','#0F172A','#1E3A5F','#6B7280','#7F1D1D','#14532D','#C2B280','#3730A3','#1C1917'];
+var HAIRS=[{k:'side',n:'側分',p:0},{k:'slick',n:'油頭',p:2000},{k:'buzz',n:'寸頭',p:1500},{k:'curl',n:'韓系微捲',p:3000},{k:'wolf',n:'狼尾',p:3500},{k:'spike',n:'抓高短髮',p:2500}];
+var HCOL=[['#1F1B16','自然黑'],['#3B2A1E','深棕'],['#8B6B4A','亞麻'],['#6B7280','霧灰']];
+var G2={};
+
+function fm(n){n=Math.round(n||0);var a=Math.abs(n),s=n<0?'-':'';
+  if(a>=1e8)return s+'$'+(a/1e8).toFixed(a>=1e9?1:2)+' 億';
+  if(a>=1e6)return s+'$'+Math.round(a/1e4).toLocaleString()+' 萬';
+  if(a>=1e4)return s+'$'+(a/1e4).toFixed(1)+' 萬';
+  return s+'$'+a.toLocaleString();}
+function cDef(k){return k==='hq'?CHQ:CST.filter(function(x){return x.k===k;})[0]||CMK.filter(function(x){return x.k===k;})[0];}
+function cIsMark(k){return CMK.some(function(x){return x.k===k;});}
+function cs(){
+  var g=D.game||(D.game={days:0});var s=g.state;
+  if(!s||s.v!==2){s=g.state={v:2,cash:50000,lastT:Date.now(),size:6,b:{'3,3':{k:'hq',lv:1,inv:0}},land:0,cred:0,box:'',peak:0,settled:D.today.slice(0,7),
+    av:{hair:'side',hc:'#1F1B16',top:'tee',tc:'#F8FAFC',bot:'jeans',sh:'sneaker',acc:'none'},own:{tee:1,jeans:1,sneaker:1,none:1}};G2.fresh=true;}
+  return s;}
+function cHist(){var g=D.game||{};return String(g.hist||'').split(',').filter(Boolean).map(function(x){var p=x.split(':');return [p[0],+p[1]];});}
+function cHQ(){var s=cs();for(var k in s.b)if(s.b[k].k==='hq')return s.b[k];return {lv:1};}
+function cStreak(){return (D.money&&D.money.streak)||0;}
+function cRecToday(){return !!(D.money&&D.money.recorded);}
+function cStMul(){var st=cStreak();return st>=30?2:st>=7?1.5:st>=3?1.2:1;}
+function cNews(){ // 每天一則城市新聞：某一種店今天收入變動
+  var d=D.today,h=0;for(var i=0;i<d.length;i++)h=(h*31+d.charCodeAt(i))%9973;
+  var own={};for(var k in cs().b)own[cs().b[k].k]=1;
+  var pool=CST.filter(function(x){return own[x.k];});if(!pool.length)pool=CST.slice(0,5);
+  var t=pool[h%pool.length],up=h%3!==0,pct=up?[30,50,80][h%3]:[20,30][h%2];
+  var T={cafe:['網紅推薦你的咖啡','咖啡豆漲價'],mart:['颱風天大家搶購','對面開了新超商'],barber:['過年前大家都來剪頭髮','颱風天沒人出門'],diner:['美食節目來採訪','食材漲價'],boutique:['週年慶','換季清倉'],gym:['新年新希望健身潮','連假大家出遊'],cars:['新車發表會','車市淡季'],logi:['雙 11 爆單','油價上漲'],fab:['AI 晶片訂單大增','客戶砍單'],tech:['新產品爆紅','伺服器當機'],bank:['升息','壞帳增加'],hotel:['國際展覽來台','旅遊淡季']}[t.k]||['生意興隆','生意清淡'];
+  return {k:t.k,n:t.n,m:up?1+pct/100:1-pct/100,txt:(up?'📈 ':'📉 ')+(up?T[0]:T[1])+'：'+t.n+'今天收入 '+(up?'+':'−')+pct+'%'};}
+function cInc(b){var d=cDef(b.k);if(!d||!d.i)return 0;var v=d.i*Math.pow(1.4,(b.lv||1)-1);var nw=cNews();if(nw.k===b.k)v*=nw.m;return v;}
+function cBonus(){var s=cs(),m=.05*(cHQ().lv-1);for(var k in s.b){var d=cDef(s.b[k].k);if(d&&d.b)m+=d.b;}return m;}
+function cMul(){return (cRecToday()?cStMul():.5)*(1+cBonus());}
+function cRate(){var s=cs(),t=0;for(var k in s.b)t+=cInc(s.b[k]);return t*cMul();}
+function cCapH(){return 12+1.5*(cHQ().lv-1);}
+function cPend(){var s=cs(),h=Math.min(cCapH(),Math.max(0,(Date.now()-s.lastT)/36e5));return Math.floor(cRate()*h);}
+function cNW(){var s=cs(),v=s.cash+(s.land||0);for(var k in s.b)v+=s.b[k].inv||0;return v;}
+function cTitle(nw){var t=CTITLE[0][1];CTITLE.forEach(function(x){if(nw>=x[0])t=x[1];});return t;}
+function cUpCost(b){var d=cDef(b.k);return Math.round(d.c*.8*Math.pow(1.7,(b.lv||1)-1));}
+function cHQCost(){return Math.round(CHQ.c*Math.pow(1.9,cHQ().lv-1));}
+function cRoad(x,y){return x%4===2||y%4===2;}
+function cSave(msg){
+  var s=cs(),nw=cNW();if(nw>s.peak)s.peak=nw;
+  var h=cHist(),day=D.today.replace(/-/g,'').slice(2);
+  if(h.length&&h[h.length-1][0]===day)h[h.length-1][1]=nw;else h.push([day,nw]);
+  h=h.slice(-365);D.game.hist=h.map(function(x){return x[0]+':'+Math.round(x[1]);}).join(',');
+  send({act:'game',state:s,hist:D.game.hist},msg||'✓ 存好了');
+}
+function cCollect(){var s=cs(),p=cPend();s.cash+=p;s.lastT=Date.now();return p;}
+/* 每次打開城市：把新的記帳天數換成創業資金、月結算 */
+function cTick(){
+  var s=cs(),g=D.game,msgs=[];
+  var days=g.days||0;
+  if(days>s.cred){var n=days-s.cred,amt=n>3?n*10000:Math.round(n*(10000+3*cRate())*cStMul());s.cash+=amt;s.cred=days;msgs.push('📈 記帳 '+n+' 天 → 創業資金 +'+fm(amt));}
+  var ym=D.today.slice(0,7);
+  if(s.settled!==ym){
+    var pm=add(ym+'-01',-1).slice(0,7),bud=(D.money&&D.money.budget)||0,spent=anaSum(function(r){return r[0].slice(0,7)===pm;});
+    if(bud>0&&spent>0){var ok=spent<=bud,rw=ok?Math.round((bud-spent)*10)+cHQCost():0;
+      if(ok){s.cash+=rw;}G2.settle={m:pm,bud:bud,spent:spent,ok:ok,rw:rw};U.modal='settle';}
+    s.settled=ym;msgs.push('');
+  }
+  if(G2.fresh){G2.fresh=false;msgs.push('');}
+  if(msgs.length){cSave(msgs.filter(Boolean)[0]||'✓ 城市更新了');if(msgs[0]){setTimeout(function(){burst(['💵','✨','📈'],12);},120);}}
+}
+function cityPage(){
+  cTick();
+  var s=cs(),nw=cNW(),h=cHist(),prev=h.length>1?h[h.length-2][1]:null,news=cNews(),rec=cRecToday();
+  var head='<section class="mcard chead"><div class="cav" onclick="openWardrobe()">'+avatarSvg(s.av,118)+'<span class="cavb">換裝</span></div>'+
+    '<div class="cinfo"><div class="lbl">融氏集團・<b style="color:#B45309">'+cTitle(nw)+'</b></div><div class="nw mono" id="nw">'+fm(nw)+'</div>'+
+    '<div class="nwd">'+(prev!==null?(nw>=prev?'<span class="upc">▲ '+fm(nw-prev)+'</span>':'<span class="dnc">▼ '+fm(prev-nw)+'</span>')+' 比上次':'')+'　現金 <b>'+fm(s.cash)+'</b></div>'+
+    '<div class="cbtns"><button onclick="openWardrobe()">👔 服裝店</button><button onclick="openBarber()">💈 理髮廳</button></div></div>'+
+    '<button class="claim" onclick="cClaim()"><span>💰 領取</span><b class="mono" id="pend">'+fm(cPend())+'</b><small>金庫上限 '+cCapH()+' 小時</small></button></section>';
+  var city='<section class="mcard ccard"><div class="news">'+esc(news.txt)+'</div><div class="cbox" id="cbox">'+citySvg()+'</div>'+
+    '<div class="cstats"><div><span class="lbl">每小時收入</span><b class="mono" style="color:#059669">+'+fm(cRate())+'</b></div><div><span class="lbl">加成</span><b class="mono">×'+cMul().toFixed(2)+'</b></div><div><span class="lbl">建築</span><b class="mono">'+Object.keys(s.b).length+' 棟</b></div><div><span class="lbl">土地</span><b class="mono">'+s.size+'×'+s.size+'</b></div></div>'+
+    '<div class="cbar"><button class="gb" onclick="U.modal=\'build\';U.form={};render()">🏗️ 開新店</button>'+(s.size<12?'<button class="gb" onclick="cExpand()">🗺️ 買地 '+(s.size+2)+'×'+(s.size+2)+'</button>':'')+'<span class="gtip">點空地開店・點建築升級</span></div></section>';
+  var boxOK=rec&&s.box!==D.today;
+  var st=cStreak(),nextS=st<3?3:st<7?7:st<30?30:0;
+  var quest='<section class="mcard quest"><h3>🎯 今天</h3>'+
+    '<div class="q'+(rec?' ok':'')+'"><span class="qi">'+(rec?'✅':'⬜')+'</span><span>'+(rec?'今天記帳了，城市全速運轉':'今天還沒記帳，城市<b>半速</b>運轉中')+'</span><b>'+(rec?'×'+cStMul():'×0.5')+'</b></div>'+
+    '<div class="q'+(boxOK?' hot':s.box===D.today?' ok':'')+'"'+(boxOK?' onclick="cOpenBox()" style="cursor:pointer"':'')+'><span class="qi">📦</span><span>每日補給箱'+(s.box===D.today?'（今天開過了）':rec?'：可以開了！':'：記帳後就能開')+'</span><b>'+(boxOK?'開啟 ›':'')+'</b></div>'+
+    '<div class="q'+(st>=7?' ok':'')+'"><span class="qi">🔥</span><span>連續記帳 <b>'+st+'</b> 天'+(nextS?'，再 '+(nextS-st)+' 天收入 ×'+(nextS===3?1.2:nextS===7?1.5:2):'，最高加成 ×2')+'</span></div>'+
+    '<div class="q"><span class="qi">🏆</span><span>'+((D.money&&D.money.budget)?'月底守住預算 '+fm(D.money.budget)+' → 省下的錢 ×10 變成城市資金':'設定每月預算，月底守住有大獎')+'</span>'+((D.money&&D.money.budget)?'':'<b style="cursor:pointer" onclick="U.msub=\'ana\';render()">設定 ›</b>')+'</div></section>';
+  var bl=Object.keys(s.b).map(function(k){return {key:k,b:s.b[k]};}).filter(function(x){return !cIsMark(x.b.k);}).sort(function(a,b){return cInc(b.b)-cInc(a.b);});
+  var biz='<section class="mcard"><h3>🏢 我的事業<small>'+bl.length+' 間</small></h3>'+bl.map(function(x){var d=cDef(x.b.k),hq=x.b.k==='hq',c=hq?cHQCost():cUpCost(x.b),max=(x.b.lv||1)>=10;
+      return '<div class="biz"><div class="ic">'+d.ic+'</div><div onclick="cOpen(\''+x.key+'\')" style="cursor:pointer">'+esc(d.n)+' <span class="lv">Lv.'+x.b.lv+'</span><small>+'+fm(cInc(x.b)*cMul())+'/小時'+(hq?'・全城 +'+Math.round(cBonus()*100)+'%':'')+'</small></div>'+
+        (max?'<span class="lbl">滿級</span>':'<button class="up2'+(s.cash<c?' poor':'')+'" onclick="cUpgrade(\''+x.key+'\')">升級 '+fm(c)+'</button>')+'</div>';}).join('')+'</section>';
+  return '<div class="cityp"><div class="cpl">'+head+city+'</div><div class="cpr">'+quest+recCard()+histCard()+biz+'</div></div>';
+}
+/* 城市畫面 */
+function citySvg(){
+  var s=cs(),n=s.size,wide=WIDE();
+  var avail=wide?Math.min(900,(innerWidth-260-80)*0.6):Math.min(innerWidth-44,560);
+  var A=Math.max(22,Math.min(40,Math.floor(avail/(2*n+2))));
+  var tmp=cityArt(A,0,0),top=0,list=[];
+  for(var k in s.b){var p=k.split(','),x=+p[0],y=+p[1];list.push({k:k,x:x,y:y,b:s.b[k]});var t=(x+y+1)*A/2-tmp.height(s.b[k]);if(t<top)top=t;}
+  var OY=Math.max(24,-top+30),OX=n*A+A,W=2*n*A+2*A,H=OY+n*A+A*.6+16;
+  var K=cityArt(A,OX,OY),P=K.P,g='',FH=K.FH;
+  // 島的側面
+  g+=K.poly([P(0,n),P(n,n),P(n,n,-14),P(0,n,-14)],'#A9BE97')+K.poly([P(n,0),P(n,n),P(n,n,-14),P(n,0,-14)],'#8FA67E');
+  g+=K.poly([P(0,n,-14),P(n,n,-14),P(n,n,-20),P(0,n,-20)],'#9C8467')+K.poly([P(n,0,-14),P(n,n,-14),P(n,n,-20),P(n,0,-20)],'#86704F');
+  var seed=function(x,y){return ((x*73856093)^(y*19349663))>>>0;};
+  for(var y=0;y<n;y++)for(var x=0;x<n;x++){
+    var key=x+','+y,b=s.b[key],road=cRoad(x,y),col;
+    if(road)col='#8C97A4';else if(b&&!cIsMark(b.k))col=(x+y)%2?'#E4E7EB':'#DDE1E6';else if(b&&b.k==='park')col='#B5D69E';else col=(x+y)%2?'#CFE4C0':'#C6DDB5';
+    g+='<polygon points="'+K.Q([P(x,y),P(x+1,y),P(x+1,y+1),P(x,y+1)])+'" fill="'+col+'" stroke="rgba(255,255,255,.4)" stroke-width=".6"'+(road?'':' class="pt" onclick="cTap('+x+','+y+')"')+'/>';
+    if(road){var hz=x%4===2,vz=y%4===2;
+      if(hz&&!vz)g+=K.line(P(x+.5,y+.2),P(x+.5,y+.8),'#F1F5F9',1.2,' stroke-dasharray="3 3"');
+      if(vz&&!hz)g+=K.line(P(x+.2,y+.5),P(x+.8,y+.5),'#F1F5F9',1.2,' stroke-dasharray="3 3"');
+      if(hz&&vz)g+=K.poly([P(x+.15,y+.15),P(x+.85,y+.15),P(x+.85,y+.85),P(x+.15,y+.85)],'none',' stroke="#F8FAFC" stroke-width="1" stroke-dasharray="2 2"');}
+  }
+  // 空地上的樹（裝飾，蓋店會自動清掉）
+  var deco=[];for(y=0;y<n;y++)for(x=0;x<n;x++)if(!cRoad(x,y)&&!s.b[x+','+y]&&seed(x,y)%10<3)deco.push({x:x,y:y,tree:1});
+  var items=list.concat(deco).sort(function(a,b){return (a.x+a.y)-(b.x+b.y)||a.x-b.x;});
+  var top3=list.filter(function(x){return !cIsMark(x.b.k);}).sort(function(a,b){return cInc(b.b)-cInc(a.b);}).slice(0,3).map(function(x){return x.k;});
+  items.forEach(function(it){
+    if(it.tree){g+='<g class="pt" onclick="cTap('+it.x+','+it.y+')">'+K.tree(it.x+.5,it.y+.55,.9)+'</g>';return;}
+    var b=it.b,inner=cIsMark(b.k)?K.mark(it.x,it.y,b.k):K.store(it.x,it.y,b);
+    g+='<g class="bld'+(G2.pop===it.k?' popin':'')+'" onclick="cTap('+it.x+','+it.y+')">'+inner+'</g>';
+    if(b.k==='hq'){var ap=P(it.x+1.02,it.y+.98);g+='<g transform="translate('+(ap[0]-FH*.55).toFixed(1)+','+(ap[1]-FH*2.6).toFixed(1)+') scale('+(FH*2.6/262).toFixed(3)+')">'+avatarG(s.av)+'</g>';}
+    if(top3.indexOf(it.k)>=0){var tp=P(it.x+.5,it.y+.5,K.height(b)+FH*.6),v='+'+fm(cInc(b)*cMul()).replace('$','$');
+      g+='<g><rect x="'+(tp[0]-30).toFixed(1)+'" y="'+(tp[1]-11).toFixed(1)+'" width="60" height="18" rx="9" fill="#FEF3C7" stroke="#F59E0B" stroke-width=".8"/><text x="'+tp[0].toFixed(1)+'" y="'+(tp[1]+2).toFixed(1)+'" text-anchor="middle" font-size="9.5" font-weight="800" fill="#92400E" font-family="sans-serif">'+esc(v)+'/h</text><animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="2.4s" repeatCount="indefinite"/></g>';}
+  });
+  // 路上的車
+  var cars=['#DC2626','#F8FAFC','#2563EB','#111827','#F59E0B'],ci=0;
+  for(var r=2;r<n;r+=4){[0,1].forEach(function(dir){var a=dir?P(r+.5,n):P(r+.5,0),b2=dir?P(r+.5,0):P(r+.5,n);
+      g+='<rect x="-6" y="-3.5" width="12" height="7" rx="2" fill="'+cars[ci++%5]+'" stroke="rgba(0,0,0,.3)" stroke-width=".5"><animateMotion dur="'+(9+r+dir*3)+'s" repeatCount="indefinite" path="M'+a[0].toFixed(1)+' '+a[1].toFixed(1)+' L'+b2[0].toFixed(1)+' '+b2[1].toFixed(1)+'"/></rect>';
+      var c=dir?P(n,r+.5):P(0,r+.5),d=dir?P(0,r+.5):P(n,r+.5);
+      g+='<rect x="-6" y="-3.5" width="12" height="7" rx="2" fill="'+cars[ci++%5]+'" stroke="rgba(0,0,0,.3)" stroke-width=".5"><animateMotion dur="'+(11+r+dir*2)+'s" begin="-'+(r+dir*4)+'s" repeatCount="indefinite" path="M'+c[0].toFixed(1)+' '+c[1].toFixed(1)+' L'+d[0].toFixed(1)+' '+d[1].toFixed(1)+'"/></rect>';});}
+  G2.pop=null;
+  return '<svg width="'+W.toFixed(0)+'" height="'+H.toFixed(0)+'" viewBox="0 0 '+W.toFixed(0)+' '+H.toFixed(0)+'">'+g+'</svg>';
+}
+/* 操作 */
+function cTap(x,y){var s=cs(),key=x+','+y;if(cRoad(x,y))return;if(s.b[key])return cOpen(key);U.modal='build';U.form={key:key};render();}
+function cOpen(key){U.modal='bld';U.form={key:key};render();}
+function cFreePlot(){var s=cs(),best=null;for(var y=0;y<s.size;y++)for(var x=0;x<s.size;x++){var k=x+','+y;if(!cRoad(x,y)&&!s.b[k]){var d=Math.abs(x-3)+Math.abs(y-3);if(!best||d<best.d)best={k:k,d:d};}}return best&&best.k;}
+function cBuild(k){
+  var s=cs(),d=cDef(k),key=U.form.key||cFreePlot();if(!key)return toast('沒有空地了，先買地',true);
+  if(s.cash<d.c)return toast('現金不夠，還差 '+fm(d.c-s.cash),true);
+  if(cIsMark(k)&&Object.keys(s.b).some(function(x){return s.b[x].k===k;}))return toast('這個地標已經有了',true);
+  cCollect();s.cash-=d.c;s.b[key]={k:k,lv:1,inv:d.c};G2.pop=key;U.modal=false;U.form={};render();burst(['🏗️','✨','💵'],12);
+  cSave('🏗️ '+d.n+' 開幕了！');
+}
+function cUpgrade(key){
+  var s=cs(),b=s.b[key];if(!b)return;var hq=b.k==='hq',c=hq?cHQCost():cUpCost(b);
+  if((b.lv||1)>=10)return toast('已經滿級了',true);
+  if(s.cash<c)return toast('現金不夠，還差 '+fm(c-s.cash),true);
+  cCollect();s.cash-=c;b.lv=(b.lv||1)+1;b.inv=(b.inv||0)+c;G2.pop=key;if(U.modal==='bld')U.form={key:key};render();burst(['⬆️','✨'],8);
+  cSave('⬆️ '+cDef(b.k).n+' 升到 Lv.'+b.lv);
+}
+function cSell(key){var s=cs(),b=s.b[key];if(!b||b.k==='hq')return;var d=cDef(b.k),v=Math.round((b.inv||0)*.6);
+  if(!confirm('把「'+d.n+'」賣掉？可以拿回 '+fm(v)+'（投入的 6 成）'))return;cCollect();s.cash+=v;delete s.b[key];U.modal=false;render();cSave('✓ 賣掉了，拿回 '+fm(v));}
+function cExpand(){var s=cs(),n=s.size+2,e=CLAND[n];if(!e)return;
+  if(s.peak<e[1]&&cNW()<e[1])return toast('身價到 '+fm(e[1])+' 才能買這塊地',true);
+  if(s.cash<e[0])return toast('買地要 '+fm(e[0])+'，現金還差 '+fm(e[0]-s.cash),true);
+  if(!confirm('花 '+fm(e[0])+' 把土地擴大成 '+n+'×'+n+'？'))return;s.cash-=e[0];s.land=(s.land||0)+e[0];s.size=n;render();burst(['🗺️','✨'],10);cSave('🗺️ 城市變大了');}
+function cClaim(){var p=cCollect();if(p<1)return toast('還沒有收益，晚點再來');render();coinFx('+'+fm(p));burst(['💵','💰','✨'],10);cSave('💰 領了 '+fm(p));}
+function cOpenBox(){
+  var s=cs();if(!cRecToday())return toast('先記一筆帳就能開',true);if(s.box===D.today)return toast('今天開過了，明天再來',true);
+  var r=Math.random(),rate=Math.max(cRate(),2000),res;
+  if(r<.55)res={t:'現金',v:Math.round(Math.max(8000,rate*(2+Math.random()*4)))};
+  else if(r<.85)res={t:'大紅包',v:Math.round(Math.max(20000,rate*8))};
+  else if(r<.97)res={t:'時光加速券（24 小時收入）',v:Math.round(rate*24)};
+  else{var ks=Object.keys(s.b).filter(function(k){return !cIsMark(s.b[k].k)&&(s.b[k].lv||1)<10;});var k=ks[Math.floor(Math.random()*ks.length)];
+    if(k){s.b[k].lv++;s.b[k].inv=(s.b[k].inv||0)+cUpCost(s.b[k]);res={t:'⭐ 稀有：'+cDef(s.b[k].k).n+' 免費升一級',v:0};}else res={t:'大紅包',v:Math.round(rate*8)};}
+  s.cash+=res.v;s.box=D.today;G2.box=res;U.modal='box';render();burst(['📦','💵','✨','🌟'],16);cSave('📦 '+res.t+(res.v?' '+fm(res.v):''));
+}
+/* 換裝、理髮 */
+function openWardrobe(){U.modal='wear';U.form={cat:'top'};G2.try=JSON.parse(JSON.stringify(cs().av));render();}
+function openBarber(){U.modal='hair';U.form={};G2.try=JSON.parse(JSON.stringify(cs().av));render();}
+function cOwnStore(k){var s=cs();return Object.keys(s.b).some(function(x){return s.b[x].k===k;});}
+function wPrice(it){return Math.round(it.p*(cOwnStore('boutique')?.7:1));}
+function wearHtml(){
+  var s=cs(),T=G2.try,cat=U.form.cat||'top',L={top:'上衣',bot:'褲子',sh:'鞋子',acc:'配件'};
+  return '<div class="wear"><div class="wl"><div class="wav">'+avatarSvg(T,260)+'</div>'+(cat==='top'?'<div class="wcol">'+WCOL.map(function(c){return '<button style="background:'+c+'" class="'+(T.tc===c?'on':'')+'" onclick="G2.try.tc=\''+c+'\';render()"></button>';}).join('')+'</div>':'')+'</div>'+
+    '<div class="wr"><h2>👔 服裝店'+(cOwnStore('boutique')?' <span class="pill p-ok">自己的店 7 折</span>':'')+'</h2><div class="seg">'+Object.keys(L).map(function(k){return '<button class="'+(cat===k?'on':'')+'" onclick="U.form.cat=\''+k+'\';render()">'+L[k]+'</button>';}).join('')+'</div>'+
+    '<div class="wgrid">'+WR[cat].map(function(it){var own=s.own[it.k],lock=it.u&&s.peak<it.u&&cNW()<it.u,on=T[cat]===it.k||(cat==='acc'&&(T.acc||'none')===it.k);
+      return '<button class="wit'+(on?' on':'')+(lock?' lock':'')+'" onclick="'+(lock?'':'wTry(\''+cat+'\',\''+it.k+'\')')+'"><b>'+esc(it.n)+'</b><span>'+(own?'已擁有':lock?'🔒 身價 '+fm(it.u):it.p?fm(wPrice(it)):'免費')+'</span></button>';}).join('')+'</div>'+
+    '<div class="row" style="margin-top:12px"><button class="go ghostbtn" style="flex:1" onclick="closeModal()">取消</button><button class="go" style="flex:2" onclick="wSave()">'+wTotalLabel()+'</button></div></div></div>';
+}
+function wTry(cat,k){G2.try[cat]=k;render();}
+function wNeed(){var s=cs(),T=G2.try,need=[];['top','bot','sh','acc'].forEach(function(c){var k=T[c]||'none';if(!s.own[k]){var it=WR[c].filter(function(x){return x.k===k;})[0];if(it)need.push(it);}});return need;}
+function wTotalLabel(){var need=wNeed(),t=need.reduce(function(a,x){return a+wPrice(x);},0);return t?'買下並穿上（'+fm(t)+'）':'穿上';}
+function wSave(){var s=cs(),need=wNeed(),t=need.reduce(function(a,x){return a+wPrice(x);},0);if(s.cash<t)return toast('現金不夠，還差 '+fm(t-s.cash),true);
+  s.cash-=t;need.forEach(function(x){s.own[x.k]=1;});['top','tc','bot','sh','acc'].forEach(function(k){s.av[k]=G2.try[k];});U.modal=false;render();burst(['✨','👔'],8);cSave(t?'🛍️ 買了 '+need.map(function(x){return x.n;}).join('、'):'✓ 換好了');}
+function hairHtml(){
+  var s=cs(),T=G2.try,free=cOwnStore('barber');
+  return '<div class="wear"><div class="wl"><div class="wav">'+avatarSvg(T,260)+'</div></div><div class="wr"><h2>💈 理髮廳'+(free?' <span class="pill p-ok">自己的店免費</span>':'')+'</h2>'+
+    '<div class="lbl">髮型</div><div class="wgrid">'+HAIRS.map(function(h){return '<button class="wit'+(T.hair===h.k?' on':'')+'" onclick="G2.try.hair=\''+h.k+'\';render()"><b>'+h.n+'</b><span>'+(free||!h.p?'免費':fm(h.p))+'</span></button>';}).join('')+'</div>'+
+    '<div class="lbl" style="margin-top:10px">髮色（染髮 '+(free?'免費':'$1,000')+'）</div><div class="wcol">'+HCOL.map(function(c){return '<button title="'+c[1]+'" style="background:'+c[0]+'" class="'+(T.hc===c[0]?'on':'')+'" onclick="G2.try.hc=\''+c[0]+'\';render()"></button>';}).join('')+'</div>'+
+    '<div class="row" style="margin-top:12px"><button class="go ghostbtn" style="flex:1" onclick="closeModal()">取消</button><button class="go" style="flex:2" onclick="hSave()">'+(hCost()?'剪吧（'+fm(hCost())+'）':'剪吧')+'</button></div></div></div>';
+}
+function hCost(){var s=cs(),T=G2.try;if(cOwnStore('barber'))return 0;var c=0;if(T.hair!==s.av.hair){var h=HAIRS.filter(function(x){return x.k===T.hair;})[0];c+=h?h.p:0;}if(T.hc!==s.av.hc)c+=1000;return c;}
+function hSave(){var s=cs(),c=hCost();if(s.cash<c)return toast('現金不夠',true);s.cash-=c;s.av.hair=G2.try.hair;s.av.hc=G2.try.hc;U.modal=false;render();burst(['✂️','✨'],8);cSave('💈 剪好了，帥！');}
+/* 彈出視窗 */
+function cityModal(){
+  var s=cs(),F=U.form,h='';
+  if(U.modal==='build'){var pk=F.key;
+    var card=function(d,mark){var lock=d.u&&s.peak<d.u&&cNW()<d.u,has=mark&&Object.keys(s.b).some(function(k){return s.b[k].k===d.k;}),poor=s.cash<d.c;
+      return '<button class="sit2'+(lock||has?' lock':poor?' poor':'')+'" '+(lock||has?'disabled':'onclick="cBuild(\''+d.k+'\')"')+'><span class="se">'+(lock?'🔒':d.ic)+'</span><span class="sn">'+esc(d.n)+'</span><span class="sc2">'+(has?'已經有了':lock?'身價 '+fm(d.u)+' 解鎖':fm(d.c))+'</span><span class="sd">'+(mark?'全城收入 +'+Math.round(d.b*100)+'%':'+'+fm(d.i)+'/小時')+'</span>'+(d.d&&!lock?'<em>'+esc(d.d)+'</em>':'')+'</button>';};
+    h='<div class="shead"><h2>🏗️ 開新店</h2><span class="coins sm">現金 <b>'+fm(s.cash)+'</b></span></div>'+(pk?'':'<div class="lbl">會蓋在離總部最近的空地，也可以直接點城市裡的空地</div>')+
+      '<div class="lbl" style="margin:8px 0 6px;font-weight:700">店家（每小時自動賺錢）</div><div class="sgrid2">'+CST.map(function(d){return card(d,0);}).join('')+'</div>'+
+      '<div class="lbl" style="margin:12px 0 6px;font-weight:700">地標（全城收入加成）</div><div class="sgrid2">'+CMK.map(function(d){return card(d,1);}).join('')+'</div>'+
+      '<button class="go ghostbtn" onclick="closeModal()">關閉</button>';}
+  else if(U.modal==='bld'){var b=s.b[F.key];if(!b){U.modal=false;return '';}var d=cDef(b.k),hq=b.k==='hq',mark=cIsMark(b.k),lv=b.lv||1,c=hq?cHQCost():mark?0:cUpCost(b);
+    h='<div class="shead"><h2>'+d.ic+' '+esc(d.n)+(mark?'':' <span class="lv">Lv.'+lv+'</span>')+'</h2><span class="coins sm">現金 <b>'+fm(s.cash)+'</b></span></div>'+
+      (mark?'<div class="q ok"><span>全城收入</span><b>+'+Math.round(d.b*100)+'%</b></div>':
+      '<div class="kv2"><span>現在收入</span><b class="mono">+'+fm(cInc(b)*cMul())+'/小時</b>'+(lv<10?'<span>升級後</span><b class="mono" style="color:#059669">+'+fm(cInc({k:b.k,lv:lv+1})*cMul())+'/小時</b>':'')+(hq?'<span>金庫上限</span><b>'+cCapH()+' → '+(cCapH()+1.5)+' 小時</b><span>全城加成</span><b>+'+Math.round(cBonus()*100)+'%（升級再 +5%）</b>':'')+'<span>已投入</span><b class="mono">'+fm(b.inv||0)+'</b></div>'+
+      (lv<10?'<button class="go'+(s.cash<c?' dis':'')+'" onclick="cUpgrade(\''+F.key+'\')">⬆️ 升級到 Lv.'+(lv+1)+'（'+fm(c)+'）</button>':'<div class="lbl">已經滿級 🎉</div>'))+
+      (b.k==='boutique'?'<button class="go green" onclick="openWardrobe()">👔 進去逛逛（7 折）</button>':'')+(b.k==='barber'?'<button class="go green" onclick="openBarber()">💈 剪頭髮（免費）</button>':'')+
+      '<div class="row">'+(hq?'':'<button class="go ghostbtn" style="flex:1" onclick="cSell(\''+F.key+'\')">賣掉</button>')+'<button class="go ghostbtn" style="flex:1" onclick="closeModal()">關閉</button></div>';}
+  else if(U.modal==='wear')return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in gin2">'+wearHtml()+'</div></div>';
+  else if(U.modal==='hair')return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in gin2">'+hairHtml()+'</div></div>';
+  else if(U.modal==='box'){var r=G2.box||{};h='<div class="boxr"><div class="boxi">📦</div><div class="lbl">今日補給箱</div><h2>'+esc(r.t||'')+'</h2>'+(r.v?'<div class="nw mono" style="color:#B45309">+'+fm(r.v)+'</div>':'')+'<button class="go" onclick="closeModal()">收下</button></div>';}
+  else if(U.modal==='settle'){var t=G2.settle||{};h='<div class="boxr"><div class="boxi">'+(t.ok?'🏆':'😮‍💨')+'</div><div class="lbl">'+esc(t.m||'')+' 月結算</div><h2>'+(t.ok?'守住預算了！':'這個月超支了')+'</h2>'+
+      '<div class="kv2"><span>預算</span><b>'+fm(t.bud)+'</b><span>實際花費</span><b>'+fm(t.spent)+'</b></div>'+(t.ok?'<div class="nw mono" style="color:#059669">+'+fm(t.rw)+'</div><div class="lbl">省下的錢 ×10 ＋ 一筆總部升級金</div>':'<div class="lbl">下個月再拚，守住就有大獎</div>')+'<button class="go" onclick="closeModal()">好</button></div>';}
+  else return '';
+  return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in gin">'+h+'</div></div>';
+}
+/* 身價歷程 */
+function histCard(){
+  var h=cHist(),r=U.hr||30,pts=r==='all'?h:h.slice(-r);
+  var body;
+  if(pts.length<2)body='<div class="empty">從今天開始記錄身價，明天就會長出線來 📈</div>';
+  else{var W=520,H=150,mn=Math.min.apply(null,pts.map(function(p){return p[1];})),mx=Math.max.apply(null,pts.map(function(p){return p[1];}));if(mx===mn)mx=mn+1;
+    var X=function(i){return 8+i*(W-16)/(pts.length-1);},Y=function(v){return 10+(H-24)*(1-(v-mn)/(mx-mn));};
+    var d=pts.map(function(p,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(p[1]).toFixed(1);}).join(' ');
+    var lab=function(p){return (+p[0].slice(2,4))+'/'+(+p[0].slice(4,6));};
+    body='<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="display:block"><defs><linearGradient id="nwg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F59E0B" stop-opacity=".35"/><stop offset="1" stop-color="#F59E0B" stop-opacity="0"/></linearGradient></defs>'+
+      '<path d="'+d+' L'+X(pts.length-1).toFixed(1)+' '+(H-14)+' L'+X(0)+' '+(H-14)+'Z" fill="url(#nwg)"/><path d="'+d+'" fill="none" stroke="#EA580C" stroke-width="2.4" stroke-linejoin="round"/>'+
+      '<circle cx="'+X(pts.length-1).toFixed(1)+'" cy="'+Y(pts[pts.length-1][1]).toFixed(1)+'" r="4" fill="#EA580C"/>'+
+      '<text x="8" y="'+(H-2)+'" font-size="11" fill="#94A3B8">'+lab(pts[0])+'</text><text x="'+(W-8)+'" y="'+(H-2)+'" font-size="11" fill="#94A3B8" text-anchor="end">'+lab(pts[pts.length-1])+'</text>'+
+      '<text x="'+(W-8)+'" y="12" font-size="11" fill="#94A3B8" text-anchor="end">最高 '+esc(fm(mx))+'</text></svg>';}
+  var b=function(v,l){return '<button class="'+(r===v?'on':'')+'" onclick="U.hr='+(v==='all'?'\'all\'':v)+';render()">'+l+'</button>';};
+  return '<section class="mcard"><h3>📈 身價歷程<span class="seg sm">'+b(7,'7 天')+b(30,'30 天')+b('all','全部')+'</span></h3>'+body+'</section>';
+}
+/* 記一筆（記帳卡） */
+function recCard(){
+  var mo=D.money||{},top=(mo.top||[]).slice(0,8),cats=mo.cats||{};
+  return '<section class="mcard rec"><h3>🧾 記一筆<small>今天 '+money(mo.dayOut)+'</small></h3>'+
     '<input class="amt2 num" id="amt" type="number" inputmode="numeric" placeholder="$ 0" value="'+esc(U.mon.amt)+'" oninput="U.mon.amt=this.value">'+
     '<input class="fi" style="margin-top:8px" placeholder="備註（選填）" value="'+esc(U.mon.note)+'" oninput="U.mon.note=this.value">'+
     '<div class="lbl" style="margin:12px 0 8px">輸入金額 → 點項目就存好</div><div class="mt2s">'+top.map(function(x){return '<button class="mt2" onclick="addMoney(\''+jsq(x[0])+'\',\''+jsq(x[1])+'\')"><i>'+(EMO[x[1]]||'✏️')+'</i>'+esc(x[1])+'</button>';}).join('')+'</div>'+
     '<select class="fi" style="margin-top:10px" onchange="if(this.value){var p=this.value.split(\'｜\');addMoney(p[0],p[1]);}"><option value="">更多項目…</option>'+Object.keys(cats).map(function(c){return '<optgroup label="'+esc(c)+'">'+cats[c].map(function(i){return '<option value="'+esc(c+'｜'+i)+'">'+esc(i)+'</option>';}).join('')+'</optgroup>';}).join('')+'</select>'+
     (!mo.recorded?'<button class="zero" onclick="noSpend()">🙌 今天沒花錢</button>':mo.zero?'<div class="lbl" style="margin-top:10px;text-align:center">今天標記沒花錢 👍</div>':'')+
     '<div class="sec"><h3>今天 <span>'+(mo.list||[]).length+' 筆</span></h3>'+((mo.list||[]).length?mo.list.map(function(e,i){return '<div class="li"><span class="b">'+(EMO[e.item]||'・')+' '+esc(e.item)+(e.note?' <span style="color:var(--muted)">'+esc(e.note)+'</span>':'')+'</span><b class="num">'+money(e.amount)+'</b><button class="x" onclick="delMoney('+i+')">×</button></div>';}).join(''):'<div class="empty">今天還沒記</div>')+'</div></section>';
-  var cs=Object.keys(mo.catSum||{}).sort(function(a,b){return mo.catSum[b]-mo.catSum[a];}),tot=mo.monthOut||0,mx=cs.length?mo.catSum[cs[0]]:1;
-  var stat='<section class="mcard"><h3>📊 這個月<small>'+money(tot)+'</small></h3>'+
-    (mo.budget?'<div class="bud"><i style="width:'+Math.min(100,Math.round(tot/mo.budget*100))+'%;background:'+(tot>mo.budget?'#F59E0B':'#34D399')+'"></i></div><div class="lbl">預算 '+money(mo.budget)+'・'+(tot<=mo.budget?'還剩 '+money(mo.budget-tot):'超出 '+money(tot-mo.budget))+'</div>':'')+
-    (cs.length?cs.map(function(c){return '<div class="cbar"><span>'+esc(c)+'</span><span class="tr2"><i style="width:'+Math.round(mo.catSum[c]/mx*100)+'%;background:'+(CATC[c]||'#94A3B8')+'"></i></span><b class="num">'+money(mo.catSum[c])+'</b></div>';}).join(''):'<div class="empty">這個月還沒有支出</div>')+'</section>';
-  gCheckLevel();
-  return '<div class="mp"><div class="mpl">'+townHtml()+'</div><div class="mpr">'+quest+rec+stat+'</div></div>';
 }
+/* 特效 */
+function coinFx(txt){var c=document.getElementById('pend')||document.getElementById('nw');var r=c?c.getBoundingClientRect():{left:innerWidth/2,top:80,width:0};
+  var e=document.createElement('div');e.className='cfx';e.textContent=txt;e.style.left=(r.left+r.width/2)+'px';e.style.top=(r.top+window.scrollY)+'px';document.body.appendChild(e);setTimeout(function(){e.remove();},1400);}
+function burst(list,n){for(var i=0;i<n;i++){var e=document.createElement('div');e.className='bst';e.textContent=list[i%list.length];
+  var a=Math.random()*Math.PI*2,d=80+Math.random()*130;e.style.setProperty('--dx',Math.cos(a)*d+'px');e.style.setProperty('--dy',(Math.sin(a)*d-60)+'px');
+  e.style.left=(innerWidth/2)+'px';e.style.top=(innerHeight*0.42+window.scrollY)+'px';document.body.appendChild(e);(function(x){setTimeout(function(){x.remove();},1300);})(e);}}
+/* 今天第一筆帳：城市馬上切成全速 */
+function gOnRecord(){var mo=D.money;if(!mo||mo.recorded)return;var s=cs();cCollect();mo.recorded=true;mo.streak=(mo.streak||0)+1;var g=D.game||(D.game={});g.days=(g.days||0)+1;
+  if(mo.week)mo.week.forEach(function(w){if(w.today)w.done=true;});setTimeout(function(){toast('🏙️ 城市全速運轉！補給箱可以開了');},900);}
 function noSpend(){var mo=D.money;mo.zero=true;gOnRecord();render();send({act:'zero',date:D.today,on:true},'🙌 今天沒花錢，記下了');}
+/* 領取金額即時跳動 */
+setInterval(function(){var e=document.getElementById('pend');if(e&&D&&U.mode==='money')e.textContent=fm(cPend());},1000);
+
+/* ================= 📊 花費分析 ================= */
+var FIXED=['房租','水費','電費','瓦斯','網路','管理費','訂閱','車貸','軟體訂閱','網域主機'];
+function anaRows(){return ((D.money&&D.money.rows)||[]).filter(function(r){return !r[1];});}
+function anaSum(fn){return anaRows().filter(fn).reduce(function(a,r){return a+r[4];},0);}
+function anaRange(){var t=D.today,r=U.ar||'month',m=U.am||t.slice(0,7);
+  if(r==='week'){var d=pd(t),w=(d.getDay()+6)%7,a=add(t,-w);return {a:a,b:add(a,6),l:'本週 '+md(a)+'–'+md(add(a,6))};}
+  if(r==='3m'){var a3=ymd(new Date(pd(t).getFullYear(),pd(t).getMonth()-2,1));return {a:a3,b:t,l:'近 3 個月'};}
+  if(r==='year')return {a:t.slice(0,4)+'-01-01',b:t.slice(0,4)+'-12-31',l:t.slice(0,4)+' 年'};
+  var e=ymd(new Date(+m.slice(0,4),+m.slice(5,7),0));return {a:m+'-01',b:e,l:(+m.slice(5,7))+' 月',m:m};}
+function anaPage(){
+  var R=anaRange(),t=D.today,rows=anaRows().filter(function(r){return r[0]>=R.a&&r[0]<=R.b;}),mo=D.money||{};
+  var tot=rows.reduce(function(a,r){return a+r[4];},0),fixed=rows.filter(function(r){return FIXED.indexOf(r[3])>=0;}).reduce(function(a,r){return a+r[4];},0);
+  var side=rows.filter(function(r){return r[2]==='副業';}).reduce(function(a,r){return a+r[4];},0),life=tot-fixed-side;
+  var end=R.b<t?R.b:t,first=rows.length?rows.map(function(r){return r[0];}).sort()[0]:R.a,start=R.a>first?R.a:first,el=Math.max(1,Math.round((pd(end)-pd(start))/864e5)+1);
+  var food=rows.filter(function(r){return r[2]==='飲食';}).reduce(function(a,r){return a+r[4];},0),days={};rows.forEach(function(r){days[r[0]]=1;});
+  var seg=function(v,l){return '<button class="'+((U.ar||'month')===v?'on':'')+'" onclick="U.ar=\''+v+'\';U.am=\'\';render()">'+l+'</button>';};
+  var nav=R.m?'<span class="anav"><button onclick="U.am=\''+add(R.m+'-01',-1).slice(0,7)+'\';render()">‹</button><b>'+R.m.replace('-',' 年 ')+' 月</b><button onclick="U.am=\''+add(R.b,1).slice(0,7)+'\';render()"'+(R.b>=t?' disabled':'')+'>›</button></span>':'<b>'+R.l+'</b>';
+  var bud=mo.budget||0,isCur=R.m===t.slice(0,7);
+  var budK=R.m?(bud?'<div class="k"><div class="l">預算</div><div class="v">'+money(Math.max(0,bud-tot))+'</div><div class="s">'+(tot<=bud?'還剩'+(isCur?'・每天還能花 <i>'+money(Math.floor((bud-tot)/Math.max(1,Math.round((pd(R.b)-pd(t))/864e5)+1)))+'</i>':''):'<b>超出 '+money(tot-bud)+'</b>')+'・<a onclick="anaBudget()">改</a></div></div>':
+    '<div class="k click" onclick="anaBudget()"><div class="l">預算</div><div class="v">—</div><div class="s">點這裡設定每月預算</div></div>'):'<div class="k"><div class="l">記帳天數</div><div class="v">'+Object.keys(days).length+' 天</div><div class="s">'+rows.length+' 筆</div></div>';
+  var kpi='<div class="kpis2"><div class="k"><div class="l">總支出</div><div class="v">'+money(tot)+'</div><div class="s">'+rows.length+' 筆・'+Object.keys(days).length+' 天有記</div></div>'+
+    '<div class="k"><div class="l">固定支出</div><div class="v">'+money(fixed)+'</div><div class="s">房租、水電、訂閱、車貸…</div></div>'+
+    '<div class="k"><div class="l">生活費日均</div><div class="v">'+money(Math.round(life/el))+'</div><div class="s">吃飯日均 <i>'+money(Math.round(food/el))+'</i></div></div>'+budK+'</div>';
+  // 類別
+  var cs2={};rows.forEach(function(r){cs2[r[2]]=(cs2[r[2]]||0)+r[4];});var ck=Object.keys(cs2).sort(function(a,b){return cs2[b]-cs2[a];});
+  var acc=0,grad=ck.map(function(c){var p=cs2[c]/Math.max(1,tot)*100,s=(CATC[c]||'#94A3B8')+' '+acc+'% '+(acc+p)+'%';acc+=p;return s;}).join(',');
+  var donut='<div class="card2"><h3>花在哪裡</h3>'+(tot?'<div class="donut"><div class="dn" style="background:conic-gradient('+grad+')"><div class="c">'+esc(R.l)+'<b>'+money(tot)+'</b></div></div><div class="lg">'+ck.map(function(c){return '<div onclick="U.acat=U.acat===\''+jsq(c)+'\'?\'\':\''+jsq(c)+'\';render()" class="'+(U.acat===c?'on':'')+'"><i style="background:'+(CATC[c]||'#94A3B8')+'"></i><span>'+esc(c)+'</span><b>'+money(cs2[c])+'</b><em>'+Math.round(cs2[c]/tot*100)+'%</em></div>';}).join('')+'</div></div>'+
+    (U.acat&&cs2[U.acat]?'<div class="sec"><h3>'+esc(U.acat)+' 明細</h3>'+anaItems(rows.filter(function(r){return r[2]===U.acat;}),8)+'</div>':'<div class="lbl" style="margin-top:8px">點類別看明細</div>'):'<div class="empty">這段時間沒有支出</div>')+'</div>';
+  // 每天／每月
+  var daily;
+  if(R.m){var D2={};rows.forEach(function(r){D2[r[0]]=(D2[r[0]]||0)+r[4];});var f=pd(R.m+'-01').getDay(),hc=['日','一','二','三','四','五','六'].map(function(w){return '<div class="w">'+w+'</div>';}).join('');for(var i=0;i<f;i++)hc+='<div class="d x"></div>';
+    var last=+R.b.slice(8);for(var dd=1;dd<=last;dd++){var k=R.m+'-'+('0'+dd).slice(-2),v=D2[k]||0,bg=k>t?'#F8FAFC':!v?'#F1F5F9':v<200?'#D1FAE5':v<500?'#6EE7B7':v<1500?'#10B981':'#047857';
+      hc+='<div class="d'+(v>=500?' hot':'')+(k===t?' td':'')+'" style="background:'+bg+'"><span>'+dd+'</span><b>'+(v?(v>=1000?(v/1000).toFixed(1)+'k':v):'')+'</b></div>';}
+    daily='<div class="card2"><h3>每天花多少<small>顏色越深花越多</small></h3><div class="cal2">'+hc+'</div></div>';}
+  else{var buckets=[];if(U.ar==='week'){for(var j=0;j<7;j++){var dk=add(R.a,j);buckets.push([md(dk)+'（'+WK[pd(dk).getDay()]+'）',rows.filter(function(r){return r[0]===dk;}).reduce(function(a,r){return a+r[4];},0)]);}}
+    else{var mm=pd(R.a);while(ymd(mm)<=R.b&&ymd(mm)<=t){var key=ymd(mm).slice(0,7);buckets.push([(mm.getMonth()+1)+' 月',rows.filter(function(r){return r[0].slice(0,7)===key;}).reduce(function(a,r){return a+r[4];},0)]);mm=new Date(mm.getFullYear(),mm.getMonth()+1,1);}}
+    var bm=Math.max.apply(null,buckets.map(function(b){return b[1];}).concat([1]));
+    daily='<div class="card2"><h3>'+(U.ar==='week'?'每天':'每個月')+'花多少</h3><div class="vbars">'+buckets.map(function(b){return '<div><b>'+(b[1]?money(b[1]):'')+'</b><i style="height:'+Math.max(2,Math.round(b[1]/bm*100))+'%"></i><span>'+b[0]+'</span></div>';}).join('')+'</div></div>';}
+  // 固定／生活／副業
+  var fx='<div class="card2"><h3>固定 vs 生活花費</h3>'+(tot?'<div class="fx">'+(fixed?'<div style="flex:'+fixed+';background:#475569">固定 '+Math.round(fixed/tot*100)+'%</div>':'')+(life?'<div style="flex:'+life+';background:#10B981">生活 '+Math.round(life/tot*100)+'%</div>':'')+(side?'<div style="flex:'+side+';background:#6366F1">副業 '+Math.round(side/tot*100)+'%</div>':'')+'</div>':'')+
+    '<div class="lbl" style="line-height:1.8">'+FIXED.filter(function(it){return rows.some(function(r){return r[3]===it;});}).map(function(it){return esc(it)+' '+money(rows.filter(function(r){return r[3]===it;}).reduce(function(a,r){return a+r[4];},0));}).join('・')+(rows.some(function(r){return r[3]==='車貸';})?'':'<br><span style="color:#DC2626">車貸還沒記，記了才會算進固定支出</span>')+(side?'<br>副業成本 '+money(side)+'，可以拿去跟副業收入比':'')+'</div></div>';
+  var top='<div class="card2"><h3>花最多的項目</h3>'+anaItems(rows,6)+'</div>';
+  var ins='<div class="card2"><h3>💡 小發現</h3><div class="ins">'+anaInsights(rows,tot,cs2,ck,R).map(function(x){return '<div class="in '+(x[2]||'')+'"><span class="ic">'+x[0]+'</span><span>'+x[1]+'</span></div>';}).join('')+'</div></div>';
+  // 每月趨勢（近 6 個月，依類別疊起來）
+  var months=[];for(var q=5;q>=0;q--){var md0=new Date(pd(t).getFullYear(),pd(t).getMonth()-q,1);months.push(ymd(md0).slice(0,7));}
+  var all=anaRows(),mt=months.map(function(m){var o={};all.filter(function(r){return r[0].slice(0,7)===m;}).forEach(function(r){o[r[2]]=(o[r[2]]||0)+r[4];});return o;});
+  var tops=Object.keys(CATC),mxm=Math.max.apply(null,mt.map(function(o){return Object.keys(o).reduce(function(a,k){return a+o[k];},0);}).concat([1]));
+  var trend='<div class="card2"><h3>每月趨勢<small>近 6 個月・依類別疊起來</small></h3><div class="vbars st">'+months.map(function(m,i){var o=mt[i],sum=Object.keys(o).reduce(function(a,k){return a+o[k];},0);
+      return '<div><b>'+(sum?money(sum):'')+'</b><span class="stk" style="height:'+Math.max(2,Math.round(sum/mxm*100))+'%">'+Object.keys(o).sort(function(a,b){return tops.indexOf(a)-tops.indexOf(b);}).map(function(k){return '<i style="flex:'+o[k]+';background:'+(CATC[k]||'#94A3B8')+'"></i>';}).join('')+'</span><span>'+(+m.slice(5))+' 月</span></div>';}).join('')+'</div></div>';
+  return '<div class="anap"><div class="ahead"><span class="seg">'+seg('week','本週')+seg('month','本月')+seg('3m','近 3 個月')+seg('year','今年')+'</span>'+nav+'</div>'+kpi+
+    '<div class="arow">'+donut+daily+'</div><div class="arow3">'+fx+top+ins+'</div>'+trend+'</div>';
+}
+function anaItems(rows,n){var g={};rows.forEach(function(r){var k=r[3];g[k]=g[k]||{s:0,c:0};g[k].s+=r[4];g[k].c++;});
+  var ks=Object.keys(g).sort(function(a,b){return g[b].s-g[a].s;}).slice(0,n);
+  return ks.length?'<div class="top5">'+ks.map(function(k){return '<div><span>'+(EMO[k]||'・')+'</span><span>'+esc(k)+'<em>'+g[k].c+' 筆</em></span><b>'+money(g[k].s)+'</b></div>';}).join('')+'</div>':'<div class="empty">沒有資料</div>';}
+function anaInsights(rows,tot,cs2,ck,R){
+  var out=[];if(!tot)return [['📝','這段時間還沒有支出紀錄']];
+  out.push(['🥇','花最多的是 <b>'+esc(ck[0])+'</b>，佔 '+Math.round(cs2[ck[0]]/tot*100)+'%（'+money(cs2[ck[0]])+'）']);
+  var big=rows.filter(function(r){return FIXED.indexOf(r[3])<0&&r[2]!=='副業';}).sort(function(a,b){return b[4]-a[4];})[0];
+  if(big&&big[4]>=1000)out.push(['💸','最大一筆：'+md(big[0])+' '+esc(big[3])+' <b>'+money(big[4])+'</b>，佔 '+Math.round(big[4]/tot*100)+'%。一次買很多的東西，看「每月平均」會比較準','warn']);
+  var meal=function(n){var x=rows.filter(function(r){return r[3]===n;});return x.length?[Math.round(x.reduce(function(a,r){return a+r[4];},0)/x.length),x.length]:null;};
+  var b=meal('早餐'),l=meal('午餐'),d=meal('晚餐');
+  if(b||d)out.push(['🍜',[b?'早餐平均 '+money(b[0]):'',l?'午餐 '+money(l[0]):'',d?'晚餐 '+money(d[0]):''].filter(Boolean).join('・')+'（一餐）']);
+  if(R.m){var pm=add(R.m+'-01',-1).slice(0,7),day=R.m===D.today.slice(0,7)?+D.today.slice(8):31;
+    var prev=anaSum(function(r){return r[0].slice(0,7)===pm&&+r[0].slice(8)<=day;});
+    if(prev)out.push([tot<=prev?'👍':'📈','比上個月同期'+(tot<=prev?'少花 <b>'+money(prev-tot)+'</b>':'多花 <b>'+money(tot-prev)+'</b>')+'（'+Math.round(Math.abs(tot-prev)/prev*100)+'%）',tot<=prev?'good':'warn']);}
+  var st=(D.money&&D.money.streak)||0;if(st>=3)out.push(['🔥','連續記帳 '+st+' 天，資料越完整分析越準','good']);
+  return out.slice(0,4);
+}
+function anaBudget(){var cur=(D.money&&D.money.budget)||'';var v=prompt('每個月預算想設多少？（只填數字，例如 20000）',cur);if(v===null)return;var n=Math.round(Number(String(v).replace(/[^\d]/g,'')));if(!(n>=0))return toast('要填數字',true);
+  D.money.budget=n;render();send({act:'budget',amount:n},n?'✓ 每月預算 '+money(n):'✓ 已取消預算');}
+function moneyPage(){
+  var sub=U.msub||'city',b=function(v,l){return '<button class="'+(sub===v?'on':'')+'" onclick="U.msub=\''+v+'\';render();window.scrollTo(0,0)">'+l+'</button>';};
+  return '<div class="msub"><span class="seg">'+b('city','🏙️ 我的城市')+b('ana','📊 花費分析')+'</span></div>'+(sub==='ana'?anaPage():cityPage());
+}
 
 /* ---------- 新增：事項（問題）／機台／公司 ---------- */
 var MST=['作業中','正常','測試中','驗收中','異常','故障','閒置'];
@@ -1215,8 +1724,7 @@ function machineFields(F,withCust){
 function modalHtml(){
   if(!U.modal)return '';
   var F=U.form,h='';
-  if(U.modal==='shop')return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in gin">'+shopHtml()+'</div></div>';
-  if(U.modal==='gtile')return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in gin">'+gTileSheet()+'</div></div>';
+  var cmh=cityModal();if(cmh)return cmh;if(!U.modal)return '';
   if(U.modal==='issue'){
     var ms=F.cust?custMachines(F.cust):[];
     h='<h2>📌 新增問題／事項</h2>'+
@@ -1306,11 +1814,11 @@ var IC={
 };
 function hue(s){var h=0;s=String(s);for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h;}
 function moneySide(){
-  var g=gData(),lv=gLevel(g.days),mo=D.money||{};
-  return '<div class="sbl">我的小鎮</div><div class="tcard gside"><div class="tdate"><span class="dd">🏘️</span><span><b>Lv.'+lv+' '+GLN[lv-1]+'</b><small>記帳 '+g.days+' 天</small></span></div>'+
-    '<div class="trow"><span class="ti2">🪙</span><span>金幣 '+gCoins()+'</span></div><div class="trow"><span class="ti2">🔥</span><span>連續 '+(mo.streak||0)+' 天（最長 '+(g.best||0)+'）</span></div>'+
-    '<div class="trow"><span class="ti2">📊</span><span>本月 '+money(mo.monthOut)+'</span></div></div>'+
-    '<div class="sbl">今天</div><div class="tcard"><button class="trow" onclick="focusLater(\'amt\')"><span class="ti2">🧾</span><span>今天 '+money(mo.dayOut)+'・'+((mo.list||[]).length)+' 筆</span></button><button class="trow" onclick="openShop()"><span class="ti2">🛒</span><span>逛商店</span></button></div>';
+  var st=cs(),nw=cNW(),mo=D.money||{};
+  return '<div class="sbl">我的集團</div><div class="tcard gside"><div class="tdate"><span style="background:rgba(255,255,255,.08);border-radius:12px;display:flex">'+avatarSvg(st.av,66)+'</span><span><b>'+cTitle(nw)+'</b><small class="mono" style="color:#FDE68A;font-size:14px">'+fm(nw)+'</small></span></div>'+
+    '<div class="trow"><span class="ti2">💵</span><span>現金 '+fm(st.cash)+'</span></div><div class="trow"><span class="ti2">⏱</span><span>每小時 +'+fm(cRate())+'</span></div>'+
+    '<div class="trow"><span class="ti2">🔥</span><span>連續 '+(mo.streak||0)+' 天・×'+cMul().toFixed(2)+'</span></div></div>'+
+    '<div class="sbl">今天</div><div class="tcard"><button class="trow" onclick="U.msub=\'city\';render();focusLater(\'amt\')"><span class="ti2">🧾</span><span>今天 '+money(mo.dayOut)+'・'+((mo.list||[]).length)+' 筆</span></button><button class="trow" onclick="U.msub=\'ana\';render()"><span class="ti2">📊</span><span>本月 '+money(mo.monthOut)+'・看分析</span></button></div>';
 }
 function deskHtml(M){
   var t=D.today,d=pd(t),mm=U.mode==='money',tree=!mm&&U.tab==='tree',mo=D.money||{};
@@ -1332,11 +1840,11 @@ function deskHtml(M){
       (urg?trow('🔴','急件 '+urg+' 件',"U.onlyUrg=true;setTab('tree')"):'')+'</div>')+
     '<div class="sbfoot"><span id="sync">'+syncText()+'</span><button class="sbb" id="rf" onclick="load(true)" title="跟後台同步">'+IC.sync+'</button><button class="sbb" onclick="openSetup()" title="連線設定">'+IC.gear+'</button></div>'+
     '<div class="keys"><kbd>N</kbd> '+(mm?'記一筆':'新增事項')+'　<kbd>/</kbd> 搜尋　<kbd>Esc</kbd> 關閉</div></nav>';
-  var head=mm?(mo.recorded?(mo.zero?'今天沒花錢，<em>讚</em>':'今天花了 <em>'+money(mo.dayOut)+'</em>'):'今天記帳了嗎？')+'・小鎮 <em>Lv.'+gLevel(gData().days)+'</em>':tree?(td?'今天排了 <em>'+td+'</em> 件事':'今天沒有排事項')+(urg?'・<em class="r">'+urg+'</em> 件急件':'')
+  var head=mm?(mo.recorded?(mo.zero?'今天沒花錢，<em>讚</em>':'今天花了 <em>'+money(mo.dayOut)+'</em>'):'今天記帳了嗎？')+'・身價 <em>'+fm(cNW())+'</em>':tree?(td?'今天排了 <em>'+td+'</em> 件事':'今天沒有排事項')+(urg?'・<em class="r">'+urg+'</em> 件急件':'')
     :U.tab==='today'?'今天做了什麼？':'行程月曆';
   var hero='<div class="hero"><div class="ht"><div class="greet">'+greet+'・'+esc(mdw(t))+'</div><h1>'+head+'</h1></div><div class="ha">'+
     (tree?'<label class="sbox">'+IC.search+'<input id="q" placeholder="搜尋公司、機台、問題" value="'+esc(U.q)+'" oninput="U.q=this.value;render()"></label>':'')+
-    (mm?'<button class="pbtn gpb" onclick="openShop()">🛒 小鎮商店</button>':'<button class="sbtn" onclick="U.log={};setMode(\'work\');setTab(\'today\')">✍️ 記工作</button>'+
+    (mm?'<button class="sbtn" onclick="U.msub=U.msub===\'ana\'?\'city\':\'ana\';render()">'+(U.msub==='ana'?'🏙️ 回城市':'📊 花費分析')+'</button><button class="pbtn gpb" onclick="U.msub=\'city\';U.modal=\'build\';U.form={};render()">🏗️ 開新店</button>':'<button class="sbtn" onclick="U.log={};setMode(\'work\');setTab(\'today\')">✍️ 記工作</button>'+
     '<button class="pbtn" onclick="openNew()">＋ 新增事項</button>')+'</div></div>';
   var body=mm?moneyPage():tree?'<div class="treepane">'+(U.view==='cust'?listByCust(M):listByTime(M))+'</div>':U.tab==='today'?todayTab():calendar();
   return '<div class="dk'+(tree?'':' nodp')+(mm?' mm':'')+'">'+sb+'<main class="mn">'+hero+body+'</main>'+(tree?'<aside class="dp" id="dp">'+detail(M)+'</aside>':'')+'</div>'+modalHtml();

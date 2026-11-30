@@ -451,7 +451,7 @@ function dashData() {
   try {
     const m = moneyData(key);
     money = { dayOut: m.dayOut, monthOut: m.monthOut, catSum: m.catSum, streak: m.streak, budget: m.budget, top: m.top, cats: m.cats, list: m.list,
-      week: m.week, recorded: m.recorded, zero: m.zero };
+      week: m.week, recorded: m.recorded, zero: m.zero, rows: m.rows };
     game = gameInfo(m.recList);
   } catch (e) { /* ignore */ }
   return {
@@ -554,8 +554,14 @@ function dashActCore(a) {
       PropertiesService.getScriptProperties().setProperty('LEDGER_ZERO', JSON.stringify(z));
     } else if (a.act === 'game') {
       const st = JSON.stringify(a.state || {});
-      if (st.length > 8500) throw new Error('小鎮資料太大了');
-      PropertiesService.getScriptProperties().setProperty('GAME', st);
+      if (st.length > 8500) throw new Error('城市資料太大了');
+      const ps = PropertiesService.getScriptProperties();
+      ps.setProperty('GAME', st);
+      if (typeof a.hist === 'string') ps.setProperty('GAMEH', a.hist.slice(-8500));
+    } else if (a.act === 'budget') {
+      const n = Math.round(Number(a.amount) || 0);
+      if (n < 0) throw new Error('預算要是正數');
+      PropertiesService.getScriptProperties().setProperty('LEDGER_BUDGET', String(n));
     } else if (a.act === 'restore') {
       TS.patch(String(a.id || ''), { status: 'needsAction' });
     } else if (a.act === 'new') {
@@ -1157,6 +1163,9 @@ function moneyData(dateStr) {
     daysInMonth: new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(), dayOfMonth: d.getDate(),
     streak: streak, zero: moneyZeroDays().indexOf(key) >= 0, recorded: !!days[key],
     recList: Object.keys(days).sort(),
+    // 花費分析用：近 400 天每一筆（不含油資同步）[日期, 收入?1:0, 類別, 項目, 金額]
+    rows: all.filter(function (e) { return e.src !== LEDGER_FUEL_SRC && e.date >= ymd(addDays(d, -400)) && e.amount; })
+      .map(function (e) { return [e.date, e.io === '收入' ? 1 : 0, e.cat, e.item, e.amount]; }),
   };
 }
 
@@ -1179,7 +1188,7 @@ function gameInfo(recList) {
   earned += full * 30;
   let state = {};
   try { state = JSON.parse(prop('GAME') || '{}'); } catch (e) { /* ignore */ }
-  return { earned: earned, days: arr(recList).length, best: best, full: full, state: state };
+  return { earned: earned, days: arr(recList).length, best: best, full: full, state: state, hist: prop('GAMEH') || '' };
 }
 
 function moneyUnzero(dateStr) {
@@ -1926,7 +1935,7 @@ function _dailyMorning() {
 
 /* 清掉不再使用的指令碼屬性（舊的日報暫存、滴答清單、AI、對話記憶…），避免越堆越多 */
 function cleanupProps() {
-  const KEEP = ['LINE_TOKEN', 'WEBHOOK_KEY', 'DAILY_KEY', 'LEDGER_ZERO', 'LEDGER_BUDGET', 'EVENTS_CACHE', 'GAME'];
+  const KEEP = ['LINE_TOKEN', 'WEBHOOK_KEY', 'DAILY_KEY', 'LEDGER_ZERO', 'LEDGER_BUDGET', 'EVENTS_CACHE', 'GAME', 'GAMEH'];
   const store = PropertiesService.getScriptProperties();
   const all = store.getProperties();
   let n = 0;
