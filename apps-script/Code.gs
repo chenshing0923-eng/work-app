@@ -607,6 +607,16 @@ function dashActCore(a) {
         if (!taskDue(into) && taskDue(tk)) { TS.patch(into.id, { due: taskDue(tk) }); }
         TS.patch(id, { status: 'deleted' });
         syncTaskRow({ id: id, title: title }, { note: dmd + ' 合併到「' + shortTitle(into.title) + '」' });
+      } else if (a.act === 'rename') {
+        // 改標題：保留 🔴 和 [客戶]，只換後面的內容
+        const nt = String(a.title || '').replace(/^\s*(?:🔴\s*)?(?:[\[［][^\]］]*[\]］]\s*)?/, '').trim();
+        if (!nt) throw new Error('標題不能空白');
+        const cu = titleCustomer(title);
+        const full = (/^\s*🔴/.test(title) ? '🔴 ' : '') + (cu ? '[' + cu + '] ' : '') + nt;
+        if (full !== title) {
+          TS.patch(id, { title: full });
+          caseNote(id, full, dmd + ' 改標題（原本：' + shortTitle(title) + '）');
+        }
       } else if (a.act === 'urgent') {
         // 急不急由自己決定：標題前面加／拿掉 🔴（優先權跟著變高／中）
         const full = (a.on ? '🔴 ' : '') + String(title).replace(/^\s*🔴\s*/, '');
