@@ -1513,6 +1513,7 @@ function cityPage(){
   var biz='<section class="mcard"><h3>🏢 我的事業<small>'+bl.length+' 間</small></h3>'+bl.map(function(x){var d=cDef(x.b.k),hq=x.b.k==='hq',c=hq?cHQCost():cUpCost(x.b),max=(x.b.lv||1)>=10;
       return '<div class="biz"><div class="ic">'+d.ic+'</div><div onclick="cOpen(\''+x.key+'\')" style="cursor:pointer">'+esc(d.n)+' <span class="lv">Lv.'+x.b.lv+'</span><small>+'+fm(cInc(x.b)*cMul())+'/小時'+(hq?'・全城 +'+Math.round(cBonus()*100)+'%':'')+'</small></div>'+
         (max?'<span class="lbl">滿級</span>':'<button class="up2'+(s.cash<c?' poor':'')+'" onclick="cUpgrade(\''+x.key+'\')">升級 '+fm(c)+'</button>')+'</div>';}).join('')+'</section>';
+  if(G2.partsOnly)return head+city;
   return '<div class="cityp"><div class="cpl">'+head+city+'</div><div class="cpr">'+quest+histCard()+biz+'</div></div>';
 }
 /* 城市畫面 */
@@ -1791,6 +1792,7 @@ function recPage(){
     '<div class="nw mono" style="font-size:24px">'+money(tot)+'</div>'+
     (bud?'<div class="bud" style="margin-top:6px"><i style="width:'+Math.min(100,Math.round(tot/bud*100))+'%;background:'+(tot>bud?'#F59E0B':'#34D399')+'"></i></div><div class="lbl">預算 '+money(bud)+'・'+(tot<=bud?'還剩 '+money(bud-tot):'超出 '+money(tot-bud))+'</div>':'<div class="lbl">還沒設預算，到「分析」設定</div>')+
     (ck.length?ck.map(function(c){return '<div class="cbar"><span>'+esc(c)+'</span><span class="tr2"><i style="width:'+Math.round(cs2[c]/mx*100)+'%;background:'+(CATC[c]||'#94A3B8')+'"></i></span><b class="num">'+money(cs2[c])+'</b></div>';}).join(''):'')+'</section>';
+  if(!WIDE()){G2.partsOnly=true;var cp=cityPage();G2.partsOnly=false;return '<div class="recp">'+remind+recCard()+cp+month+'</div>';}
   return '<div class="recp"><div class="rpl">'+remind+recCard()+'</div><div class="rpr">'+mini+month+'</div></div>';
 }
 
@@ -1931,7 +1933,7 @@ function deskHtml(M){
       (urg?trow('🔴','急件 '+urg+' 件',"U.onlyUrg=true;setTab('tree')"):'')+'</div>')+
     '<div class="sbfoot"><span id="sync">'+syncText()+'</span><button class="sbb" id="rf" onclick="load(true)" title="跟後台同步">'+IC.sync+'</button><button class="sbb" onclick="openSetup()" title="連線設定">'+IC.gear+'</button></div>'+
     '<div class="keys"><kbd>N</kbd> '+(mm?'記一筆':'新增事項')+'　<kbd>/</kbd> 搜尋　<kbd>Esc</kbd> 關閉</div></nav>';
-  var head=mm?(mo.recorded?(mo.zero?'今天沒花錢，<em>讚</em>':'今天花了 <em>'+money(mo.dayOut)+'</em>'):'今天記帳了嗎？')+'・身價 <em>'+fm(cNW())+'</em>':tree?(td?'今天排了 <em>'+td+'</em> 件事':'今天沒有排事項')+(urg?'・<em class="r">'+urg+'</em> 件急件':'')
+  var head=mm?(mo.recorded?(mo.zero?'今天沒花錢，<em>讚</em>':'今天花了 <em>'+money(mo.dayOut)+'</em>'):'今天記帳了嗎？')+'':tree?(td?'今天排了 <em>'+td+'</em> 件事':'今天沒有排事項')+(urg?'・<em class="r">'+urg+'</em> 件急件':'')
     :U.tab==='today'?'今天做了什麼？':'行程月曆';
   var hero='<div class="hero"><div class="ht"><div class="greet">'+greet+'・'+esc(mdw(t))+'</div><h1>'+head+'</h1></div><div class="ha">'+
     (tree?'<label class="sbox">'+IC.search+'<input id="q" placeholder="搜尋公司、機台、問題" value="'+esc(U.q)+'" oninput="U.q=this.value;render()"></label>':'')+
