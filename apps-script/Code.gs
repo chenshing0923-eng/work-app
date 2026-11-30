@@ -578,6 +578,20 @@ function dashActCore(a) {
         TS.patch(id, { due: due });
         syncTaskRow({ id: id, title: title }, { due: due });
         caseNote(id, title, dmd + (due ? ' 改期 → ' + fmt(parseYmd(due), 'M/d') : ' 改成不排日期') + (note ? '（' + note + '）' : ''));
+      } else if (a.act === 'merge') {
+        // 兩件重複的合成一件：進度搬過去、工作紀錄改連過去、被併的那件刪掉
+        const into = listOpenTasks().filter(function (x) { return x.id === String(a.into || ''); })[0];
+        if (!into || into.id === id) throw new Error('要合併過去的那件找不到，重新整理看看');
+        const moved = String(tk.notes || '').split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return l && !/^(日報|儀表板|待追蹤|LINE|AI)$/.test(l); });
+        syncTaskRow({ id: into.id, title: into.title }, { note: [dmd + ' 合併：' + shortTitle(title)].concat(moved).join('\n') });
+        const lsh = logSheet(), ln = lsh.getLastRow();
+        if (ln >= 2) {
+          const ids = lsh.getRange(2, LOG_TASK_COL, ln - 1, 1).getValues();
+          ids.forEach(function (r, i) { if (String(r[0]) === id) lsh.getRange(i + 2, LOG_TASK_COL).setValue(into.id); });
+        }
+        if (!taskDue(into) && taskDue(tk)) { TS.patch(into.id, { due: taskDue(tk) }); }
+        TS.patch(id, { status: 'deleted' });
+        syncTaskRow({ id: id, title: title }, { note: dmd + ' 合併到「' + shortTitle(into.title) + '」' });
       } else if (a.act === 'delete') {
         TS.patch(id, { status: 'deleted' });
         syncTaskRow({ id: id, title: title }, { note: dmd + ' 刪除（重複／不用做）' });
