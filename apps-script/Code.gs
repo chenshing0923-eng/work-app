@@ -556,7 +556,7 @@ function dashActCore(a) {
       const title = String(a.title || '').trim();
       if (!title) throw new Error('要寫事項內容');
       const cust = !a.customer || a.customer === '其他' ? '' : normCustomer(a.customer);
-      const full = withCustomer(cust || (a.customer === '其他' ? '' : guessCustomer(title)), title, false);
+      const full = withCustomer(cust || (a.customer === '其他' ? '' : guessCustomer(title)), title, !!a.urgent);
       const c = TS.insert({ title: full, due: due, notes: dmd + ' 從儀表板建立' + (note ? '\n' + dmd + ' ' + note : '') });
       res = { id: c.id };
     } else {
@@ -592,6 +592,13 @@ function dashActCore(a) {
         if (!taskDue(into) && taskDue(tk)) { TS.patch(into.id, { due: taskDue(tk) }); }
         TS.patch(id, { status: 'deleted' });
         syncTaskRow({ id: id, title: title }, { note: dmd + ' 合併到「' + shortTitle(into.title) + '」' });
+      } else if (a.act === 'urgent') {
+        // 急不急由自己決定：標題前面加／拿掉 🔴（優先權跟著變高／中）
+        const full = (a.on ? '🔴 ' : '') + String(title).replace(/^\s*🔴\s*/, '');
+        if (full !== title) {
+          TS.patch(id, { title: full });
+          caseNote(id, full, dmd + (a.on ? ' 標成急件' : ' 取消急件'));
+        }
       } else if (a.act === 'delete') {
         TS.patch(id, { status: 'deleted' });
         syncTaskRow({ id: id, title: title }, { note: dmd + ' 刪除（重複／不用做）' });
@@ -1253,13 +1260,14 @@ function fempty(t) { return fx(t, { size: 'sm', color: C.gray }); }
 /* ---------- 💼 待辦清單 ---------- */
 function cardTodo() {
   const key = ymd(today());
-  const groups = { over: [], today: [], later: [], none: [] };
+  const groups = { urg: [], today: [], later: [], none: [] };
   listOpenTasks().forEach(function (tk) {
     const due = taskDue(tk);
-    (due ? (due < key ? groups.over : due === key ? groups.today : groups.later) : groups.none).push({ tk: tk, due: due });
+    // 日期＝排那天去，不是期限；急不急由自己標 🔴
+    (/^\s*🔴/.test(tk.title) ? groups.urg : due === key ? groups.today : due > key ? groups.later : groups.none).push({ tk: tk, due: due });
   });
   groups.later.sort(function (a, b) { return a.due < b.due ? -1 : 1; });
-  const meta = [['over', '已過期', C.red], ['today', '今天到期', C.amber], ['later', '之後', C.blue], ['none', '沒排日期', C.light]];
+  const meta = [['urg', '急件', C.red], ['today', '今天排的', C.cyan], ['later', '之後排的', C.blue], ['none', '沒排／排過', C.light]];
   const total = meta.reduce(function (a, m) { return a + groups[m[0]].length; }, 0);
   const body = [
     fbox('horizontal', meta.map(function (m) {
@@ -1282,7 +1290,7 @@ function cardTodo() {
       body.push(fbox('horizontal', [
         fbox('vertical', [], { width: '6px', height: '6px', cornerRadius: '3px', backgroundColor: m[2], offsetTop: '7px', flex: 0 }),
         fbox('vertical', [fx(title, { size: 'sm', color: C.navy })].concat(cust ? [fx(cust, { size: 'xxs', color: C.gray })] : []), { flex: 1 }),
-        fx(x.due ? fmt(parseYmd(x.due), 'M/d') : '', { size: 'xs', color: m[2], align: 'end', flex: 0 }),
+        fx(x.due ? fmt(parseYmd(x.due), 'M/d') : '', { size: 'xs', color: C.gray, align: 'end', flex: 0 }),
       ], { spacing: 'md', margin: 'sm' }));
     });
   });
@@ -1472,7 +1480,7 @@ function cardSchedule(week) {
   let count = 0;
   for (let d = s; d <= e; d = addDays(d, 1)) {
     const k = ymd(d);
-    const tasks = listOpenTasks().filter(function (tk) { return taskDue(tk) === k || (k === ymd(t) && taskDue(tk) && taskDue(tk) < k); });
+    const tasks = listOpenTasks().filter(function (tk) { return taskDue(tk) === k; });
     let dest = '';
     try { const loc = fuelRow(d, periods); if (loc) dest = normDest(loc.sheet.getRange(loc.row, 2).getValue()); } catch (err) { /* ignore */ }
     if (isRest(dest)) dest = '';
@@ -1480,9 +1488,8 @@ function cardSchedule(week) {
     if (week) body.push(fx(md(d) + (k === ymd(t) ? '　今天' : ''), { size: 'xs', weight: 'bold', color: k === ymd(t) ? C.cyan : C.gray, margin: body.length ? 'lg' : 'none' }));
     if (dest) body.push(fbox('horizontal', [fx('📍', { size: 'sm', flex: 0 }), fx(dest, { size: 'sm', color: C.navy, weight: 'bold' })], { spacing: 'md', margin: 'sm' }));
     tasks.forEach(function (tk) {
-      const late = taskDue(tk) < k;
       count++;
-      body.push(fbox('horizontal', [fx(late ? '過期' : '•', { size: 'xs', color: late ? C.red : C.cyan, weight: 'bold', flex: 0, wrap: false }), fx(tk.title, { size: 'sm', color: C.navy })], { spacing: 'md', margin: 'sm' }));
+      body.push(fbox('horizontal', [fx('•', { size: 'xs', color: C.cyan, weight: 'bold', flex: 0, wrap: false }), fx(tk.title, { size: 'sm', color: C.navy })], { spacing: 'md', margin: 'sm' }));
     });
   }
   if (!body.length) body.push(fempty(week ? '這週沒有排事項' : '今天沒有排事項'));
@@ -1697,15 +1704,15 @@ function morningCard() {
   let todo = [];
   try {
     const k = ymd(t);
-    todo = listOpenTasks().filter(function (tk) { const d = taskDue(tk); return d && d <= k; })
-      .sort(function (a, b) { return taskDue(a) < taskDue(b) ? -1 : 1; });
+    todo = listOpenTasks().filter(function (tk) { return taskDue(tk) === k || /^\s*🔴/.test(tk.title); })
+      .sort(function (a, b) { return (/^\s*🔴/.test(a.title) ? 0 : 1) - (/^\s*🔴/.test(b.title) ? 0 : 1); });
   } catch (e) { /* ignore */ }
   todo.slice(0, 4).forEach(function (tk) {
-    const d = taskDue(tk), late = d < ymd(t);
-    rows.push(fbox('horizontal', [fx(late ? '過期' : '今天', { size: 'xs', color: late ? C.red : C.cyan, weight: 'bold', flex: 0, wrap: false }), fx(tk.title, { size: 'xs', color: C.navy })], { spacing: 'md', margin: 'sm' }));
+    const urg = /^\s*🔴/.test(tk.title);
+    rows.push(fbox('horizontal', [fx(urg ? '急件' : '今天', { size: 'xs', color: urg ? C.red : C.cyan, weight: 'bold', flex: 0, wrap: false }), fx(tk.title.replace(/^\s*🔴\s*/, ''), { size: 'xs', color: C.navy })], { spacing: 'md', margin: 'sm' }));
   });
   if (todo.length > 4) rows.push(fx('…還有 ' + (todo.length - 4) + ' 件，到工作整理區看', { size: 'xxs', color: C.gray, margin: 'sm' }));
-  if (!todo.length) rows.push(fx('今天沒有到期的事項 👍', { size: 'xs', color: C.gray, margin: 'sm' }));
+  if (!todo.length) rows.push(fx('今天沒有排事項，也沒有急件 👍', { size: 'xs', color: C.gray, margin: 'sm' }));
   const miss = morningMissing();
   if (miss) rows.push(fx('📝 ' + miss, { size: 'xs', color: C.amber }));
   bubbles.push(bubble(C.navy, 'GOOD MORNING', md(t) + ' 早安', places.length > 1 ? '今天會去 ' + places.slice(1).join('、') : '', rows, '#FDE68A'));
