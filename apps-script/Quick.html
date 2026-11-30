@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+:root{--g:#2F6B4F;--g2:#3E8562;--gl:#E8F3EC;--gt:#1F4D37;--bg:#F5F7F2;--line:#E3E8E1;--text:#1F2D24;--muted:#667267}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,'PingFang TC','Noto Sans TC',system-ui,sans-serif}
+button{font-family:inherit;color:inherit;cursor:pointer}
+.wrap{min-height:100%;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));gap:10px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ttl{font-size:17px;font-weight:700;color:var(--gt)}
+.seg{display:flex;background:#E7ECE6;border-radius:99px;padding:3px}
+.seg button{border:0;background:none;height:30px;padding:0 14px;border-radius:99px;font-size:14px;font-weight:600;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--gt);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.sum{font-size:12px;color:var(--muted);min-height:16px;text-align:right}
+.sum b{color:var(--gt)}
+.amt{text-align:right;font-size:46px;font-weight:700;letter-spacing:-1px;line-height:1.05;padding:4px 4px 0}
+.amt small{font-size:22px;color:var(--muted);font-weight:500;margin-right:4px}
+.amt.ph{color:#C9D3CB}
+.amt.shake{animation:sh .3s}
+.note{height:38px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:#fff;width:100%;color:var(--text);-webkit-user-select:text;user-select:text}
+.note:focus{outline:2px solid var(--g2);border-color:var(--g2)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{height:66px;border-radius:16px;border:0;background:#fff;box-shadow:0 0 0 1px var(--line) inset;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:transform .08s}
+.tile .e{font-size:24px;line-height:1}
+.tile .n{font-size:13px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.tile:active{transform:scale(.94)}
+.ready .tile{box-shadow:0 0 0 2px var(--g2) inset;background:var(--gl)}
+.tile.hit{background:var(--g)!important;color:#fff}
+.tile.more{background:#EEF2EC;box-shadow:none}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:auto}
+.keys button{height:52px;border:0;border-radius:12px;background:#fff;font-size:25px;font-weight:500;box-shadow:0 1px 0 var(--line)}
+.keys button:active{background:#DDE6DF}
+.keys .fn{background:#EEF2EC;font-size:19px}
+.tip{font-size:12px;color:var(--muted);text-align:center}
+.toast{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));background:#1F2D24;color:#fff;border-radius:14px;padding:13px 16px;display:flex;align-items:center;gap:12px;font-size:15px;transform:translateY(-160%);transition:transform .25s;z-index:20;max-width:496px;margin:0 auto}
+.toast.show{transform:none}
+.toast span{flex:1}
+.toast button{border:0;background:none;color:#86EFAC;font-weight:700;font-size:15px;white-space:nowrap}
+.sheet{position:fixed;inset:0;background:rgba(31,45,36,.4);z-index:15;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet.show{opacity:1;pointer-events:auto}
+.sheet .in{background:var(--bg);width:100%;max-width:520px;max-height:80vh;overflow:auto;border-radius:22px 22px 0 0;padding:12px 12px calc(16px + env(safe-area-inset-bottom))}
+.grab{width:40px;height:5px;border-radius:9px;background:#C9D3CB;margin:0 auto 6px}
+.ct{font-size:13px;color:var(--muted);margin:12px 4px 8px;font-weight:600}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <span class="ttl">🧾 記一筆</span>
+    <div class="seg"><button id="dT" class="on" onclick="setDay(0)">今天</button><button id="dY" onclick="setDay(1)">昨天</button><button id="dP" onclick="document.getElementById('dpick').showPicker?document.getElementById('dpick').showPicker():document.getElementById('dpick').click()">選日期</button></div>
+    <input type="date" id="dpick" style="position:absolute;opacity:0;width:1px;height:1px" onchange="if(this.value)setDay(2,this.value)">
+  </div>
+  <div class="sum" id="sum">輸入金額 → 點項目，就存好了</div>
+  <div class="amt ph" id="amt"><small>$</small>0</div>
+  <input class="note" id="note" placeholder="備註（選填）" autocomplete="off">
+  <div class="grid" id="grid"></div>
+  <div class="keys">
+    <button onclick="k('1')">1</button><button onclick="k('2')">2</button><button onclick="k('3')">3</button>
+    <button onclick="k('4')">4</button><button onclick="k('5')">5</button><button onclick="k('6')">6</button>
+    <button onclick="k('7')">7</button><button onclick="k('8')">8</button><button onclick="k('9')">9</button>
+    <button class="fn" onclick="k('C')">清除</button><button onclick="k('0')">0</button><button class="fn" onclick="k('B')" aria-label="刪一個字">⌫</button>
+  </div>
+  <div class="tip">要看總結、明細 → 到 LINE 小祕書</div>
+</div>
+<div class="toast" id="toast"><span id="tmsg"></span><button id="tbtn" style="display:none">復原</button></div>
+<div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()"><div class="in" id="sheetIn"></div></div>
+<script>
+var KEY=<?!= JSON.stringify(k) ?>, B=<?!= JSON.stringify(boot) ?>;
+var EMO={'早餐':'🍳','午餐':'🍱','晚餐':'🍜','飲料':'🧋','點心':'🍰','水果':'🍎','宵夜':'🌙','聚餐':'🍻','公車':'🚌','捷運':'🚇','計程車':'🚕','高鐵':'🚄','台鐵':'🚆','加油':'⛽','停車':'🅿️','維修':'🔧','服飾':'👕','鞋包':'👟','保養品':'🧴','3C':'📱','書籍':'📚','日用品':'🧻','禮物':'🎁','網購':'📦','電影':'🎬','展覽':'🖼️','演唱會':'🎤','遊戲':'🎮','訂閱':'📺','旅遊':'✈️','運動':'🏃','聚會':'🎉','房租':'🏠','水費':'💧','電費':'💡','瓦斯':'🔥','網路':'🌐','管理費':'🏢','修繕':'🛠️','家具':'🛋️','薪資':'💰','獎金':'🏆','投資':'📈','利息':'🏦','回饋':'💳','兼職':'💼','紅包':'🧧','補助':'📄','剪髮':'💇','醫療':'🏥','美容':'💆','廣告費':'📣','PRO360報價':'💼','網域主機':'🌐','軟體訂閱':'🧩','設備':'💻','其他':'✏️'};
+var CATEMO={'飲食':'🍽️','交通':'🚗','購物':'🛍️','娛樂':'🎈','居家':'🏠','個人':'💇','副業':'🚀','收入':'💰'};
+var amount='',day=0,tTimer=null,q=Promise.resolve(),undoFn=null;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function emo(i,c){return EMO[i]||CATEMO[c]||'✏️';}
+function $m(n){return '$'+Number(n||0).toLocaleString();}
+var pickD='';
+function dateKey(){return day===2?pickD:day?B.yday:B.today;}
+function call(fn){var a=[].slice.call(arguments,1);return new Promise(function(ok,bad){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(bad);r[fn].apply(r,a);});}
+function tile(c,i,extra){return '<button class="tile'+(extra||'')+'" data-c="'+esc(c)+'" data-i="'+esc(i)+'" onclick="pick(this)"><span class="e">'+emo(i,c)+'</span><span class="n">'+esc(i)+'</span></button>';}
+function drawGrid(){
+  var t=B.top.slice(0,7).map(function(x){return tile(x[0],x[1]);}).join('');
+  document.getElementById('grid').innerHTML=t+'<button class="tile more" onclick="openSheet()"><span class="e">➕</span><span class="n">更多</span></button>';
+}
+function drawAmt(){
+  var el=document.getElementById('amt');
+  el.className='amt'+(amount?'':' ph');
+  el.innerHTML='<small>$</small>'+(amount?Number(amount).toLocaleString():'0');
+  document.body.classList.toggle('ready',!!amount);
+}
+function k(x){
+  if(x==='C')amount='';
+  else if(x==='B')amount=amount.slice(0,-1);
+  else if(amount.length<7)amount=(amount==='0'?'':amount)+x;
+  if(amount==='0')amount='';
+  drawAmt();
+}
+function setDay(n,d){day=n;if(n===2)pickD=d;['dT','dY','dP'].forEach(function(id,i){document.getElementById(id).className=i===n?'on':'';});
+  if(n===2)document.getElementById('dP').textContent=d.slice(5).replace('-','/');
+  document.getElementById('sum').textContent=n===2?'補記到 '+d.slice(5).replace('-','/'):n?'記到昨天（'+B.yday.slice(5).replace('-','/')+'）':'輸入金額 → 點項目，就存好了';}
+function toast(msg,undo){
+  var t=document.getElementById('toast'),b=document.getElementById('tbtn');
+  document.getElementById('tmsg').textContent=msg;
+  undoFn=undo||null;b.style.display=undo?'':'none';
+  t.classList.add('show');clearTimeout(tTimer);tTimer=setTimeout(function(){t.classList.remove('show');},undo?4500:2500);
+}
+document.getElementById('tbtn').onclick=function(){if(undoFn){var f=undoFn;undoFn=null;f();}};
+function pick(el){
+  var c=el.getAttribute('data-c'),i=el.getAttribute('data-i');
+  if(!amount){var a=document.getElementById('amt');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake');toast('先輸入金額，再點「'+i+'」');return;}
+  closeSheet();
+  var noteEl=document.getElementById('note');
+  var e={date:dateKey(),cat:c,item:i,amount:Number(amount),note:noteEl.value.trim()};
+  el.classList.add('hit');setTimeout(function(){el.classList.remove('hit');},350);
+  if(navigator.vibrate)try{navigator.vibrate(15);}catch(x){}
+  amount='';noteEl.value='';drawAmt();
+  var res=null,cancelled=false;
+  var p=q=q.then(function(){return call('quickAdd',KEY,e).then(function(r){res=r;if(!cancelled)document.getElementById('sum').innerHTML=(day===2?pickD.slice(5).replace('-','/'):day?'昨天':'今天')+'已記 <b>'+$m(r.dayOut)+'</b>';});},function(){});
+  p.catch(function(err){toast('❌ 沒存到：'+(err&&err.message||err)+'，再點一次');amount=String(e.amount);drawAmt();});
+  toast('✓ '+emo(i,c)+' '+i+' '+$m(e.amount)+(day===2?'（'+pickD.slice(5).replace('-','/')+'）':day?'（昨天）':''),function(){
+    cancelled=true;
+    q=q.then(function(){if(res&&res.row)return call('quickDel',KEY,res.row,e.date).then(function(){toast('已復原');document.getElementById('sum').textContent='已復原 '+i+' '+$m(e.amount);});});
+  });
+}
+function openSheet(){
+  var h='<div class="grab"></div>';
+  Object.keys(B.cats).forEach(function(c){
+    if(!B.cats[c].length)return;
+    h+='<div class="ct">'+(CATEMO[c]||'')+' '+esc(c)+'</div><div class="grid">'+B.cats[c].map(function(i){return tile(c,i);}).join('')+'</div>';
+  });
+  document.getElementById('sheetIn').innerHTML=h;
+  document.getElementById('sheet').classList.add('show');
+}
+function closeSheet(){document.getElementById('sheet').classList.remove('show');}
+drawGrid();drawAmt();
+if(B.start==='y')setDay(1);else if(B.start==='pick')setTimeout(function(){document.getElementById('dP').click();},300);
+</script>
+</body>
+</html>
