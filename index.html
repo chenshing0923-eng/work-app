@@ -19,7 +19,8 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 button{cursor:pointer}
 .num{font-variant-numeric:tabular-nums}
 header{background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 20px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:3px solid var(--cyan);position:sticky;top:0;z-index:20}
-header h1{margin:0;font-size:19px;flex:1;min-width:180px;display:flex;align-items:baseline;gap:10px}
+header{flex-wrap:nowrap}
+header h1{margin:0;font-size:19px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:baseline;gap:10px}
 header h1 small{font-size:13px;color:#A5F3FC;font-weight:400}
 .hb{height:36px;padding:0 14px;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:var(--navy2);color:#fff;display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:14px}
 .hb.pri{background:var(--cyan);border-color:var(--cyan);color:var(--navy);font-weight:700}
@@ -42,51 +43,79 @@ header h1 small{font-size:13px;color:#A5F3FC;font-weight:400}
 .seg button.on{background:#fff;color:var(--navy);font-weight:700;box-shadow:0 1px 2px rgba(15,34,64,.1)}
 .search{height:36px;border:1px solid var(--line);border-radius:9px;padding:0 12px;width:200px;background:#fff}
 .search:focus{outline:2px solid var(--cyan);border-color:var(--cyan)}
-.main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;align-items:start}
 .pane{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
 .pane h2{margin:0 0 12px;font-size:17px;display:flex;align-items:center;gap:8px}
 .pane h2 small{font-size:12px;color:var(--muted);font-weight:400;margin-left:auto}
-.treepane{overflow:auto;max-height:calc(100vh - 250px);min-height:460px}
-.side{position:sticky;top:80px;max-height:calc(100vh - 100px);overflow:auto}
+.treepane{overflow-x:auto;padding:4px 2px 90px}
 .hint{font-size:13px;color:var(--cyanT);background:var(--cyanL);border-radius:9px;padding:8px 12px;margin-bottom:12px}
 /* 樹狀圖 */
-.tree{display:inline-flex;padding:6px 14px 14px 2px}
-.tn{display:flex;align-items:center}
-.kids{display:flex;flex-direction:column;padding-left:36px;position:relative}
-.kids:before{content:'';position:absolute;left:0;top:50%;width:18px;border-top:2px solid #CBD5E1}
-.kids>.tn{position:relative;padding:5px 0}
-.kids>.tn:before{content:'';position:absolute;left:-18px;top:50%;width:18px;border-top:2px solid #CBD5E1}
-.kids>.tn:after{content:'';position:absolute;left:-18px;top:0;bottom:0;border-left:2px solid #CBD5E1}
-.kids>.tn:first-child:after{top:50%}
-.kids>.tn:last-child:after{bottom:50%}
-.kids>.tn:only-child:after{display:none}
-.nd{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;display:flex;align-items:center;gap:10px;max-width:340px;min-width:0;transition:box-shadow .12s,border-color .12s,background .12s;text-align:left;user-select:none;-webkit-user-select:none}
+.org{display:flex;flex-direction:column;align-items:flex-start;min-width:max-content;padding:6px 2px}
+.rootwrap{position:relative;padding-bottom:22px}
+.rootwrap:after{content:'';position:absolute;left:44px;bottom:0;height:22px;border-left:2px solid #CBD5E1}
+.cols{display:flex;gap:22px;align-items:flex-start;position:relative;padding-top:22px;border-top:2px solid #CBD5E1}
+.col{position:relative;width:330px;flex:none;display:flex;flex-direction:column}
+.col:before{content:'';position:absolute;top:-22px;left:44px;height:22px;border-left:2px solid #CBD5E1}
+.col.addcol{width:200px}
+.kids{margin:8px 0 0 20px;padding-left:20px;border-left:2px solid #E2E8F0;display:flex;flex-direction:column;gap:8px}
+.kids>.br{position:relative}
+.kids>.br:before{content:'';position:absolute;left:-20px;top:26px;width:18px;border-top:2px solid #E2E8F0}
+.kids>.br:last-child:after{content:'';position:absolute;left:-23px;top:28px;bottom:-2px;width:5px;background:var(--bg)}
+.nd{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:11px 12px;cursor:pointer;display:flex;align-items:center;gap:8px;min-width:0;width:100%;transition:box-shadow .12s,border-color .12s;text-align:left;user-select:none;-webkit-user-select:none}
 .nd:hover{border-color:var(--cyan)}
-.nd.sel{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(6,182,212,.25)}
-.nd .ic{font-size:19px;line-height:1;flex:none}
-.nd .b{min-width:0;display:flex;flex-direction:column;gap:3px;flex:1}
+.nd.sel{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(6,182,212,.22)}
+.nd .b{min-width:0;display:flex;flex-direction:column;gap:4px;flex:1}
 .nd .t{font-weight:600;line-height:1.35;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .nd .m{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:6px;align-items:center}
-.nd.k-root{background:var(--navy);color:#fff;border-color:var(--navy);padding:14px 16px}
-.nd.k-root .t{font-size:17px}
-.nd.k-root .m{color:#A5F3FC}
-.nd.k-cust{background:var(--cyanL);border-color:#A5F3FC;min-width:150px}
-.nd.k-cust .t{font-size:17px}
-.nd.k-mach{min-width:170px}
-.nd.k-mach.idle{opacity:.6}
-.nd.k-case{border-left:6px solid var(--cyan);min-width:250px}
+.nd.k-root{background:var(--navy);color:#fff;border-color:var(--navy);padding:14px 18px;width:auto;min-width:240px}
+.nd.k-root .t{font-size:18px}.nd.k-root .m{color:#A5F3FC}
+.nd.k-cust{background:var(--navy2);color:#fff;border-color:var(--navy2);padding:14px}
+.nd.k-cust .t{font-size:18px}.nd.k-cust .m{color:#CBD5E1}
+.nd.k-cust .tg{background:rgba(255,255,255,.12);border-color:transparent;color:#fff}
+.nd.k-model{background:#EEF2F7;border-color:#E2E8F0}
+.nd.k-model .t{font-size:16px}
+.nd.k-model.ghost2{background:transparent;border-style:dashed;cursor:default}
+.nd.k-mach{border-left:5px solid #94A3B8}
+.nd.k-mach .t{font-size:15px;font-variant-numeric:tabular-nums}
+.nd.k-mach.idle{background:#FBFCFD}
+.nd.k-case{border-left:5px solid var(--cyan)}
 .nd.k-case .t{font-size:15px}
 .nd.k-case.hot{border-left-color:var(--red);background:#FFFBFB}
 .nd.k-case.soon{border-left-color:#F59E0B}
 .nd.k-case.none{border-left-color:#CBD5E1}
-.nd.k-day{width:200px;background:#F8FAFC}
+.nd.k-day{background:#EEF2F7;border-color:#E2E8F0;cursor:default}
 .nd.k-day .t{font-size:16px}
-.nd.k-day.today{background:var(--navy);color:#fff;border-color:var(--navy)}
-.nd.k-day.today .m{color:#A5F3FC}
+.nd.k-day.today{background:var(--navy);color:#fff;border-color:var(--navy)}.nd.k-day.today .m{color:#A5F3FC}
 .nd.k-day.late{background:#FEF2F2;border-color:#FECACA}
+.cc{display:inline-block;font-size:11px;font-weight:700;color:var(--cyanT);background:var(--cyanL);border-radius:5px;padding:1px 6px;margin-right:6px;vertical-align:1px}
+.plus{flex:none;height:30px;padding:0 10px;border-radius:8px;border:1px dashed #94A3B8;background:rgba(255,255,255,.7);font-size:12px;color:var(--cyanT);white-space:nowrap}
+.plus:hover{border-color:var(--cyan);background:var(--cyanL)}
+.plus.big{height:56px;width:100%;font-size:15px;border-radius:12px}
+.k-cust .plus{border-color:rgba(255,255,255,.35);background:transparent;color:#A5F3FC}
+.cadd{display:flex;gap:8px;margin:8px 0 0 40px}
+.emptycol{font-size:13px;color:#94A3B8;border:1.5px dashed #E2E8F0;border-radius:10px;padding:14px;margin-top:8px;text-align:center}
+.sbar{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.sc{flex:none;height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:14px;font-weight:600;white-space:nowrap}
+.sc.bad{background:var(--redL);border-color:#FECACA;color:var(--red)}
+.sc.warn{background:var(--amberL);border-color:#FDE68A;color:var(--amber)}
+.sc.ok{background:var(--okL);border-color:#A7F3D0;color:var(--ok)}
+.tbtn{height:34px;min-width:38px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:15px}
+.tbtn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.optbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.optbar label{display:flex;gap:6px;align-items:center;margin-right:auto}
+.scrim{position:fixed;inset:0;background:rgba(15,34,64,.25);z-index:44}
+.side{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:#fff;z-index:45;overflow:auto;padding:20px;box-shadow:-12px 0 30px rgba(15,34,64,.18)}
+.xbtn{flex:none;width:36px;height:36px;border-radius:10px;border:0;background:#F1F5F9;font-size:22px;color:#475569}
+.delbtn{width:100%;margin-top:22px;height:44px;border-radius:10px;border:1px solid #FECACA;background:#fff;color:var(--red);font-size:14px}
+.delbtn:hover{background:#FEF2F2}
+.fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;border:0;background:var(--cyan);color:var(--navy);font-size:30px;font-weight:700;box-shadow:0 8px 22px rgba(6,182,212,.45);z-index:30}
+.fabmenu{position:fixed;right:20px;bottom:calc(92px + env(safe-area-inset-bottom));background:#fff;border-radius:16px;box-shadow:0 12px 34px rgba(15,34,64,.25);z-index:30;display:flex;flex-direction:column;padding:6px;min-width:220px}
+.fabmenu button{border:0;background:none;text-align:left;padding:13px 14px;font-size:16px;border-radius:10px}
+.fabmenu button:hover{background:#F1F5F9}
+.grid2f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+.modal .lbl{margin-top:2px}
 .hdl{flex:none;width:26px;height:34px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#94A3B8;font-size:18px;cursor:grab;touch-action:none;margin-left:-4px}
 .hdl:hover{background:#F1F5F9;color:var(--navy)}
-.tg{flex:none;width:24px;height:24px;border-radius:7px;border:1px solid var(--line);background:#fff;font-size:13px;color:var(--muted);display:flex;align-items:center;justify-content:center}
+.tg{flex:none;min-width:30px;height:30px;padding:0 6px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:13px;color:var(--muted);display:flex;align-items:center;justify-content:center;white-space:nowrap}
 .drop-on{outline:3px dashed var(--cyan)!important;outline-offset:3px;background:#CFFAFE!important}
 .dragging .nd[data-drop]{box-shadow:0 0 0 2px #A5F3FC}
 .dragsrc{opacity:.35}
@@ -194,27 +223,24 @@ header h1 small{font-size:13px;color:#A5F3FC;font-weight:400}
 .foot a{color:var(--cyanT)}
 @media (max-width:1200px){.today{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.today>.pane:first-child{grid-column:1/-1}}
 @media (max-width:900px){
-  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .main,.grid2,.today{grid-template-columns:minmax(0,1fr)}
-  .treepane{max-height:none;overflow:visible}
-  .tree{display:block}
-  .tn{flex-direction:column;align-items:stretch}
-  .kids{padding-left:24px;margin-top:6px}
-  .kids:before{display:none}
-  .kids>.tn{padding:3px 0}
-  .kids>.tn:before{left:-13px;top:26px;width:13px}
-  .kids>.tn:after{left:-13px;top:-6px;bottom:auto;height:calc(100% + 6px)}
-  .kids>.tn:first-child:after{top:-6px}
-  .kids>.tn:last-child:after{bottom:auto;height:32px}
-  .kids>.tn:only-child:after{display:block;height:32px}
-  .nd{max-width:none}
-  .side{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:80vh;border-radius:18px 18px 0 0;z-index:40;box-shadow:0 -10px 30px rgba(15,34,64,.25);display:none}
-  .side.show{display:block}
-  .close{display:inline-flex;margin-left:auto}
-  .tools{margin-left:0;width:100%;padding:8px 0}
-  .search{flex:1;min-width:140px}
+  .grid2,.today{grid-template-columns:minmax(0,1fr)}
+  .wrap{padding:12px 12px 40px}
+  .org{min-width:0;align-items:stretch}
+  .rootwrap{padding-bottom:14px}
+  .rootwrap:after{display:none}
+  .nd.k-root{width:100%}
+  .cols{flex-direction:column;border-top:0;padding-top:0;gap:18px}
+  .col,.col.addcol{width:100%}
+  .col:before{display:none}
+  .kids{margin-left:12px;padding-left:16px}
+  .kids>.br:before{left:-16px;width:14px}
+  .kids>.br:last-child:after{left:-19px}
+  .cadd{margin-left:28px}
+  .side{top:auto;left:0;width:100%;max-height:86vh;border-radius:18px 18px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(15,34,64,.25)}
+  .tools{margin-left:auto;padding:6px 0}
   .cd{min-height:70px}
   .ce{font-size:10px}
+  .grid2f{grid-template-columns:minmax(0,1fr)}
   header h1 small{display:none}
 }
 body.mini{font-size:14px}
@@ -249,11 +275,11 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
 var OUT=lsGet('wa_outbox',[]),SEQ=lsGet('wa_seq',0),SYNC={busy:false,at:lsGet('wa_syncat',0),err:''};
-var D=null,U={tab:'tree',view:'cust',only:true,q:'',sel:'root',open:{},act:null,form:{},calM:'',modal:false,mopen:{},log:null,mon:{amt:'',note:''},pending:0};
+var D=null,U={tab:'tree',view:'cust',hideIdle:false,panel:false,fab:false,showQ:false,showOpt:false,q:'',sel:'root',open:{},act:null,form:{},calM:'',modal:false,mopen:{},log:null,mon:{amt:'',note:''},pending:0};
 var WK=['日','一','二','三','四','五','六'];
 var EMO={'早餐':'🍳','午餐':'🍱','晚餐':'🍜','飲料':'🧋','點心':'🍰','水果':'🍎','宵夜':'🌙','聚餐':'🍻','加油':'⛽','停車':'🅿️','公車':'🚌','捷運':'🚇','計程車':'🚕','高鐵':'🚄','日用品':'🧻','網購':'📦','服飾':'👕','3C':'📱','訂閱':'📺','電影':'🎬','遊戲':'🎮','房租':'🏠','剪髮':'💇','醫療':'🏥','廣告費':'📣','PRO360報價':'💼','禮物':'🎁','其他':'✏️'};
-try{var sv=JSON.parse(localStorage.getItem('dash_ui')||'{}');['tab','view','only'].forEach(function(k){if(sv[k]!==undefined)U[k]=sv[k];});}catch(e){}
-function saveUI(){try{localStorage.setItem('dash_ui',JSON.stringify({tab:U.tab,view:U.view,only:U.only}));}catch(e){}}
+try{var sv=JSON.parse(localStorage.getItem('dash_ui')||'{}');['tab','view','hideIdle'].forEach(function(k){if(sv[k]!==undefined)U[k]=sv[k];});}catch(e){}
+function saveUI(){try{localStorage.setItem('dash_ui',JSON.stringify({tab:U.tab,view:U.view,hideIdle:U.hideIdle}));}catch(e){}}
 if(MODE==='mini')document.body.classList.add('mini');
 
 /* ---------- 小工具 ---------- */
@@ -282,22 +308,27 @@ function caseById(id){return D.tracking.filter(function(t){return t.id===id;})[0
 function lastHist(t){return (t.hist||[]).filter(function(h){return h.k!=='new';}).slice(-1)[0];}
 function shortOf(title){return String(title).replace(/^\s*(?:🔴\s*)?(?:[\[［][^\]］]*[\]］]\s*)?/,'');}
 
-/* ---------- 資料整理：客戶 → 機台 → 事項 ---------- */
+/* ---------- 資料整理：公司 → 機種 → 編號 → 問題 ---------- */
 function snKey(label){var p=String(label).split(' ');return p.length>1?p.slice(1).join(' '):'';}
 function machineOf(t,ms){
   var tx=(t.short||t.title)+' '+t.title;
   return ms.filter(function(m){var sn=snKey(m.label);return sn&&tx.indexOf(sn)>=0;})[0]
     ||ms.filter(function(m){var mo=String(m.label).split(' ')[0];return !snKey(m.label)&&mo&&mo.length>=2&&tx.indexOf(mo)>=0;})[0];
 }
+function baseModel(m){return String(m.model||m.label).replace(/（.*?）|\(.*?\)/g,'').replace(/\s+/g,'')||'其他';}
+function snText(m){
+  var sn=String(m.sn||'').replace(/^\d+-/,'').trim(),tag=(/（(.*?)）|\((.*?)\)/.exec(m.model||'')||[]);tag=tag[1]||tag[2]||'';
+  if(!sn||/無|待補/.test(sn))return tag||(/待補/.test(sn)?'編號待補':'（沒有編號）');
+  return sn+(tag?'・'+tag:'');
+}
+function stShort(st){return String(st||'').replace(/（.*?）|\(.*?\)/g,'')||'—';}
 function buildModel(){
   var cases=D.tracking.filter(function(t){return !t.locked;});
   var q=U.q.trim().toLowerCase();
   var hit=function(s){return !q||String(s).toLowerCase().indexOf(q)>=0;};
   var custs={},order=[];
-  var getC=function(name){if(!custs[name]){custs[name]={name:name,machines:[],loose:[],cases:0,hot:0};order.push(name);}return custs[name];};
-  D.customers.forEach(function(c){if(c!=='其他')getC(c);});
-  D.machines.forEach(function(m,i){m.i=i;m.cases=[];getC(m.c||'未分類').machines.push(m);});
-  getC('未分類');
+  var getC=function(name){if(!custs[name]){custs[name]={name:name,machines:[],models:{},mOrder:[],loose:[],cases:0,hot:0};order.push(name);}return custs[name];};
+  D.machines.forEach(function(m,i){m.i=i;m.cases=[];var c=getC(m.c||'未分類');c.machines.push(m);var k=baseModel(m);if(!c.models[k]){c.models[k]={name:k,brand:m.brand,list:[]};c.mOrder.push(k);}c.models[k].list.push(m);});
   cases.forEach(function(t){
     var c=getC(t.customer||'未分類');
     var m=machineOf(t,c.machines);
@@ -306,68 +337,76 @@ function buildModel(){
     c.cases++;if(dueInfo(t.due).k==='hot')c.hot++;
   });
   order.forEach(function(n){var c=custs[n];
-    c.machines.forEach(function(m){m.show=hit(m.label+' '+m.brand+' '+m.status+' '+n)||m.cases.some(function(t){return hit(t.title);});m.vis=m.cases.filter(function(t){return hit(t.title)||hit(m.label)||hit(n);});});
+    c.machines.forEach(function(m){m.vis=m.cases.filter(function(t){return hit(t.title)||hit(m.label)||hit(n);});m.show=hit(n+' '+m.label+' '+m.brand+' '+m.status)||m.vis.length;});
     c.vis=c.loose.filter(function(t){return hit(t.title)||hit(n);});
   });
   order.sort(function(a,b){var A=custs[a],B=custs[b];if(a==='未分類')return 1;if(b==='未分類')return -1;return (B.hot-A.hot)||(B.cases-A.cases)||(B.machines.length-A.machines.length)||a.localeCompare(b);});
   return {custs:custs,order:order,cases:cases};
 }
 
-/* ---------- 樹狀圖 ---------- */
-function caseNode(t,withCust){
-  var di=dueInfo(t.due),lh=lastHist(t);
-  return '<div class="tn"><div class="nd k-case '+di.k+(U.sel==='t:'+t.id?' sel':'')+'" data-drag="'+t.id+'" onclick="pick(\'t:'+t.id+'\')"><span class="hdl" title="按住拖曳">⠿</span><span class="b">'+
-    '<span class="t">'+(t.red?'🔴 ':'')+(withCust&&t.customer?'['+esc(t.customer)+'] ':'')+esc(t.short||t.title)+'</span>'+
-    '<span class="m"><span class="pill '+di.c+'">'+esc(di.t)+'</span>'+(lh?esc(md(lh.d||D.today)+' '+String(lh.t).split('\n')[0].slice(0,18)):(t.age?'第 '+t.age+' 天':''))+'</span></span></div></div>';
-}
-function tog(id){return '<span class="tg" onclick="event.stopPropagation();toggle(\''+jsq(id)+'\')">'+(isOpen(id)?'−':'+')+'</span>';}
+/* ---------- 樹狀圖（由上往下：我的工作 → 公司欄 → 機種 → 編號 → 問題） ---------- */
 function isOpen(id){return U.open[id]!==undefined?U.open[id]:true;}
 function toggle(id){U.open[id]=!isOpen(id);render();}
-function treeByCust(M){
-  var kids=M.order.map(function(n){
-    var c=M.custs[n],id='c:'+n;
-    var ms=c.machines.filter(function(m){return m.show&&(!U.only||m.vis.length||DR.on);});
-    if(U.only&&!c.cases&&n!=='未分類'&&!DR.on)return '';
-    if(U.q&&!ms.length&&!c.vis.length)return '';
+function tog(id,n){return '<button class="tg" title="收合／展開" onclick="event.stopPropagation();toggle(\''+jsq(id)+'\')">'+(isOpen(id)?'▾':'▸ '+(n||''))+'</button>';}
+function plus(label,fn){return '<button class="plus" onclick="event.stopPropagation();'+fn+'">＋ '+label+'</button>';}
+function issue(t,withCust){
+  var di=dueInfo(t.due),lh=lastHist(t),txt=t.short||t.title;
+  if(!withCust&&t._m){var sn=snKey(t._m);txt=txt.replace(t._m,'').replace(sn||'\u0000','').replace(/^[\s,，、:：-]+/,'').trim()||txt;}
+  return '<div class="br"><div class="nd k-case '+di.k+(U.sel==='t:'+t.id?' sel':'')+'" data-drag="'+t.id+'" onclick="pick(\'t:'+t.id+'\')"><span class="hdl" title="按住拖曳">⠿</span><span class="b">'+
+    '<span class="t">'+(t.red?'🔴 ':'')+(withCust&&t.customer?'<span class="cc">'+esc(t.customer)+'</span>':'')+esc(txt)+'</span>'+
+    '<span class="m"><span class="pill '+di.c+'">'+esc(di.t)+'</span>'+(lh?esc(md(lh.d||D.today)+' '+String(lh.t).split('\n')[0].slice(0,22)):(t.age?'第 '+t.age+' 天':''))+'</span></span></div></div>';
+}
+function colCust(c){
+  var n=c.name,id='c:'+n,open=isOpen(id);
+  var models=c.mOrder.map(function(k){
+    var mo=c.models[k],ms=mo.list.filter(function(m){return m.show&&(!U.hideIdle||m.vis.length||DR.on);});
+    if(!ms.length)return '';
+    var mid='mo:'+n+':'+k,mn=ms.reduce(function(s,m){return s+m.vis.length;},0);
     var inner=ms.map(function(m){
-      var mid='m:'+m.i;
-      var ck=m.vis.map(function(t){return caseNode(t);}).join('');
-      return '<div class="tn"><div class="nd k-mach'+(m.cases.length?'':' idle')+(U.sel===mid?' sel':'')+'" data-drop="'+mid+'" onclick="pick(\''+mid+'\')"><span class="ic">⚙️</span><span class="b"><span class="t">'+esc(m.label)+'</span><span class="m"><span class="pill '+tone(m.status)+'">'+esc(String(m.status).replace(/（.*?）|\(.*?\)/g,'')||'—')+'</span>'+esc(m.brand)+(m.cases.length?' · '+m.cases.length+' 件':'')+'</span></span>'+(ck?tog(mid):'')+'</div>'+
-        (ck&&isOpen(mid)?'<div class="kids">'+ck+'</div>':'')+'</div>';
-    }).join('')+c.vis.map(function(t){return caseNode(t);}).join('');
-    if(n==='未分類'&&!c.cases&&!DR.on)return '';
-    return '<div class="tn"><div class="nd k-cust'+(U.sel===id?' sel':'')+'" data-drop="'+esc(id)+'" onclick="pick(\''+jsq(id)+'\')"><span class="ic">'+(n==='未分類'?'📥':'🏭')+'</span><span class="b"><span class="t">'+esc(n)+'</span><span class="m">'+
-      (c.cases?'<span class="pill p-navy">'+c.cases+' 件</span>':'')+(c.hot?'<span class="pill p-red">'+c.hot+' 急</span>':'')+(c.machines.length?c.machines.length+' 台':'')+'</span></span>'+(inner?tog(id):'')+'</div>'+
-      (inner&&isOpen(id)?'<div class="kids">'+inner+'</div>':'')+'</div>';
+      var sid='m:'+m.i,iss=m.vis.map(function(t){return issue(t);}).join('');
+      return '<div class="br"><div class="nd k-mach'+(m.cases.length?'':' idle')+(U.sel===sid?' sel':'')+'" data-drop="'+sid+'" onclick="pick(\''+sid+'\')"><span class="b"><span class="t">#'+esc(snText(m))+'</span>'+
+        '<span class="m"><span class="pill '+tone(m.status)+'">'+esc(stShort(m.status))+'</span>'+esc(m.loc||'')+(m.cases.length?'・'+m.cases.length+' 件':'')+'</span></span>'+
+        plus('問題',"addIssue('"+jsq(n)+"',"+m.i+")")+(iss?tog(sid,m.vis.length):'')+'</div>'+
+        (iss&&isOpen(sid)?'<div class="kids">'+iss+'</div>':'')+'</div>';
+    }).join('');
+    return '<div class="br"><div class="nd k-model"><span class="b"><span class="t">'+esc(k)+'</span><span class="m">'+esc(mo.brand||'')+'・'+ms.length+' 台'+(mn?'・'+mn+' 件':'')+'</span></span>'+
+      plus('編號',"addMachine('"+jsq(n)+"','"+jsq(k)+"','"+jsq(mo.brand||'')+"')")+tog(mid,ms.length)+'</div>'+
+      (isOpen(mid)?'<div class="kids">'+inner+'</div>':'')+'</div>';
   }).join('');
-  return rootNode(M,kids);
+  var loose=c.vis.map(function(t){return issue(t);}).join('');
+  if(loose)models+='<div class="br"><div class="nd k-model ghost2"><span class="b"><span class="t">其他問題</span><span class="m">沒指定機台・'+c.vis.length+' 件</span></span></div><div class="kids">'+loose+'</div></div>';
+  return '<section class="col"><div class="nd k-cust'+(U.sel===id?' sel':'')+'" data-drop="'+esc(id)+'" onclick="pick(\''+jsq(id)+'\')">'+
+    '<span class="b"><span class="t">'+(n==='未分類'?'📥 ':'🏭 ')+esc(n)+'</span><span class="m">'+(c.cases?'<span class="pill p-navy">'+c.cases+' 件</span>':'<span class="pill p-ok">沒有待辦</span>')+(c.hot?'<span class="pill p-red">'+c.hot+' 急</span>':'')+(c.machines.length?c.machines.length+' 台':'')+'</span></span>'+
+    tog(id,c.cases)+'</div>'+
+    (open?'<div class="cadd">'+plus('機台',"addMachine('"+jsq(n)+"','','')")+plus('問題',"addIssue('"+jsq(n)+"',-1)")+'</div>'+(models?'<div class="kids top">'+models+'</div>':''):'')+'</section>';
+}
+function treeByCust(M){
+  var cols=M.order.map(function(n){var c=M.custs[n];
+    if(n==='未分類'&&!c.cases&&!DR.on)return '';
+    if(U.q&&!c.vis.length&&!c.machines.some(function(m){return m.show;})&&n.toLowerCase().indexOf(U.q.toLowerCase())<0)return '';
+    return colCust(c);}).join('');
+  return rootRow(M,'<div class="cols">'+cols+'<section class="col addcol"><button class="plus big" onclick="addCompany()">＋ 新增公司</button></section></div>');
 }
 function treeByTime(M){
   var t=D.today,q=U.q.trim().toLowerCase();
   var list=M.cases.filter(function(c){return !q||(c.title+' '+(c.customer||'')).toLowerCase().indexOf(q)>=0;});
-  var node=function(key,label,sub,cls,items,drop){
-    var id='g:'+key;
-    var ck=items.map(function(c){return caseNode(c,true);}).join('');
-    return '<div class="tn"><div class="nd k-day '+cls+'"'+(drop!==null?' data-drop="d:'+drop+'"':'')+' onclick="toggle(\''+id+'\')"><span class="b"><span class="t">'+label+'</span><span class="m">'+(sub?sub+' · ':'')+items.length+' 件</span></span>'+(ck?tog(id):'')+'</div>'+
-      (ck&&isOpen(id)?'<div class="kids">'+ck+'</div>':'')+'</div>';
+  var col=function(label,sub,cls,items,drop,due){
+    return '<section class="col"><div class="nd k-day '+cls+'"'+(drop!==null?' data-drop="d:'+drop+'"':'')+'><span class="b"><span class="t">'+label+'</span><span class="m">'+(sub?sub+'・':'')+items.length+' 件</span></span>'+
+      (due!==undefined?plus('事項',"openNew('','"+due+"')"):'')+'</div>'+
+      (items.length?'<div class="kids top">'+items.map(function(c){return issue(c,true);}).join('')+'</div>':'<div class="emptycol">拖事項到這裡</div>')+'</section>';
   };
-  var kids='';
-  var late=list.filter(function(c){return c.due&&c.due<t;});
-  if(late.length)kids+=node('late','🔥 過期','拖到別天就改期','late',late,null);
-  for(var i=0;i<7;i++){
-    var d=add(t,i),its=list.filter(function(c){return c.due===d;});
-    kids+=node(d,(i===0?'今天':i===1?'明天':'週'+WK[pd(d).getDay()])+'　'+md(d),i===0?'今天要做':WK[pd(d).getDay()]==='六'||WK[pd(d).getDay()]==='日'?'假日':'',i===0?'today':'',its,d);
-  }
+  var cols='',late=list.filter(function(c){return c.due&&c.due<t;});
+  if(late.length)cols+=col('🔥 過期','拖到別天就改期','late',late,null);
+  for(var i=0;i<7;i++){var d=add(t,i),w=WK[pd(d).getDay()];
+    cols+=col((i===0?'今天':i===1?'明天':'週'+w)+'　'+md(d),w==='六'||w==='日'?'假日':'',i===0?'today':'',list.filter(function(c){return c.due===d;}),d,d);}
   var later=list.filter(function(c){return c.due&&c.due>=add(t,7);});
-  if(later.length)kids+=node('later','🗓 之後','下週以後','',later,null);
-  kids+=node('none','📥 沒排日期','拖進來＝取消日期','',list.filter(function(c){return !c.due;}),'');
-  return rootNode(M,kids);
+  if(later.length)cols+=col('🗓 之後','下週以後','',later,null);
+  cols+=col('📥 沒排日期','拖進來＝取消日期','',list.filter(function(c){return !c.due;}),'','');
+  return rootRow(M,'<div class="cols">'+cols+'</div>');
 }
-function rootNode(M,kids){
+function rootRow(M,body){
   var hot=M.cases.filter(function(c){return dueInfo(c.due).k==='hot';}).length;
-  return '<div class="hint">按住事項左邊的 ⠿ 拖到'+(U.view==='cust'?'別的客戶或機台底下，就會重新分類':'某一天，就會改到那天；拖到「沒排日期」就取消日期')+'</div>'+
-    '<div class="tree"><div class="tn"><div class="nd k-root'+(U.sel==='root'?' sel':'')+'" onclick="pick(\'root\')"><span class="ic">🧭</span><span class="b"><span class="t">我的工作</span><span class="m">'+M.cases.length+' 件追蹤中'+(hot?' · '+hot+' 件急':'')+'</span></span></div>'+
-    (kids?'<div class="kids">'+kids+'</div>':'')+'</div></div>'+(kids?'':'<div class="empty" style="margin-top:12px">'+(U.q?'找不到「'+esc(U.q)+'」':'沒有追蹤中的事項 👍')+'</div>');
+  return '<div class="org"><div class="rootwrap"><div class="nd k-root'+(U.sel==='root'?' sel':'')+'" onclick="pick(\'root\')"><span class="b"><span class="t">🧭 我的工作</span><span class="m">'+M.cases.length+' 件追蹤中'+(hot?'・'+hot+' 件急':'')+'</span></span></div></div>'+body+'</div>';
 }
 
 /* ---------- 拖曳（滑鼠：直接拖整張卡；觸控：按住 ⠿ 拖） ---------- */
@@ -441,7 +480,9 @@ function dropOn(id,tgt){
 var PD=false,NEED=false;
 document.addEventListener('pointerdown',function(){PD=true;},true);
 document.addEventListener('pointerup',function(){PD=false;if(NEED){NEED=false;setTimeout(render,0);}},true);
-function softRender(){if(PD||DR.on){NEED=true;return;}render();}
+function typing(){var e=document.activeElement;return e&&/INPUT|TEXTAREA|SELECT/.test(e.tagName);}
+function softRender(){if(PD||DR.on||U.modal||typing()){NEED=true;return;}render();}
+document.addEventListener('focusout',function(){setTimeout(function(){if(NEED&&!PD&&!DR.on&&!U.modal&&!typing()){NEED=false;render();}},400);});
 /* ---------- 寫入後台：先改畫面＋存在這台裝置，再背景批次寫進試算表 ---------- */
 function saveLocal(){lsSet('wa_snap',D);lsSet('wa_outbox',OUT);lsSet('wa_seq',SEQ);}
 function send(op,okMsg,undo){
@@ -521,14 +562,14 @@ function doAct(id,k){
 function logsFor(fn,n){return D.logs.filter(fn).slice(-(n||8)).reverse();}
 function logList(list,del){return list.length?list.map(function(l){return '<div class="li"><span class="d">'+esc(md(l.d))+'</span><span class="b">'+(l.c?'<span class="pill p-cy">'+esc(l.c)+'</span> ':'')+esc(l.t)+(l.st&&l.st!=='完成'?' <span class="pill p-amb">'+esc(l.st)+'</span>':'')+(l.type?' <span class="pill p-gray">'+esc(l.type)+'</span>':'')+'</span>'+(del?'<button class="x" title="刪除" onclick="delLog('+(l.row||0)+',\''+jsq(l.t)+'\')">×</button>':'')+'</div>';}).join(''):'<div class="empty">'+(del?'今天還沒記':'近 4 個月沒有紀錄')+'</div>';}
 function caseList(list){return list.length?list.map(function(t){var di=dueInfo(t.due);return '<div class="li click" onclick="pick(\'t:'+t.id+'\')"><span class="b">'+esc(t.short||t.title)+'</span><span class="pill '+di.c+'">'+esc(di.t)+'</span></div>';}).join(''):'<div class="empty">沒有追蹤中的事項</div>';}
-var MST=['正常','待確認','測試中','故障','停機','閒置'];
 function detail(M){
   var s=U.sel,x;
-  var close='<button class="hb close" style="background:#F1F5F9;color:var(--navy);border-color:var(--line)" onclick="closeSide()">關閉</button>';
+  var close='<button class="xbtn" onclick="closeSide()" aria-label="關閉">×</button>';
   if(s.indexOf('t:')===0&&(x=caseById(s.slice(2)))){
     var di=dueInfo(x.due);
     return '<div class="dh"><span class="ic">📌</span><div style="flex:1"><h2>'+esc(x.short||x.title)+'</h2><div class="sub">'+(x.customer?'<span class="pill p-cy">'+esc(x.customer)+'</span>':'')+(x._m?'<span class="pill p-gray">⚙️ '+esc(x._m)+'</span>':'')+'<span class="pill '+di.c+'">'+esc(di.t)+'</span>'+(x.age?'追蹤第 '+x.age+' 天':'')+'</div></div>'+close+'</div>'+
-      caseActs(x)+'<div class="sec"><h3>進度歷程</h3>'+histHtml(x)+'</div>';
+      caseActs(x)+'<div class="sec"><h3>進度歷程</h3>'+histHtml(x)+'</div>'+
+      '<button class="delbtn" onclick="delCase(\''+x.id+'\')">🗑 刪除這件（重複／不用做了）</button>';
   }
   if(s.indexOf('m:')===0&&(x=D.machines[+s.slice(2)])){
     var sn=snKey(x.label)||x.label,mc=M.cases.filter(function(t){return t._m===x.label;});
@@ -537,6 +578,7 @@ function detail(M){
       '<div class="form" style="margin-top:0"><div class="lbl">機台狀態</div><div class="chips">'+MST.map(function(v){return '<button type="button" class="chip'+(F.status===v?' on':'')+'" onclick="U.form.status=\''+v+'\';render()">'+v+'</button>';}).join('')+'</div>'+
       '<input placeholder="或自己寫狀態" value="'+esc(F.status)+'" oninput="U.form.status=this.value"><input placeholder="備註（選填）" value="'+esc(F.note)+'" oninput="U.form.note=this.value">'+
       '<button class="go" onclick="saveMachine('+x.i+')">儲存機台狀態</button></div>'+
+      '<button class="go green" style="width:100%;margin-top:10px" onclick="addIssue(\''+jsq(x.c)+'\','+x.i+')">＋ 這台新增問題</button>'+
       '<div class="sec"><div class="kv"><span>原廠</span><span>'+esc(x.brand||'—')+'</span><span>機型</span><span>'+esc(x.model||'—')+'</span><span>S/N</span><span>'+esc(x.sn||'—')+'</span><span>位置</span><span>'+esc(x.loc||'—')+'</span></div></div>'+
       '<div class="sec"><h3>追蹤中的事項 <span>'+mc.length+'</span></h3>'+caseList(mc)+'</div>'+
       '<div class="sec"><h3>最近的工作紀錄</h3>'+logList(logsFor(function(l){return l.t.indexOf(sn)>=0;},10))+'</div>';
@@ -560,7 +602,7 @@ function detail(M){
     '<div class="sec"><h3>今天做的</h3>'+logList(D.logs.filter(function(l){return l.d===t;}).reverse())+'</div>';
 }
 function saveMachine(i){
-  var m=D.machines[i],F=U.form;
+  var m=D.machines[i],F=U.form;if(!m.row)return toast('這台剛新增，等右上角同步完再改狀態',true);
   if(!String(F.status||'').trim())return toast('要選或寫一個狀態',true);
   m.status=F.status;m.note=F.note;render();
   send({act:'machine',row:m.row,raw:m.raw,sn:m.sn,status:F.status,note:F.note},'✓ '+m.label+' 狀態改成「'+F.status+'」');
@@ -670,79 +712,154 @@ function calendar(){
 }
 function calMove(n){var m=(U.calM||D.today.slice(0,7)).split('-');var d=new Date(+m[0],+m[1]-1+n,1);U.calM=ymd(d).slice(0,7);render();}
 
-/* ---------- 新增事項 ---------- */
-function openNew(cust,due){U.form={cust:cust||'',title:'',due:due===undefined?add(D.today,1):due};U.modal=true;render();setTimeout(function(){var e=document.getElementById('nTitle');if(e)e.focus();},30);}
+/* ---------- 新增：事項（問題）／機台／公司 ---------- */
+var MST=['作業中','正常','測試中','驗收中','異常','故障','閒置'];
+function custMachines(c){return D.machines.map(function(m,i){m.i=i;return m;}).filter(function(m){return m.c===c;});}
+function openNew(cust,due,mi){U.modal='issue';U.form={cust:cust||'',mi:mi===undefined?-1:mi,title:'',due:due===undefined?add(D.today,1):due};render();focusLater('nTitle');}
+function addIssue(cust,mi){openNew(cust,undefined,mi);}
+function addMachine(cust,model,brand){U.modal='machine';U.form={cust:cust||'',brand:brand||'',model:model||'',sn:'',loc:'',status:'作業中'};render();focusLater(model?'fSn':'fModel');}
+function addCompany(){U.modal='company';U.form={cust:'',brand:'',model:'',sn:'',loc:'',status:'作業中',title:''};render();focusLater('fCust');}
+function focusLater(id){setTimeout(function(){var e=document.getElementById(id);if(e)e.focus();},40);}
+function closeModal(){U.modal=false;U.form={};render();}
+function machineFields(F,withCust){
+  var brands=[],models=[];D.machines.forEach(function(m){if(m.brand&&brands.indexOf(m.brand)<0)brands.push(m.brand);var b=baseModel(m);if(models.indexOf(b)<0)models.push(b);});
+  return (withCust?'<div class="lbl">公司</div><input id="fCust" list="dlCust" placeholder="例：美光、日月光" value="'+esc(F.cust)+'" oninput="U.form.cust=this.value"><datalist id="dlCust">'+D.customers.map(function(c){return '<option value="'+esc(c)+'">';}).join('')+'</datalist>':'')+
+    '<div class="grid2f"><div><div class="lbl">原廠</div><input list="dlBrand" placeholder="TEPLA、MUSASHI…" value="'+esc(F.brand)+'" oninput="U.form.brand=this.value"><datalist id="dlBrand">'+brands.map(function(b){return '<option value="'+esc(b)+'">';}).join('')+'</datalist></div>'+
+    '<div><div class="lbl">機種</div><input id="fModel" list="dlModel" placeholder="A300、FAD2500…" value="'+esc(F.model)+'" oninput="U.form.model=this.value"><datalist id="dlModel">'+models.map(function(b){return '<option value="'+esc(b)+'">';}).join('')+'</datalist></div>'+
+    '<div><div class="lbl">編號（S/N）</div><input id="fSn" placeholder="SN0013（沒有可空白）" value="'+esc(F.sn)+'" oninput="U.form.sn=this.value"></div>'+
+    '<div><div class="lbl">位置</div><input placeholder="FAB、倉庫…" value="'+esc(F.loc)+'" oninput="U.form.loc=this.value"></div></div>'+
+    '<div class="lbl">狀態</div><div class="chips">'+MST.map(function(v){return '<button type="button" class="chip'+(F.status===v?' on':'')+'" onclick="U.form.status=\''+v+'\';render()">'+v+'</button>';}).join('')+'</div>';
+}
 function modalHtml(){
   if(!U.modal)return '';
-  return '<div class="modal" onclick="if(event.target===this){U.modal=false;render();}"><div class="in"><h2>＋ 新增事項</h2>'+
-    '<select onchange="U.form.cust=this.value"><option value="">客戶（選填）</option>'+D.customers.map(function(c){return '<option'+(c===U.form.cust?' selected':'')+'>'+esc(c)+'</option>';}).join('')+'</select>'+
-    '<textarea id="nTitle" placeholder="要做什麼？例：A300 SN0013 確認還原後資料" oninput="U.form.title=this.value">'+esc(U.form.title)+'</textarea>'+
-    '<div class="lbl">哪天做？</div>'+dateChips(U.form,'due','不限日期')+
-    '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="U.modal=false;render()">取消</button><button class="go" style="flex:2" onclick="doNew()">建立</button></div></div></div>';
+  var F=U.form,h='';
+  if(U.modal==='issue'){
+    var ms=F.cust?custMachines(F.cust):[];
+    h='<h2>📌 新增問題／事項</h2>'+
+      '<div class="grid2f"><div><div class="lbl">公司</div><select onchange="U.form.cust=this.value;U.form.mi=-1;render()"><option value="">（不指定）</option>'+D.customers.map(function(c){return '<option'+(c===F.cust?' selected':'')+'>'+esc(c)+'</option>';}).join('')+'</select></div>'+
+      '<div><div class="lbl">機台</div><select onchange="U.form.mi=+this.value"><option value="-1">（不指定）</option>'+ms.map(function(m){return '<option value="'+m.i+'"'+(m.i===F.mi?' selected':'')+'>'+esc(baseModel(m)+' #'+snText(m))+'</option>';}).join('')+'</select></div></div>'+
+      '<div class="lbl">問題／要做什麼</div><textarea id="nTitle" placeholder="例：畫面當機、更換 Z 軸馬達、寄報價單" oninput="U.form.title=this.value">'+esc(F.title)+'</textarea>'+
+      '<div class="lbl">哪天處理？</div>'+dateChips(F,'due','不限日期')+
+      '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="closeModal()">取消</button><button class="go" style="flex:2" onclick="doNew()">建立</button></div>';
+  } else if(U.modal==='machine'){
+    h='<h2>⚙️ 新增機台'+(F.cust?'・'+esc(F.cust):'')+'</h2>'+machineFields(F,!F.cust)+
+      '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="closeModal()">取消</button><button class="go" style="flex:2" onclick="doMachine()">加到機台清單</button></div>';
+  } else {
+    h='<h2>🏭 新增公司</h2>'+machineFields(F,true).replace('<div class="grid2f">','<div class="lbl" style="margin-top:6px;font-weight:700;color:var(--navy)">第一台機台（選填）</div><div class="grid2f">')+
+      '<div class="lbl" style="font-weight:700;color:var(--navy)">第一個問題（選填）</div><input placeholder="例：安裝調機、報價" value="'+esc(F.title)+'" oninput="U.form.title=this.value">'+
+      '<div class="lbl">公司要有一台機台或一個問題才會出現在樹上</div>'+
+      '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="closeModal()">取消</button><button class="go" style="flex:2" onclick="doCompany()">建立</button></div>';
+  }
+  return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in">'+h+'</div></div>';
 }
 function doNew(){
-  if(!String(U.form.title||'').trim())return toast('要寫事項內容',true);
-  var a={act:'new',title:U.form.title,customer:U.form.cust,due:U.form.due||''};
-  var tmp='tmp'+Date.now();a.tmp=tmp;
-  D.tracking.push({id:tmp,title:(a.customer?'['+a.customer+'] ':'')+a.title,short:a.title,customer:a.customer,due:a.due,age:1,hist:[{d:D.today,t:'建立事項',k:'new'}]});
+  var F=U.form;if(!String(F.title||'').trim())return toast('要寫問題內容',true);
+  var m=F.mi>=0?D.machines[F.mi]:null,cust=F.cust||(m?m.c:'');
+  var title=(m&&String(F.title).indexOf(snKey(m.label)||m.label)<0?m.label+' ':'')+F.title.trim();
+  var a={act:'new',title:title,customer:cust,due:F.due||''},tmp='tmp'+Date.now();a.tmp=tmp;
+  D.tracking.push({id:tmp,title:(cust?'['+cust+'] ':'')+title,short:title,customer:cust,due:a.due,age:1,hist:[{d:D.today,t:'建立事項',k:'new'}]});
+  if(cust)U.open['c:'+cust]=true;if(m)U.open['m:'+F.mi]=true;
   U.modal=false;U.form={};render();
-  send(a,'✓ 建好了（背景寫進試算表）');
+  send(a,'✓ 建好了');
+}
+function newMachineOp(F){
+  return {act:'machine_new',customer:String(F.cust).trim(),brand:String(F.brand||'').trim(),model:String(F.model||'').trim(),sn:String(F.sn||'').trim(),loc:String(F.loc||'').trim(),status:F.status||''};
+}
+function pushMachine(op){
+  var label=op.model.replace(/\s+/g,'')+(op.sn?' '+op.sn.replace(/^\d+-/,''):'');
+  D.machines.push({row:0,c:op.customer,raw:op.customer,label:label,brand:op.brand,model:op.model,sn:op.sn,loc:op.loc,status:op.status,note:''});
+  if(D.customers.indexOf(op.customer)<0)D.customers.splice(D.customers.length-1,0,op.customer);
+}
+function doMachine(){
+  var F=U.form;if(!String(F.cust).trim())return toast('要填公司',true);if(!String(F.model).trim())return toast('要填機種',true);
+  var op=newMachineOp(F);pushMachine(op);U.open['c:'+op.customer]=true;U.modal=false;U.form={};render();
+  send(op,'✓ '+op.customer+' 加了 '+op.model+(op.sn?' #'+op.sn:''));
+}
+function doCompany(){
+  var F=U.form,c=String(F.cust).trim();if(!c)return toast('要填公司名稱',true);
+  if(!String(F.model).trim()&&!String(F.title).trim())return toast('至少填一台機台或一個問題',true);
+  if(String(F.model).trim()){var op=newMachineOp(F);pushMachine(op);send(op,'✓ 新增 '+c);}
+  else if(D.customers.indexOf(c)<0)D.customers.splice(D.customers.length-1,0,c);
+  if(String(F.title).trim()){var a={act:'new',title:F.title.trim(),customer:c,due:'',tmp:'tmp'+Date.now()};
+    D.tracking.push({id:a.tmp,title:'['+c+'] '+a.title,short:a.title,customer:c,due:'',age:1,hist:[{d:D.today,t:'建立事項',k:'new'}]});send(a,'✓ 新增 '+c);}
+  U.open['c:'+c]=true;U.modal=false;U.form={};render();
+}
+function delCase(id){
+  var t=caseById(id);if(!t)return;
+  if(!confirm('刪掉這件？\n'+(t.short||t.title)+'\n\n（重複或不用做了才刪；做完請按「結案」）'))return;
+  var keep=t;D.tracking=D.tracking.filter(function(x){return x.id!==id;});U.sel='root';U.panel=false;render();
+  send({act:'delete',id:id},'🗑 刪掉了',function(){D.tracking.push(keep);render();send({act:'restore',id:id},'已復原');});
+}
+
+/* ---------- 快速選單（右下角 ＋） ---------- */
+function fabHtml(){
+  if(U.tab==='today')return '';
+  return '<button class="fab" onclick="U.fab=!U.fab;render()" aria-label="快速新增">'+(U.fab?'×':'＋')+'</button>'+
+    (U.fab?'<div class="fabmenu">'+
+      '<button onclick="U.fab=false;U.log={status:\'完成\'};setTab(\'today\');focusLater(\'logc\')">✍️ 記今天工作</button>'+
+      '<button onclick="U.fab=false;openNew()">📌 新增問題／事項</button>'+
+      '<button onclick="U.fab=false;addMachine(\'\',\'\',\'\')">⚙️ 新增機台</button>'+
+      '<button onclick="U.fab=false;addCompany()">🏭 新增公司</button>'+
+      '<button onclick="U.fab=false;setTab(\'today\');focusLater(\'amt\')">🧾 記帳</button></div>':'');
 }
 
 /* ---------- 畫面 ---------- */
-function pick(id){U.sel=id;U.act=null;if(id.indexOf('m:')!==0)U.form={};if(U.tab!=='tree'){U.tab='tree';saveUI();}render();var s=document.querySelector('.side');if(s){s.classList.add('show');s.scrollTop=0;}}
-function closeSide(){var s=document.querySelector('.side');if(s)s.classList.remove('show');}
-function setTab(t){U.tab=t;saveUI();render();window.scrollTo(0,0);}
+function pick(id){U.sel=id;U.act=null;if(id.indexOf('m:')!==0)U.form={};if(U.tab!=='tree'){U.tab='tree';saveUI();}U.panel=id!=='root';render();var s=document.querySelector('.side');if(s)s.scrollTop=0;}
+function closeSide(){U.panel=false;U.sel='root';U.act=null;render();}
+function setTab(t){U.tab=t;U.panel=false;saveUI();render();window.scrollTo(0,0);}
 function setView(v){U.view=v;saveUI();render();}
-function setOnly(v){U.only=v;saveUI();render();}
-function kpis(M){
+function allOpen(v){var M=buildModel();M.order.forEach(function(n){U.open['c:'+n]=v;var c=M.custs[n];c.mOrder.forEach(function(k){U.open['mo:'+n+':'+k]=v;});c.machines.forEach(function(m){U.open['m:'+m.i]=v;});});render();}
+function statusBar(M){
   var t=D.today,hot=M.cases.filter(function(c){return dueInfo(c.due).k==='hot';}).length;
   var wk=M.cases.filter(function(c){return c.due>t&&c.due<=add(t,7);}).length;
   var lt=D.logs.filter(function(l){return l.d===t;}).length;
-  var k=function(l,v,s,cls,on){return '<div class="kpi'+(cls?' '+cls:'')+(on?' click" onclick="'+on:'')+'"><span class="l">'+l+'</span><span class="v num">'+v+'</span>'+(s?'<span class="s">'+s+'</span>':'')+'</div>';};
-  return '<div class="kpis">'+k('追蹤中事項',M.cases.length,'平均追蹤 '+(M.cases.length?Math.round(M.cases.reduce(function(s,c){return s+(c.age||0);},0)/M.cases.length):0)+' 天','',"setView('cust');setTab('tree')")+
-    k('今天／過期',hot,hot?'先處理這些':'都在掌握中',hot?'bad':'',"setView('time');setTab('tree')")+
-    k('7 天內到期',wk,'','',"setView('time');setTab('tree')")+
-    k('今天去哪',D.curDest?esc(D.curDest.replace(/^(🏠|🏖️)\s*/,'')):'未填',D.curDest?'':'點這裡填',D.curDest?'':'bad',"setTab('today')")+
-    k('今天工作紀錄',lt+' 筆','','',"setTab('today')")+
-    k('本月開銷',D.money?money(D.money.monthOut):'—',D.money?'今天 '+money(D.money.dayOut)+'・🔥 '+D.money.streak+' 天':'','',"setTab('today')")+'</div>';
+  var ch=function(cls,ic,txt,on){return '<button class="sc '+cls+'" onclick="'+on+'">'+ic+' '+txt+'</button>';};
+  return '<div class="sbar">'+ch(hot?'bad':'ok','🔥',hot?hot+' 件急':'沒有急件',"setView('time');setTab('tree')")+
+    ch('','📆','7 天內 '+wk+' 件',"setView('time');setTab('tree')")+ch('','📌','追蹤 '+M.cases.length+' 件',"setView('cust');setTab('tree')")+
+    ch(D.curDest?'':'warn','📍',D.curDest?esc(D.curDest.replace(/^(🏠|🏖️)\s*/,'')):'今天去哪？',"setTab('today')")+
+    ch(lt?'':'warn','✍️','今天 '+lt+' 筆',"setTab('today')")+'</div>';
 }
 function syncText(){
   if(OUT.length)return '<span class="sync'+(SYNC.err?' warn':'')+'">'+(SYNC.err?'⚠️ 離線，':'⏳ 寫入中 ')+OUT.length+' 筆</span>';
-  if(SYNC.busy)return '<span class="sync">⟳ 同步中…</span>';
+  if(SYNC.busy)return '<span class="sync">⟳ 同步中</span>';
   if(SYNC.err)return '<span class="sync warn">⚠️ '+esc(SYNC.err)+'</span>';
-  if(D&&D.now)return '<span class="sync">✓ 已同步 '+esc(String(D.now).slice(11))+'</span>';
+  if(D&&D.now)return '<span class="sync">✓ '+esc(String(D.now).slice(11))+'</span>';
   return '';
 }
 function header(){
-  return '<header><h1>📊 融的工作整理區<small>'+(D?esc(mdw(D.today)):'')+'</small></h1><span id="sync">'+syncText()+'</span>'+
-    '<button class="hb" id="rf" onclick="load(true)" title="跟後台同步"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>同步</button>'+
-    '<button class="hb pri" onclick="openNew()">＋ 新增事項</button><button class="hb" onclick="openSetup()" title="設定">⚙️</button></header>';
+  return '<header><h1>融的工作整理區<small>'+(D?esc(mdw(D.today)):'')+'</small></h1><span id="sync">'+syncText()+'</span>'+
+    '<button class="hb" id="rf" onclick="load(true)" title="跟後台同步"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>'+
+    '<button class="hb" onclick="openSetup()" title="連線設定">⚙️</button></header>';
 }
 function paintSync(){var e=document.getElementById('sync');if(e)e.innerHTML=syncText();var b=document.getElementById('rf');if(b)b.classList.toggle('spin',SYNC.busy);}
+function toolsHtml(){
+  if(U.tab!=='tree')return '';
+  return '<div class="tools"><span class="seg"><button class="'+(U.view==='cust'?'on':'')+'" onclick="setView(\'cust\')">依公司</button><button class="'+(U.view==='time'?'on':'')+'" onclick="setView(\'time\')">依日期</button></span>'+
+    '<button class="tbtn'+(U.showQ||U.q?' on':'')+'" onclick="U.showQ=!U.showQ;if(!U.showQ)U.q=\'\';render();focusLater(\'q\')">🔍</button>'+
+    '<button class="tbtn'+(U.showOpt?' on':'')+'" onclick="U.showOpt=!U.showOpt;render()">⋯</button></div>';
+}
 function render(){
   if(!D)return;
   var ae=document.activeElement,aid=ae&&ae.id,pos=aid&&ae.selectionStart;
-  var y=window.scrollY,tp=document.querySelector('.treepane'),tx=tp?tp.scrollLeft:0,ty2=tp?tp.scrollTop:0,sideShown=document.querySelector('.side.show');
+  var y=window.scrollY,tp=document.querySelector('.treepane'),tx=tp?tp.scrollLeft:0;
   var M=buildModel();
-  var h=header()+'<div class="wrap">'+kpis(M);
-  {
-    var tb=function(k,l){return '<button class="tab'+(U.tab===k?' on':'')+'" onclick="setTab(\''+k+'\')">'+l+'</button>';};
-    h+='<div class="tabs">'+tb('tree','🌳 工作樹')+tb('today','📝 今天')+tb('cal','📅 日曆')+
-      (U.tab==='tree'?'<div class="tools"><span class="seg"><button class="'+(U.view==='cust'?'on':'')+'" onclick="setView(\'cust\')">依客戶</button><button class="'+(U.view==='time'?'on':'')+'" onclick="setView(\'time\')">依時間</button></span>'+
-        (U.view==='cust'?'<span class="seg"><button class="'+(U.only?'on':'')+'" onclick="setOnly(true)">只看有事項</button><button class="'+(U.only?'':'on')+'" onclick="setOnly(false)">全部機台</button></span>':'')+
-        '<input class="search" id="q" placeholder="🔍 搜尋客戶、機台、事項" value="'+esc(U.q)+'" oninput="U.q=this.value;render()"></div>':'')+'</div>';
-    if(U.tab==='tree')h+='<div class="main"><div class="pane treepane">'+(U.view==='cust'?treeByCust(M):treeByTime(M))+'</div><div class="pane side">'+detail(M)+'</div></div>';
-    else if(U.tab==='today')h+=todayTab();
-    else h+=calendar();
-  }
-  h+='</div>'+modalHtml();
+  var tb=function(k,l){return '<button class="tab'+(U.tab===k?' on':'')+'" onclick="setTab(\''+k+'\')">'+l+'</button>';};
+  var h=header()+'<div class="wrap">'+statusBar(M)+
+    '<div class="tabs">'+tb('tree','🌳 工作樹')+tb('today','📝 今天')+tb('cal','📅 日曆')+toolsHtml()+'</div>';
+  if(U.tab==='tree'){
+    if(U.showQ||U.q)h+='<input class="search" style="width:100%" id="q" placeholder="🔍 搜尋公司、機台、問題" value="'+esc(U.q)+'" oninput="U.q=this.value;render()">';
+    if(U.showOpt)h+='<div class="optbar"><label><input type="checkbox"'+(U.hideIdle?' checked':'')+' onchange="U.hideIdle=this.checked;saveUI();render()"> 隱藏沒有問題的機台</label>'+
+      '<button class="chip" onclick="allOpen(true)">全部展開</button><button class="chip" onclick="allOpen(false)">全部收合</button></div>';
+    h+='<div class="treepane">'+(U.view==='cust'?treeByCust(M):treeByTime(M))+'</div>';
+  } else if(U.tab==='today')h+=todayTab();
+  else h+=calendar();
+  h+='</div>'+(U.panel&&U.tab==='tree'?'<div class="scrim" onclick="closeSide()"></div><aside class="side">'+detail(M)+'</aside>':'')+fabHtml()+modalHtml();
   document.getElementById('app').innerHTML=h;
   window.scrollTo(0,y);
-  tp=document.querySelector('.treepane');if(tp){tp.scrollLeft=tx;tp.scrollTop=ty2;}
-  if(sideShown){var s=document.querySelector('.side');if(s)s.classList.add('show');}
+  tp=document.querySelector('.treepane');if(tp)tp.scrollLeft=tx;
   if(aid){var e=document.getElementById(aid);if(e){e.focus();try{if(pos!=null)e.setSelectionRange(pos,pos);}catch(x){}}}
 }
+
 /* ---------- 第一次使用：貼上 LINE 給的連結 ---------- */
 function openSetup(msg){
   document.getElementById('app').innerHTML='<header><h1>📊 融的工作整理區</h1></header><div class="setup"><div class="pane"><h2>⚙️ 連到你的小祕書後台</h2>'+

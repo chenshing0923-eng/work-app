@@ -180,6 +180,8 @@ const TS = {
     if ('title' in p) { sh.getRange(row, 3).setValue(p.title); sh.getRange(row, 4).setValue(/^🔴/.test(p.title) ? '高' : '中'); }
     if ('due' in p) sh.getRange(row, 2).setValue(String(p.due || '').slice(0, 10));
     if (p.status === 'completed') { sh.getRange(row, 5).setValue('已完成'); sh.getRange(row, 6).setValue(nowStr()); }
+    if (p.status === 'deleted') { sh.getRange(row, 5).setValue('刪除'); sh.getRange(row, 6).setValue(nowStr()); }
+    if (p.status === 'needsAction') { sh.getRange(row, 5).setValue('進行中'); sh.getRange(row, 6).setValue(''); }
   },
 };
 function listOpenTasks() { return TS.listOpen(); }
@@ -482,7 +484,12 @@ function dashActCore(a) {
       const row = Number(a.row);
       if (!sh || !(row >= 2)) throw new Error('找不到這台機台');
       if (String(sh.getRange(row, 4).getDisplayValue()) !== String(a.sn || '') || String(sh.getRange(row, 1).getDisplayValue()) !== String(a.raw || '')) throw new Error('機台清單有變動，重新整理後再改');
-      sh.getRange(row, 6, 1, 2).setValues([[String(a.status || '').trim(), String(a.note || '').trim()]]);
+      sh.getRange(row, 6, 1, 3).setValues([[String(a.status || '').trim(), String(a.note || '').trim(), logDate()]]);
+    } else if (a.act === 'machine_new') {
+      const sh = machineSheet();
+      const cust = normCustomer(a.customer) || String(a.customer || '').trim();
+      if (!sh || !cust || !String(a.model || '').trim()) throw new Error('要有公司和機種');
+      sh.appendRow([cust, String(a.brand || '').trim().toUpperCase(), String(a.model).trim(), String(a.sn || '').trim(), String(a.loc || '').trim(), String(a.status || '').trim(), '', logDate()]);
     } else if (a.act === 'log') {
       const content = String(a.content || '').trim();
       if (!content) throw new Error('要寫做了什麼');
@@ -543,6 +550,8 @@ function dashActCore(a) {
       const z = moneyZeroDays().filter(function (x) { return x !== zd && x >= ymd(addDays(today(), -400)); });
       if (a.on !== false) z.push(zd);
       PropertiesService.getScriptProperties().setProperty('LEDGER_ZERO', JSON.stringify(z));
+    } else if (a.act === 'restore') {
+      TS.patch(String(a.id || ''), { status: 'needsAction' });
     } else if (a.act === 'new') {
       const title = String(a.title || '').trim();
       if (!title) throw new Error('要寫事項內容');
@@ -569,6 +578,9 @@ function dashActCore(a) {
         TS.patch(id, { due: due });
         syncTaskRow({ id: id, title: title }, { due: due });
         caseNote(id, title, dmd + (due ? ' 改期 → ' + fmt(parseYmd(due), 'M/d') : ' 改成不排日期') + (note ? '（' + note + '）' : ''));
+      } else if (a.act === 'delete') {
+        TS.patch(id, { status: 'deleted' });
+        syncTaskRow({ id: id, title: title }, { note: dmd + ' 刪除（重複／不用做）' });
       } else if (a.act === 'assign') {
         // 拖到別的客戶／機台：改標題的 [客戶] 和機台編號
         let core = String(title).replace(/^\s*(?:🔴\s*)?(?:[\[［][^\]］]*[\]］]\s*)?/, '');
