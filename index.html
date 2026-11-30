@@ -754,8 +754,11 @@ function openSetup(msg){
 function saveSetup(){
   var v=String(document.getElementById('lk').value||'').trim(),u;
   try{u=new URL(v);}catch(e){return toast('看起來不是連結，再複製一次',true);}
-  var k=u.searchParams.get('k');if(!k||!/\/exec$/.test(u.pathname))return toast('要貼 LINE 回的那整條連結（有 exec 和 k=）',true);
-  var same=CFG&&CFG.k===k;CFG={url:u.origin+u.pathname,k:k};lsSet('wa_cfg',CFG);
+  var h=new URLSearchParams((u.hash||'').slice(1)),url,k;
+  if(h.get('u')&&h.get('k')){url=h.get('u');k=h.get('k');}          // 新連結：github.io/work-app/#u=…&k=…
+  else{k=u.searchParams.get('k');url=u.origin+u.pathname;}            // 舊連結：…/exec?page=…&k=…
+  if(!k||!/\/exec$/.test(url))return toast('要貼 LINE 回的那整條連結',true);
+  var same=CFG&&CFG.k===k;CFG={url:url,k:k};lsSet('wa_cfg',CFG);
   if(!same){D=null;OUT=[];saveLocal();}
   boot();
 }
