@@ -447,16 +447,18 @@ function dashData() {
     };
   }).sort(function (a, b) { return (a.due || '9999') < (b.due || '9999') ? -1 : 1; });
   // 記帳（今天＋本月摘要）
-  let money = null;
+  let money = null, game = null;
   try {
     const m = moneyData(key);
-    money = { dayOut: m.dayOut, monthOut: m.monthOut, catSum: m.catSum, streak: m.streak, budget: m.budget, top: m.top, cats: m.cats, list: m.list };
+    money = { dayOut: m.dayOut, monthOut: m.monthOut, catSum: m.catSum, streak: m.streak, budget: m.budget, top: m.top, cats: m.cats, list: m.list,
+      week: m.week, recorded: m.recorded, zero: m.zero };
+    game = gameInfo(m.recList);
   } catch (e) { /* ignore */ }
   return {
     today: key, now: nowStr(), tracking: tracking, customers: custs.concat(['其他']), cal: [], machines: machines, logs: logs, types: DAILY_TYPES,
     fuel: fuel, fuelReady: !!loc, curDest: curDest, guess: curDest || (isWorkday(t0) ? fuelGuess(t0, destList) : ''),
     dests: destList.map(function (x) { return x.name; }), destKm: destList.reduce(function (o, x) { o[x.name] = x.km; return o; }, {}),
-    gas: gas, payers: Object.keys(FUEL_PAYER_COL), advance: advanceInfo(key), money: money,
+    gas: gas, payers: Object.keys(FUEL_PAYER_COL), advance: advanceInfo(key), money: money, game: game,
     links: { quick: quickUrl() },
   };
 }
@@ -550,6 +552,10 @@ function dashActCore(a) {
       const z = moneyZeroDays().filter(function (x) { return x !== zd && x >= ymd(addDays(today(), -400)); });
       if (a.on !== false) z.push(zd);
       PropertiesService.getScriptProperties().setProperty('LEDGER_ZERO', JSON.stringify(z));
+    } else if (a.act === 'game') {
+      const st = JSON.stringify(a.state || {});
+      if (st.length > 8500) throw new Error('小鎮資料太大了');
+      PropertiesService.getScriptProperties().setProperty('GAME', st);
     } else if (a.act === 'restore') {
       TS.patch(String(a.id || ''), { status: 'needsAction' });
     } else if (a.act === 'new') {
@@ -568,6 +574,9 @@ function dashActCore(a) {
         TS.patch(id, { status: 'completed' });
         syncTaskRow({ id: id, title: title }, { status: '已完成', done: true });
         dailyCloseLinkedLog(id);
+        // 結案也算今天的工作 → 記一筆工作紀錄（連到這件）
+        addLogRow([logDate(), normCustomer(titleCustomer(title)), normalizeNo(shortTitle(title) + (note ? '：' + note : '')), '', '', '完成', '', '其他', DASH_SRC]);
+        logSheet().getRange(LOG_TOP, LOG_TASK_COL).setValue(id);
         try { caseNote(id, title, dmd + ' 完成結案' + (note ? '：' + note : '')); } catch (e) { /* 已完成的也許不能改備註 */ }
       } else if (a.act === 'progress') {
         if (!note) throw new Error('要寫一下進度');
@@ -1147,7 +1156,30 @@ function moneyData(dateStr) {
     budget: Number(prop('LEDGER_BUDGET')) || 0,
     daysInMonth: new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(), dayOfMonth: d.getDate(),
     streak: streak, zero: moneyZeroDays().indexOf(key) >= 0, recorded: !!days[key],
+    recList: Object.keys(days).sort(),
   };
+}
+
+/* 記帳小鎮：金幣照記帳紀錄算（每天 +10，連續 3/7/30 天再加碼，一週 7 天全記 +30）；蓋了什麼存在 GAME */
+function gameInfo(recList) {
+  let earned = 0, run = 0, best = 0, prev = null;
+  const wk = {};
+  arr(recList).forEach(function (k) {
+    const d = parseYmd(k);
+    if (!d) return;
+    run = prev && Math.round((d - prev) / 86400000) === 1 ? run + 1 : 1;
+    prev = d;
+    if (run > best) best = run;
+    earned += 10 + (run >= 3 ? 5 : 0) + (run >= 7 ? 5 : 0) + (run >= 30 ? 10 : 0);
+    const m = ymd(mondayOf(d));
+    wk[m] = (wk[m] || 0) + 1;
+  });
+  let full = 0;
+  Object.keys(wk).forEach(function (m) { if (wk[m] >= 7) full++; });
+  earned += full * 30;
+  let state = {};
+  try { state = JSON.parse(prop('GAME') || '{}'); } catch (e) { /* ignore */ }
+  return { earned: earned, days: arr(recList).length, best: best, full: full, state: state };
 }
 
 function moneyUnzero(dateStr) {
@@ -1894,7 +1926,7 @@ function _dailyMorning() {
 
 /* 清掉不再使用的指令碼屬性（舊的日報暫存、滴答清單、AI、對話記憶…），避免越堆越多 */
 function cleanupProps() {
-  const KEEP = ['LINE_TOKEN', 'WEBHOOK_KEY', 'DAILY_KEY', 'LEDGER_ZERO', 'LEDGER_BUDGET', 'EVENTS_CACHE'];
+  const KEEP = ['LINE_TOKEN', 'WEBHOOK_KEY', 'DAILY_KEY', 'LEDGER_ZERO', 'LEDGER_BUDGET', 'EVENTS_CACHE', 'GAME'];
   const store = PropertiesService.getScriptProperties();
   const all = store.getProperties();
   let n = 0;

@@ -244,6 +244,126 @@ kbd{font-family:inherit;font-size:11px;border:1px solid rgba(255,255,255,.18);bo
 .dk .today{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr)}
 @media (max-width:1450px){.dk .today{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dk .today>div:first-child{grid-column:auto}}
 .dk ::-webkit-scrollbar{width:10px}.dk ::-webkit-scrollbar-thumb{background:rgba(100,116,139,.25);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+/* ===== 今天（工作） ===== */
+.today2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"a b c" "d b c";gap:14px;align-items:start}
+.today2 .ta{grid-area:a}.today2 .tb{grid-area:b}.today2 .tc{grid-area:c}.today2 .td2{grid-area:d}
+@media (max-width:1450px){.today2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"a b" "d c" "d c"}}
+@media (max-width:900px){.today2{grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "b" "c" "d"}}
+.pickc{display:flex;flex-direction:column;gap:8px}
+.pc{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:600;transition:.15s}
+.pc:hover{border-color:var(--cyan);background:var(--cyanL)}
+.pc i{font-style:normal;font-size:11px;font-weight:700;background:var(--navy);color:#fff;border-radius:6px;padding:2px 6px;flex:none}.pc i.r{background:var(--red)}
+.pc.red{border-color:#FECACA}
+.pc.other{border-style:dashed;color:var(--cyanT);justify-content:center}
+.pcs{height:46px}
+.pcsel{display:flex;align-items:center;gap:10px;background:var(--cyanL);border-radius:12px;padding:10px 12px;font-weight:700;color:var(--cyanT)}
+.pcsel span{flex:1;min-width:0}
+.pcsel button{border:0;background:#fff;border-radius:8px;height:30px;padding:0 10px;font-size:12px;color:var(--muted);flex:none}
+.feed{display:flex;flex-direction:column}
+.fd{display:flex;gap:10px;padding:10px 2px;border-top:1px solid var(--line2);align-items:flex-start;font-size:14px}
+.fd:first-child{border-top:0}.fd.click{cursor:pointer}.fd.click:hover{background:#F8FAFC}
+.fi2{flex:none;width:28px;height:28px;border-radius:9px;background:#F1F5F9;display:flex;align-items:center;justify-content:center;font-size:14px}
+.fb{flex:1;min-width:0;line-height:1.45}.fm{font-size:12px;color:var(--muted);margin-top:2px}
+/* ===== 模式切換 ===== */
+.modes{display:inline-flex;background:rgba(255,255,255,.12);border-radius:12px;padding:3px;gap:2px}
+.modes button{border:0;background:none;color:#CBD5E1;height:34px;padding:0 14px;border-radius:9px;font-size:15px;font-weight:600;transition:.15s}
+.modes button.on{background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+header.hm{background:linear-gradient(135deg,#2F6B4F,#3F8F68);border-bottom-color:#FCD34D}
+header.hm .modes button.on{color:#2F6B4F}
+header.hm .hb{background:rgba(255,255,255,.14)}
+.msw{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(255,255,255,.07);border-radius:13px;padding:4px;margin:4px 0 6px}
+.msw button{border:0;background:none;color:#A9B6C9;height:40px;border-radius:10px;font-size:14px;font-weight:700;transition:.15s}
+.msw button.on{background:#fff;color:var(--navy);box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.snav.mm{background:linear-gradient(180deg,#0E3326 0%,#1B5A40 100%)}
+.snav.mm .msw button.on{color:#2F6B4F}
+.snav.mm .sbl{color:#6FA58A}
+.gside .dd{font-size:32px}
+body.mm{background:#F4FAF1}
+body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(252,211,77,.18),transparent 60%) fixed}
+.dk.mm .hero h1 em{color:#2F8A5F}
+.pbtn.gpb{background:linear-gradient(135deg,#F59E0B,#EA580C);box-shadow:0 8px 20px rgba(234,88,12,.28)}
+/* ===== 記帳頁 ===== */
+.mp{display:flex;flex-direction:column;gap:14px}
+.dk .mp{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+.dk .mpl{position:sticky;top:24px}
+.mpr{display:flex;flex-direction:column;gap:14px}
+.town,.mcard{background:#fff;border-radius:26px;padding:16px;box-shadow:0 1px 2px rgba(47,107,79,.06),0 12px 30px rgba(47,107,79,.10)}
+.mcard h3{margin:0 0 10px;font-size:16px;display:flex;align-items:baseline;gap:8px}
+.mcard h3 small{margin-left:auto;font-size:14px;color:#2F6B4F;font-weight:700}
+.thead{display:flex;align-items:center;gap:10px;margin-bottom:10px}.thead>div:first-child{flex:1}
+.tname{font:700 20px 'Noto Serif TC',serif;color:#14532D}
+.tlv{font-size:13px;color:#4D7C5F;margin-top:2px}
+.coins{background:linear-gradient(135deg,#FEF3C7,#FDE68A);border-radius:999px;padding:8px 16px;font-weight:700;color:#92400E;box-shadow:inset 0 -2px 0 rgba(146,64,14,.15);font-size:16px;white-space:nowrap}
+.coins.sm{font-size:14px;padding:6px 12px}
+.lvbar{height:10px;border-radius:99px;background:#ECFDF5;overflow:hidden}
+.lvbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6EE7B7,#10B981);transition:width .6s}
+.lvtxt{font-size:12px;color:#4D7C5F;margin:6px 2px 12px}
+.scene{position:relative;border-radius:22px;background:linear-gradient(#BFE9FF,#E6F7FF 55%,#F1FCEB);overflow:hidden;padding:14px 0 6px;min-height:200px}
+.scene.night{background:linear-gradient(#1E1B4B,#312E81 55%,#4C1D95)}
+.scene.night .tl{background:#7FBF6C}.scene.night .tl.t2{background:#73B260}.scene.night .gitems{filter:brightness(.92)}
+.cloud{position:absolute;top:6%;left:-20%;font-size:34px;opacity:.9;animation:drift 42s linear infinite;pointer-events:none}
+.cloud.c2{top:18%;font-size:24px;animation-duration:60s;animation-delay:-25s}
+@keyframes drift{from{left:-20%}to{left:110%}}
+.snow{position:absolute;top:-12px;color:#fff;font-size:12px;font-style:normal;text-shadow:0 0 3px #93C5FD;animation:fall 7s linear infinite;pointer-events:none;z-index:2}
+@keyframes fall{to{transform:translate(24px,460px)}}
+.star{position:absolute;color:#FDE68A;font-size:10px;font-style:normal;animation:tw 2s ease-in-out infinite alternate;pointer-events:none}
+@keyframes tw{from{opacity:.15}to{opacity:1}}
+.board{position:relative;height:calc(var(--n)*var(--t)*0.84 + var(--t)*1.3);display:flex;align-items:center;justify-content:center}
+.iso{display:grid;grid-template-columns:repeat(var(--n),var(--t));grid-auto-rows:var(--t);transform:rotateX(55deg) rotateZ(-45deg);border-radius:8px;box-shadow:5px 5px 0 #6BAF58,10px 10px 0 #A0703F,14px 14px 18px rgba(0,0,0,.15)}
+.tl{position:relative;width:var(--t);height:var(--t);background:#9BDB86;cursor:pointer;transition:background .15s}
+.tl.t2{background:#8CD176}
+.tl:hover{background:#C3F0B2}
+.tl.mv{background:#FDE68A}
+.tl.ripe{background:#FCE7A8}
+.gitems{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+.gi{position:absolute;line-height:1;font-size:calc(var(--t)*.82);transform:translate(-50%,-82%);pointer-events:none}
+.gi b{display:block;font-weight:400;filter:drop-shadow(0 4px 2px rgba(0,0,0,.22));animation:bob 3.2s ease-in-out infinite;animation-delay:inherit}
+.gi.pet b{animation:hop 1.6s ease-in-out infinite;animation-delay:inherit}
+.gi.pop b{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5%)}}
+@keyframes hop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-22%)}}
+@keyframes pop{0%{transform:scale(.2)}100%{transform:scale(1)}}
+.gbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.gbar.on{background:#FEF3C7;border-radius:14px;padding:10px 12px;color:#92400E;font-size:14px}
+.gbar.on button{margin-left:auto;border:0;background:#fff;border-radius:10px;height:34px;padding:0 14px;font-weight:700;color:#92400E}
+.gb{border:0;background:#ECFDF5;color:#065F46;height:42px;padding:0 16px;border-radius:14px;font-weight:700;font-size:14px;transition:transform .12s}
+.gb:active,.mt2:active,.zero:active{transform:scale(.95)}
+.gtip{font-size:12px;color:#6B8F7A;margin-left:auto}
+.q{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:#F8FAFC;margin-bottom:6px;font-size:14px}
+.q>span:nth-child(2){flex:1}.q b{white-space:nowrap;color:#B45309}
+.q.ok{background:#ECFDF5;color:#065F46}
+.qi{font-size:18px}
+.wdots{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.wdots span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted)}
+.wdots i{font-style:normal;width:34px;height:34px;border-radius:12px;background:#F1F5F9;display:flex;align-items:center;justify-content:center;font-size:16px;transition:.3s}
+.wdots .on i{background:#D1FAE5}.wdots .td i{box-shadow:0 0 0 2px #34D399}.wdots .fu i{opacity:.5}
+.amt2{width:100%;height:66px;border-radius:18px;border:2px solid #D1FAE5;background:#F0FDF4;text-align:center;font-size:34px;font-weight:700;color:#14532D}
+.amt2:focus{outline:0;border-color:#34D399;box-shadow:0 0 0 4px rgba(52,211,153,.2)}
+.mt2s{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mt2{height:74px;border:0;border-radius:18px;background:#FFF7ED;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:600;color:#7C2D12;transition:transform .12s,box-shadow .12s}
+.mt2:nth-child(4n+2){background:#FDF2F8;color:#831843}.mt2:nth-child(4n+3){background:#EFF6FF;color:#1E3A8A}.mt2:nth-child(4n){background:#F0FDF4;color:#14532D}
+.mt2 i{font-style:normal;font-size:26px;line-height:1}
+.mt2:hover{box-shadow:0 6px 14px rgba(0,0,0,.08);transform:translateY(-2px)}
+.zero{width:100%;margin-top:10px;height:48px;border:0;border-radius:16px;background:#FEF3C7;color:#92400E;font-weight:700;font-size:15px;transition:transform .12s}
+.bud{height:12px;border-radius:99px;background:#F1F5F9;overflow:hidden;margin-bottom:4px}.bud i{display:block;height:100%;border-radius:99px}
+.cbar{display:grid;grid-template-columns:52px 1fr 76px;gap:8px;align-items:center;font-size:14px;margin:8px 0}
+.tr2{height:12px;border-radius:99px;background:#F1F5F9;overflow:hidden}.tr2 i{display:block;height:100%;border-radius:99px}
+.cbar b{text-align:right}
+.gin{max-width:560px!important;border-radius:24px!important}
+.shead{display:flex;align-items:center;justify-content:space-between}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;max-height:58vh;overflow:auto;padding:4px}
+.sit{position:relative;border:0;background:#F8FAFC;border-radius:18px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform .12s,background .12s}
+.sit:hover{background:#ECFDF5;transform:translateY(-2px)}
+.sit .se{font-size:36px;line-height:1.1}.sit .sn{font-size:13px;font-weight:700}.sit .sc2{font-size:12px;color:#B45309;font-weight:700}
+.sit.poor .sc2{color:#DC2626}.sit.poor{opacity:.75}
+.sit.lock{opacity:.45;cursor:not-allowed}.sit.lock .sc2{color:var(--muted)}
+.sit em{position:absolute;top:6px;right:6px;font-style:normal;font-size:10px;font-weight:700;background:#FCE7F3;color:#BE185D;border-radius:6px;padding:1px 5px}
+.gsheet{display:flex;flex-direction:column;gap:10px;text-align:center}
+.gbig{font-size:72px;line-height:1.1;animation:bob 3s ease-in-out infinite}
+.cfx{position:absolute;z-index:80;font-weight:800;color:#B45309;font-size:22px;transform:translateX(-50%);animation:up 1.3s ease-out forwards;pointer-events:none;text-shadow:0 2px 0 #fff,0 0 8px #FDE68A;white-space:nowrap}
+@keyframes up{to{transform:translate(-50%,-80px);opacity:0}}
+.bst{position:absolute;z-index:80;font-size:26px;pointer-events:none;animation:fly 1.2s ease-out forwards}
+@keyframes fly{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2) rotate(40deg);opacity:0}}
 .scrim{position:fixed;inset:0;background:rgba(15,34,64,.25);z-index:44}
 .side{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:#fff;z-index:45;overflow:auto;padding:20px;box-shadow:-12px 0 30px rgba(15,34,64,.18)}
 .xbtn{flex:none;width:36px;height:36px;border-radius:10px;border:0;background:#F1F5F9;font-size:22px;color:#475569}
@@ -417,11 +537,11 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
 var OUT=lsGet('wa_outbox',[]),SEQ=lsGet('wa_seq',0),SYNC={busy:false,at:lsGet('wa_syncat',0),err:''};
-var D=null,U={tab:'tree',view:'cust',hideIdle:false,panel:false,fab:false,showQ:false,showOpt:false,q:'',sel:'root',open:{},act:null,form:{},calM:'',modal:false,mopen:{},log:null,mon:{amt:'',note:''},pending:0};
+var D=null,U={mode:'work',tab:'tree',view:'cust',hideIdle:false,panel:false,fab:false,showQ:false,showOpt:false,q:'',sel:'root',open:{},act:null,form:{},calM:'',modal:false,mopen:{},log:null,mon:{amt:'',note:''},pending:0};
 var WK=['日','一','二','三','四','五','六'];
 var EMO={'早餐':'🍳','午餐':'🍱','晚餐':'🍜','飲料':'🧋','點心':'🍰','水果':'🍎','宵夜':'🌙','聚餐':'🍻','加油':'⛽','停車':'🅿️','公車':'🚌','捷運':'🚇','計程車':'🚕','高鐵':'🚄','日用品':'🧻','網購':'📦','服飾':'👕','3C':'📱','訂閱':'📺','電影':'🎬','遊戲':'🎮','房租':'🏠','剪髮':'💇','醫療':'🏥','廣告費':'📣','PRO360報價':'💼','禮物':'🎁','其他':'✏️'};
-try{var sv=JSON.parse(localStorage.getItem('dash_ui')||'{}');['tab','view','hideIdle'].forEach(function(k){if(sv[k]!==undefined)U[k]=sv[k];});}catch(e){}
-function saveUI(){try{localStorage.setItem('dash_ui',JSON.stringify({tab:U.tab,view:U.view,hideIdle:U.hideIdle}));}catch(e){}}
+try{var sv=JSON.parse(localStorage.getItem('dash_ui')||'{}');['tab','view','hideIdle','mode'].forEach(function(k){if(sv[k]!==undefined)U[k]=sv[k];});}catch(e){}
+function saveUI(){try{localStorage.setItem('dash_ui',JSON.stringify({tab:U.tab,view:U.view,hideIdle:U.hideIdle,mode:U.mode}));}catch(e){}}
 if(MODE==='mini')document.body.classList.add('mini');
 
 /* ---------- 小工具 ---------- */
@@ -715,6 +835,7 @@ function doAct(id,k){
   if(k==='move'&&!a.due)return toast('要選一天',true);
   if(k==='work'&&!a.content.trim())return toast('要寫今天做了什麼',true);
   var t=caseById(id),name=t?(t.short||t.title).slice(0,14):'';
+  if(t&&(k==='work'||k==='done'))D.logs.push({row:0,d:D.today,c:t.customer,t:k==='work'?a.content:(t.short||t.title)+(a.note?'：'+a.note:''),st:k==='done'?'完成':a.status,type:k==='work'?a.type:'其他'});
   U.act=null;U.form={};
   if(k==='done'||(k==='work'&&a.status==='完成')){D.tracking=D.tracking.filter(function(x){return x.id!==id;});U.sel='root';}
   else if((k==='move'||a.due)&&t){t.due=a.due;}
@@ -757,7 +878,7 @@ function detail(M){
     var n=x.name,cl=M.cases.filter(function(t){return (t.customer||'未分類')===n;});
     var l30=D.logs.filter(function(l){return l.c===n&&l.d>=add(D.today,-30);}).length;
     return '<div class="dh"><span class="ic">🏭</span><div style="flex:1"><h2>'+esc(n)+'</h2><div class="sub">'+x.machines.length+' 台機台・'+cl.length+' 件追蹤・近 30 天 '+l30+' 筆工作</div></div>'+close+'</div>'+
-      '<div class="row"><button class="go" style="flex:1" onclick="openNew(\''+jsq(n)+'\')">＋ 新增事項</button><button class="go green" style="flex:1" onclick="U.log={customer:\''+jsq(n)+'\',status:\'完成\'};setTab(\'today\')">✍️ 記今天工作</button></div>'+
+      '<div class="row"><button class="go" style="flex:1" onclick="openNew(\''+jsq(n)+'\')">＋ 新增事項</button><button class="go green" style="flex:1" onclick="U.log={cid:\'other\',customer:\''+jsq(n)+'\',status:\'完成\'};setTab(\'today\')">✍️ 記今天工作</button></div>'+
       '<div class="row" style="margin-top:8px"><button class="go ghostbtn" style="flex:1" onclick="addMachine(\''+jsq(n)+'\',\'\',\'\')">＋ 新增機台</button>'+foldBtn(s)+'</div>'+
       '<div class="sec"><h3>追蹤中的事項 <span>'+cl.length+'</span></h3>'+caseList(cl)+'</div>'+
       (x.machines.length?'<div class="sec"><h3>機台</h3>'+x.machines.map(function(m){return '<div class="li click" onclick="pick(\'m:'+m.i+'\')"><span class="b">⚙️ '+esc(m.label)+'<div style="font-size:12px;color:var(--muted)">'+esc(m.brand+(m.loc?'・'+m.loc:''))+'</div></span><span class="pill '+tone(m.status)+'">'+esc(String(m.status).replace(/（.*?）|\(.*?\)/g,'')||'—')+'</span></div>';}).join('')+'</div>':'')+
@@ -783,37 +904,73 @@ function saveMachine(i){
 
 /* ---------- 📝 今天：油資目的地、工作紀錄、記帳 ---------- */
 function todayTab(){
-  var t=D.today,L=U.log||(U.log={status:'完成'});
+  var t=D.today;
   // 油資
   var isSp=function(n){return /^(🏠|🏖|🌴)/.test(n);};
   var cur=D.curDest||'';
   var opt=function(n){var km=(D.destKm||{})[n];return '<option value="'+esc(n)+'"'+(n===cur?' selected':'')+'>'+esc(n==='🌴🌴🌴'?'🌴🌴🌴 假日／沒出門':n+(km&&!isSp(n)?'（'+km+' km）':''))+'</option>';};
-  var fuel='<div class="pane"><h2>⛽ 今天去哪裡<small>'+esc(mdw(t))+'</small></h2>'+
+  var fuel='<div class="pane ta"><h2>⛽ 今天去哪裡<small>'+esc(mdw(t))+'</small></h2>'+
     (D.fuelReady?'<select class="fi" style="font-size:17px;height:50px" onchange="setDest(this.value)"><option value="">（還沒填）</option><optgroup label="客戶">'+D.dests.filter(function(n){return !isSp(n);}).map(opt).join('')+'</optgroup><optgroup label="其他">'+D.dests.filter(isSp).map(opt).join('')+'</optgroup></select>'+
       (cur?'<div class="lbl" style="margin-top:8px">已寫進油資表'+((D.destKm||{})[cur]&&!isSp(cur)?'，'+D.destKm[cur]+' km':'')+'</div>':(D.guess?'<div class="lbl" style="margin-top:8px">工作紀錄看起來是「'+esc(D.guess)+'」<button class="chip" style="margin-left:6px" onclick="setDest(\''+jsq(D.guess)+'\')">用這個</button></div>':''))
       :'<div class="empty">今天不在油資月分頁的期間內</div>')+
     (D.fuelReady?gasBox():'')+
     (D.fuel?'<div class="sec"><div class="kv"><span>本期</span><span>'+esc(md(D.fuel.from))+'–'+esc(md(D.fuel.to))+'</span><span>總金額</span><b>'+esc(D.fuel.amount)+'</b><span>總里程</span><b>'+esc(D.fuel.km)+' km</b></div></div>':'')+'</div>';
-  // 工作紀錄
+  return '<div class="today2">'+fuel+'<div class="pane tb">'+workBox()+'</div><div class="pane tc">'+todayFeed()+'</div><div class="td2">'+advBox()+'</div></div>';
+}
+/* 記一筆今天的工作：先選是哪一件事（事項裡的 → 同時記進工作紀錄＋那件的進度；不在事項裡 → 只記工作紀錄） */
+function workBox(){
+  var L=U.log||(U.log={}),t=D.today,sel=L.cid;
+  var cs=D.tracking.filter(function(x){return !x.locked;});
+  var rank=function(c){return c.due===t?0:c.red?1:2;};
+  var sug=cs.slice().sort(function(a,b){var d=rank(a)-rank(b);if(d)return d;var la=(lastHist(a)||{}).d||'',lb=(lastHist(b)||{}).d||'';return la<lb?1:la>lb?-1:0;}).slice(0,6);
+  var rest=cs.filter(function(c){return sug.indexOf(c)<0;});
+  var nm=function(c){return (c.customer?c.customer+'・':'')+(c.short||c.title);};
+  var h='<h2>✍️ 記一筆今天的工作</h2>';
+  if(!sel){
+    h+='<div class="lbl" style="margin-bottom:8px">是哪一件事？（記了會同時進「工作紀錄」和那件事的進度，不會重複）</div><div class="pickc">'+
+      sug.map(function(c){return '<button class="pc'+(c.red?' red':'')+'" onclick="pickWork(\''+c.id+'\')">'+(c.due===t?'<i>今天</i>':c.red?'<i class="r">急</i>':'')+'<span>'+esc(nm(c))+'</span></button>';}).join('')+
+      (rest.length?'<select class="fi pcs" onchange="if(this.value)pickWork(this.value)"><option value="">其他事項…（'+rest.length+' 件）</option>'+rest.map(function(c){return '<option value="'+c.id+'">'+esc(nm(c))+'</option>';}).join('')+'</select>':'')+
+      '<button class="pc other" onclick="pickWork(\'other\')"><span>＋ 不在事項裡的工作</span></button></div>';
+    return h;
+  }
+  if(sel!=='other'){
+    var c=caseById(sel);if(!c){U.log={};return workBox();}
+    return h+'<div class="pcsel"><span>📌 '+esc(nm(c))+'</span><button onclick="U.log={};render()">換一件</button></div><div class="form" style="margin-top:8px">'+
+      typeChips(L,'U.log')+'<textarea id="logc" placeholder="今天做了什麼" oninput="U.log.content=this.value">'+esc(L.content||'')+'</textarea>'+
+      '<input placeholder="使用零件（選填）" value="'+esc(L.parts||'')+'" oninput="U.log.parts=this.value">'+stSeg(L,'U.log')+
+      (L.status==='完成'?'<div class="lbl">選「完成」＝這件事一起結案</div>':'<input placeholder="下一步／在等什麼（選填）" value="'+esc(L.next||'')+'" oninput="U.log.next=this.value"><div class="lbl">下次排哪天（選填）</div>'+dateChips(L,'due'))+
+      '<button class="go" onclick="saveTodayWork()">記下來</button></div>';
+  }
   var ms=D.machines.filter(function(m){return !L.customer||m.c===L.customer;});
-  var todays=D.logs.filter(function(l){return l.d===t;}).reverse();
-  var log='<div class="pane"><h2>✍️ 今天做了什麼<small>'+todays.length+' 筆</small></h2>'+
-    '<div class="form" style="margin-top:0"><div class="row"><select onchange="U.log.customer=this.value;U.log.machine=\'\';render()"><option value="">客戶</option>'+D.customers.map(function(c){return '<option'+(c===L.customer?' selected':'')+'>'+esc(c)+'</option>';}).join('')+'</select>'+
+  return h+'<div class="pcsel"><span>＋ 不在事項裡的工作</span><button onclick="U.log={};render()">換一件</button></div><div class="form" style="margin-top:8px"><div class="row"><select onchange="U.log.customer=this.value;U.log.machine=\'\';render()"><option value="">客戶</option>'+D.customers.map(function(c){return '<option'+(c===L.customer?' selected':'')+'>'+esc(c)+'</option>';}).join('')+'</select>'+
     '<select onchange="U.log.machine=this.value"><option value="">機台（不指定）</option>'+ms.map(function(m){return '<option'+(m.label===L.machine?' selected':'')+'>'+esc(m.label)+'</option>';}).join('')+'</select></div>'+
     typeChips(L,'U.log')+'<textarea id="logc" placeholder="做了什麼" oninput="U.log.content=this.value">'+esc(L.content||'')+'</textarea>'+
     '<input placeholder="使用零件（選填）" value="'+esc(L.parts||'')+'" oninput="U.log.parts=this.value">'+stSeg(L,'U.log')+
-    (L.status!=='完成'?'<input placeholder="下一步／在等什麼" value="'+esc(L.next||'')+'" oninput="U.log.next=this.value"><div class="lbl">什麼時候再處理？還沒好的會自動變成追蹤事項，出現在工作樹上</div>'+dateChips(L,'due','不限日期'):'')+
-    '<button class="go" onclick="saveLog()">記下來</button></div>'+
-    '<div class="sec"><h3>今天的紀錄</h3>'+logList(todays,true)+'</div></div>';
-  // 記帳
-  var mo=D.money||{},top=(mo.top||[]).slice(0,8),cats=mo.cats||{};
-  var acc='<div class="pane"><h2>🧾 記帳<small>今天 '+money(mo.dayOut)+'・本月 '+money(mo.monthOut)+'</small></h2>'+
-    '<div class="row"><input class="fi amtin num" type="number" inputmode="numeric" placeholder="$ 金額" value="'+esc(U.mon.amt)+'" oninput="U.mon.amt=this.value" id="amt"></div>'+
-    '<input class="fi" style="margin-top:8px" placeholder="備註（選填）" value="'+esc(U.mon.note)+'" oninput="U.mon.note=this.value">'+
-    '<div class="lbl" style="margin:10px 0 6px">輸入金額 → 點項目就存好</div><div class="mtiles">'+top.map(function(x){return '<button class="mt" onclick="addMoney(\''+jsq(x[0])+'\',\''+jsq(x[1])+'\')"><i>'+(EMO[x[1]]||'✏️')+'</i>'+esc(x[1])+'</button>';}).join('')+'</div>'+
-    '<select class="fi" style="margin-top:8px" onchange="if(this.value){var p=this.value.split(\'｜\');addMoney(p[0],p[1]);}"><option value="">更多項目…</option>'+Object.keys(cats).map(function(c){return '<optgroup label="'+esc(c)+'">'+cats[c].map(function(i){return '<option value="'+esc(c+'｜'+i)+'">'+esc(i)+'</option>';}).join('')+'</optgroup>';}).join('')+'</select>'+
-    '<div class="sec"><h3>今天 <span>🔥 連續 '+(mo.streak||0)+' 天</span></h3>'+((mo.list||[]).length?mo.list.map(function(e,i){return '<div class="li"><span class="b">'+(EMO[e.item]||'')+' '+esc(e.item)+(e.note?' <span style="color:var(--muted)">'+esc(e.note)+'</span>':'')+'</span><b class="num">'+money(e.amount)+'</b><button class="x" onclick="delMoney('+i+')">×</button></div>';}).join(''):'<div class="empty">今天還沒記</div>')+'</div></div>';
-  return '<div class="today"><div style="display:flex;flex-direction:column;gap:14px">'+fuel+advBox()+'</div>'+log+acc+'</div>';
+    (L.status!=='完成'?'<input placeholder="下一步／在等什麼" value="'+esc(L.next||'')+'" oninput="U.log.next=this.value"><div class="lbl">還沒好的會自動變成一件新事項</div>'+dateChips(L,'due','不排日期'):'')+
+    '<button class="go" onclick="saveLog()">記下來</button></div>';
+}
+function pickWork(id){U.log=id==='other'?{cid:'other',status:'完成'}:{cid:id,status:'進行中'};render();focusLater('logc');}
+function saveTodayWork(){
+  var L=U.log,c=caseById(L.cid);if(!c)return;
+  if(!String(L.content||'').trim())return toast('要寫今天做了什麼',true);
+  if(!L.type)return toast('選一下類型（維修、保養…）',true);
+  var a={act:'work',id:c.id,content:L.content.trim(),type:L.type,status:L.status||'進行中',next:L.next||'',due:L.due||'',parts:L.parts||''};
+  D.logs.push({row:0,d:D.today,c:c.customer,t:a.content,st:a.status,type:a.type,tid:c.id});
+  if(a.status==='完成'){D.tracking=D.tracking.filter(function(x){return x.id!==c.id;});}
+  else{c.hist=(c.hist||[]).concat([{d:D.today,t:'處理：'+a.content,k:'work'}]);if(a.due)c.due=a.due;}
+  U.log={};render();
+  send(a,a.status==='完成'?'✓ 記下了，這件也結案了':'✓ 記下了（工作紀錄＋事項進度）');
+}
+/* 今天的動態：工作紀錄＋事項今天的進度、改期、新增（只看，不會重複記） */
+function todayFeed(){
+  var t=D.today,logs=D.logs.filter(function(l){return l.d===t;}).reverse(),ev=[];
+  D.tracking.forEach(function(c){(c.hist||[]).forEach(function(x){if(x.d===t&&x.k!=='work'&&!/從儀表板建立|^(標成|取消)急件$/.test(x.t))ev.push({c:c,x:x});});});
+  var IK={progress:'💬',wait:'⏳',move:'📅',new:'✨',note:'📝'};
+  var h='<h2>🗓 今天做了哪些<small>'+logs.length+' 筆紀錄</small></h2>';
+  h+=logs.length?'<div class="feed">'+logs.map(function(l){return '<div class="fd"><span class="fi2">✍️</span><div class="fb"><div>'+(l.c?'<span class="pill p-cy">'+esc(l.c)+'</span> ':'')+esc(l.t)+'</div><div class="fm">'+(l.type?esc(l.type):'')+(l.st&&l.st!=='完成'?' ・ <span style="color:var(--amber)">'+esc(l.st)+'</span>':'')+'</div></div><button class="x" title="刪除" onclick="delLog('+(l.row||0)+',\''+jsq(l.t)+'\')">×</button></div>';}).join('')+'</div>'
+    :'<div class="empty">今天還沒有工作紀錄。左邊選一件事記下來，或在事項裡按「今天處理」都會出現在這裡。</div>';
+  if(ev.length)h+='<div class="sec"><h3>事項的動態</h3><div class="feed">'+ev.map(function(e){return '<div class="fd click" onclick="pick(\'t:'+e.c.id+'\')"><span class="fi2">'+(IK[e.x.k]||'📝')+'</span><div class="fb"><div>'+esc(e.x.k==='new'?'新增：'+(e.c.short||e.c.title):e.x.t.split('\n')[0])+'</div><div class="fm">'+(e.c.customer?esc(e.c.customer)+'・':'')+esc(e.c.short||e.c.title)+'</div></div></div>';}).join('')+'</div></div>';
+  return h;
 }
 function gasBox(){
   var G=D.gas||{},P=D.payers||['本人'],F=U.gas||(U.gas={payer:'本人',amt:''});
@@ -855,14 +1012,14 @@ function saveLog(){
   if(L.content&&!L.type)return toast('選一下類型（維修、保養…）',true);
   var a={act:'log',date:D.today,customer:L.customer||'',machine:L.machine||'',type:L.type,content:L.content,parts:L.parts||'',status:L.status||'完成',next:L.next||'',due:L.due||''};
   D.logs.push({row:0,d:D.today,c:a.customer,t:(a.machine?a.machine+' ':'')+a.content,st:a.status,type:a.type});
-  U.log={status:'完成',customer:L.customer};render();
+  U.log={};render();
   send(a,a.status==='完成'?'✓ 記下了':'✓ 記下了，也加進追蹤事項');
 }
 function delLog(row,t){var l=D.logs.filter(function(x){return row?x.row===row:x.t===t;})[0];if(!l)return;if(!confirm('刪掉這筆紀錄？\n'+l.t))return;D.logs=D.logs.filter(function(x){return x!==l;});render();send({act:'logdel',row:row,d:l.d,t:l.t},'✓ 刪掉了');}
 function addMoney(c,i){
   var amt=Math.round(Number(U.mon.amt));
   if(!(amt>0)){toast('先輸入金額',true);var e=document.getElementById('amt');if(e)e.focus();return;}
-  var mo=D.money;mo.list=(mo.list||[]).concat([{row:0,item:i,amount:amt,note:U.mon.note}]);mo.dayOut+=amt;mo.monthOut+=amt;
+  var mo=D.money;mo.list=(mo.list||[]).concat([{row:0,item:i,amount:amt,note:U.mon.note}]);mo.dayOut+=amt;mo.monthOut+=amt;gOnRecord();
   var note=U.mon.note;U.mon={amt:'',note:''};render();
   send({act:'money',cat:c,item:i,amount:amt,note:note,date:D.today},'✓ '+(EMO[i]||'')+' '+i+' '+money(amt));
 }
@@ -885,6 +1042,158 @@ function calendar(){
 }
 function calMove(n){var m=(U.calM||D.today.slice(0,7)).split('-');var d=new Date(+m[0],+m[1]-1+n,1);U.calM=ymd(d).slice(0,7);render();}
 
+/* ================= 🌱 記帳小鎮 =================
+ * 金幣＝後台照記帳紀錄算（每記帳一天 +10，連續 3/7/30 天每天再多加，集滿一週 7 天 +30）
+ * 花掉的金幣、蓋了什麼、蓋在哪 → 存在後台（GAME），手機電腦看到的是同一個小鎮
+ * 要加新東西：在 GI 加一行就好
+ */
+var GI=[
+  {k:'sprout',e:'🌱',n:'種一棵樹',c:10,lv:1,d:'每記帳一天就長大，長大會結果，可以收成金幣'},
+  {k:'tulip',e:'🌷',n:'鬱金香',c:8,lv:1},{k:'daisy',e:'🌼',n:'小雛菊',c:8,lv:1},
+  {k:'rock',e:'🪨',n:'石頭',c:5,lv:1},{k:'tent',e:'⛺',n:'帳篷',c:30,lv:1},{k:'hut',e:'🛖',n:'小木屋',c:40,lv:1},
+  {k:'pine',e:'🌲',n:'松樹',c:25,lv:2},{k:'mush',e:'🍄',n:'蘑菇',c:15,lv:2},{k:'chick',e:'🐥',n:'小雞',c:25,lv:2,pet:1},{k:'house',e:'🏠',n:'房子',c:80,lv:2},
+  {k:'home',e:'🏡',n:'花園洋房',c:120,lv:3},{k:'shop',e:'🏪',n:'便利商店',c:150,lv:3},{k:'fount',e:'⛲',n:'噴水池',c:180,lv:3},
+  {k:'dog',e:'🐕',n:'狗狗',c:40,lv:3,pet:1},{k:'cat',e:'🐈',n:'貓咪',c:40,lv:3,pet:1},{k:'custom',e:'🎨',n:'自訂建築',c:100,lv:3,d:'任選一個 emoji 蓋在小鎮上'},
+  {k:'school',e:'🏫',n:'學校',c:300,lv:4},{k:'hosp',e:'🏥',n:'醫院',c:300,lv:4},{k:'torii',e:'⛩️',n:'鳥居',c:260,lv:4},{k:'carou',e:'🎠',n:'旋轉木馬',c:350,lv:4},
+  {k:'stad',e:'🏟️',n:'體育館',c:600,lv:5},{k:'ferris',e:'🎡',n:'摩天輪',c:700,lv:5},{k:'castle',e:'🏰',n:'城堡',c:1000,lv:5},
+  {k:'tower',e:'🗼',n:'鐵塔',c:1500,lv:6},{k:'rocket',e:'🚀',n:'火箭基地',c:2000,lv:6},
+  {k:'unicorn',e:'🦄',n:'獨角獸',c:2500,lv:7,pet:1},{k:'rainbow',e:'🌈',n:'彩虹',c:3000,lv:7},
+  {k:'pumpkin',e:'🎃',n:'南瓜燈',c:30,lv:1,m:[10]},{k:'xmas',e:'🎄',n:'聖誕樹',c:60,lv:1,m:[12]},{k:'snowman',e:'⛄',n:'雪人',c:40,lv:1,m:[12,1,2]},
+  {k:'lantern',e:'🏮',n:'燈籠',c:30,lv:1,m:[1,2]},{k:'sakura',e:'🌸',n:'櫻花',c:30,lv:1,m:[3,4]},{k:'sunflower',e:'🌻',n:'向日葵',c:20,lv:1,m:[6,7,8]}
+];
+var GLV=[0,7,20,45,80,130,200],GLN=['空地','小村莊','小鎮','熱鬧小鎮','城市','大城市','夢幻之都'];
+var GEXP={6:[100,2],7:[200,3],8:[350,4],9:[500,5],10:[800,6]};
+var G2={place:null,ce:'',move:null};
+function gItem(k){return GI.filter(function(x){return x.k===k;})[0];}
+function gData(){var g=D.game||(D.game={earned:0,days:0,best:0,state:{}});g.state=g.state||{};var s=g.state;s.size=s.size||5;s.tiles=s.tiles||{};s.spent=s.spent||0;s.bonus=s.bonus||0;return g;}
+function gLevel(days){var l=1;GLV.forEach(function(v,i){if(days>=v)l=i+1;});return l;}
+function gCoins(){var g=gData();return (g.earned||0)+g.state.bonus-g.state.spent;}
+function gMonth(){return +D.today.slice(5,7);}
+function gTreeStage(tile){var age=gData().days-(tile.p||0);return age<2?['🌱','樹苗',2-age]:age<5?['🌿','小樹',5-age]:age<10?['🌳','大樹',10-age]:['🍎','結果了！點一下收成',0];}
+function gTileE(tile){if(tile.k==='sprout')return gTreeStage(tile)[0];if(tile.k==='custom')return tile.e||'🎨';var it=gItem(tile.k);return it?it.e:'❓';}
+function gTileN(tile){if(tile.k==='sprout')return gTreeStage(tile)[1];var it=gItem(tile.k);return tile.k==='custom'?'自訂建築':(it?it.n:'');}
+function gSave(msg){send({act:'game',state:gData().state},msg);}
+
+function townHtml(){
+  var g=gData(),s=g.state,n=s.size,lv=gLevel(g.days),nx=GLV[lv],hr=new Date().getHours(),mo=gMonth();
+  var avail=WIDE()?Math.min(720,(innerWidth-260-90)*0.58):Math.min(innerWidth-40,520);
+  var t=Math.max(26,Math.min(62,Math.floor(avail/(n*1.45))));
+  var tiles='',items='',K=0.7071,CX=Math.cos(55*Math.PI/180);
+  for(var y=0;y<n;y++)for(var x=0;x<n;x++){
+    var key=x+','+y,tl=s.tiles[key],cls='tl'+((x+y)%2?' t2':'')+(G2.move===key?' mv':'')+(tl&&tl.k==='sprout'&&gTreeStage(tl)[2]===0?' ripe':'');
+    var it=tl?gItem(tl.k):null;
+    tiles+='<div class="'+cls+'" onclick="gTap('+x+','+y+')"></div>';
+    if(tl){var u=(x+0.5-n/2)*t,v=(y+0.5-n/2)*t,sx=(u+v)*K,sy=(v-u)*K*CX;
+      items+='<span class="gi'+(it&&it.pet?' pet':'')+(G2.justKey===key?' pop':'')+'" style="left:'+sx.toFixed(1)+'px;top:'+sy.toFixed(1)+'px;z-index:'+(x+y+1)+';animation-delay:'+(((x*7+y*3)%10)/10)+'s"><b>'+gTileE(tl)+'</b></span>';}
+  }
+  var night=hr>=19||hr<6,snow=mo===12||mo<=2;
+  var fx='';
+  if(snow)for(var i=0;i<16;i++)fx+='<i class="snow" style="left:'+((i*37)%100)+'%;animation-delay:'+(i*0.7%6)+'s;animation-duration:'+(6+i%5)+'s">❄</i>';
+  if(night)for(var j=0;j<10;j++)fx+='<i class="star" style="left:'+((j*29+7)%100)+'%;top:'+((j*13)%38)+'%;animation-delay:'+(j*0.4)+'s">✦</i>';
+  var placing=G2.place?gItem(G2.place):null;
+  var bar=placing?'<div class="gbar on">放 <b>'+(G2.place==='custom'?G2.ce:placing.e)+' '+esc(placing.n)+'</b>：點一塊空地（🪙'+placing.c+'）<button onclick="G2.place=null;render()">完成</button></div>'
+    :G2.move?'<div class="gbar on">點一塊空地，把它搬過去 <button onclick="G2.move=null;render()">取消</button></div>'
+    :'<div class="gbar"><button class="gb" onclick="openShop()">🛒 商店</button>'+(n<10?'<button class="gb" onclick="gExpand()">🏗️ 擴建土地 '+(n+1)+'×'+(n+1)+'</button>':'')+'<span class="gtip">點空地＝蓋東西・點建築＝移動／收起</span></div>';
+  return '<section class="town">'+
+    '<div class="thead"><div><div class="tname">🏘️ 融的小鎮</div><div class="tlv">Lv.'+lv+' '+GLN[lv-1]+'・記帳 '+g.days+' 天</div></div><div class="coins" id="coins">🪙 <b>'+gCoins()+'</b></div></div>'+
+    '<div class="lvbar"><i style="width:'+(nx?Math.round((g.days-GLV[lv-1])/(nx-GLV[lv-1])*100):100)+'%"></i></div>'+
+    '<div class="lvtxt">'+(nx?'再記 <b>'+(nx-g.days)+'</b> 天升到 Lv.'+(lv+1)+' '+GLN[lv]+'，解鎖 '+GI.filter(function(x){return x.lv===lv+1&&!x.m;}).map(function(x){return x.e;}).join(''):'🎉 已經是最高等級！想加新東西就跟 Claude 說')+'</div>'+
+    '<div class="scene'+(night?' night':'')+'"><div class="cloud c1">☁️</div><div class="cloud c2">☁️</div>'+fx+
+    '<div class="board" style="--n:'+n+';--t:'+t+'px"><div class="iso">'+tiles+'</div><div class="gitems">'+items+'</div></div></div>'+bar+'</section>';
+}
+function gTap(x,y){
+  var g=gData(),s=g.state,key=x+','+y,tl=s.tiles[key];
+  if(G2.move){if(tl){if(G2.move===key){G2.move=null;render();}else toast('這格有東西了，換一格',true);return;}
+    s.tiles[key]=s.tiles[G2.move];delete s.tiles[G2.move];G2.move=null;G2.justKey=key;render();G2.justKey=null;gSave('✓ 搬好了');return;}
+  if(G2.place){
+    if(tl)return toast('這格有東西了，換一格',true);
+    var it=gItem(G2.place);if(gCoins()<it.c){G2.place=null;render();return toast('金幣不夠，還差 🪙'+(it.c-gCoins())+'，多記幾天帳吧',true);}
+    s.tiles[key]=G2.place==='sprout'?{k:'sprout',p:g.days}:G2.place==='custom'?{k:'custom',e:G2.ce}:{k:G2.place};
+    s.spent+=it.c;G2.justKey=key;
+    if(G2.place==='custom'||gCoins()<it.c)G2.place=null;
+    render();G2.justKey=null;burst(['✨','🌟','✨'],6);gSave('✓ 蓋好了 '+gTileE(s.tiles[key]));return;
+  }
+  if(tl){U.modal='gtile';U.form={key:key};render();return;}
+  openShop();
+}
+function gTileSheet(){
+  var g=gData(),s=g.state,key=U.form.key,tl=s.tiles[key];if(!tl){U.modal=false;return '';}
+  var it=gItem(tl.k)||{c:0},st=tl.k==='sprout'?gTreeStage(tl):null,ripe=st&&st[2]===0;
+  return '<div class="gsheet"><div class="gbig">'+gTileE(tl)+'</div><h2>'+esc(gTileN(tl))+'</h2>'+
+    (st&&!ripe?'<div class="lbl">再記帳 '+st[2]+' 天會長大</div>':'')+
+    (ripe?'<button class="go green" onclick="gHarvest()">🍎 收成 +15 🪙</button>':'')+
+    '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="G2.move=\''+key+'\';closeModal()">↔️ 移動</button>'+
+    '<button class="go ghostbtn" style="flex:1" onclick="gRemove()">📦 收起（退 🪙'+Math.floor(it.c/2)+'）</button></div>'+
+    '<button class="go ghostbtn" onclick="closeModal()">關閉</button></div>';
+}
+function gHarvest(){var g=gData(),tl=g.state.tiles[U.form.key];if(!tl)return;g.state.bonus+=15;tl.p=g.days-5;closeModal();coinFx('+15');burst(['🍎','🪙','✨'],8);gSave('🍎 收成 +15 金幣');}
+function gRemove(){var g=gData(),s=g.state,tl=s.tiles[U.form.key];if(!tl)return;var it=gItem(tl.k)||{c:0};
+  if(!confirm('把「'+gTileN(tl)+'」收起來？會退一半金幣 🪙'+Math.floor(it.c/2)))return;
+  delete s.tiles[U.form.key];s.spent-=Math.floor(it.c/2);closeModal();gSave('📦 收起來了');}
+function gExpand(){
+  var g=gData(),s=g.state,n=s.size+1,e=GEXP[n];if(!e)return;
+  if(gLevel(g.days)<e[1])return toast('要 Lv.'+e[1]+' 才能擴建到 '+n+'×'+n,true);
+  if(gCoins()<e[0])return toast('擴建要 🪙'+e[0]+'，還差 '+(e[0]-gCoins()),true);
+  if(!confirm('花 🪙'+e[0]+' 把土地擴建成 '+n+'×'+n+'？'))return;
+  s.size=n;s.spent+=e[0];render();burst(['🏗️','✨','🌟'],10);gSave('🏗️ 土地變大了！');
+}
+function openShop(){G2.move=null;U.modal='shop';U.form={};render();}
+function shopHtml(){
+  var g=gData(),lv=gLevel(g.days),c=gCoins(),mo=gMonth();
+  var list=GI.filter(function(x){return !x.m||x.m.indexOf(mo)>=0;});
+  return '<div class="shop"><div class="shead"><h2>🛒 小鎮商店</h2><span class="coins sm">🪙 <b>'+c+'</b></span></div>'+
+    '<div class="sgrid">'+list.map(function(x){var lock=x.lv>lv,poor=x.c>c;
+      return '<button class="sit'+(lock?' lock':poor?' poor':'')+'" onclick="buy(\''+x.k+'\')"'+(lock?' disabled':'')+'>'+(x.m?'<em>限定</em>':'')+'<span class="se">'+(lock?'🔒':x.e)+'</span><span class="sn">'+esc(x.n)+'</span><span class="sc2">'+(lock?'Lv.'+x.lv+' 解鎖':'🪙 '+x.c)+'</span></button>';}).join('')+'</div>'+
+    '<div class="lbl" style="text-align:center">每記帳一天 +10 🪙・連續 3 天起每天加碼・一週 7 天全記 +30 🪙</div>'+
+    '<button class="go ghostbtn" onclick="closeModal()">關閉</button></div>';
+}
+function buy(k){
+  var it=gItem(k);if(gCoins()<it.c)return toast('還差 🪙'+(it.c-gCoins())+'，多記幾天帳就有了',true);
+  if(k==='custom'){var e=prompt('輸入一個 emoji 當你的建築（例如 🗿 🏯 🛸 🐉）','');if(!e||!e.trim())return;G2.ce=Array.from(e.trim()).slice(0,2).join('');}
+  G2.place=k;U.modal=false;U.form={};render();toast('點一塊空地放下去');
+}
+/* 特效：金幣飛、彩帶 */
+function coinFx(txt){var c=document.getElementById('coins');var r=c?c.getBoundingClientRect():{left:innerWidth/2,top:80,width:0};
+  var e=document.createElement('div');e.className='cfx';e.textContent=txt+' 🪙';e.style.left=(r.left+r.width/2)+'px';e.style.top=(r.top+window.scrollY)+'px';document.body.appendChild(e);setTimeout(function(){e.remove();},1400);}
+function burst(list,n){for(var i=0;i<n;i++){var e=document.createElement('div');e.className='bst';e.textContent=list[i%list.length];
+  var a=Math.random()*Math.PI*2,d=80+Math.random()*120;e.style.setProperty('--dx',Math.cos(a)*d+'px');e.style.setProperty('--dy',(Math.sin(a)*d-60)+'px');
+  e.style.left=(innerWidth/2)+'px';e.style.top=(innerHeight*0.42+window.scrollY)+'px';document.body.appendChild(e);(function(x){setTimeout(function(){x.remove();},1300);})(e);}}
+/* 今天第一筆：馬上加金幣（後台之後會再算一次確認） */
+function gOnRecord(){
+  var mo=D.money;if(!mo||mo.recorded)return;
+  mo.recorded=true;var s=(mo.streak||0)+1;mo.streak=s;
+  var g=gData(),add=10+(s>=3?5:0)+(s>=7?5:0)+(s>=30?10:0);g.days++;g.earned+=add;
+  if(mo.week)mo.week.forEach(function(w){if(w.today)w.done=true;});
+  setTimeout(function(){coinFx('+'+add);burst(['🎉','🪙','✨','🌟'],12);},60);
+}
+function gCheckLevel(){var lv=gLevel(gData().days),old=lsGet('wa_glv',0);if(old&&lv>old){setTimeout(function(){burst(['🎉','🎊','🌟','✨'],18);toast('🎉 升級了！小鎮變成 Lv.'+lv+' '+GLN[lv-1]+'，商店有新東西');},300);}if(lv!==old)lsSet('wa_glv',lv);}
+
+/* ================= 🧾 記帳頁 ================= */
+var CATC={'飲食':'#F59E0B','交通':'#3B82F6','購物':'#EC4899','娛樂':'#8B5CF6','居家':'#2F6B4F','個人':'#14B8A6','副業':'#6366F1','收入':'#10B981'};
+function moneyPage(){
+  var mo=D.money||{},top=(mo.top||[]).slice(0,8),cats=mo.cats||{},s=mo.streak||0,wk=mo.week||[];
+  var wdone=wk.filter(function(w){return w.done;}).length,nextS=s<3?3:s<7?7:s<30?30:0;
+  var quest='<section class="mcard quest"><h3>🎯 今天的任務</h3>'+
+    '<div class="q'+(mo.recorded?' ok':'')+'"><span class="qi">'+(mo.recorded?'✅':'⬜')+'</span><span>今天記一筆帳（或按「今天沒花錢」）</span><b>+10 🪙</b></div>'+
+    '<div class="q'+(s>=3?' ok':'')+'"><span class="qi">🔥</span><span>連續記帳 <b>'+s+'</b> 天'+(nextS?'，再 '+(nextS-s)+' 天每天多 +'+(nextS===30?10:5):'，每天 +30 🪙 滿級加碼')+'</span></div>'+
+    '<div class="q'+(wdone===7?' ok':'')+'"><span class="qi">🎁</span><span>這週 '+wdone+'/7 天'+(wdone===7?'，寶箱到手！':'，集滿 7 天開寶箱')+'</span><b>+30 🪙</b></div>'+
+    '<div class="wdots">'+wk.map(function(w){return '<span class="'+(w.done?'on':'')+(w.today?' td':'')+(w.future?' fu':'')+'"><i>'+(w.done?'🌱':'')+'</i>'+w.d+'</span>';}).join('')+'</div></section>';
+  var rec='<section class="mcard rec"><h3>🧾 記一筆<small>今天 '+money(mo.dayOut)+'</small></h3>'+
+    '<input class="amt2 num" id="amt" type="number" inputmode="numeric" placeholder="$ 0" value="'+esc(U.mon.amt)+'" oninput="U.mon.amt=this.value">'+
+    '<input class="fi" style="margin-top:8px" placeholder="備註（選填）" value="'+esc(U.mon.note)+'" oninput="U.mon.note=this.value">'+
+    '<div class="lbl" style="margin:12px 0 8px">輸入金額 → 點項目就存好</div><div class="mt2s">'+top.map(function(x){return '<button class="mt2" onclick="addMoney(\''+jsq(x[0])+'\',\''+jsq(x[1])+'\')"><i>'+(EMO[x[1]]||'✏️')+'</i>'+esc(x[1])+'</button>';}).join('')+'</div>'+
+    '<select class="fi" style="margin-top:10px" onchange="if(this.value){var p=this.value.split(\'｜\');addMoney(p[0],p[1]);}"><option value="">更多項目…</option>'+Object.keys(cats).map(function(c){return '<optgroup label="'+esc(c)+'">'+cats[c].map(function(i){return '<option value="'+esc(c+'｜'+i)+'">'+esc(i)+'</option>';}).join('')+'</optgroup>';}).join('')+'</select>'+
+    (!mo.recorded?'<button class="zero" onclick="noSpend()">🙌 今天沒花錢</button>':mo.zero?'<div class="lbl" style="margin-top:10px;text-align:center">今天標記沒花錢 👍</div>':'')+
+    '<div class="sec"><h3>今天 <span>'+(mo.list||[]).length+' 筆</span></h3>'+((mo.list||[]).length?mo.list.map(function(e,i){return '<div class="li"><span class="b">'+(EMO[e.item]||'・')+' '+esc(e.item)+(e.note?' <span style="color:var(--muted)">'+esc(e.note)+'</span>':'')+'</span><b class="num">'+money(e.amount)+'</b><button class="x" onclick="delMoney('+i+')">×</button></div>';}).join(''):'<div class="empty">今天還沒記</div>')+'</div></section>';
+  var cs=Object.keys(mo.catSum||{}).sort(function(a,b){return mo.catSum[b]-mo.catSum[a];}),tot=mo.monthOut||0,mx=cs.length?mo.catSum[cs[0]]:1;
+  var stat='<section class="mcard"><h3>📊 這個月<small>'+money(tot)+'</small></h3>'+
+    (mo.budget?'<div class="bud"><i style="width:'+Math.min(100,Math.round(tot/mo.budget*100))+'%;background:'+(tot>mo.budget?'#F59E0B':'#34D399')+'"></i></div><div class="lbl">預算 '+money(mo.budget)+'・'+(tot<=mo.budget?'還剩 '+money(mo.budget-tot):'超出 '+money(tot-mo.budget))+'</div>':'')+
+    (cs.length?cs.map(function(c){return '<div class="cbar"><span>'+esc(c)+'</span><span class="tr2"><i style="width:'+Math.round(mo.catSum[c]/mx*100)+'%;background:'+(CATC[c]||'#94A3B8')+'"></i></span><b class="num">'+money(mo.catSum[c])+'</b></div>';}).join(''):'<div class="empty">這個月還沒有支出</div>')+'</section>';
+  gCheckLevel();
+  return '<div class="mp"><div class="mpl">'+townHtml()+'</div><div class="mpr">'+quest+rec+stat+'</div></div>';
+}
+function noSpend(){var mo=D.money;mo.zero=true;gOnRecord();render();send({act:'zero',date:D.today,on:true},'🙌 今天沒花錢，記下了');}
+
 /* ---------- 新增：事項（問題）／機台／公司 ---------- */
 var MST=['作業中','正常','測試中','驗收中','異常','故障','閒置'];
 function custMachines(c){return D.machines.map(function(m,i){m.i=i;return m;}).filter(function(m){return m.c===c;});}
@@ -906,6 +1215,8 @@ function machineFields(F,withCust){
 function modalHtml(){
   if(!U.modal)return '';
   var F=U.form,h='';
+  if(U.modal==='shop')return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in gin">'+shopHtml()+'</div></div>';
+  if(U.modal==='gtile')return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in gin">'+gTileSheet()+'</div></div>';
   if(U.modal==='issue'){
     var ms=F.cust?custMachines(F.cust):[];
     h='<h2>📌 新增問題／事項</h2>'+
@@ -973,14 +1284,14 @@ function delCase(id){
 
 /* ---------- 快速選單（右下角 ＋） ---------- */
 function fabHtml(){
-  if(U.tab==='today')return '';
+  if(U.tab==='today'||U.mode==='money')return '';
   return '<button class="fab" onclick="U.fab=!U.fab;render()" aria-label="快速新增">'+(U.fab?'×':'＋')+'</button>'+
     (U.fab?'<div class="fabmenu">'+
-      '<button onclick="U.fab=false;U.log={status:\'完成\'};setTab(\'today\');focusLater(\'logc\')">✍️ 記今天工作</button>'+
+      '<button onclick="U.fab=false;U.log={};setTab(\'today\')">✍️ 記今天工作</button>'+
       '<button onclick="U.fab=false;openNew()">📌 新增問題／事項</button>'+
       '<button onclick="U.fab=false;addMachine(\'\',\'\',\'\')">⚙️ 新增機台</button>'+
       '<button onclick="U.fab=false;addCompany()">🏭 新增公司</button>'+
-      '<button onclick="U.fab=false;setTab(\'today\');focusLater(\'amt\')">🧾 記帳</button></div>':'');
+      '<button onclick="U.fab=false;setMode(\'money\');focusLater(\'amt\')">🌱 記帳</button></div>':'');
 }
 
 /* ---------- 電腦版（寬螢幕）：左側欄＋主畫面＋右側詳情 ---------- */
@@ -994,45 +1305,55 @@ var IC={
   gear:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'
 };
 function hue(s){var h=0;s=String(s);for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h;}
+function moneySide(){
+  var g=gData(),lv=gLevel(g.days),mo=D.money||{};
+  return '<div class="sbl">我的小鎮</div><div class="tcard gside"><div class="tdate"><span class="dd">🏘️</span><span><b>Lv.'+lv+' '+GLN[lv-1]+'</b><small>記帳 '+g.days+' 天</small></span></div>'+
+    '<div class="trow"><span class="ti2">🪙</span><span>金幣 '+gCoins()+'</span></div><div class="trow"><span class="ti2">🔥</span><span>連續 '+(mo.streak||0)+' 天（最長 '+(g.best||0)+'）</span></div>'+
+    '<div class="trow"><span class="ti2">📊</span><span>本月 '+money(mo.monthOut)+'</span></div></div>'+
+    '<div class="sbl">今天</div><div class="tcard"><button class="trow" onclick="focusLater(\'amt\')"><span class="ti2">🧾</span><span>今天 '+money(mo.dayOut)+'・'+((mo.list||[]).length)+' 筆</span></button><button class="trow" onclick="openShop()"><span class="ti2">🛒</span><span>逛商店</span></button></div>';
+}
 function deskHtml(M){
-  var t=D.today,d=pd(t),tree=U.tab==='tree',mo=D.money||{};
+  var t=D.today,d=pd(t),mm=U.mode==='money',tree=!mm&&U.tab==='tree',mo=D.money||{};
   var urg=M.cases.filter(function(c){return c.red;}).length,td=M.cases.filter(function(c){return c.due===t;}).length;
   var lt=D.logs.filter(function(l){return l.d===t;}).length,hr=new Date().getHours();
   var greet=(hr<5?'夜深了':hr<11?'早安':hr<14?'午安':hr<18?'下午好':'晚安')+'，融';
   var nav=function(k,ic,l,n){return '<button class="nv'+(U.tab===k?' on':'')+'" onclick="setTab(\''+k+'\')">'+ic+'<span>'+l+'</span>'+(n?'<span class="nc">'+n+'</span>':'')+'</button>';};
   var vb=function(v,l){return '<button class="'+(U.view===v?'on':'')+'" onclick="setView(\''+v+'\')">'+l+'</button>';};
   var trow=function(ic,txt,on,warn){return '<button class="trow'+(warn?' warn':'')+'" onclick="'+on+'"><span class="ti2">'+ic+'</span><span>'+txt+'</span></button>';};
-  var sb='<nav class="snav"><div class="brand"><div class="logo">融</div><div><b>工作整理區</b><small>瀚軒・客服工程</small></div></div>'+
+  var sb='<nav class="snav'+(mm?' mm':'')+'"><div class="brand"><div class="logo">融</div><div><b>工作整理區</b><small>瀚軒・客服工程</small></div></div>'+
+    '<div class="msw"><button class="'+(mm?'':'on')+'" onclick="setMode(\'work\')">💼 工作</button><button class="'+(mm?'on':'')+'" onclick="setMode(\'money\')">🌱 記帳</button></div>'+
+    (mm?moneySide():
     '<div class="sbl">工作區</div>'+nav('tree',IC.list,'事項',M.cases.length)+nav('today',IC.pen,'今天',lt)+nav('cal',IC.cal,'日曆','')+
     (tree?'<div class="sbl">檢視方式</div><div class="vw">'+vb('cust','依公司')+vb('time','依日期')+'</div>':'')+
     '<div class="sbl">今天</div><div class="tcard"><div class="tdate"><span class="dd">'+d.getDate()+'</span><span><b>'+(d.getMonth()+1)+' 月・星期'+WK[d.getDay()]+'</b><small>'+d.getFullYear()+'</small></span></div>'+
       trow('📍',D.curDest?esc(D.curDest):'還沒填今天去哪',"setTab('today')",!D.curDest)+
       trow('✍️','工作紀錄 '+lt+' 筆',"setTab('today')",!lt)+
-      trow('🧾','今天花費 '+money(mo.dayOut),"setTab('today')")+
-      (urg?trow('🔴','急件 '+urg+' 件',"U.onlyUrg=true;setTab('tree')"):'')+'</div>'+
+      trow('🧾','今天花費 '+money(mo.dayOut),"setMode('money')")+
+      (urg?trow('🔴','急件 '+urg+' 件',"U.onlyUrg=true;setTab('tree')"):'')+'</div>')+
     '<div class="sbfoot"><span id="sync">'+syncText()+'</span><button class="sbb" id="rf" onclick="load(true)" title="跟後台同步">'+IC.sync+'</button><button class="sbb" onclick="openSetup()" title="連線設定">'+IC.gear+'</button></div>'+
-    '<div class="keys"><kbd>N</kbd> 新增事項　<kbd>/</kbd> 搜尋　<kbd>Esc</kbd> 關閉</div></nav>';
-  var head=tree?(td?'今天排了 <em>'+td+'</em> 件事':'今天沒有排事項')+(urg?'・<em class="r">'+urg+'</em> 件急件':'')
+    '<div class="keys"><kbd>N</kbd> '+(mm?'記一筆':'新增事項')+'　<kbd>/</kbd> 搜尋　<kbd>Esc</kbd> 關閉</div></nav>';
+  var head=mm?(mo.recorded?(mo.zero?'今天沒花錢，<em>讚</em>':'今天花了 <em>'+money(mo.dayOut)+'</em>'):'今天記帳了嗎？')+'・小鎮 <em>Lv.'+gLevel(gData().days)+'</em>':tree?(td?'今天排了 <em>'+td+'</em> 件事':'今天沒有排事項')+(urg?'・<em class="r">'+urg+'</em> 件急件':'')
     :U.tab==='today'?'今天做了什麼？':'行程月曆';
   var hero='<div class="hero"><div class="ht"><div class="greet">'+greet+'・'+esc(mdw(t))+'</div><h1>'+head+'</h1></div><div class="ha">'+
     (tree?'<label class="sbox">'+IC.search+'<input id="q" placeholder="搜尋公司、機台、問題" value="'+esc(U.q)+'" oninput="U.q=this.value;render()"></label>':'')+
-    '<button class="sbtn" onclick="U.log={status:\'完成\'};setTab(\'today\');focusLater(\'logc\')">✍️ 記工作</button>'+
-    '<button class="pbtn" onclick="openNew()">＋ 新增事項</button></div></div>';
-  var body=tree?'<div class="treepane">'+(U.view==='cust'?listByCust(M):listByTime(M))+'</div>':U.tab==='today'?todayTab():calendar();
-  return '<div class="dk'+(tree?'':' nodp')+'">'+sb+'<main class="mn">'+hero+body+'</main>'+(tree?'<aside class="dp" id="dp">'+detail(M)+'</aside>':'')+'</div>'+modalHtml();
+    (mm?'<button class="pbtn gpb" onclick="openShop()">🛒 小鎮商店</button>':'<button class="sbtn" onclick="U.log={};setMode(\'work\');setTab(\'today\')">✍️ 記工作</button>'+
+    '<button class="pbtn" onclick="openNew()">＋ 新增事項</button>')+'</div></div>';
+  var body=mm?moneyPage():tree?'<div class="treepane">'+(U.view==='cust'?listByCust(M):listByTime(M))+'</div>':U.tab==='today'?todayTab():calendar();
+  return '<div class="dk'+(tree?'':' nodp')+(mm?' mm':'')+'">'+sb+'<main class="mn">'+hero+body+'</main>'+(tree?'<aside class="dp" id="dp">'+detail(M)+'</aside>':'')+'</div>'+modalHtml();
 }
 var wasWide=WIDE();
 window.addEventListener('resize',function(){var w=WIDE();if(w!==wasWide){wasWide=w;U.panel=false;render();}});
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'){if(U.modal){closeModal();}else if(U.sel!=='root'||U.panel){closeSide();}return;}
   if(typing()||U.modal||e.metaKey||e.ctrlKey||e.altKey||!D)return;
-  if(e.key==='n'||e.key==='N'){e.preventDefault();openNew();}
+  if(e.key==='n'||e.key==='N'){e.preventDefault();if(U.mode==='money')focusLater('amt');else openNew();}
   else if(e.key==='/'){e.preventDefault();if(U.tab!=='tree')setTab('tree');if(!WIDE()){U.showQ=true;render();}focusLater('q');}
 });
 
 /* ---------- 畫面 ---------- */
 function pick(id){U.sel=id;U.act=null;if(id.indexOf('m:')!==0)U.form={};if(U.tab!=='tree'){U.tab='tree';saveUI();}U.panel=id!=='root';render();var dpp=document.getElementById('dp');if(dpp)dpp.scrollTop=0;var s=document.querySelector('.side');if(s)s.scrollTop=0;}
 function closeSide(){U.panel=false;U.sel='root';U.act=null;render();}
+function setMode(m){U.mode=m;U.panel=false;U.modal=false;U.fab=false;G2.place=null;G2.move=null;saveUI();render();window.scrollTo(0,0);}
 function setTab(t){U.tab=t;U.panel=false;saveUI();render();window.scrollTo(0,0);}
 function setView(v){U.view=v;saveUI();render();}
 function allOpen(v){var M=buildModel();M.order.forEach(function(n){U.open['c:'+n]=v;var c=M.custs[n];c.mOrder.forEach(function(k){U.open['mo:'+n+':'+k]=v;});c.machines.forEach(function(m){U.open['m:'+m.i]=v;});});render();}
@@ -1044,7 +1365,8 @@ function syncText(){
   return '';
 }
 function header(){
-  return '<header><h1>融的工作整理區<small>'+(D?esc(mdw(D.today)):'')+'</small></h1><span id="sync">'+syncText()+'</span>'+
+  var mb=function(m,l){return '<button class="'+(U.mode===m?'on':'')+'" onclick="setMode(\''+m+'\')">'+l+'</button>';};
+  return '<header'+(U.mode==='money'?' class="hm"':'')+'><h1>'+(D?'<span class="modes">'+mb('work','💼 工作')+mb('money','🌱 記帳')+'</span>':'融的工作整理區')+'<small>'+(D?esc(mdw(D.today)):'')+'</small></h1><span id="sync">'+syncText()+'</span>'+
     '<button class="hb" id="rf" onclick="load(true)" title="跟後台同步"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>'+
     '<button class="hb" onclick="openSetup()" title="連線設定">⚙️</button></header>';
 }
@@ -1059,7 +1381,7 @@ function render(){
   var ae=document.activeElement,aid=ae&&ae.id,pos=aid&&ae.selectionStart;
   var y=window.scrollY,tp=document.querySelector('.treepane'),tx=tp?tp.scrollLeft:0;
   var M=buildModel(),wide=WIDE(),dp=document.getElementById('dp'),dy=dp?dp.scrollTop:0;
-  document.body.classList.toggle('wide',wide);
+  document.body.classList.toggle('wide',wide);document.body.classList.toggle('mm',U.mode==='money');
   if(wide){
     document.getElementById('app').innerHTML=deskHtml(M);
     window.scrollTo(0,y);
@@ -1068,6 +1390,12 @@ function render(){
     return;
   }
   var tb=function(k,l){return '<button class="tab'+(U.tab===k?' on':'')+'" onclick="setTab(\''+k+'\')">'+l+'</button>';};
+  document.body.classList.toggle('mm',U.mode==='money');
+  if(U.mode==='money'){
+    document.getElementById('app').innerHTML=header()+'<div class="wrap">'+moneyPage()+'</div>'+modalHtml();window.scrollTo(0,y);
+    if(aid){var e1=document.getElementById(aid);if(e1){e1.focus();try{if(pos!=null)e1.setSelectionRange(pos,pos);}catch(x){}}}
+    return;
+  }
   var h=header()+'<div class="wrap">'+
     '<div class="tabs">'+tb('tree','📋 事項')+tb('today','📝 今天')+tb('cal','📅 日曆')+toolsHtml()+'</div>';
   if(U.tab==='tree'){
@@ -1105,7 +1433,7 @@ function skeleton(){document.getElementById('app').innerHTML=header()+'<div clas
 var busyUI=function(){return OUT.length||U.modal||U.act||DR.on||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));};
 function boot(){
   if(!CFG){openSetup();return;}
-  if(START_TAB){U.tab=START_TAB;START_TAB='';}
+  if(START_TAB){if(START_TAB==='money')U.mode='money';else{U.mode='work';U.tab=START_TAB;}START_TAB='';}
   D=lsGet('wa_snap',null);
   if(D)render();else skeleton();     // 有存過就直接顯示，不用等
   if(OUT.length)flush();else load();
