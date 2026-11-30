@@ -27,7 +27,7 @@ const CONFIG = {
   LEDGER_ID: '1KKx-RS_bd2Vk6hje14VRDPji6XrJw4iPhM_KulEbnC8', // 融の記帳
   LEDGER_SHEET: '每日紀錄',
   WEBAPP_URL: 'https://script.google.com/macros/s/AKfycbwk1vxv5yzHSyVKkim2Ne5gs7PE_2rZPHcmyAtjEsX_DWUksgEwKAB2UAp2T7XKArvS/exec',
-  APP_URL: '', // App 放上 GitHub Pages 後填網址（例如 https://xxx.github.io/work-app/）；空白就用 Apps Script 開
+  APP_URL: 'https://chenshing0923-eng.github.io/work-app/', // App（GitHub Pages）；改成空白就改用 Apps Script 開
   TZ: 'Asia/Taipei',
 };
 
