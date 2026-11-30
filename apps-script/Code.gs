@@ -159,7 +159,7 @@ const TS = {
     const c = CacheService.getScriptCache();
     const hit = c.get('ts_open');
     if (hit) return JSON.parse(hit);
-    const list = this.rows().filter(function (r) { return r[0] && r[2] && !/完成|刪除|取消/.test(String(r[4] || '')); }).map(this.norm);
+    const list = this.rows().filter(function (r) { return r[0] && r[2] && !/完成|刪除|取消|合併|封存/.test(String(r[4] || '')); }).map(this.norm);
     try { c.put('ts_open', JSON.stringify(list), 90); } catch (e) { /* ignore */ }
     return list;
   },
