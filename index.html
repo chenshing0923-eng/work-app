@@ -478,6 +478,7 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 .mdate{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.mdate input{height:34px;border:1px solid #94A3B8;border-radius:9px;padding:0 8px;min-height:34px;width:150px;background:#fff}
 .mback{background:#FEF3C7;color:#92400E;border-radius:12px;padding:8px 12px;font-size:13px;margin-bottom:10px}
 .mcard.rec.back{box-shadow:0 0 0 2px #F59E0B,0 12px 30px rgba(245,158,11,.15)}
+.msel{animation:mselp 1s ease-in-out infinite;filter:drop-shadow(0 0 6px #F59E0B)}@keyframes mselp{50%{opacity:.75}}.mdim{opacity:.8}
 .scrim{position:fixed;inset:0;background:rgba(15,34,64,.25);z-index:44}
 .side{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:#fff;z-index:45;overflow:auto;padding:20px;box-shadow:-12px 0 30px rgba(15,34,64,.18)}
 .xbtn{flex:none;width:36px;height:36px;border-radius:10px;border:0;background:#F1F5F9;font-size:22px;color:#475569}
@@ -1457,7 +1458,8 @@ function cityPage(){
     '<button class="claim" onclick="cClaim()"><span>💰 領取</span><b class="mono" id="pend">'+fm(cPend())+'</b><small>金庫上限 '+cCapH()+' 小時</small></button></section>';
   var city='<section class="mcard ccard"><div class="news">'+esc(news.txt)+'</div><div class="cbox" id="cbox">'+citySvg()+'</div>'+
     '<div class="cstats"><div><span class="lbl">每小時收入</span><b class="mono" style="color:#059669">+'+fm(cRate())+'</b></div><div><span class="lbl">加成</span><b class="mono">×'+cMul().toFixed(2)+'</b></div><div><span class="lbl">建築</span><b class="mono">'+Object.keys(s.b).length+' 棟</b></div><div><span class="lbl">土地</span><b class="mono">'+s.size+'×'+s.size+'</b></div></div>'+
-    '<div class="cbar"><button class="gb" onclick="U.modal=\'build\';U.form={};render()">🏗️ 開新店</button>'+(s.size<12?'<button class="gb" onclick="cExpand()">🗺️ 買地 '+(s.size+2)+'×'+(s.size+2)+'</button>':'')+'<span class="gtip">點空地開店・點建築升級</span></div></section>';
+    ((G2.move||G2.edit)?'<div class="gbar on">'+(G2.move?'↔️ 點綠色空地把「'+esc(cDef(s.b[G2.move].k).n)+'」搬過去，點另一棟就互換':'✏️ 編輯城市：先點要搬的建築')+'<button onclick="G2.move=null;G2.edit=false;render()">完成</button></div>':'')+
+    '<div class="cbar"><button class="gb" onclick="U.modal=\'build\';U.form={};render()">🏗️ 開新店</button><button class="gb" onclick="G2.edit=!G2.edit;G2.move=null;render()">✏️ '+(G2.edit?'結束編輯':'編輯城市')+'</button>'+(s.size<12?'<button class="gb" onclick="cExpand()">🗺️ 買地 '+(s.size+2)+'×'+(s.size+2)+'</button>':'')+'<span class="gtip">點空地開店・點建築升級</span></div></section>';
   var boxOK=rec&&s.box!==D.today;
   var st=cStreak(),nextS=st<3?3:st<7?7:st<30?30:0;
   var quest='<section class="mcard quest"><h3>🎯 今天</h3>'+
@@ -1486,7 +1488,8 @@ function citySvg(){
   var seed=function(x,y){return ((x*73856093)^(y*19349663))>>>0;};
   for(var y=0;y<n;y++)for(var x=0;x<n;x++){
     var key=x+','+y,b=s.b[key],road=cRoad(x,y),col;
-    if(road)col='#8C97A4';else if(b&&!cIsMark(b.k))col=(x+y)%2?'#E4E7EB':'#DDE1E6';else if(b&&b.k==='park')col='#B5D69E';else col=(x+y)%2?'#CFE4C0':'#C6DDB5';
+    var mv=G2.move||G2.edit;
+    if(road)col='#8C97A4';else if(mv&&key===G2.move)col='#FCD34D';else if(G2.move&&!b)col=(x+y)%2?'#A7F3D0':'#99EBC3';else if(b&&!cIsMark(b.k))col=(x+y)%2?'#E4E7EB':'#DDE1E6';else if(b&&b.k==='park')col='#B5D69E';else col=(x+y)%2?'#CFE4C0':'#C6DDB5';
     g+='<polygon points="'+K.Q([P(x,y),P(x+1,y),P(x+1,y+1),P(x,y+1)])+'" fill="'+col+'" stroke="rgba(255,255,255,.4)" stroke-width=".6"'+(road?'':' class="pt" onclick="cTap('+x+','+y+')"')+'/>';
     if(road){var hz=x%4===2,vz=y%4===2;
       if(hz&&!vz)g+=K.line(P(x+.5,y+.2),P(x+.5,y+.8),'#F1F5F9',1.2,' stroke-dasharray="3 3"');
@@ -1500,7 +1503,7 @@ function citySvg(){
   items.forEach(function(it){
     if(it.tree){g+='<g class="pt" onclick="cTap('+it.x+','+it.y+')">'+K.tree(it.x+.5,it.y+.55,.9)+'</g>';return;}
     var b=it.b,inner=cIsMark(b.k)?K.mark(it.x,it.y,b.k):K.store(it.x,it.y,b);
-    g+='<g class="bld'+(G2.pop===it.k?' popin':'')+'" onclick="cTap('+it.x+','+it.y+')">'+inner+'</g>';
+    g+='<g class="bld'+(G2.pop===it.k?' popin':'')+(G2.move===it.k?' msel':G2.move?' mdim':'')+'" onclick="cTap('+it.x+','+it.y+')">'+inner+'</g>';
     if(b.k==='hq'){var ap=P(it.x+1.02,it.y+.98);g+='<g transform="translate('+(ap[0]-FH*.55).toFixed(1)+','+(ap[1]-FH*2.6).toFixed(1)+') scale('+(FH*2.6/262).toFixed(3)+')">'+avatarG(s.av)+'</g>';}
     if(top3.indexOf(it.k)>=0){var tp=P(it.x+.5,it.y+.5,K.height(b)+FH*.6),v='+'+fm(cInc(b)*cMul()).replace('$','$');
       g+='<g><rect x="'+(tp[0]-30).toFixed(1)+'" y="'+(tp[1]-11).toFixed(1)+'" width="60" height="18" rx="9" fill="#FEF3C7" stroke="#F59E0B" stroke-width=".8"/><text x="'+tp[0].toFixed(1)+'" y="'+(tp[1]+2).toFixed(1)+'" text-anchor="middle" font-size="9.5" font-weight="800" fill="#92400E" font-family="sans-serif">'+esc(v)+'/h</text><animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="2.4s" repeatCount="indefinite"/></g>';}
@@ -1515,7 +1518,15 @@ function citySvg(){
   return '<svg width="'+W.toFixed(0)+'" height="'+H.toFixed(0)+'" viewBox="0 0 '+W.toFixed(0)+' '+H.toFixed(0)+'">'+g+'</svg>';
 }
 /* 操作 */
-function cTap(x,y){var s=cs(),key=x+','+y;if(cRoad(x,y))return;if(s.b[key])return cOpen(key);U.modal='build';U.form={key:key};render();}
+function cTap(x,y){var s=cs(),key=x+','+y;if(cRoad(x,y))return;
+  if(G2.move){
+    if(key===G2.move){G2.move=null;render();return;}
+    var a=s.b[G2.move],b=s.b[key];if(!a){G2.move=null;render();return;}
+    if(b)s.b[G2.move]=b;else delete s.b[G2.move];s.b[key]=a;G2.pop=key;G2.move=null;render();
+    cSave(b?'↔️ 兩棟互換位置了':'↔️ 搬好了');return;}
+  if(G2.edit){if(s.b[key]){G2.move=key;render();}else toast('先點要搬的建築');return;}
+  if(s.b[key])return cOpen(key);U.modal='build';U.form={key:key};render();}
+function cMoveStart(key){G2.move=key;U.modal=false;U.form={};render();var c=document.getElementById('cbox');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});}
 function cOpen(key){U.modal='bld';U.form={key:key};render();}
 function cFreePlot(){var s=cs(),best=null;for(var y=0;y<s.size;y++)for(var x=0;x<s.size;x++){var k=x+','+y;if(!cRoad(x,y)&&!s.b[k]){var d=Math.abs(x-3)+Math.abs(y-3);if(!best||d<best.d)best={k:k,d:d};}}return best&&best.k;}
 function cBuild(k){
@@ -1592,7 +1603,7 @@ function cityModal(){
       '<div class="kv2"><span>現在收入</span><b class="mono">+'+fm(cInc(b)*cMul())+'/小時</b>'+(lv<10?'<span>升級後</span><b class="mono" style="color:#059669">+'+fm(cInc({k:b.k,lv:lv+1})*cMul())+'/小時</b>':'')+(hq?'<span>金庫上限</span><b>'+cCapH()+' → '+(cCapH()+2)+' 小時</b><span>全城加成</span><b>+'+Math.round(cBonus()*100)+'%（升級再 +5%）</b>':'')+'<span>已投入</span><b class="mono">'+fm(b.inv||0)+'</b></div>'+
       (lv<10?'<button class="go'+(s.cash<c?' dis':'')+'" onclick="cUpgrade(\''+F.key+'\')">⬆️ 升級到 Lv.'+(lv+1)+'（'+fm(c)+'）</button>':'<div class="lbl">已經滿級 🎉</div>'))+
       (b.k==='boutique'?'<button class="go green" onclick="openWardrobe()">👔 進去逛逛（7 折）</button>':'')+(b.k==='barber'?'<button class="go green" onclick="openBarber()">💈 剪頭髮（免費）</button>':'')+
-      '<div class="row">'+(hq?'':'<button class="go ghostbtn" style="flex:1" onclick="cSell(\''+F.key+'\')">賣掉</button>')+'<button class="go ghostbtn" style="flex:1" onclick="closeModal()">關閉</button></div>';}
+      '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="cMoveStart(\''+F.key+'\')">↔️ 移動位置</button>'+(hq?'':'<button class="go ghostbtn" style="flex:1" onclick="cSell(\''+F.key+'\')">賣掉</button>')+'</div><div class="row">'+'<button class="go ghostbtn" style="flex:1" onclick="closeModal()">關閉</button></div>';}
   else if(U.modal==='wear')return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in gin2">'+wearHtml()+'</div></div>';
   else if(U.modal==='hair')return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in gin2">'+hairHtml()+'</div></div>';
   else if(U.modal==='box'){var r=G2.box||{};h='<div class="boxr"><div class="boxi">📦</div><div class="lbl">今日補給箱</div><h2>'+esc(r.t||'')+'</h2>'+(r.v?'<div class="nw mono" style="color:#B45309">+'+fm(r.v)+'</div>':'')+'<button class="go" onclick="closeModal()">收下</button></div>';}
