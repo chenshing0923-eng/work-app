@@ -453,6 +453,34 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 @media (max-width:900px){.big3{display:flex;width:100%}.big3 button{flex:1;padding:0 6px;font-size:14px}}
 .ttlh{cursor:pointer}.ttlh .pen{font-size:14px;opacity:.45}.ttlh:hover .pen{opacity:1}
 .ttle textarea{width:100%;font-size:17px;font-weight:700;border:2px solid var(--cyan);border-radius:10px;padding:8px 10px;resize:vertical;margin-bottom:8px}
+/* 今天（工作）v3 */
+.today3{display:flex;flex-direction:column;gap:14px}
+.t3l,.t3r{display:flex;flex-direction:column;gap:14px;min-width:0}
+.dk .today3{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+.dk .t3r{position:sticky;top:24px}
+.tdest{padding:14px 16px}
+.tdrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tdl{font-weight:800;font-size:16px}
+.tdrow select{width:auto;min-width:220px;height:42px;font-size:15px;flex:0 1 auto}
+.tdk{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.wtitle{font-size:18px;font-weight:800;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:4px 2px -4px}
+.wtitle .lbl{font-weight:500}
+.wgrp{padding:0;overflow:hidden}
+.wgrp.here{box-shadow:0 0 0 2px var(--cyan),0 10px 28px rgba(6,182,212,.12)}
+.wgh{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+.wgh b{font-size:16px}.wgh .lbl{margin-right:auto}
+.av2{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;background:linear-gradient(135deg,hsl(var(--h),68%,56%),hsl(var(--h2),70%,38%));flex:none}
+.wrow{border-top:1px solid var(--line2)}.wgh+.wrow{border-top:0}
+.wrow.on{background:#F7FCFD}
+.wpick{width:100%;border:0;background:none;text-align:left;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+.wpick:hover{background:#F8FAFC}
+.wt{font-size:15px;font-weight:700;line-height:1.4}.wt i{font-style:normal;font-size:11px;background:var(--red);color:#fff;border-radius:6px;padding:1px 5px;margin-right:6px;vertical-align:2px}
+.wrow.urg .wt{color:#991B1B}
+.wm{grid-column:1;font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.wgo{grid-row:1/3;grid-column:2;font-size:13px;font-weight:700;color:var(--cyanT);background:var(--cyanL);border-radius:10px;padding:6px 10px;white-space:nowrap}
+.wrow.on .wgo{background:#E2E8F0;color:#475569}
+.wform{margin:0 14px 14px}
+@media (max-width:900px){.tdl{width:100%}.tdrow select{min-width:0;flex:1 1 100%;font-size:16px}.tdk{margin-left:0;width:100%}}
 .scrim{position:fixed;inset:0;background:rgba(15,34,64,.25);z-index:44}
 .side{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:#fff;z-index:45;overflow:auto;padding:20px;box-shadow:-12px 0 30px rgba(15,34,64,.18)}
 .xbtn{flex:none;width:36px;height:36px;border-radius:10px;border:0;background:#F1F5F9;font-size:22px;color:#475569}
@@ -999,50 +1027,54 @@ function saveMachine(i){
 /* ---------- 📝 今天：油資目的地、工作紀錄、記帳 ---------- */
 function todayTab(){
   var t=D.today;
-  // 油資
+  // 今天去哪（精簡成一條）
   var isSp=function(n){return /^(🏠|🏖|🌴)/.test(n);};
   var cur=D.curDest||'';
   var opt=function(n){var km=(D.destKm||{})[n];return '<option value="'+esc(n)+'"'+(n===cur?' selected':'')+'>'+esc(n==='🌴🌴🌴'?'🌴🌴🌴 假日／沒出門':n+(km&&!isSp(n)?'（'+km+' km）':''))+'</option>';};
-  var fuel='<div class="pane ta"><h2>⛽ 今天去哪裡<small>'+esc(mdw(t))+'</small></h2>'+
-    (D.fuelReady?'<select class="fi" style="font-size:17px;height:50px" onchange="setDest(this.value)"><option value="">（還沒填）</option><optgroup label="客戶">'+D.dests.filter(function(n){return !isSp(n);}).map(opt).join('')+'</optgroup><optgroup label="其他">'+D.dests.filter(isSp).map(opt).join('')+'</optgroup></select>'+
-      (cur?'<div class="lbl" style="margin-top:8px">已寫進油資表'+((D.destKm||{})[cur]&&!isSp(cur)?'，'+D.destKm[cur]+' km':'')+'</div>':(D.guess?'<div class="lbl" style="margin-top:8px">工作紀錄看起來是「'+esc(D.guess)+'」<button class="chip" style="margin-left:6px" onclick="setDest(\''+jsq(D.guess)+'\')">用這個</button></div>':''))
-      :'<div class="empty">今天不在油資月分頁的期間內</div>')+
-    (D.fuelReady?gasBox():'')+
-    (D.fuel?'<div class="sec"><div class="kv"><span>本期</span><span>'+esc(md(D.fuel.from))+'–'+esc(md(D.fuel.to))+'</span><span>總金額</span><b>'+esc(D.fuel.amount)+'</b><span>總里程</span><b>'+esc(D.fuel.km)+' km</b></div></div>':'')+'</div>';
-  return '<div class="today2">'+fuel+'<div class="pane tb">'+workBox()+'</div><div class="pane tc">'+todayFeed()+'</div><div class="td2">'+advBox()+'</div></div>';
+  var G=D.gas||{},P=D.payers||['本人'],have=P.filter(function(p){return G[p];});
+  var dest='<section class="pane tdest"><div class="tdrow"><span class="tdl">📍 今天去哪</span>'+
+    (D.fuelReady?'<select class="fi" onchange="setDest(this.value)"><option value="">（還沒填）</option><optgroup label="客戶">'+D.dests.filter(function(n){return !isSp(n);}).map(opt).join('')+'</optgroup><optgroup label="其他">'+D.dests.filter(isSp).map(opt).join('')+'</optgroup></select>'+
+      (!cur&&D.guess?'<button class="chip" onclick="setDest(\''+jsq(D.guess)+'\')">用「'+esc(D.guess)+'」</button>':'')
+      :'<span class="lbl">今天不在油資月分頁的期間內</span>')+
+    (D.fuelReady?'<button class="chip'+(U.gasOpen?' on':'')+'" onclick="U.gasOpen=!U.gasOpen;render()">⛽ 加油'+(have.length?' '+money(have.reduce(function(a,p){return a+G[p];},0)):'')+'</button>':'')+
+    (D.fuel?'<span class="tdk">本期 '+esc(D.fuel.amount)+'・'+esc(D.fuel.km)+' km</span>':'')+'</div>'+
+    (U.gasOpen&&D.fuelReady?gasBox():'')+'</section>';
+  return '<div class="today3"><div class="t3l">'+dest+workGroups()+'</div><div class="t3r"><div class="pane">'+todayFeed()+'</div>'+advBox()+'</div></div>';
 }
-/* 記一筆今天的工作：先選是哪一件事（事項裡的 → 同時記進工作紀錄＋那件的進度；不在事項裡 → 只記工作紀錄） */
-function workBox(){
-  var L=U.log||(U.log={}),t=D.today,sel=L.cid;
-  var cs=D.tracking.filter(function(x){return !x.locked;});
-  var rank=function(c){return c.due===t?0:c.red?1:2;};
-  var sug=cs.slice().sort(function(a,b){var d=rank(a)-rank(b);if(d)return d;var la=(lastHist(a)||{}).d||'',lb=(lastHist(b)||{}).d||'';return la<lb?1:la>lb?-1:0;}).slice(0,6);
-  var rest=cs.filter(function(c){return sug.indexOf(c)<0;});
-  var nm=function(c){return (c.customer?c.customer+'・':'')+(c.short||c.title);};
-  var h='<h2>✍️ 記一筆今天的工作</h2>';
-  if(!sel){
-    h+='<div class="lbl" style="margin-bottom:8px">是哪一件事？（記了會同時進「工作紀錄」和那件事的進度，不會重複）</div><div class="pickc">'+
-      sug.map(function(c){return '<button class="pc'+(c.red?' red':'')+'" onclick="pickWork(\''+c.id+'\')">'+(c.due===t?'<i>今天</i>':c.red?'<i class="r">急</i>':'')+'<span>'+esc(nm(c))+'</span></button>';}).join('')+
-      (rest.length?'<select class="fi pcs" onchange="if(this.value)pickWork(this.value)"><option value="">其他事項…（'+rest.length+' 件）</option>'+rest.map(function(c){return '<option value="'+c.id+'">'+esc(nm(c))+'</option>';}).join('')+'</select>':'')+
-      '<button class="pc other" onclick="pickWork(\'other\')"><span>＋ 不在事項裡的工作</span></button></div>';
-    return h;
-  }
-  if(sel!=='other'){
-    var c=caseById(sel);if(!c){U.log={};return workBox();}
-    return h+'<div class="pcsel"><span>📌 '+esc(nm(c))+'</span><button onclick="U.log={};render()">換一件</button></div><div class="form" style="margin-top:8px">'+
-      typeChips(L,'U.log')+'<textarea id="logc" placeholder="今天做了什麼" oninput="U.log.content=this.value">'+esc(L.content||'')+'</textarea>'+
-      '<input placeholder="使用零件（選填）" value="'+esc(L.parts||'')+'" oninput="U.log.parts=this.value">'+stSeg(L,'U.log')+
-      (L.status==='完成'?'<div class="lbl">選「完成」＝這件事一起結案</div>':'<input placeholder="下一步／在等什麼（選填）" value="'+esc(L.next||'')+'" oninput="U.log.next=this.value"><div class="lbl">下次排哪天（選填）</div>'+dateChips(L,'due'))+
-      '<button class="go" onclick="saveTodayWork()">記下來</button></div>';
-  }
-  var ms=D.machines.filter(function(m){return !L.customer||m.c===L.customer;});
-  return h+'<div class="pcsel"><span>＋ 不在事項裡的工作</span><button onclick="U.log={};render()">換一件</button></div><div class="form" style="margin-top:8px"><div class="row"><select onchange="U.log.customer=this.value;U.log.machine=\'\';render()"><option value="">客戶</option>'+D.customers.map(function(c){return '<option'+(c===L.customer?' selected':'')+'>'+esc(c)+'</option>';}).join('')+'</select>'+
-    '<select onchange="U.log.machine=this.value"><option value="">機台（不指定）</option>'+ms.map(function(m){return '<option'+(m.label===L.machine?' selected':'')+'>'+esc(m.label)+'</option>';}).join('')+'</select></div>'+
+/* 記一筆今天的工作：照公司分區，點哪件就在那件下面展開 */
+function workGroups(){
+  var L=U.log||(U.log={}),t=D.today,cs=D.tracking.filter(function(x){return !x.locked;});
+  var by={},order=[];cs.forEach(function(c){var k=c.customer||'未分類';if(!by[k]){by[k]=[];order.push(k);}by[k].push(c);});
+  var dest=String(D.curDest||'');
+  var score=function(k){var l=by[k],s=0;if(dest&&dest.indexOf(k)>=0)s+=1000;l.forEach(function(c){if(c.due===t)s+=100;if(c.red)s+=50;});return s+l.length;};
+  order.sort(function(a,b){if(a==='未分類')return 1;if(b==='未分類')return -1;return score(b)-score(a);});
+  var row=function(c){var di=dueInfo(c.due),lh=lastHist(c),on=L.cid===c.id;
+    return '<div class="wrow'+(on?' on':'')+(c.red?' urg':'')+'"><button class="wpick" onclick="'+(on?'U.log={};render()':'pickWork(\''+c.id+'\')')+'"><span class="wt">'+(c.red?'<i class="r">急</i>':'')+esc(c.short||c.title)+'</span>'+
+      '<span class="wm">'+(c.due?'<span class="pill '+di.c+'">📅 '+esc(di.t)+'</span>':'')+(lh?esc(md(lh.d||t)+' '+String(lh.t).split('\n')[0].slice(0,28)):'')+'</span><span class="wgo">'+(on?'收起':'記這件 ›')+'</span></button>'+
+      (on?caseForm(c):'')+'</div>';};
+  var card=function(k){var list=by[k],h=hue(k),isDest=dest&&dest.indexOf(k)>=0,oth=L.cid==='other'&&(L.customer||'未分類')===k;
+    return '<section class="pane wgrp'+(isDest?' here':'')+'"><div class="wgh"><span class="av2" style="--h:'+h+';--h2:'+((h+28)%360)+'">'+esc(k==='未分類'?'?':k.charAt(0))+'</span><b>'+esc(k)+'</b>'+(isDest?'<span class="pill p-navy">今天在這</span>':'')+'<span class="lbl">'+list.length+' 件</span>'+
+      '<button class="chip" onclick="'+(oth?'U.log={};render()':'pickOther(\''+jsq(k==='未分類'?'':k)+'\')')+'">＋ 其他工作</button></div>'+
+      (oth?'<div class="wrow on">'+otherForm()+'</div>':'')+list.sort(caseCmp).map(row).join('')+'</section>';};
+  var idle=D.customers.filter(function(c){return c!=='其他'&&!by[c];});
+  var othFree=L.cid==='other'&&L.customer&&!by[L.customer]||(L.cid==='other'&&!L.customer&&!by['未分類']);
+  var tail='<section class="pane wgrp"><div class="wgh"><span class="av2" style="--h:210;--h2:230">＋</span><b>不在事項裡的工作</b><span class="lbl">選公司</span></div>'+
+    '<div class="chips" style="padding:4px 2px 2px">'+idle.map(function(c){return '<button class="chip'+(L.cid==='other'&&L.customer===c?' on':'')+'" onclick="pickOther(\''+jsq(c)+'\')">'+esc(c)+'</button>';}).join('')+'<button class="chip'+(L.cid==='other'&&!L.customer?' on':'')+'" onclick="pickOther(\'\')">不指定公司</button></div>'+
+    (othFree?'<div class="wrow on">'+otherForm()+'</div>':'')+'</section>';
+  return '<div class="wtitle">✍️ 記一筆今天的工作<span class="lbl">點事項就在下面寫，會同時記進工作紀錄和那件的進度</span></div>'+order.map(card).join('')+tail;
+}
+function caseForm(c){var L=U.log;
+  return '<div class="form wform">'+typeChips(L,'U.log')+'<textarea id="logc" placeholder="今天做了什麼" oninput="U.log.content=this.value">'+esc(L.content||'')+'</textarea>'+
+    '<input placeholder="使用零件（選填）" value="'+esc(L.parts||'')+'" oninput="U.log.parts=this.value">'+stSeg(L,'U.log')+
+    (L.status==='完成'?'<div class="lbl">選「完成」＝這件事一起結案</div>':'<input placeholder="下一步／在等什麼（選填）" value="'+esc(L.next||'')+'" oninput="U.log.next=this.value"><div class="lbl">下次排哪天（選填）</div>'+dateChips(L,'due'))+
+    '<button class="go" onclick="saveTodayWork()">記下來</button></div>';}
+function otherForm(){var L=U.log,ms=D.machines.filter(function(m){return L.customer&&m.c===L.customer;});
+  return '<div class="form wform">'+(ms.length?'<select onchange="U.log.machine=this.value"><option value="">機台（不指定）</option>'+ms.map(function(m){return '<option'+(m.label===L.machine?' selected':'')+'>'+esc(m.label)+'</option>';}).join('')+'</select>':'')+
     typeChips(L,'U.log')+'<textarea id="logc" placeholder="做了什麼" oninput="U.log.content=this.value">'+esc(L.content||'')+'</textarea>'+
     '<input placeholder="使用零件（選填）" value="'+esc(L.parts||'')+'" oninput="U.log.parts=this.value">'+stSeg(L,'U.log')+
     (L.status!=='完成'?'<input placeholder="下一步／在等什麼" value="'+esc(L.next||'')+'" oninput="U.log.next=this.value"><div class="lbl">還沒好的會自動變成一件新事項</div>'+dateChips(L,'due','不排日期'):'')+
-    '<button class="go" onclick="saveLog()">記下來</button></div>';
-}
+    '<button class="go" onclick="saveLog()">記下來</button></div>';}
+function pickOther(cust){U.log={cid:'other',customer:cust,status:'完成'};render();focusLater('logc');}
 function pickWork(id){U.log=id==='other'?{cid:'other',status:'完成'}:{cid:id,status:'進行中'};render();focusLater('logc');}
 function saveTodayWork(){
   var L=U.log,c=caseById(L.cid);if(!c)return;
@@ -1894,7 +1926,7 @@ function deskHtml(M){
   var sb='<nav class="snav'+(mm?' mm':'')+'"><div class="brand"><div class="logo">融</div><div><b>工作整理區</b><small>瀚軒・客服工程</small></div></div>'+
     '<div class="msw"><button class="'+(mm?'':'on')+'" onclick="setMode(\'work\')">💼 工作</button><button class="'+(mm?'on':'')+'" onclick="setMode(\'money\')">🌱 記帳</button></div>'+
     (mm?moneySide():
-    '<div class="sbl">工作區</div>'+nav('tree',IC.list,'事項',M.cases.length)+nav('today',IC.pen,'今天',lt)+nav('cal',IC.cal,'日曆','')+
+    '<div class="sbl">工作區</div>'+nav('today',IC.pen,'今天',lt)+nav('tree',IC.list,'事項',M.cases.length)+nav('cal',IC.cal,'日曆','')+
     (tree?'<div class="sbl">檢視方式</div><div class="vw">'+vb('cust','依公司')+vb('time','依日期')+'</div>':'')+
     '<div class="sbl">今天</div><div class="tcard"><div class="tdate"><span class="dd">'+d.getDate()+'</span><span><b>'+(d.getMonth()+1)+' 月・星期'+WK[d.getDay()]+'</b><small>'+d.getFullYear()+'</small></span></div>'+
       trow('📍',D.curDest?esc(D.curDest):'還沒填今天去哪',"setTab('today')",!D.curDest)+
@@ -1969,7 +2001,7 @@ function render(){
     return;
   }
   var h=header()+'<div class="wrap">'+
-    '<div class="tabs">'+tb('tree','📋 事項')+tb('today','📝 今天')+tb('cal','📅 日曆')+toolsHtml()+'</div>';
+    '<div class="tabs">'+tb('today','📝 今天')+tb('tree','📋 事項')+tb('cal','📅 日曆')+toolsHtml()+'</div>';
   if(U.tab==='tree'){
     if(U.showQ||U.q)h+='<input class="search" style="width:100%" id="q" placeholder="🔍 搜尋公司、機台、問題" value="'+esc(U.q)+'" oninput="U.q=this.value;render()">';
     h+='<div class="treepane">'+(U.view==='cust'?listByCust(M):listByTime(M))+'</div>';
@@ -2005,6 +2037,7 @@ function skeleton(){document.getElementById('app').innerHTML=header()+'<div clas
 var busyUI=function(){return OUT.length||U.modal||U.act||DR.on||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));};
 function boot(){
   if(!CFG){openSetup();return;}
+  U.tab='today';
   if(START_TAB){if(START_TAB==='money')U.mode='money';else{U.mode='work';U.tab=START_TAB;}START_TAB='';}
   D=lsGet('wa_snap',null);
   if(D)render();else skeleton();     // 有存過就直接顯示，不用等
