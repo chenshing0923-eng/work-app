@@ -48,6 +48,7 @@ body{background:var(--sky),var(--bg);background-attachment:fixed}
 .tabs button{flex:none;display:flex;align-items:center;gap:4px;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--field);font-size:13.5px;font-weight:700;color:var(--text);font-family:inherit}
 .tabs button i{font-style:normal;font-size:16px}.tabs button.on{background:var(--on);border-color:var(--on);color:var(--onT)}
 .grid.sm .it{height:66px;font-size:12px}.grid.sm .it i{font-size:23px}
+.grid.fx{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.fx .it{height:76px;gap:2px}.grid.fx .it small{font-size:10.5px;font-weight:600;opacity:.75}
 .more{width:100%;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--field);margin-top:10px;font-size:15px;font-family:inherit;color:var(--text)}
 .list{margin-top:12px}
 .li{display:flex;align-items:center;gap:8px;padding:8px 2px;border-top:1px solid var(--sep);font-size:14px}
@@ -77,7 +78,10 @@ var EMO={'早餐':'🍳','午餐':'🍱','晚餐':'🍜','飲料':'🧋','點心
  '剪髮':'💇','醫療':'🏥','美容':'💅','抽菸':'🚬','荷包防衛隊':'🛡️','存錢':'🐷',
  '廣告費':'📣','PRO360報價':'💼','網域主機':'🖥️','軟體訂閱':'💿','設備':'🧰',
  '薪資':'💰','獎金':'🏆','投資':'📈','利息':'🏦','回饋':'🎟️','兼職':'🧑‍💻','紅包':'🧧','補助':'🤝','其他':'✏️'};
-var CATI={'飲食':'🍱','交通':'🚗','購物':'🛍️','娛樂':'🎮','居家':'🏠','個人':'🧍','副業':'💼','收入':'💰'};
+var CATI={'固定':'📌','飲食':'🍱','交通':'🚗','購物':'🛍️','娛樂':'🎮','居家':'🏠','個人':'🧍','副業':'💼','收入':'💰'};
+// 固定支出：依繳費日排；點了沒輸入金額就用預設金額。寫進試算表時用原本的分類／項目（統計、小工具才認得）
+var FIXQ=[['車貸','交通','車貸',16667,'','🚗',1],['荷包防衛隊','個人','荷包防衛隊',5000,'','🛡️',1],['存錢','個人','存錢',3000,'','🐷',1],
+ ['停車月租','交通','停車',1400,'月租','🅿️',20],['房租','居家','房租',5200,'','🏠',25],['Claude 訂閱','娛樂','訂閱',630,'Claude','🤖',27]];
 var TOP=[['飲食','早餐'],['飲食','午餐'],['飲食','晚餐'],['飲食','飲料'],['飲食','點心'],['交通','停車'],['購物','日用品'],['購物','網購']];
 var F={amt:'',note:'',date:'',more:false,cat:''};
 function pad(n){return ('0'+n).slice(-2);}
@@ -104,19 +108,20 @@ function render(){
    '<div class="dates">'+dbtn('今天',t)+dbtn('昨天',addD(t,-1))+dbtn('前天',addD(t,-2))+'</div>'+
    '<div class="hint">輸入金額 → 點項目就記好了</div>'+
    '<div class="grid">'+top.map(function(x){return '<button class="it" onclick="rec(\''+esc(x[0])+'\',\''+esc(x[1])+'\')"><i>'+(EMO[x[1]]||'✏️')+'</i>'+esc(x[1])+'</button>';}).join('')+'</div>'+
-   (cats?'<button class="more" onclick="F.more=!F.more;render()">'+(F.more?'收起 ▴':'更多項目 ▾')+'</button>'+(F.more?(function(){var ks=Object.keys(cats),c=F.cat&&cats[F.cat]?F.cat:ks[0];
+   (cats?'<button class="more" onclick="F.more=!F.more;render()">'+(F.more?'收起 ▴':'更多項目 ▾')+'</button>'+(F.more?(function(){var ks=['固定'].concat(Object.keys(cats)),c=F.cat&&(F.cat==='固定'||cats[F.cat])?F.cat:ks[0];
      return '<div class="tabs">'+ks.map(function(k){return '<button class="'+(k===c?'on':'')+'" onclick="F.cat=\''+esc(k)+'\';render()"><i>'+(CATI[k]||'•')+'</i>'+esc(k)+'</button>';}).join('')+'</div>'+
-       '<div class="grid sm">'+cats[c].map(function(i){return '<button class="it" onclick="rec(\''+esc(c)+'\',\''+esc(i)+'\')"><i>'+(EMO[i]||'✏️')+'</i>'+esc(i)+'</button>';}).join('')+'</div>';})():''):'')+
+       (c==='固定'?'<div class="hint" style="margin-top:0">沒輸入金額＝直接記格子裡的金額</div><div class="grid sm fx">'+FIXQ.map(function(f,i){return '<button class="it" onclick="recFix('+i+')"><i>'+f[5]+'</i>'+esc(f[0])+'<small>'+money(f[3])+'・'+f[6]+'號</small></button>';}).join('')+'</div>':'<div class="grid sm">'+cats[c].map(function(i){return '<button class="it" onclick="rec(\''+esc(c)+'\',\''+esc(i)+'\')"><i>'+(EMO[i]||'✏️')+'</i>'+esc(i)+'</button>';}).join('')+'</div>');})():''):'')+
    (function(){var done=(SNAP&&SNAP.today===t&&m.list?m.list:[]).map(function(e){return {item:e.item,amount:e.amount,note:e.note,date:t,ok:true};});var all=done.concat(MINE.list);return all.length?'<div class="list"><div class="hint" style="margin-top:4px">今天記的</div>'+all.slice().reverse().slice(0,8).map(function(x){return '<div class="li">'+(EMO[x.item]||'・')+' '+esc(x.item)+(x.note?' <em>'+esc(x.note)+'</em>':'')+(x.date!==t?' <em>'+x.date.slice(5).replace('-','/')+'</em>':'')+'<b>'+money(x.amount)+'</b>'+(x.ok?'':' <em>傳送中</em>')+'</div>';}).join('')+'</div>':'';})()+
    '</div>';
 }
-function rec(cat,item){
-  var amt=Math.round(Number(F.amt));
+function recFix(i){var f=FIXQ[i];rec(f[1],f[2],f[3],f[4],f[0]);}
+function rec(cat,item,defAmt,defNote,label){
+  var amt=Math.round(Number(F.amt||defAmt));
   if(!(amt>0)){toast('先輸入金額',true);var e=document.getElementById('amt');if(e)e.focus();return;}
-  var dt=F.date||today(),note=F.note.trim(),id=Date.now();
+  var dt=F.date||today(),note=F.note.trim()||defNote||'',id=Date.now();
   var x={id:id,date:dt,cat:cat,item:item,amount:amt,note:note,ok:false};
   MINE.list.push(x);set('go_today',MINE);F.amt='';F.note='';render();
-  toast('✓ '+(EMO[item]||'')+' '+item+' '+money(amt));
+  toast('✓ '+(EMO[item]||'')+' '+(label||item)+' '+money(amt));
   var op={act:'money',cat:cat,item:item,amount:amt,note:note,date:dt,seq:id};
   fetch(CFG.url+'?api=1',{method:'POST',body:JSON.stringify({k:CFG.k,ops:[op]}),keepalive:true}).then(function(r){return r.json();}).then(function(res){
     var ok=res&&res.ok&&(res.results||[]).every(function(r){return r.ok;});
