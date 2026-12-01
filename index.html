@@ -1863,6 +1863,9 @@ setInterval(function(){var e=document.getElementById('pend');if(e&&D&&U.mode==='
 
 /* ================= 📊 花費分析 ================= */
 var FIXED=['房租','水費','電費','瓦斯','網路','管理費','訂閱','車貸','軟體訂閱','網域主機'];
+/* 固定支出：清單裡的項目＋停車月租（停車一筆 $1,000 以上） */
+function isFix(r){return FIXED.indexOf(r[3])>=0||(r[3]==='停車'&&r[4]>=1000);}
+function fixName(r){return r[3]==='停車'&&r[4]>=1000?'停車月租':r[3];}
 function anaRows(){return ((D.money&&D.money.rows)||[]).filter(function(r){return !r[1];});}
 function anaSum(fn){return anaRows().filter(fn).reduce(function(a,r){return a+r[4];},0);}
 function anaRange(){var t=D.today,r=U.ar||'month',m=U.am||t.slice(0,7);
@@ -1872,7 +1875,7 @@ function anaRange(){var t=D.today,r=U.ar||'month',m=U.am||t.slice(0,7);
   var e=ymd(new Date(+m.slice(0,4),+m.slice(5,7),0));return {a:m+'-01',b:e,l:(+m.slice(5,7))+' 月',m:m};}
 function anaPage(){
   var R=anaRange(),t=D.today,rows=anaRows().filter(function(r){return r[0]>=R.a&&r[0]<=R.b;}),mo=D.money||{};
-  var tot=rows.reduce(function(a,r){return a+r[4];},0),fixed=rows.filter(function(r){return FIXED.indexOf(r[3])>=0;}).reduce(function(a,r){return a+r[4];},0);
+  var tot=rows.reduce(function(a,r){return a+r[4];},0),fixed=rows.filter(isFix).reduce(function(a,r){return a+r[4];},0);
   var side=rows.filter(function(r){return r[2]==='副業';}).reduce(function(a,r){return a+r[4];},0),life=tot-fixed-side;
   var end=R.b<t?R.b:t,first=rows.length?rows.map(function(r){return r[0];}).sort()[0]:R.a,start=R.a>first?R.a:first,el=Math.max(1,Math.round((pd(end)-pd(start))/864e5)+1);
   var food=rows.filter(function(r){return r[2]==='飲食';}).reduce(function(a,r){return a+r[4];},0),days={};rows.forEach(function(r){days[r[0]]=1;});
@@ -1901,7 +1904,7 @@ function anaPage(){
     daily='<div class="card2"><h3>'+(U.ar==='week'?'每天':'每個月')+'花多少</h3><div class="vbars">'+buckets.map(function(b){return '<div><b>'+(b[1]?money(b[1]):'')+'</b><i style="height:'+Math.max(2,Math.round(b[1]/bm*100))+'%"></i><span>'+b[0]+'</span></div>';}).join('')+'</div></div>';}
   // 固定／生活／副業
   var fx='<div class="card2"><h3>固定 vs 生活花費</h3>'+(tot?'<div class="fx">'+(fixed?'<div style="flex:'+fixed+';background:#475569">固定 '+Math.round(fixed/tot*100)+'%</div>':'')+(life?'<div style="flex:'+life+';background:#10B981">生活 '+Math.round(life/tot*100)+'%</div>':'')+(side?'<div style="flex:'+side+';background:#6366F1">副業 '+Math.round(side/tot*100)+'%</div>':'')+'</div>':'')+
-    '<div class="lbl" style="line-height:1.8">'+FIXED.filter(function(it){return rows.some(function(r){return r[3]===it;});}).map(function(it){return esc(it)+' '+money(rows.filter(function(r){return r[3]===it;}).reduce(function(a,r){return a+r[4];},0));}).join('・')+(rows.some(function(r){return r[3]==='車貸';})?'':'<br><span style="color:#DC2626">車貸還沒記，記了才會算進固定支出</span>')+(side?'<br>副業成本 '+money(side)+'，可以拿去跟副業收入比':'')+'</div></div>';
+    '<div class="lbl" style="line-height:1.8">'+(function(){var g={};rows.filter(isFix).forEach(function(r){var k=fixName(r);g[k]=(g[k]||0)+r[4];});return Object.keys(g).map(function(k){return esc(k)+' '+money(g[k]);}).join('・');})()+(rows.some(function(r){return r[3]==='車貸';})?'':'<br><span style="color:#DC2626">車貸還沒記，記了才會算進固定支出</span>')+(side?'<br>副業成本 '+money(side)+'，可以拿去跟副業收入比':'')+'</div></div>';
   var top='<div class="card2"><h3>花最多的項目</h3>'+anaItems(rows,6)+'</div>';
   var ins='<div class="card2"><h3>💡 小發現</h3><div class="ins">'+anaInsights(rows,tot,cs2,ck,R).map(function(x){return '<div class="in '+(x[2]||'')+'"><span class="ic">'+x[0]+'</span><span>'+x[1]+'</span></div>';}).join('')+'</div></div>';
   // 每月趨勢（近 6 個月，依類別疊起來）
@@ -1919,7 +1922,7 @@ function anaItems(rows,n){var g={};rows.forEach(function(r){var k=r[3];g[k]=g[k]
 function anaInsights(rows,tot,cs2,ck,R){
   var out=[];if(!tot)return [['📝','這段時間還沒有支出紀錄']];
   out.push(['🥇','花最多的是 <b>'+esc(ck[0])+'</b>，佔 '+Math.round(cs2[ck[0]]/tot*100)+'%（'+money(cs2[ck[0]])+'）']);
-  var big=rows.filter(function(r){return FIXED.indexOf(r[3])<0&&r[2]!=='副業';}).sort(function(a,b){return b[4]-a[4];})[0];
+  var big=rows.filter(function(r){return !isFix(r)&&r[2]!=='副業';}).sort(function(a,b){return b[4]-a[4];})[0];
   if(big&&big[4]>=1000)out.push(['💸','最大一筆：'+md(big[0])+' '+esc(big[3])+' <b>'+money(big[4])+'</b>，佔 '+Math.round(big[4]/tot*100)+'%。一次買很多的東西，看「每月平均」會比較準','warn']);
   var meal=function(n){var x=rows.filter(function(r){return r[3]===n;});return x.length?[Math.round(x.reduce(function(a,r){return a+r[4];},0)/x.length),x.length]:null;};
   var b=meal('早餐'),l=meal('午餐'),d=meal('晚餐');
