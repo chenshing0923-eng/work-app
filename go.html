@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>快捷</title>
+<meta name="theme-color" content="#FBF4EA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="快捷">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* 動作按鈕用的快捷頁：一秒內打開，記帳不用等整個 App */
+:root{--bg:#FBF4EA;--ink:#3B2416;--text:#5B3A26;--dim:#A8846B;--accent:#C2410C;--line:#F3E3D3;--card:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,'PingFang TC','Noto Sans TC',sans-serif;min-height:100vh}
+body{background:radial-gradient(420px 320px at 100% 0%,rgba(253,186,116,.55),transparent 70%),radial-gradient(420px 320px at 0% 100%,rgba(134,239,172,.35),transparent 70%),linear-gradient(rgba(120,72,40,.04) 1px,transparent 1px) 0 0/18px 18px,linear-gradient(90deg,rgba(120,72,40,.04) 1px,transparent 1px) 0 0/18px 18px,var(--bg);background-attachment:fixed}
+.wrap{max-width:520px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+.hd{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+.dn{font:900 38px/1 Georgia,'Noto Serif TC',serif;letter-spacing:-1px}
+.dw{font-size:13px;font-weight:800;letter-spacing:1.5px;color:var(--accent)}
+.td{margin-left:auto;font-size:13px;color:var(--dim);font-weight:700}
+.go{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:22px;padding:18px;text-align:left;text-decoration:none;color:#fff;font-family:inherit;margin-bottom:12px;box-shadow:0 10px 24px rgba(15,34,64,.18);transition:transform .12s}
+.go:active{transform:scale(.97)}
+.go.work{background:linear-gradient(135deg,#0F2240,#1E4B6E)}
+.go .ic{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:26px;flex:none}
+.go b{display:block;font-size:20px}.go small{display:block;font-size:12.5px;opacity:.8;margin-top:2px}
+.go .ar{margin-left:auto;font-size:24px;opacity:.7}
+.card{background:rgba(255,255,255,.88);border-radius:22px;box-shadow:0 1px 2px rgba(120,72,40,.08),inset 0 0 0 1px var(--line);padding:16px}
+.ct{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ct b{font-size:17px}.ct span{margin-left:auto;font-size:12.5px;color:var(--dim);font-weight:700}
+.amt{width:100%;height:68px;border-radius:18px;border:2px solid #FED7AA;background:#FFF7ED;text-align:center;font-size:36px;font-weight:800;color:var(--ink);font-family:inherit;outline:0}
+.amt:focus{border-color:#FB923C;box-shadow:0 0 0 4px rgba(251,146,60,.18)}
+.note{width:100%;height:42px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:0 12px;font-size:15px;margin-top:8px;font-family:inherit;outline:0}
+.dates{display:flex;gap:6px;margin-top:8px}
+.dates button{flex:1;height:34px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:13.5px;font-weight:700;color:var(--text);font-family:inherit}
+.dates button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.hint{font-size:12px;color:var(--dim);margin:12px 2px 8px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.it{height:74px;border:0;border-radius:16px;background:#FFF1E2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:700;color:#7C2D12;font-family:inherit;transition:transform .1s}
+.it:active{transform:scale(.94)}
+.it i{font-style:normal;font-size:26px;line-height:1}
+.it:nth-child(4n+2){background:#FCE7F3;color:#831843}.it:nth-child(4n+3){background:#E0F2FE;color:#0C4A6E}.it:nth-child(4n){background:#DCFCE7;color:#14532D}
+.more{width:100%;height:42px;border-radius:12px;border:1px solid var(--line);background:#fff;margin-top:10px;font-size:15px;font-family:inherit;color:var(--text)}
+.list{margin-top:12px}
+.li{display:flex;align-items:center;gap:8px;padding:8px 2px;border-top:1px solid #F6EBDF;font-size:14px}
+.li:first-child{border-top:0}.li b{margin-left:auto}.li em{font-style:normal;font-size:11px;color:var(--dim)}
+.toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,140%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;font-weight:700;transition:transform .25s;z-index:9;white-space:nowrap}
+.toast.show{transform:translate(-50%,0)}.toast.err{background:#DC2626}
+.setup{padding:30px 6px;text-align:center;color:var(--text);line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+var LS=null;try{LS=window.localStorage;}catch(e){}
+function get(k,d){try{var v=LS&&LS.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function set(k,v){try{if(LS)LS.setItem(k,JSON.stringify(v));}catch(e){}}
+// 連線設定：網址 #u=…&k=…（捷徑裡帶著），或沿用工作整理區存過的
+var CFG=get('wa_cfg',null);
+try{var h=new URLSearchParams(location.hash.slice(1));if(h.get('u')&&h.get('k')){CFG={url:h.get('u'),k:h.get('k')};set('wa_cfg',CFG);}}catch(e){}
+var SNAP=get('wa_snap',null),WK=['日','一','二','三','四','五','六'];
+var EMO={'早餐':'🍳','午餐':'🍱','晚餐':'🍜','飲料':'🧋','點心':'🍰','水果':'🍎','宵夜':'🌙','聚餐':'🍻','加油':'⛽','停車':'🅿️','公車':'🚌','捷運':'🚇','計程車':'🚕','高鐵':'🚄','日用品':'🧻','網購':'📦','服飾':'👕','3C':'📱','訂閱':'📺','電影':'🎬','遊戲':'🎮','運動':'🏸','房租':'🏠','剪髮':'💇','抽菸':'🚬','車貸':'🚗','荷包防衛隊':'🛡️','存錢':'🐷','醫療':'🏥','禮物':'🎁','PRO360報價':'💼','廣告費':'📣','其他':'✏️'};
+var TOP=[['飲食','早餐'],['飲食','午餐'],['飲食','晚餐'],['飲食','飲料'],['飲食','點心'],['交通','停車'],['購物','日用品'],['購物','網購']];
+var F={amt:'',note:'',date:''};
+function pad(n){return ('0'+n).slice(-2);}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function today(){var d=new Date(Date.now()-4*3600e3);return ymd(d);} // 凌晨 4 點前算前一天
+function addD(s,n){var p=s.split('-'),d=new Date(+p[0],p[1]-1,+p[2]);d.setDate(d.getDate()+n);return ymd(d);}
+function money(n){return '$'+Math.round(n||0).toLocaleString();}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function toast(m,err){var t=document.getElementById('toast');t.textContent=m;t.className='toast show'+(err?' err':'');clearTimeout(toast.tm);toast.tm=setTimeout(function(){t.className='toast';},2200);}
+var MINE=get('go_today',{d:'',list:[]}); // 這頁記過的（還沒同步回來前也看得到）
+function render(){
+  if(!CFG){document.getElementById('app').innerHTML='<div class="setup">第一次使用：請用 LINE 給的工作整理區連結，<br>把網址裡的 <b>work-app/</b> 改成 <b>work-app/go.html</b> 再打開一次。</div>';return;}
+  var t=today(),d=new Date(t.replace(/-/g,'/')),m=(SNAP&&SNAP.money)||{},top=(m.top&&m.top.length?m.top:TOP).slice(0,8),cats=m.cats||null;
+  if(MINE.d!==t)MINE={d:t,list:[]};
+  var base=SNAP&&SNAP.today===t?(m.dayOut||0):0,dayOut=base+MINE.list.filter(function(x){return x.date===t;}).reduce(function(a,x){return a+x.amount;},0);
+  var dt=F.date||t;
+  var dbtn=function(l,v){return '<button class="'+(dt===v?'on':'')+'" onclick="F.date=\''+v+'\';render()">'+l+'</button>';};
+  document.getElementById('app').innerHTML=
+   '<div class="hd"><span class="dn">'+d.getDate()+'</span><span class="dw">星期'+WK[d.getDay()]+'</span><span class="td">今天 '+money(dayOut)+'</span></div>'+
+   '<a class="go work" href="./"><span class="ic">💼</span><span><b>工作整理區</b><small>事項・今天去哪・記工作</small></span><span class="ar">›</span></a>'+
+   '<div class="card"><div class="ct"><b>🧾 快速記帳</b><span>'+(dt===t?'今天':dt.slice(5).replace('-','/'))+'</span></div>'+
+   '<input class="amt" id="amt" type="number" inputmode="numeric" placeholder="$ 0" value="'+esc(F.amt)+'" oninput="F.amt=this.value">'+
+   '<input class="note" placeholder="備註（選填）" value="'+esc(F.note)+'" oninput="F.note=this.value">'+
+   '<div class="dates">'+dbtn('今天',t)+dbtn('昨天',addD(t,-1))+dbtn('前天',addD(t,-2))+'</div>'+
+   '<div class="hint">輸入金額 → 點項目就記好了</div>'+
+   '<div class="grid">'+top.map(function(x){return '<button class="it" onclick="rec(\''+esc(x[0])+'\',\''+esc(x[1])+'\')"><i>'+(EMO[x[1]]||'✏️')+'</i>'+esc(x[1])+'</button>';}).join('')+'</div>'+
+   (cats?'<select class="more" onchange="if(this.value){var p=this.value.split(\'｜\');rec(p[0],p[1]);this.value=\'\';}"><option value="">更多項目…</option>'+Object.keys(cats).map(function(c){return '<optgroup label="'+esc(c)+'">'+cats[c].map(function(i){return '<option value="'+esc(c+'｜'+i)+'">'+esc(i)+'</option>';}).join('')+'</optgroup>';}).join('')+'</select>':'')+
+   (function(){var done=(SNAP&&SNAP.today===t&&m.list?m.list:[]).map(function(e){return {item:e.item,amount:e.amount,note:e.note,date:t,ok:true};});var all=done.concat(MINE.list);return all.length?'<div class="list"><div class="hint" style="margin-top:4px">今天記的</div>'+all.slice().reverse().slice(0,8).map(function(x){return '<div class="li">'+(EMO[x.item]||'・')+' '+esc(x.item)+(x.note?' <em>'+esc(x.note)+'</em>':'')+(x.date!==t?' <em>'+x.date.slice(5).replace('-','/')+'</em>':'')+'<b>'+money(x.amount)+'</b>'+(x.ok?'':' <em>傳送中</em>')+'</div>';}).join('')+'</div>':'';})()+
+   '</div>';
+}
+function rec(cat,item){
+  var amt=Math.round(Number(F.amt));
+  if(!(amt>0)){toast('先輸入金額',true);var e=document.getElementById('amt');if(e)e.focus();return;}
+  var dt=F.date||today(),note=F.note.trim(),id=Date.now();
+  var x={id:id,date:dt,cat:cat,item:item,amount:amt,note:note,ok:false};
+  MINE.list.push(x);set('go_today',MINE);F.amt='';F.note='';render();
+  toast('✓ '+(EMO[item]||'')+' '+item+' '+money(amt));
+  var op={act:'money',cat:cat,item:item,amount:amt,note:note,date:dt,seq:id};
+  fetch(CFG.url+'?api=1',{method:'POST',body:JSON.stringify({k:CFG.k,ops:[op]}),keepalive:true}).then(function(r){return r.json();}).then(function(res){
+    var ok=res&&res.ok&&(res.results||[]).every(function(r){return r.ok;});
+    if(!ok)throw new Error((res&&(res.error||(res.results&&res.results[0]&&res.results[0].error)))||'沒寫進去');
+    x.ok=true;if(res.snap){SNAP=res.snap;set('wa_snap',SNAP);MINE.list=MINE.list.filter(function(y){return !y.ok;});}
+    set('go_today',MINE);render();
+  }).catch(function(err){
+    // 沒網路：放進工作整理區的待寫入清單，下次打開 App 會自動補寫
+    var out=get('wa_outbox',[]);out.push(op);set('wa_outbox',out);x.ok=true;set('go_today',MINE);render();
+    toast('先存在手機，下次打開工作整理區會補寫',true);
+  });
+}
+render();
+setTimeout(function(){var e=document.getElementById('amt');if(e&&CFG)e.focus();},250);
+// 背景抓一次最新資料（常用項目、今天花費），不擋畫面
+if(CFG&&(!SNAP||SNAP.today!==today()))fetch(CFG.url+'?page=api&k='+encodeURIComponent(CFG.k)).then(function(r){return r.json();}).then(function(res){if(res&&res.ok&&res.snap){SNAP=res.snap;set('wa_snap',SNAP);if(!F.amt)render();}}).catch(function(){});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+</body>
+</html>
