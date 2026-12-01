@@ -543,6 +543,21 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 .tneed{font-style:normal;font-size:11px;font-weight:800;background:#F59E0B;color:#fff;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px;animation:pulse 1.6s ease-in-out infinite}
 .lt-site.lt-empty{opacity:.6;border-style:dashed}.lt-site.lt-empty small{background:#CBD5E1}
 .lt-more{font-size:12px;color:#94A3B8;padding:2px 4px}
+.ball{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px dashed #CBD5E1;background:#fff;color:#CBD5E1;padding:0;margin-top:1px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s}
+.ball svg{width:16px;height:16px}.ball:hover{transform:scale(1.1);border-color:#94A3B8;color:#94A3B8}
+.ball.me{background:#06B6D4;border:0;color:#fff;box-shadow:0 3px 10px rgba(6,182,212,.35)}
+.ball.wait{background:#FEF3C7;border:1.5px solid #FCD34D;color:#D97706}
+.bi-me{animation:bme 1.4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}@keyframes bme{50%{transform:scale(1.18)}}
+.bi-wt{animation:bwt 2s ease-in-out infinite}@keyframes bwt{50%{opacity:.4}}
+.bchip{height:34px;padding:0 12px 0 9px;border-radius:999px;border:1px solid var(--line);background:#fff;display:inline-flex;align-items:center;gap:5px;font-size:14px;cursor:pointer}
+.bchip svg{width:16px;height:16px}.bchip.me{color:#0891B2}.bchip.wait{color:#D97706}
+.bchip.me.on{background:#06B6D4;border-color:#06B6D4;color:#fff}.bchip.wait.on{background:#F59E0B;border-color:#F59E0B;color:#fff}
+.bseg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.bseg button{height:44px;border-radius:10px;border:1px solid var(--line);background:#F8FAFC;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.bseg svg{width:22px;height:22px}.bseg .me{color:#0891B2}.bseg .wait{color:#D97706}
+.bseg .me.on{background:#06B6D4;border-color:#06B6D4;color:#fff}.bseg .wait.on{background:#FEF3C7;border-color:#F59E0B;color:#D97706;box-shadow:inset 0 0 0 1px #F59E0B}
+.bdot{display:inline-flex;width:20px;height:20px;border-radius:6px;align-items:center;justify-content:center;margin-right:6px;vertical-align:-4px}.bdot svg{width:12px;height:12px}
+.bdot.me{background:#06B6D4;color:#fff}.bdot.wait{background:#FEF3C7;color:#D97706}
 .scrim{position:fixed;inset:0;background:rgba(15,34,64,.25);z-index:44}
 .side{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:#fff;z-index:45;overflow:auto;padding:20px;box-shadow:-12px 0 30px rgba(15,34,64,.18)}
 .xbtn{flex:none;width:36px;height:36px;border-radius:10px;border:0;background:#F1F5F9;font-size:22px;color:#475569}
@@ -784,7 +799,7 @@ function buildModel(){
   order.forEach(function(n){var c=custs[n];
     c.machines.forEach(function(m){m.vis=m.cases.filter(function(t){return hit(t.title)||hit(m.label)||hit(n);});m.show=hit(n+' '+m.label+' '+m.brand+' '+m.status)||m.vis.length;});
     c.vis=c.loose.filter(function(t){return hit(t.title)||hit(n);});
-    c.show=c.list.filter(function(t){return (!U.onlyUrg||t.red)&&(hit(t.title)||hit(n)||hit(t._m));}).sort(caseCmp);
+    c.show=c.list.filter(function(t){return (!U.onlyUrg||t.red)&&(!U.ball||t.ball===U.ball)&&(hit(t.title)||hit(n)||hit(t._m));}).sort(caseCmp);
   });
   order.sort(function(a,b){var A=custs[a],B=custs[b];if(a==='未分類')return 1;if(b==='未分類')return -1;return (B.urg-A.urg)||(B.cases-A.cases)||(B.machines.length-A.machines.length)||a.localeCompare(b);});
   return {custs:custs,order:order,cases:cases};
@@ -800,6 +815,12 @@ function caseCmp(a,b){
   if(ba===2)return a.due<b.due?1:-1;
   return (a.due||'')<(b.due||'')?-1:(a.due||'')>(b.due||'')?1:0;
 }
+/* 球在誰手上：▶ 換我處理／⏸ 等對方（點一下切換：沒設 → ▶ → ⏸ → 沒設） */
+var BALL_IC={me:'<svg viewBox="0 0 24 24"><path class="bi-me" d="M8.5 5.5v13l10-6.5z" fill="currentColor"/></svg>',wait:'<svg viewBox="0 0 24 24"><g class="bi-wt"><rect x="6.5" y="5.5" width="4" height="13" rx="1.3" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.3" fill="currentColor"/></g></svg>',none:'<svg viewBox="0 0 24 24"><path d="M8.5 5.5v13l10-6.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'};
+function ballBtn(t){var b=t.ball||'';return '<button class="ball'+(b?' '+b:'')+'" title="'+(b==='me'?'換我處理（點一下改成等對方）':b==='wait'?'等對方（點一下取消）':'標記：換我處理／等對方')+'" onclick="event.stopPropagation();cycleBall(\''+t.id+'\')">'+BALL_IC[b||'none']+'</button>';}
+function cycleBall(id){var t=caseById(id);if(!t)return;var o=t.ball||'',n=o===''?'me':o==='me'?'wait':'';setBall(id,n);}
+function setBall(id,n){var t=caseById(id);if(!t)return;var o=t.ball||'';if(o===n)return;t.ball=n;render();
+  send({act:'ball',id:id,ball:n},n==='me'?'▶ 換我處理':n==='wait'?'⏸ 等對方':'✓ 取消標記',function(){var t2=caseById(id);if(t2){t2.ball=o;render();}send({act:'ball',id:id,ball:o},'已復原');});}
 function flagBtn(t){return '<button class="flag'+(t.red?' on':'')+'" title="'+(t.red?'取消急件':'標成急件')+'" onclick="event.stopPropagation();setUrgent(\''+t.id+'\','+(!t.red)+')">!</button>';}
 function item(t,withCust,noDate){
   var di=dueInfo(t.due),lh=lastHist(t),txt=t.short||t.title,mach='';
@@ -808,7 +829,7 @@ function item(t,withCust,noDate){
     (mach?'<span class="tag">⚙ '+esc(mach)+'</span>':'')+
     (t.due&&!noDate?'<span class="pill '+di.c+'">📅 '+esc(di.t)+'</span>':'')+
     '';
-  return '<div class="it'+(t.red?' urg':'')+(U.sel==='t:'+t.id?' sel':'')+'" data-drag="'+t.id+'" data-drop="t:'+t.id+'" onclick="pick(\'t:'+t.id+'\')">'+flagBtn(t)+
+  return '<div class="it'+(t.red?' urg':'')+(U.sel==='t:'+t.id?' sel':'')+'" data-drag="'+t.id+'" data-drop="t:'+t.id+'" onclick="pick(\'t:'+t.id+'\')">'+flagBtn(t)+ballBtn(t)+
     '<div class="tx"><div class="tt">'+esc(txt)+'</div>'+lastLine(t)+(meta?'<div class="im">'+meta+'</div>':'')+'</div><span class="hdl" title="按住拖曳">⠿</span></div>';
 }
 function machStrip(c){
@@ -829,6 +850,8 @@ function filterBar(M){
   var urg=M.cases.filter(function(t){return t.red;}).length;
   return '<div class="sum"><span>追蹤中 <b>'+M.cases.length+'</b> 件</span>'+
     '<button class="fchip'+(U.onlyUrg?' on':'')+'" onclick="U.onlyUrg=!U.onlyUrg;render()">🔴 只看急件（'+urg+'）</button>'+
+    '<button class="bchip me'+(U.ball==='me'?' on':'')+'" title="只看換我處理" onclick="U.ball=U.ball===\'me\'?\'\':\'me\';render()">'+BALL_IC.me+'<b>'+M.cases.filter(function(t){return t.ball==='me';}).length+'</b></button>'+
+    '<button class="bchip wait'+(U.ball==='wait'?' on':'')+'" title="只看等對方" onclick="U.ball=U.ball===\'wait\'?\'\':\'wait\';render()">'+BALL_IC.wait+'<b>'+M.cases.filter(function(t){return t.ball==='wait';}).length+'</b></button>'+
     '<span class="tip">按左邊的 ! 自己決定急不急・按住 ⠿ 可拖到別家／別台／別天，拖到另一件上＝合併</span></div>';
 }
 function listByCust(M){
@@ -871,12 +894,12 @@ function caseSite(t){if(t.site)return t.site;if(t._mo&&t._mo.site)return t._mo.s
 function ltLeaf(t,pid){
   var di=dueInfo(t.due),txt=t.short||t.title,mach='';
   if(t._m){var sn=snKey(t._m);mach=sn||t._m;var s2=txt.replace(t._m,'').replace(sn||'\u0000','').replace(/^[\s,，、:：-]+/,'').trim();if(s2)txt=s2;}
-  return '<div class="lt-leaf'+(t.red?' urg':'')+(U.sel==='t:'+t.id?' sel':'')+'" id="ltl-'+t.id+'" data-pid="'+pid+'" data-drag="'+t.id+'" data-drop="t:'+t.id+'" onclick="pick(\'t:'+t.id+'\')">'+flagBtn(t)+
+  return '<div class="lt-leaf'+(t.red?' urg':'')+(U.sel==='t:'+t.id?' sel':'')+'" id="ltl-'+t.id+'" data-pid="'+pid+'" data-drag="'+t.id+'" data-drop="t:'+t.id+'" onclick="pick(\'t:'+t.id+'\')">'+flagBtn(t)+ballBtn(t)+
     '<div class="tx"><div class="tt">'+esc(txt)+'</div>'+lastLine(t)+'<div class="im">'+(mach?'<span class="tag">⚙ '+esc(mach)+'</span>':'')+(t.due?'<span class="pill '+di.c+'">📅 '+esc(di.t)+'</span>':'')+'</div></div><span class="hdl" title="按住拖曳">⠿</span></div>';
 }
 function logicTree(M){
   var comps=[],idle=[];
-  M.order.forEach(function(n){var c=M.custs[n];if(c.show.length||(!U.onlyUrg&&!U.q&&custSites(n).length&&n!=='未分類'))comps.push(c);else if(n!=='未分類'&&!U.onlyUrg&&(!U.q||n.toLowerCase().indexOf(U.q.toLowerCase())>=0))idle.push(c);});
+  M.order.forEach(function(n){var c=M.custs[n];if(c.show.length||(!U.onlyUrg&&!U.ball&&!U.q&&custSites(n).length&&n!=='未分類'))comps.push(c);else if(n!=='未分類'&&!U.onlyUrg&&(!U.q||n.toLowerCase().indexOf(U.q.toLowerCase())>=0))idle.push(c);});
   var urg=M.cases.filter(function(t){return t.red;}).length;
   var root='<div class="lt-n lt-root'+(U.sel==='root'?'':'')+'" id="lt-root"><b>我的工作</b><small>'+M.cases.length+' 件'+(urg?'・<span style="color:#DC2626">'+urg+' 急</span>':'')+'</small><span class="star">★</span></div>';
   var kids=comps.map(function(c,ci){
@@ -1107,6 +1130,7 @@ function detail(M){
     var di=dueInfo(x.due);
     return '<div class="dh"><span class="ic">📌</span><div style="flex:1">'+(U.ttl&&U.ttl.id===x.id?'<div class="ttle"><textarea id="ttlIn" rows="2" oninput="U.ttl.v=this.value">'+esc(U.ttl.v)+'</textarea><div class="row"><button class="go ghostbtn" style="flex:1" onclick="U.ttl=null;render()">取消</button><button class="go" style="flex:2" onclick="saveTitle(\''+x.id+'\')">儲存標題</button></div></div>':'<h2 class="ttlh" onclick="editTitle(\''+x.id+'\')" title="點一下改標題">'+esc(x.short||x.title)+' <span class="pen">✏️</span></h2>')+'<div class="sub">'+(x.customer?'<span class="pill p-cy">'+esc(x.customer)+'</span>':'')+(x._m?'<span class="pill p-gray">⚙️ '+esc(x._m)+'</span>':'')+'<span class="pill '+di.c+'">📅 '+esc(di.t)+'</span>'+(x.age?'追蹤第 '+x.age+' 天':'')+'</div></div>'+close+'</div>'+
       '<div class="row" style="margin-bottom:10px"><button class="go '+(x.red?'red':'ghostbtn')+'" style="flex:1" onclick="setUrgent(\''+x.id+'\','+(!x.red)+')">'+(x.red?'🔴 急件（點一下取消）':'標成 🔴 急件')+'</button><button class="go ghostbtn" style="flex:1" onclick="openMerge(\''+x.id+'\')">🔗 跟別件合併</button></div>'+
+      '<div class="bseg"><button class="me'+(x.ball==='me'?' on':'')+'" title="換我處理" onclick="setBall(\''+x.id+'\','+(x.ball==='me'?'\'\'':'\'me\'')+')">'+BALL_IC.me+'</button><button class="wait'+(x.ball==='wait'?' on':'')+'" title="等對方" onclick="setBall(\''+x.id+'\','+(x.ball==='wait'?'\'\'':'\'wait\'')+')">'+BALL_IC.wait+'</button></div>'+
       caseActs(x)+(custSites(x.customer).length?siteChips(caseSite(x),custSites(x.customer),function(v){return 'setCaseSite(\''+x.id+'\',\''+jsq(v)+'\')';},!x.site&&x._mo&&x._mo.site?'（跟著機台）':''):'')+'<div class="sec"><h3>進度歷程</h3>'+histHtml(x)+'</div>'+
       '<button class="delbtn" onclick="delCase(\''+x.id+'\')">🗑 刪除這件（重複／不用做了）</button>';
   }
@@ -1182,7 +1206,7 @@ function workGroups(){
   var score=function(k){var l=by[k],s=0;if(dest&&dest.indexOf(k)>=0)s+=1000;l.forEach(function(c){if(c.due===t)s+=100;if(c.red)s+=50;});return s+l.length;};
   order.sort(function(a,b){if(a==='未分類')return 1;if(b==='未分類')return -1;return score(b)-score(a);});
   var row=function(c){var di=dueInfo(c.due),lh=lastHist(c),on=L.cid===c.id;
-    return '<div class="wrow'+(on?' on':'')+(c.red?' urg':'')+'"><button class="wpick" onclick="'+(on?'U.log={};render()':'pickWork(\''+c.id+'\')')+'"><span class="wt">'+(c.red?'<i class="r">急</i>':'')+esc(c.short||c.title)+'</span>'+
+    return '<div class="wrow'+(on?' on':'')+(c.red?' urg':'')+'"><button class="wpick" onclick="'+(on?'U.log={};render()':'pickWork(\''+c.id+'\')')+'"><span class="wt">'+(c.ball?'<span class="bdot '+c.ball+'">'+BALL_IC[c.ball]+'</span>':'')+(c.red?'<i class="r">急</i>':'')+esc(c.short||c.title)+'</span>'+
       '<span class="wm">'+(c.due?'<span class="pill '+di.c+'">📅 '+esc(di.t)+'</span>':'')+(lh?esc(md(lh.d||t)+' '+String(lh.t).split('\n')[0].slice(0,28)):'')+'</span><span class="wgo">'+(on?'收起':'記這件 ›')+'</span></button>'+
       (on?caseForm(c):'')+'</div>';};
   var card=function(k){var list=by[k],h=hue(k),isDest=dest&&dest.indexOf(k)>=0,oth=L.cid==='other'&&(L.customer||'未分類')===k;
