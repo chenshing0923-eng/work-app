@@ -510,6 +510,9 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 .lt-leaf.urg{border-color:#FCA5A5;background:#FFF7F7;box-shadow:5px 5px 0 #FEE2E2}.lt-leaf.urg .tt{color:#991B1B}
 .lt-leaf.sel{border-color:var(--cyan);box-shadow:5px 5px 0 #A5F3FC}
 .lt-leaf .tx{flex:1;min-width:0}.lt-leaf .tt{font-size:14.5px;font-weight:700;line-height:1.4;word-break:break-word}
+.lp{margin-top:4px;font-size:13px;line-height:1.45;color:#0E7490;background:#F0FDFF;border-left:3px solid #67E8F9;border-radius:0 8px 8px 0;padding:4px 8px;word-break:break-word}
+.lp .lpd{font-weight:800;margin-right:6px;color:#155E75}
+.urg .lp{color:#9F1239;background:#FFF1F2;border-left-color:#FDA4AF}.urg .lp .lpd{color:#881337}
 .lt-leaf .im{margin-top:5px;display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
 .lt-leaf .hdl{height:28px;color:#CBD5E1}
 .dragging .lt-cin,.dragging .lt-site{box-shadow:0 0 0 3px #A5F3FC}
@@ -742,7 +745,11 @@ var undoFn=null;
 function toast(msg,err,undo){var t=document.getElementById('toast'),b=document.getElementById('tbtn');document.getElementById('tmsg').textContent=msg;undoFn=undo||null;b.style.display=undo?'':'none';t.className='toast show'+(err?' err':'');clearTimeout(toast.tm);toast.tm=setTimeout(function(){t.className='toast'+(err?' err':'');},undo?6000:(err?5000:2600));}
 document.getElementById('tbtn').onclick=function(){if(undoFn){var f=undoFn;undoFn=null;f();document.getElementById('toast').className='toast';}};
 function caseById(id){return D.tracking.filter(function(t){return t.id===id;})[0];}
-function lastHist(t){return (t.hist||[]).filter(function(h){return h.k!=='new';}).slice(-1)[0];}
+/* 進度歷程只留「做了什麼」：改標題、合併、移到別家、急件、廠區、改期、刪除這些操作不算 */
+var OPRE=/^(改標題|合併|移到|標成急件|取消急件|廠區\s*→|刪除|改期|改成不排日期|從儀表板建立|建立事項)|已合併/;
+function workHist(t){return (t.hist||[]).filter(function(h){return h.k!=='new'&&h.k!=='move'&&!OPRE.test(String(h.t));});}
+function lastHist(t){return workHist(t).slice(-1)[0];}
+function lastLine(t,n){var h=lastHist(t);if(!h)return '';return '<div class="lp"><span class="lpd">'+esc(md(h.d||D.today))+'</span>'+esc(String(h.t).replace(/^(進度|處理)[：:]\s*/,'').split('\n')[0].slice(0,n||60))+'</div>';}
 function shortOf(title){return String(title).replace(/^\s*(?:🔴\s*)?(?:[\[［][^\]］]*[\]］]\s*)?/,'');}
 
 /* ---------- 資料整理：公司 → 機種 → 編號 → 問題 ---------- */
@@ -799,9 +806,9 @@ function item(t,withCust,noDate){
   var meta=(withCust&&t.customer?'<span class="pill p-cy">'+esc(t.customer)+'</span>':'')+
     (mach?'<span class="tag">⚙ '+esc(mach)+'</span>':'')+
     (t.due&&!noDate?'<span class="pill '+di.c+'">📅 '+esc(di.t)+'</span>':'')+
-    (lh?'<span class="last">'+esc(md(lh.d||D.today)+' '+String(lh.t).split('\n')[0].slice(0,40))+'</span>':'');
+    '';
   return '<div class="it'+(t.red?' urg':'')+(U.sel==='t:'+t.id?' sel':'')+'" data-drag="'+t.id+'" data-drop="t:'+t.id+'" onclick="pick(\'t:'+t.id+'\')">'+flagBtn(t)+
-    '<div class="tx"><div class="tt">'+esc(txt)+'</div>'+(meta?'<div class="im">'+meta+'</div>':'')+'</div><span class="hdl" title="按住拖曳">⠿</span></div>';
+    '<div class="tx"><div class="tt">'+esc(txt)+'</div>'+lastLine(t)+(meta?'<div class="im">'+meta+'</div>':'')+'</div><span class="hdl" title="按住拖曳">⠿</span></div>';
 }
 function machStrip(c){
   var n=c.name,k='ms:'+n,o=isOpen(k)||DR.on,add='<button class="lnk" onclick="addMachine(\''+jsq(n)+'\',\'\',\'\')">＋ 機台</button>';
@@ -864,7 +871,7 @@ function ltLeaf(t,pid){
   var di=dueInfo(t.due),txt=t.short||t.title,mach='';
   if(t._m){var sn=snKey(t._m);mach=sn||t._m;var s2=txt.replace(t._m,'').replace(sn||'\u0000','').replace(/^[\s,，、:：-]+/,'').trim();if(s2)txt=s2;}
   return '<div class="lt-leaf'+(t.red?' urg':'')+(U.sel==='t:'+t.id?' sel':'')+'" id="ltl-'+t.id+'" data-pid="'+pid+'" data-drag="'+t.id+'" data-drop="t:'+t.id+'" onclick="pick(\'t:'+t.id+'\')">'+flagBtn(t)+
-    '<div class="tx"><div class="tt">'+esc(txt)+'</div><div class="im">'+(mach?'<span class="tag">⚙ '+esc(mach)+'</span>':'')+(t.due?'<span class="pill '+di.c+'">📅 '+esc(di.t)+'</span>':'')+'</div></div><span class="hdl" title="按住拖曳">⠿</span></div>';
+    '<div class="tx"><div class="tt">'+esc(txt)+'</div>'+lastLine(t)+'<div class="im">'+(mach?'<span class="tag">⚙ '+esc(mach)+'</span>':'')+(t.due?'<span class="pill '+di.c+'">📅 '+esc(di.t)+'</span>':'')+'</div></div><span class="hdl" title="按住拖曳">⠿</span></div>';
 }
 function logicTree(M){
   var comps=[],idle=[];
@@ -1053,7 +1060,7 @@ function load(manual){
 }
 /* ---------- 右側詳情 ---------- */
 function histHtml(t){
-  var h=(t.hist||[]).map(function(x){return '<div class="ti k-'+x.k+'"><span class="d">'+(x.d?esc(md(x.d)):'')+'</span>'+esc(x.t)+'</div>';}).join('');
+  var h=workHist(t).map(function(x){return '<div class="ti k-'+x.k+'"><span class="d">'+(x.d?esc(md(x.d)):'')+'</span>'+esc(x.t)+'</div>';}).join('');
   return h?'<div class="tl">'+h+'</div>':'<div class="empty">還沒有進度紀錄</div>';
 }
 function dateChips(obj,key,withNone){
