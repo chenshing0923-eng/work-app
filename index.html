@@ -460,6 +460,19 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 .dk .today3{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
 .dk .t3r{position:sticky;top:24px}
 .tdest{padding:14px 16px}
+.mpk{display:flex;flex-direction:column;gap:8px}
+.mpseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#EEF2F7;border-radius:10px;padding:3px;gap:3px}
+.mpseg button{border:0;background:none;height:34px;border-radius:8px;font-size:14px;color:var(--muted)}
+.mpseg button.on{background:#fff;color:var(--navy);font-weight:700;box-shadow:0 1px 3px rgba(15,34,64,.12)}
+.mpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+.mpm{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;text-align:left;font-size:13px;min-width:0;min-height:40px}
+.mpm b{font-size:13px;white-space:nowrap}.mpm span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.mpm em{font-style:normal;font-size:11px;font-weight:700;color:#B45309;background:#FEF3C7;border-radius:6px;padding:1px 5px;white-space:nowrap}
+.mpm.on{border-color:var(--cyan);background:var(--cyanL);box-shadow:inset 0 0 0 1px var(--cyan)}
+.mpm.add{justify-content:center;border-style:dashed;color:var(--cyanT);font-weight:700}
+.mpnew{background:#F0F9FF;border:1px solid #BAE6FD;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.mpnew input:disabled{background:#F1F5F9;color:#94A3B8}
+.tag.mdl{background:#F5F3FF;color:#6D28D9}.lt-mach.mdl{background:#F5F3FF;border-color:#DDD6FE;cursor:default}
 .nmbox{margin-top:0;background:#F0F9FF;border-color:#BAE6FD}
 .tbar{margin-bottom:14px}.tbar.need{box-shadow:0 0 0 2px #F59E0B,0 8px 22px rgba(245,158,11,.15)}
 .tbcs{display:flex;gap:6px;flex-wrap:wrap}.tbc.has:not(.on){border-color:var(--cyan);color:var(--cyanT);font-weight:700}
@@ -783,6 +796,10 @@ function shortOf(title){return String(title).replace(/^\s*(?:🔴\s*)?(?:[\[［]
 /* ---------- 資料整理：公司 → 機種 → 編號 → 問題 ---------- */
 function snKey(label){var p=String(label).split(' ');return p.length>1?p.slice(1).join(' '):'';}
 function machineOf(t,ms){
+  var k=String(t.mach||'');t._model='';
+  if(k==='-')return null;
+  if(k.indexOf('機種:')===0){t._model=k.slice(3);return null;}
+  if(k){var hit=ms.filter(function(m){return m.label===k;})[0];if(hit)return hit;}
   var tx=(t.short||t.title)+' '+t.title;
   return ms.filter(function(m){var sn=snKey(m.label);return sn&&tx.indexOf(sn)>=0;})[0]
     ||ms.filter(function(m){var mo=String(m.label).split(' ')[0];return !snKey(m.label)&&mo&&mo.length>=2&&tx.indexOf(mo)>=0;})[0];
@@ -790,7 +807,8 @@ function machineOf(t,ms){
 function baseModel(m){return String(m.model||m.label).replace(/（.*?）|\(.*?\)/g,'').replace(/\s+/g,'')||'其他';}
 function snText(m){
   var sn=String(m.sn||'').replace(/^\d+-/,'').trim(),tag=(/（(.*?)）|\((.*?)\)/.exec(m.model||'')||[]);tag=tag[1]||tag[2]||'';
-  if(!sn||/無|待補/.test(sn))return tag||(/待補/.test(sn)?'編號待補':'（沒有編號）');
+  if(/待補/.test(sn)){var n=(/待補\s*(\d+)/.exec(sn)||[])[1];return '編號待補'+(n&&n!=='1'?' '+n:'');}
+  if(!sn||/無/.test(sn))return tag||'（沒有編號）';
   return sn+(tag?'・'+tag:'');
 }
 function stShort(st){return String(st||'').replace(/（.*?）|\(.*?\)/g,'')||'—';}
@@ -838,7 +856,7 @@ function item(t,withCust,noDate){
   var di=dueInfo(t.due),lh=lastHist(t),txt=t.short||t.title,mach='';
   if(t._m){var sn=snKey(t._m);mach=sn||t._m;var s2=txt.replace(t._m,'').replace(sn||'\u0000','').replace(/^[\s,，、:：-]+/,'').trim();if(s2)txt=s2;}
   var meta=(withCust&&t.customer?'<span class="pill p-cy">'+esc(t.customer)+'</span>':'')+
-    (mach?'<span class="tag">⚙ '+esc(mach)+'</span>':'')+
+    (mach?'<span class="tag">⚙ '+esc(mach)+'</span>':'')+(!t._m&&t._model?'<span class="tag mdl">🧩 '+esc(t._model)+' 機種</span>':'')+
     (t.due&&!noDate?'<span class="pill '+di.c+'">📅 '+esc(di.t)+'</span>':'')+
     '';
   return '<div class="it'+(t.red?' urg':'')+(U.sel==='t:'+t.id?' sel':'')+'" data-drag="'+t.id+'" data-drop="t:'+t.id+'" onclick="pick(\'t:'+t.id+'\')">'+flagBtn(t)+ballBtn(t)+
@@ -903,22 +921,66 @@ function saveTitle(id){var t=caseById(id),v=String((U.ttl||{}).v||'').replace(/\
 var DEF_SITES={'美光':['MTB','AATT2'],'菱生':['梧棲 T6 廠','潭子 T1/T5 廠'],'矽品':['二林廠','彰化廠','中科廠']};
 function custSites(n){var S=(D&&D.sites)||DEF_SITES;return S[n]||[];}
 function caseSite(t){if(t.site)return t.site;if(t._mo&&t._mo.site)return t._mo.site;return '';}
+/* ---------- ⚙ 機台選擇器：不指定／只選機種／指定機台（清單裡的或＋新機台，編號可以待補） ---------- */
+function isTbd(m){return !m.sn||/待補|無/.test(m.sn);}
+function mpFrom(t){if(t&&t._mo)return {mm:'mach',mi:t._mo.i};if(t&&t._model)return {mm:'model',model:t._model};return {mm:'none'};}
+function machPicker(P,o,cust){
+  var ms=cust?custMachines(cust):[],models=[];
+  ms.concat(D.machines).forEach(function(m){var b=baseModel(m);if(b&&models.indexOf(b)<0)models.push(b);});
+  var seg=function(v,l){return '<button type="button" class="'+(P.mm===v?'on':'')+'" onclick="'+o+'.mm=\''+v+'\';render()">'+l+'</button>';};
+  var h='<div class="mpk"><div class="mpseg">'+seg('none','不指定')+seg('model','只選機種')+seg('mach','指定機台')+'</div>';
+  if(P.mm==='none')h+='<div class="lbl">一般事項，不掛機台（例：寄文件、問交期）</div>';
+  if(P.mm==='model')h+='<div class="lbl">零件共用、或限定某個機種的（例：A300 的 O-ring 報價）</div>'+
+    '<div class="chips">'+models.slice(0,10).map(function(b){return '<button type="button" class="chip'+(P.model===b?' on':'')+'" onclick="'+o+'.model=\''+jsq(b)+'\';render()">'+esc(b)+'</button>';}).join('')+'</div>'+
+    '<input placeholder="或自己打機種" value="'+esc(P.model||'')+'" oninput="'+o+'.model=this.value">';
+  if(P.mm==='mach'){
+    if(!cust)h+='<div class="lbl" style="color:var(--amber)">先選公司，才知道是哪一台</div>';
+    else{
+      h+='<div class="mpl">'+ms.map(function(m){return '<button type="button" class="mpm'+(P.mi===m.i&&!P.nw?' on':'')+'" onclick="'+o+'.mi='+m.i+';'+o+'.nw=false;render()"><i class="dot '+tone(m.status)+'"></i><b>'+esc(baseModel(m))+'</b><span>'+(isTbd(m)?'':'#'+esc(snText(m)))+'</span>'+(isTbd(m)?'<em>編號待補</em>':'')+'</button>';}).join('')+
+        '<button type="button" class="mpm add'+(P.nw?' on':'')+'" onclick="'+o+'.nw=true;'+o+'.mi=-1;render();focusLater(\'mpNm\')">＋ 新機台</button></div>';
+      if(P.nw)h+='<div class="mpnew"><div class="lbl" style="font-weight:700;color:var(--navy)">新機台會一起加進機台清單</div>'+
+        '<div class="grid2f"><div><div class="lbl">機種</div><input id="mpNm" list="dlMp" placeholder="A300、FAD2500…" value="'+esc(P.nm||'')+'" oninput="'+o+'.nm=this.value"><datalist id="dlMp">'+models.map(function(b){return '<option value="'+esc(b)+'">';}).join('')+'</datalist></div>'+
+        '<div><div class="lbl">編號（S/N）</div><div class="row"><input style="flex:1;min-width:0" placeholder="'+(P.tbd?'之後再補':'SN0021')+'"'+(P.tbd?' disabled':'')+' value="'+esc(P.tbd?'':P.ns||'')+'" oninput="'+o+'.ns=this.value"><button type="button" class="chip'+(P.tbd?' on':'')+'" style="flex:none" onclick="'+o+'.tbd=!'+o+'.tbd;render()">編號待補</button></div></div>'+
+        '<div><div class="lbl">原廠（選填）</div><input placeholder="TEPLA、MUSASHI…" value="'+esc(P.nb||'')+'" oninput="'+o+'.nb=this.value"></div></div></div>';
+    }
+  }
+  return h+'</div>';
+}
+/* 把選擇器的結果變成要存的值：mach＝K 欄的內容；op＝要先建的新機台 */
+function mpResolve(P,cust,site){
+  P=P||{mm:'none'};
+  if(P.mm==='model'){var mo=String(P.model||'').replace(/\s+/g,'');if(!mo)return {err:'要選或打一個機種'};return {mach:'機種:'+mo,show:'🧩 '+mo+' 機種'};}
+  if(P.mm!=='mach')return {mach:'-',show:'不指定機台'};
+  if(!cust)return {err:'指定機台要先選公司'};
+  if(!P.nw){var m=P.mi>=0?D.machines[P.mi]:null;if(!m)return {err:'點一台機台，或選「＋ 新機台」'};return {mach:m.label,m:m,show:'⚙ '+baseModel(m)+' #'+snText(m)};}
+  var nm=String(P.nm||'').trim(),key=nm.replace(/\s+/g,'').toLowerCase(),sn=P.tbd?'':String(P.ns||'').trim();
+  if(!nm)return {err:'新機台要填機種'};
+  if(!P.tbd&&!sn)return {err:'編號不知道的話，點「編號待補」'};
+  var mine=D.machines.filter(function(x,i){x.i=i;return x.c===cust&&baseModel(x).toLowerCase()===key;});
+  if(!P.tbd){var same=mine.filter(function(x){return String(x.sn||'').replace(/^\d+-/,'').toLowerCase()===sn.replace(/^\d+-/,'').toLowerCase();})[0];if(same)return {mach:same.label,m:same,show:'⚙ '+baseModel(same)+' #'+snText(same)};}
+  else sn='待補'+(mine.filter(function(x){return /待補/.test(x.sn||'');}).length+1);
+  var op=newMachineOp({cust:cust,brand:P.nb||'',model:nm,sn:sn,loc:'',status:'作業中',site:site||''});
+  return {mach:op.model.replace(/\s+/g,'')+' '+sn.replace(/^\d+-/,''),op:op,show:'⚙ '+nm+' #'+(P.tbd?'編號待補':sn)};
+}
+function mpApply(r){if(r.op){pushMachine(r.op);send(r.op,'✓ 機台加好了：'+r.show.slice(2));}}
+function mkey(t){return t._m||(t._model?'機種:'+t._model:'');}
 function ltLeaf(t,pid,hideM){
   var di=dueInfo(t.due),txt=t.short||t.title,mach='';
   if(t._m){var sn=snKey(t._m);mach=sn||t._m;var s2=txt.replace(t._m,'').replace(sn||'\u0000','').replace(/^[\s,，、:：-]+/,'').trim();if(s2)txt=s2;}
   return '<div class="lt-leaf'+(t.red?' urg':'')+(U.sel==='t:'+t.id?' sel':'')+'" id="ltl-'+t.id+'" data-pid="'+pid+'" data-drag="'+t.id+'" data-drop="t:'+t.id+'" onclick="pick(\'t:'+t.id+'\')">'+flagBtn(t)+ballBtn(t)+
-    '<div class="tx"><div class="tt">'+esc(txt)+'</div>'+lastLine(t)+'<div class="im">'+(mach&&!hideM?'<span class="tag">⚙ '+esc(mach)+'</span>':'')+(t.due?'<span class="pill '+di.c+'">📅 '+esc(di.t)+'</span>':'')+'</div></div><span class="hdl" title="按住拖曳">⠿</span></div>';
+    '<div class="tx"><div class="tt">'+esc(txt)+'</div>'+lastLine(t)+'<div class="im">'+(mach&&!hideM?'<span class="tag">⚙ '+esc(mach)+'</span>':'')+(!t._m&&t._model&&!hideM?'<span class="tag mdl">🧩 '+esc(t._model)+' 機種</span>':'')+(t.due?'<span class="pill '+di.c+'">📅 '+esc(di.t)+'</span>':'')+'</div></div><span class="hdl" title="按住拖曳">⠿</span></div>';
 }
 /* 一組事項畫成葉子：同一台機台有 2 件以上，就先長出一個「機台」節點再分出去 */
 function ltLeaves(list,pid){
-  var cnt={};list.forEach(function(t){if(t._m)cnt[t._m]=(cnt[t._m]||0)+1;});
+  var cnt={};list.forEach(function(t){var k=mkey(t);if(k)cnt[k]=(cnt[k]||0)+1;});
   var done={},out='';
   list.forEach(function(t){
-    if(!t._m||cnt[t._m]<2){out+=ltLeaf(t,pid);return;}
-    if(done[t._m])return;done[t._m]=1;
-    var m=t._mo,grp=list.filter(function(x){return x._m===t._m;}),mid=pid+'m'+(m?m.i:Object.keys(done).length),u=grp.filter(function(x){return x.red;}).length;
-    out+='<div class="lt-row"><div class="lt-n lt-mach" id="'+mid+'" data-pid="'+pid+'"'+(m?' data-drop="m:'+m.i+'" onclick="pick(\'m:'+m.i+'\')"':'')+'>'+
-      '<span class="lt-mi">⚙</span><span class="lt-mb"><b>'+esc(m?baseModel(m)+' #'+snText(m):t._m)+'</b>'+(m&&m.status?'<i class="dot '+tone(m.status)+'"></i>':'')+'</span><small>'+grp.length+'</small>'+(u?'<em>'+u+' 急</em>':'')+'</div>'+
+    var k=mkey(t);
+    if(!k||cnt[k]<2){out+=ltLeaf(t,pid);return;}
+    if(done[k])return;done[k]=1;
+    var m=t._mo,grp=list.filter(function(x){return mkey(x)===k;}),mid=pid+'m'+Object.keys(done).length,u=grp.filter(function(x){return x.red;}).length;
+    out+='<div class="lt-row"><div class="lt-n lt-mach'+(m?'':' mdl')+'" id="'+mid+'" data-pid="'+pid+'"'+(m?' data-drop="m:'+m.i+'" onclick="pick(\'m:'+m.i+'\')"':'')+'>'+
+      '<span class="lt-mi">'+(m?'⚙':'🧩')+'</span><span class="lt-mb"><b>'+esc(m?baseModel(m)+' #'+snText(m):t._model+' 機種')+'</b>'+(m&&m.status?'<i class="dot '+tone(m.status)+'"></i>':'')+'</span><small>'+grp.length+'</small>'+(u?'<em>'+u+' 急</em>':'')+'</div>'+
       '<div class="lt-kids">'+grp.map(function(x){return ltLeaf(x,mid,true);}).join('')+'</div></div>';
   });
   return out;
@@ -1054,9 +1116,8 @@ function dropOn(id,tgt){
   // 畫面先動（標題照後台同一套規則改）
   var core=shortOf(t.title);
   if(oldM&&oldM!==mach){var os=snKey(oldM);core=core.replace(oldM,'').replace(os||'\u0000','').replace(/^\s+|\s+$/g,'').replace(/\s{2,}/g,' ');}
-  var ns=snKey(mach);if(mach&&core.indexOf(ns||mach)<0)core=mach+' '+core;
   var c2=cust==='未分類'?'':cust;
-  t.title=(t.red?'🔴 ':'')+(c2?'['+c2+'] ':'')+core;t.short=core;t.customer=c2;
+  t.title=(t.red?'🔴 ':'')+(c2?'['+c2+'] ':'')+core;t.short=core;t.customer=c2;if(mach||oldM)t.mach=mach;
   U.open['c:'+cust]=true;
   render();
   send({act:'assign',id:id,customer:cust,machine:mach,oldMachine:oldM},'✓ 移到 '+cust+(mach?'／'+mach:''),function(){send({act:'assign',id:id,customer:oldC,machine:oldM,oldMachine:mach},'已復原');});
@@ -1157,14 +1218,14 @@ function detail(M){
     return '<div class="dh"><span class="ic">📌</span><div style="flex:1">'+(U.ttl&&U.ttl.id===x.id?'<div class="ttle"><textarea id="ttlIn" rows="2" oninput="U.ttl.v=this.value">'+esc(U.ttl.v)+'</textarea><div class="row"><button class="go ghostbtn" style="flex:1" onclick="U.ttl=null;render()">取消</button><button class="go" style="flex:2" onclick="saveTitle(\''+x.id+'\')">儲存標題</button></div></div>':'<h2 class="ttlh" onclick="editTitle(\''+x.id+'\')" title="點一下改標題">'+esc(x.short||x.title)+' <span class="pen">✏️</span></h2>')+'<div class="sub">'+(x.customer?'<span class="pill p-cy">'+esc(x.customer)+'</span>':'')+(x._m?'<span class="pill p-gray">⚙️ '+esc(x._m)+'</span>':'')+'<span class="pill '+di.c+'">📅 '+esc(di.t)+'</span>'+(x.age?'追蹤第 '+x.age+' 天':'')+'</div></div>'+close+'</div>'+
       '<div class="row" style="margin-bottom:10px"><button class="go '+(x.red?'red':'ghostbtn')+'" style="flex:1" onclick="setUrgent(\''+x.id+'\','+(!x.red)+')">'+(x.red?'🔴 急件（點一下取消）':'標成 🔴 急件')+'</button><button class="go ghostbtn" style="flex:1" onclick="openMerge(\''+x.id+'\')">🔗 跟別件合併</button></div>'+
       '<div class="bseg"><button class="me'+(x.ball==='me'?' on':'')+'" title="換我處理" onclick="setBall(\''+x.id+'\','+(x.ball==='me'?'\'\'':'\'me\'')+')">'+BALL_IC.me+'</button><button class="wait'+(x.ball==='wait'?' on':'')+'" title="等對方" onclick="setBall(\''+x.id+'\','+(x.ball==='wait'?'\'\'':'\'wait\'')+')">'+BALL_IC.wait+'</button></div>'+
-      caseActs(x)+(custSites(x.customer).length?siteChips(caseSite(x),custSites(x.customer),function(v){return 'setCaseSite(\''+x.id+'\',\''+jsq(v)+'\')';},!x.site&&x._mo&&x._mo.site?'（跟著機台）':''):'')+'<div class="sec"><h3>進度歷程</h3>'+histHtml(x)+'</div>'+
+      caseActs(x)+caseMach(x)+(custSites(x.customer).length?siteChips(caseSite(x),custSites(x.customer),function(v){return 'setCaseSite(\''+x.id+'\',\''+jsq(v)+'\')';},!x.site&&x._mo&&x._mo.site?'（跟著機台）':''):'')+'<div class="sec"><h3>進度歷程</h3>'+histHtml(x)+'</div>'+
       '<button class="delbtn" onclick="delCase(\''+x.id+'\')">🗑 刪除這件（重複／不用做了）</button>';
   }
   if(s.indexOf('m:')===0&&(x=D.machines[+s.slice(2)])){
     var sn=snKey(x.label)||x.label,mc=M.cases.filter(function(t){return t._m===x.label;});
     var F=U.form.mrow===x.row?U.form:(U.form={mrow:x.row,status:x.status,note:x.note});
     return '<div class="dh"><span class="ic">⚙️</span><div style="flex:1"><h2>'+esc(x.label)+'</h2><div class="sub"><span class="pill p-cy">'+esc(x.c)+'</span><span class="pill '+tone(x.status)+'">'+esc(x.status||'—')+'</span></div></div>'+close+'</div>'+
-      '<div class="form" style="margin-top:0"><div class="lbl">機台狀態</div><div class="chips">'+MST.map(function(v){return '<button type="button" class="chip'+(F.status===v?' on':'')+'" onclick="U.form.status=\''+v+'\';render()">'+v+'</button>';}).join('')+'</div>'+
+      (isTbd(x)?'<div class="form" style="margin-top:0;margin-bottom:10px;background:#FFFBEB;border-color:#FCD34D"><div class="lbl" style="font-weight:700;color:#92400E">編號還沒補</div><div class="row"><input id="nsn" style="flex:1;min-width:0" placeholder="查到的 S/N，例：SN0021" value="'+esc(F.nsn||'')+'" oninput="U.form.nsn=this.value"><button class="go" style="flex:none" onclick="fillSn('+x.i+')">補上</button></div></div>':'')+'<div class="form" style="margin-top:0"><div class="lbl">機台狀態</div><div class="chips">'+MST.map(function(v){return '<button type="button" class="chip'+(F.status===v?' on':'')+'" onclick="U.form.status=\''+v+'\';render()">'+v+'</button>';}).join('')+'</div>'+
       '<input placeholder="或自己寫狀態" value="'+esc(F.status)+'" oninput="U.form.status=this.value"><input placeholder="備註（選填）" value="'+esc(F.note)+'" oninput="U.form.note=this.value">'+
       '<button class="go" onclick="saveMachine('+x.i+')">儲存機台狀態</button></div>'+
       '<div class="row" style="margin-top:10px"><button class="go green" style="flex:2" onclick="addIssue(\''+jsq(x.c)+'\','+x.i+')">＋ 這台新增問題</button>'+foldBtn(s)+'</div>'+
@@ -1199,6 +1260,20 @@ function detail(M){
     '<div class="sec"><h3>之後 7 天排的 <span>'+wk.length+'</span></h3>'+caseList(wk)+'</div>'+
     '<div class="sec"><h3>今天做的</h3>'+logList(D.logs.filter(function(l){return l.d===t;}).reverse())+'</div>';
 }
+function caseMach(x){
+  var ed=U.mpEdit===x.id,cur=x._mo?'<button class="lnk" style="padding:0" onclick="pick(\'m:'+x._mo.i+'\')">⚙ '+esc(baseModel(x._mo)+' #'+snText(x._mo))+(isTbd(x._mo)?' <span class="pill p-amb">去補編號 ›</span>':' ›')+'</button>':x._model?'🧩 '+esc(x._model)+' 機種<span class="lbl">（不指定哪一台）</span>':'<span class="lbl">不指定機台</span>';
+  return '<div class="sec"><h3>機台'+(ed?'':'<button class="lnk" style="height:24px" onclick="U.mpEdit=\''+x.id+'\';U.mp=mpFrom(caseById(\''+x.id+'\'));render()">改</button>')+'</h3>'+
+    (ed?'<div class="form" style="margin-top:0">'+machPicker(U.mp,'U.mp',x.customer)+'<div class="row"><button class="go ghostbtn" style="flex:1" onclick="U.mpEdit=null;render()">取消</button><button class="go" style="flex:2" onclick="saveCaseMach(\''+x.id+'\')">儲存</button></div></div>':'<div>'+cur+'</div>')+'</div>';
+}
+function saveCaseMach(id){var t=caseById(id);if(!t)return;var r=mpResolve(U.mp,t.customer,t.site);if(r.err)return toast(r.err,true);
+  mpApply(r);var old=t.mach||'';t.mach=r.mach;U.mpEdit=null;render();
+  send({act:'tmach',id:id,mach:r.mach},'✓ 機台：'+r.show,function(){var t2=caseById(id);if(t2){t2.mach=old;render();}send({act:'tmach',id:id,mach:old},'已復原');});}
+/* 機台編號待補 → 事後補上 */
+function fillSn(i){var m=D.machines[i],v=String((U.form||{}).nsn||'').trim();if(!m)return;if(!m.row)return toast('這台剛新增，等同步完再補',true);if(!v)return toast('要填編號',true);
+  var old=m.label,nl=String(m.model||'').replace(/\s+/g,'')+' '+v.replace(/^\d+-/,'');
+  send({act:'msn',row:m.row,raw:m.raw,sn:m.sn,newSn:v},'✓ '+baseModel(m)+' 編號補好了：'+v);
+  m.sn=v;m.label=nl;D.tracking.forEach(function(t){if(t.mach===old)t.mach=nl;if(String(t.title).indexOf(old)>=0){t.title=t.title.replace(old,nl);t.short=String(t.short||'').replace(old,nl);}});
+  U.form={};render();}
 function foldBtn(id){return '<button class="go ghostbtn" style="flex:1" onclick="toggle(\''+jsq(id)+'\')">'+(isOpen(id)?'收合這一支':'展開這一支')+'</button>';}
 function saveMachine(i){
   var m=D.machines[i],F=U.form;if(!m.row)return toast('這台剛新增，等右上角同步完再改狀態',true);
@@ -1255,13 +1330,13 @@ function caseForm(c){var L=U.log;
     '<input placeholder="使用零件（選填）" value="'+esc(L.parts||'')+'" oninput="U.log.parts=this.value">'+stSeg(L,'U.log')+
     (L.status==='完成'?'<div class="lbl">選「完成」＝這件事一起結案</div>':'<input placeholder="下一步／在等什麼（選填）" value="'+esc(L.next||'')+'" oninput="U.log.next=this.value"><div class="lbl">下次排哪天（選填）</div>'+dateChips(L,'due'))+
     '<button class="go" onclick="saveTodayWork()">記下來</button></div>';}
-function otherForm(){var L=U.log,ms=D.machines.filter(function(m){return L.customer&&m.c===L.customer;});
-  return '<div class="form wform">'+(ms.length?'<select onchange="U.log.machine=this.value"><option value="">機台（不指定）</option>'+ms.map(function(m){return '<option'+(m.label===L.machine?' selected':'')+'>'+esc(m.label)+'</option>';}).join('')+'</select>':'')+
+function otherForm(){var L=U.log;L.mp=L.mp||{mm:'none'};
+  return '<div class="form wform"><div class="lbl">機台</div>'+machPicker(L.mp,'U.log.mp',L.customer)+
     typeChips(L,'U.log')+'<textarea id="logc" placeholder="做了什麼" oninput="U.log.content=this.value">'+esc(L.content||'')+'</textarea>'+
     '<input placeholder="使用零件（選填）" value="'+esc(L.parts||'')+'" oninput="U.log.parts=this.value">'+stSeg(L,'U.log')+
     (L.status!=='完成'?'<input placeholder="下一步／在等什麼" value="'+esc(L.next||'')+'" oninput="U.log.next=this.value"><div class="lbl">還沒好的會自動變成一件新事項</div>'+dateChips(L,'due','不排日期'):'')+
     '<button class="go" onclick="saveLog()">記下來</button></div>';}
-function pickOther(cust){U.log={cid:'other',customer:cust,status:'完成'};render();focusLater('logc');}
+function pickOther(cust){U.log={cid:'other',customer:cust,status:'完成',mp:{mm:'none'}};render();focusLater('logc');}
 function pickWork(id){U.log=id==='other'?{cid:'other',status:'完成'}:{cid:id,status:'進行中'};render();focusLater('logc');}
 function saveTodayWork(){
   var L=U.log,c=caseById(L.cid);if(!c)return;
@@ -1323,7 +1398,8 @@ function setDest(v){D.curDest=v;render();send({act:'fuel',date:D.today,dest:v},v
 function saveLog(){
   var L=U.log;if(!String(L.content||'').trim()){toast('要寫做了什麼',true);return;}
   if(L.content&&!L.type)return toast('選一下類型（維修、保養…）',true);
-  var a={act:'log',date:D.today,customer:L.customer||'',machine:L.machine||'',type:L.type,content:L.content,parts:L.parts||'',status:L.status||'完成',next:L.next||'',due:L.due||''};
+  var r=mpResolve(L.mp,L.customer,'');if(r.err)return toast(r.err,true);mpApply(r);
+  var a={act:'log',date:D.today,customer:L.customer||'',machine:r.mach==='-'?'':r.mach.replace(/^機種:/,''),type:L.type,content:L.content,parts:L.parts||'',status:L.status||'完成',next:L.next||'',due:L.due||''};
   D.logs.push({row:0,d:D.today,c:a.customer,t:(a.machine?a.machine+' ':'')+a.content,st:a.status,type:a.type});
   U.log={};render();
   send(a,a.status==='完成'?'✓ 記下了':'✓ 記下了，也加進追蹤事項');
@@ -1996,7 +2072,7 @@ function recPage(){
 /* ---------- 新增：事項（問題）／機台／公司 ---------- */
 var MST=['作業中','正常','測試中','驗收中','異常','故障','閒置'];
 function custMachines(c){return D.machines.map(function(m,i){m.i=i;return m;}).filter(function(m){return m.c===c;});}
-function openNew(cust,due,mi){U.modal='issue';U.form={cust:cust||'',mi:mi===undefined?-1:mi,title:'',due:due===undefined?'':due,red:false};render();focusLater('nTitle');}
+function openNew(cust,due,mi){U.modal='issue';U.form={cust:cust||'',mp:mi>=0?{mm:'mach',mi:mi}:{mm:'none'},title:'',due:due===undefined?'':due,red:false};render();focusLater('nTitle');}
 function addIssue(cust,mi){openNew(cust,undefined,mi);}
 function addMachine(cust,model,brand){U.modal='machine';U.form={cust:cust||'',brand:brand||'',model:model||'',sn:'',loc:'',status:'作業中'};render();focusLater(model?'fSn':'fModel');}
 function addCompany(){U.modal='company';U.form={cust:'',brand:'',model:'',sn:'',loc:'',status:'作業中',title:''};render();focusLater('fCust');}
@@ -2019,11 +2095,10 @@ function modalHtml(){
   if(U.modal==='issue'){
     var ms=F.cust?custMachines(F.cust):[];
     h='<h2>📌 新增問題／事項</h2>'+
-      '<div class="grid2f"><div><div class="lbl">公司</div><select onchange="U.form.cust=this.value;U.form.mi=-1;render()"><option value="">（不指定）</option>'+D.customers.map(function(c){return '<option'+(c===F.cust?' selected':'')+'>'+esc(c)+'</option>';}).join('')+'</select></div>'+
-      '<div><div class="lbl">機台</div><select onchange="U.form.mi=+this.value;render();if(U.form.mi===-2)focusLater(\'nModel\')"><option value="-1">（不指定）</option>'+ms.map(function(m){return '<option value="'+m.i+'"'+(m.i===F.mi?' selected':'')+'>'+esc(baseModel(m)+' #'+snText(m))+'</option>';}).join('')+'<option value="-2"'+(F.mi===-2?' selected':'')+'>＋ 新機台（清單裡還沒有）</option></select></div></div>'+
-      (F.mi===-2?newMachBox(F):'')+
+      '<div><div class="lbl">公司</div><select onchange="U.form.cust=this.value;U.form.mp={mm:U.form.mp.mm,mi:-1};render()"><option value="">（不指定）</option>'+D.customers.map(function(c){return '<option'+(c===F.cust?' selected':'')+'>'+esc(c)+'</option>';}).join('')+'</select></div>'+
+      '<div class="lbl">機台</div>'+machPicker(F.mp,'U.form.mp',F.cust)+
       '<div class="lbl">問題／要做什麼</div><textarea id="nTitle" placeholder="例：畫面當機、更換 Z 軸馬達、寄報價單" oninput="U.form.title=this.value">'+esc(F.title)+'</textarea>'+
-      (F.cust&&custSites(F.cust).length&&!(F.mi>=0&&D.machines[F.mi]&&D.machines[F.mi].site)?'<div class="lbl">廠區</div><div class="chips">'+custSites(F.cust).map(function(v){return '<button type="button" class="chip'+(F.site===v?' on':'')+'" onclick="U.form.site=\''+jsq(v)+'\';render()">'+esc(v)+'</button>';}).join('')+'</div>':'')+
+      (F.cust&&custSites(F.cust).length&&!(F.mp.mm==='mach'&&!F.mp.nw&&D.machines[F.mp.mi]&&D.machines[F.mp.mi].site)?'<div class="lbl">廠區</div><div class="chips">'+custSites(F.cust).map(function(v){return '<button type="button" class="chip'+(F.site===v?' on':'')+'" onclick="U.form.site=\''+jsq(v)+'\';render()">'+esc(v)+'</button>';}).join('')+'</div>':'')+
       '<div class="lbl">排哪天去？（選填）</div>'+dateChips(F,'due','不排日期')+
       '<button type="button" class="chip'+(F.red?' on':'')+'" style="align-self:flex-start'+(F.red?';background:var(--red);border-color:var(--red)':'')+'" onclick="U.form.red=!U.form.red;render()">🔴 急件</button>'+
       '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="closeModal()">取消</button><button class="go" style="flex:2" onclick="doNew()">建立</button></div>';
@@ -2044,29 +2119,13 @@ function modalHtml(){
   }
   return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in">'+h+'</div></div>';
 }
-/* 新增事項時順便建一台新機台：機種＋編號（原廠選填），一起寫進機台清單 */
-function newMachBox(F){
-  var brands=[],models=[];D.machines.forEach(function(m){if(m.brand&&brands.indexOf(m.brand)<0)brands.push(m.brand);var b=baseModel(m);if(models.indexOf(b)<0)models.push(b);});
-  return '<div class="form nmbox"><div class="lbl" style="font-weight:700;color:var(--navy)">⚙ 新機台'+(F.cust?'（'+esc(F.cust)+'）':'')+'・會一起加進機台清單</div>'+
-    '<div class="grid2f"><div><div class="lbl">機種</div><input id="nModel" list="dlModel2" placeholder="A300、FAD2500…" value="'+esc(F.nm||'')+'" oninput="U.form.nm=this.value"><datalist id="dlModel2">'+models.map(function(b){return '<option value="'+esc(b)+'">';}).join('')+'</datalist></div>'+
-    '<div><div class="lbl">編號（S/N）</div><input placeholder="SN0021（還不知道可空白）" value="'+esc(F.ns||'')+'" oninput="U.form.ns=this.value"></div>'+
-    '<div><div class="lbl">原廠（選填）</div><input list="dlBrand2" placeholder="TEPLA、MUSASHI…" value="'+esc(F.nb||'')+'" oninput="U.form.nb=this.value"><datalist id="dlBrand2">'+brands.map(function(b){return '<option value="'+esc(b)+'">';}).join('')+'</datalist></div></div></div>';
-}
 function doNew(){
   var F=U.form;if(!String(F.title||'').trim())return toast('要寫問題內容',true);
-  if(F.mi===-2){
-    if(!F.cust)return toast('新機台要先選公司',true);
-    var nm=String(F.nm||'').trim(),ns=String(F.ns||'').trim();if(!nm)return toast('新機台要填機種',true);
-    var key=nm.replace(/\s+/g,'').toLowerCase(),sn=ns.replace(/^\d+-/,'').toLowerCase();
-    var same=D.machines.filter(function(m,i){m.i=i;return m.c===F.cust&&baseModel(m).toLowerCase()===key&&String(m.sn||'').replace(/^\d+-/,'').toLowerCase()===sn;})[0];
-    if(same)F.mi=same.i; // 清單裡其實有，就用原本那台
-    else{var op=newMachineOp({cust:F.cust,brand:F.nb,model:nm,sn:ns,loc:'',status:'作業中',site:F.site||''});pushMachine(op);F.mi=D.machines.length-1;send(op,'✓ 機台加好了：'+nm+(ns?' #'+ns:''));}
-  }
-  var m=F.mi>=0?D.machines[F.mi]:null,cust=F.cust||(m?m.c:'');
-  var title=(m&&String(F.title).indexOf(snKey(m.label)||m.label)<0?m.label+' ':'')+F.title.trim();
-  var a={act:'new',title:title,customer:cust,due:F.due||'',urgent:!!F.red,site:F.site||''},tmp='tmp'+Date.now();a.tmp=tmp;
-  D.tracking.push({id:tmp,title:(F.red?'🔴 ':'')+(cust?'['+cust+'] ':'')+title,short:title,customer:cust,red:!!F.red,site:a.site,due:a.due,age:1,hist:[{d:D.today,t:'建立事項',k:'new'}]});
-  if(cust)U.open['c:'+cust]=true;if(m)U.open['m:'+F.mi]=true;
+  var r=mpResolve(F.mp,F.cust,F.site);if(r.err)return toast(r.err,true);
+  var cust=F.cust,title=F.title.trim();mpApply(r);
+  var a={act:'new',title:title,customer:cust,due:F.due||'',urgent:!!F.red,site:F.site||(r.m&&r.m.site)||'',mach:r.mach},tmp='tmp'+Date.now();a.tmp=tmp;
+  D.tracking.push({id:tmp,title:(F.red?'🔴 ':'')+(cust?'['+cust+'] ':'')+title,short:title,customer:cust,red:!!F.red,site:a.site,mach:a.mach,due:a.due,age:1,hist:[{d:D.today,t:'建立事項',k:'new'}]});
+  if(cust)U.open['c:'+cust]=true;
   U.modal=false;U.form={};render();
   send(a,'✓ 建好了');
 }
