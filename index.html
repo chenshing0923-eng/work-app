@@ -2181,7 +2181,18 @@ setInterval(function(){if(!busyUI()&&Date.now()-SYNC.at>5*60*1000)load();},60*10
 window.addEventListener('focus',function(){if(!busyUI()&&Date.now()-SYNC.at>60*1000)load();});
 window.addEventListener('online',function(){SYNC.err='';flush();});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&OUT.length)flush();});
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  var hadSW=!!navigator.serviceWorker.controller,swReloaded=false;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
+    window.addEventListener('focus',function(){reg.update().catch(function(){});});
+    setInterval(function(){reg.update().catch(function(){});},30*60*1000);
+  }).catch(function(){});
+  // 有新版：沒在打字、沒有待寫入的資料，就自動重新整理一次
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(!hadSW||swReloaded)return;swReloaded=true;
+    var go=function(){if(OUT.length||busyUI()){setTimeout(go,3000);return;}location.reload();};go();
+  });
+}
 </script>
 </body>
 </html>
