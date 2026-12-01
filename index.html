@@ -475,7 +475,7 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 .mpnew{background:#F0F9FF;border:1px solid #BAE6FD;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
 .mpnew input:disabled{background:#F1F5F9;color:#94A3B8}
 .tag.mdl{background:#F5F3FF;color:#6D28D9}.tag.snt{background:#F1F5F9;color:#334155;font-variant-numeric:tabular-nums}.tag.tbd{background:#FEF3C7;color:#B45309}.tag.shr{background:#fff;color:#7C3AED;border:1px dashed #DDD6FE}.lt-mach.grp{cursor:default}.lt-mach.grp:hover{border-color:#CBD5E1}
-.lt-mach.sn{min-width:0;padding:6px 10px;background:#fff;cursor:pointer}.lt-mach.sn b{font-size:13px}
+.lt-mach.sn{min-width:0;padding:6px 10px;background:#fff;cursor:pointer}.lt-mach.sn b{font-size:13px}.lt-mach.sn b.tbd{color:#B45309}.lt-mach.sn.shr{border-style:dashed;border-color:#DDD6FE;cursor:default}.lt-mach.sn.shr b{color:#7C3AED}
 .lt-mach.mdl{background:#F5F3FF;border-color:#DDD6FE;cursor:default}
 .nmbox{margin-top:0;background:#F0F9FF;border-color:#BAE6FD}
 .tbar{margin-bottom:14px}.tbar.need{box-shadow:0 0 0 2px #F59E0B,0 8px 22px rgba(245,158,11,.15)}
@@ -1000,16 +1000,17 @@ function ltLeaves(list,pid){
     if(!k||cnt[k]<2){out+=ltLeaf(t,pid);return;}
     if(done[k])return;done[k]=1;
     var grp=list.filter(function(x){return mk(x)===k;}),gid=pid+'g'+(gi++),u=grp.filter(function(x){return x.red;}).length,onlyM=grp.every(function(x){return !x._mo;});
-    var mc={};grp.forEach(function(x){if(x._m)mc[x._m]=(mc[x._m]||0)+1;});
-    var sub='',sd={},si=0;
+    // 機種底下：每一台各自一支「#編號」，只指定機種的收成一支「共用」
+    var sub='',sd={},si=0,sh=grp.filter(function(x){return !x._mo;});
     grp.forEach(function(x){
-      if(!x._mo){sub+=ltLeaf(x,gid,'shared');return;}
-      if(mc[x._m]<2){sub+=ltLeaf(x,gid,'sn');return;}
-      if(sd[x._m])return;sd[x._m]=1;
-      var m=x._mo,mg=grp.filter(function(y){return y._m===x._m;}),mid=gid+'m'+(si++),mu=mg.filter(function(y){return y.red;}).length;
-      sub+='<div class="lt-row"><div class="lt-n lt-mach sn" id="'+mid+'" data-pid="'+gid+'" data-drop="m:'+m.i+'" onclick="pick(\'m:'+m.i+'\')"><span class="lt-mb"><b>#'+esc(snText(m))+'</b>'+(m.status?'<i class="dot '+tone(m.status)+'"></i>':'')+'</span><small>'+mg.length+'</small>'+(mu?'<em>'+mu+' 急</em>':'')+'</div>'+
+      if(!x._mo||sd[x._m])return;sd[x._m]=1;
+      var m=x._mo,mg=grp.filter(function(y){return y._m===x._m;}),mid=gid+'m'+(si++),mu=mg.filter(function(y){return y.red;}).length,tb=/待補/.test(m.sn||'')||!String(m.sn||'').trim();
+      sub+='<div class="lt-row"><div class="lt-n lt-mach sn" id="'+mid+'" data-pid="'+gid+'" data-drop="m:'+m.i+'" onclick="pick(\'m:'+m.i+'\')"><span class="lt-mb"><b'+(tb?' class="tbd"':'')+'>'+(tb?'編號待補':'#'+esc(snText(m)))+'</b>'+(m.status?'<i class="dot '+tone(m.status)+'"></i>':'')+'</span><small>'+mg.length+'</small>'+(mu?'<em>'+mu+' 急</em>':'')+'</div>'+
         '<div class="lt-kids">'+mg.map(function(y){return ltLeaf(y,mid,'none');}).join('')+'</div></div>';
     });
+    if(sh.length){var sid2=gid+'s',su=sh.filter(function(y){return y.red;}).length;
+      sub+='<div class="lt-row"><div class="lt-n lt-mach sn shr" id="'+sid2+'" data-pid="'+gid+'"><span class="lt-mb"><b>🧩 共用・不指定哪台</b></span><small>'+sh.length+'</small>'+(su?'<em>'+su+' 急</em>':'')+'</div>'+
+        '<div class="lt-kids">'+sh.map(function(y){return ltLeaf(y,sid2,'none');}).join('')+'</div></div>';}
     out+='<div class="lt-row"><div class="lt-n lt-mach grp'+(onlyM?' mdl':'')+'" id="'+gid+'" data-pid="'+pid+'"><span class="lt-mi">'+(onlyM?'🧩':'⚙')+'</span><span class="lt-mb"><b>'+esc(k)+'</b></span><small>'+grp.length+'</small>'+(u?'<em>'+u+' 急</em>':'')+'</div>'+
       '<div class="lt-kids">'+sub+'</div></div>';
   });

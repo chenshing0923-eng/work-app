@@ -1,5 +1,5 @@
 // 工作整理區：網頁本體先抓最新版（2.5 秒內抓不到才用存好的），其他檔案用存好的
-const CACHE = 'work-app-v39';
+const CACHE = 'work-app-v40';
 const SHELL = ['./', './index.html', './go.html', './money.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
