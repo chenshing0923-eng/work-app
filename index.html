@@ -525,6 +525,20 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
   .lt-site{align-self:flex-start}
   .lt-leaf{max-width:none;min-width:0}
 }
+/* 今天按鈕（每天第一個要點） */
+.nvt{display:flex;align-items:center;gap:12px;width:100%;border:1px solid rgba(34,211,238,.35);background:linear-gradient(135deg,rgba(34,211,238,.22),rgba(14,116,144,.12));color:#fff;padding:12px 12px;border-radius:14px;text-align:left;position:relative;margin-bottom:6px;transition:.15s}
+.nvt:hover{background:linear-gradient(135deg,rgba(34,211,238,.32),rgba(14,116,144,.2))}
+.nvt.on{box-shadow:0 0 0 2px #22D3EE,0 8px 22px rgba(34,211,238,.25)}
+.nvt .nvi{width:34px;height:34px;border-radius:10px;background:#22D3EE;color:#0A1830;display:flex;align-items:center;justify-content:center;flex:none}
+.nvt .nvb{display:flex;flex-direction:column;min-width:0}.nvt b{font-size:16px}.nvt small{font-size:12px;color:#A5F3FC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nvt.need{border-color:rgba(251,191,36,.7);background:linear-gradient(135deg,rgba(251,191,36,.28),rgba(217,119,6,.14))}
+.nvt.need .nvi{background:#FBBF24}.nvt.need small{color:#FDE68A;font-weight:700}
+.nvdot{position:absolute;top:8px;right:10px;width:10px;height:10px;border-radius:50%;background:#F59E0B;box-shadow:0 0 0 0 rgba(245,158,11,.7);animation:ndot 1.6s infinite}
+@keyframes ndot{70%{box-shadow:0 0 0 9px rgba(245,158,11,0)}100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}}
+.tab.tab-today{font-weight:700;color:var(--navy);position:relative}
+.tab.tab-today.need{color:#B45309}
+.tneed{font-style:normal;font-size:11px;font-weight:800;background:#F59E0B;color:#fff;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px;animation:pulse 1.6s ease-in-out infinite}
+.lt-more{font-size:12px;color:#94A3B8;padding:2px 4px}
 .scrim{position:fixed;inset:0;background:rgba(15,34,64,.25);z-index:44}
 .side{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:#fff;z-index:45;overflow:auto;padding:20px;box-shadow:-12px 0 30px rgba(15,34,64,.18)}
 .xbtn{flex:none;width:36px;height:36px;border-radius:10px;border:0;background:#F1F5F9;font-size:22px;color:#475569}
@@ -843,7 +857,7 @@ function saveTitle(id){var t=caseById(id),v=String((U.ttl||{}).v||'').replace(/\
   t.short=v;t.title=(t.red?'🔴 ':'')+(t.customer?'['+t.customer+'] ':'')+v;render();
   send({act:'rename',id:id,title:v},'✓ 標題改好了',function(){var t2=caseById(id);if(t2){t2.short=old;t2.title=(t2.red?'🔴 ':'')+(t2.customer?'['+t2.customer+'] ':'')+old;render();}send({act:'rename',id:id,title:old},'已復原');});}
 /* ---------- 🌳 邏輯樹狀圖：我的工作 → 公司 → 廠區 → 事項 ---------- */
-var DEF_SITES={'美光':['MTB','AATT2'],'菱生':['潭子 T6 廠','潭子 T1 廠','潭子 T5 廠'],'矽品':['二林廠','彰化廠','中科廠']};
+var DEF_SITES={'美光':['MTB','AATT2'],'菱生':['梧棲 T6 廠','潭子 T1/T5 廠'],'矽品':['二林廠','彰化廠','中科廠']};
 function custSites(n){var S=(D&&D.sites)||DEF_SITES;return S[n]||[];}
 function caseSite(t){if(t.site)return t.site;if(t._mo&&t._mo.site)return t._mo.site;return '';}
 function ltLeaf(t,pid){
@@ -854,7 +868,7 @@ function ltLeaf(t,pid){
 }
 function logicTree(M){
   var comps=[],idle=[];
-  M.order.forEach(function(n){var c=M.custs[n];if(c.show.length||(!U.onlyUrg&&!U.q&&custSites(n).length&&n!=='未分類'))comps.push(c);else if(n!=='未分類'&&!U.onlyUrg&&(!U.q||n.toLowerCase().indexOf(U.q.toLowerCase())>=0))idle.push(c);});
+  M.order.forEach(function(n){var c=M.custs[n];if(c.show.length)comps.push(c);else if(n!=='未分類'&&!U.onlyUrg&&(!U.q||n.toLowerCase().indexOf(U.q.toLowerCase())>=0))idle.push(c);});
   var urg=M.cases.filter(function(t){return t.red;}).length;
   var root='<div class="lt-n lt-root'+(U.sel==='root'?'':'')+'" id="lt-root"><b>我的工作</b><small>'+M.cases.length+' 件'+(urg?'・<span style="color:#DC2626">'+urg+' 急</span>':'')+'</small><span class="star">★</span></div>';
   var kids=comps.map(function(c,ci){
@@ -865,13 +879,16 @@ function logicTree(M){
     if(!open)return '<div class="lt-row">'+node+'</div>';
     var inner='';
     if(sites.length){
-      var groups=sites.map(function(s){return {s:s,l:c.show.filter(function(t){return caseSite(t)===s;})};});
+      var groups=sites.map(function(s){return {s:s,l:c.show.filter(function(t){return caseSite(t)===s;})};}).filter(function(g){return g.l.length||DR.on;});
       var un=c.show.filter(function(t){return sites.indexOf(caseSite(t))<0;});
       if(un.length)groups.push({s:'',l:un});
+      if(!DR.on&&groups.length===1&&!groups[0].s){inner=un.map(function(t){return ltLeaf(t,id);}).join('');groups=[];}
       inner=groups.map(function(g,gi){var sid=id+'s'+gi;
         var sn='<div class="lt-n lt-site'+(g.s?'':' none')+'" id="'+sid+'" data-pid="'+id+'" data-drop="s:'+esc(n)+'|'+esc(g.s)+'" style="--h:'+h+'"><b>'+esc(g.s||'未分廠區')+'</b><small>'+g.l.length+'</small>'+
           (g.s?'<button title="這個廠區新增事項" onclick="event.stopPropagation();openNew(\''+jsq(n)+'\');U.form.site=\''+jsq(g.s)+'\';render()">＋</button>':'')+'</div>';
         return '<div class="lt-row">'+sn+(g.l.length?'<div class="lt-kids">'+g.l.map(function(t){return ltLeaf(t,sid);}).join('')+'</div>':'')+'</div>';}).join('');
+      var hid=sites.length-sites.filter(function(s){return c.show.some(function(t){return caseSite(t)===s;});}).length;
+      if(hid&&!DR.on)inner+='<div class="lt-more">'+hid+' 個廠區沒有事項（已收起，拖曳時會出現）</div>';
     }else inner=c.show.map(function(t){return ltLeaf(t,id);}).join('');
     return '<div class="lt-row">'+node+(inner?'<div class="lt-kids">'+inner+'</div>':'')+'</div>';
   }).join('');
@@ -2011,6 +2028,9 @@ function fabHtml(){
 }
 
 /* ---------- 電腦版（寬螢幕）：左側欄＋主畫面＋右側詳情 ---------- */
+function needDest(){return D&&D.fuelReady&&!D.curDest;}
+function todayNav(lt){var nd=needDest();
+  return '<button class="nvt'+(U.tab==='today'?' on':'')+(nd?' need':'')+'" onclick="setTab(\'today\')"><span class="nvi">'+IC.pen+'</span><span class="nvb"><b>今天</b><small>'+(nd?'⚠ 還沒填今天去哪':'📍 '+esc(D.curDest||'')+(lt?'・'+lt+' 筆紀錄':''))+'</small></span>'+(nd?'<span class="nvdot"></span>':'')+'</button>';}
 function WIDE(){return window.innerWidth>=1200;}
 var IC={
   list:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>',
@@ -2039,7 +2059,7 @@ function deskHtml(M){
   var sb='<nav class="snav'+(mm?' mm':'')+'"><div class="brand"><div class="logo">融</div><div><b>工作整理區</b><small>瀚軒・客服工程</small></div></div>'+
     '<div class="msw"><button class="'+(mm?'':'on')+'" onclick="setMode(\'work\')">💼 工作</button><button class="'+(mm?'on':'')+'" onclick="setMode(\'money\')">🌱 記帳</button></div>'+
     (mm?moneySide():
-    '<div class="sbl">工作區</div>'+nav('today',IC.pen,'今天',lt)+nav('tree',IC.list,'事項',M.cases.length)+nav('cal',IC.cal,'日曆','')+
+    '<div class="sbl">工作區</div>'+todayNav(lt)+nav('tree',IC.list,'事項',M.cases.length)+nav('cal',IC.cal,'日曆','')+
     (tree?'<div class="sbl">檢視方式</div><div class="vw">'+vb('cust','🌳 樹狀圖')+vb('time','依日期')+'</div>':'')+
     '<div class="sbl">今天</div><div class="tcard"><div class="tdate"><span class="dd">'+d.getDate()+'</span><span><b>'+(d.getMonth()+1)+' 月・星期'+WK[d.getDay()]+'</b><small>'+d.getFullYear()+'</small></span></div>'+
       trow('📍',D.curDest?esc(D.curDest):'還沒填今天去哪',"setTab('today')",!D.curDest)+
@@ -2106,7 +2126,7 @@ function render(){
     if(aid){var e0=document.getElementById(aid);if(e0){e0.focus();try{if(pos!=null)e0.setSelectionRange(pos,pos);}catch(x){}}}
     return;
   }
-  var tb=function(k,l){return '<button class="tab'+(U.tab===k?' on':'')+'" onclick="setTab(\''+k+'\')">'+l+'</button>';};
+  var tb=function(k,l){return '<button class="tab'+(U.tab===k?' on':'')+(k==='today'?' tab-today'+(needDest()?' need':''):'')+'" onclick="setTab(\''+k+'\')">'+l+(k==='today'&&needDest()?'<i class="tneed">未填</i>':'')+'</button>';};
   document.body.classList.toggle('mm',U.mode==='money');
   if(U.mode==='money'){
     document.getElementById('app').innerHTML=header()+'<div class="wrap">'+moneyPage()+'</div>'+modalHtml();window.scrollTo(0,y);
