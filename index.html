@@ -548,7 +548,7 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 .ball.me{background:#06B6D4;border:0;color:#fff;box-shadow:0 3px 10px rgba(6,182,212,.35)}
 .ball.wait{background:#FEF3C7;border:1.5px solid #FCD34D;color:#D97706}
 .bi-me{animation:bme 1.4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}@keyframes bme{50%{transform:scale(1.18)}}
-.bi-wt{animation:bwt 2s ease-in-out infinite}@keyframes bwt{50%{opacity:.4}}
+.bi-wt{animation:bwt 2.6s ease-in-out infinite;transform-origin:center;transform-box:fill-box}@keyframes bwt{0%,40%{transform:rotate(0)}50%,90%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
 .bchip{height:34px;padding:0 12px 0 9px;border-radius:999px;border:1px solid var(--line);background:#fff;display:inline-flex;align-items:center;gap:5px;font-size:14px;cursor:pointer}
 .bchip svg{width:16px;height:16px}.bchip.me{color:#0891B2}.bchip.wait{color:#D97706}
 .bchip.me.on{background:#06B6D4;border-color:#06B6D4;color:#fff}.bchip.wait.on{background:#F59E0B;border-color:#F59E0B;color:#fff}
@@ -815,12 +815,12 @@ function caseCmp(a,b){
   if(ba===2)return a.due<b.due?1:-1;
   return (a.due||'')<(b.due||'')?-1:(a.due||'')>(b.due||'')?1:0;
 }
-/* 球在誰手上：▶ 換我處理／⏸ 等對方（點一下切換：沒設 → ▶ → ⏸ → 沒設） */
-var BALL_IC={me:'<svg viewBox="0 0 24 24"><path class="bi-me" d="M8.5 5.5v13l10-6.5z" fill="currentColor"/></svg>',wait:'<svg viewBox="0 0 24 24"><g class="bi-wt"><rect x="6.5" y="5.5" width="4" height="13" rx="1.3" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.3" fill="currentColor"/></g></svg>',none:'<svg viewBox="0 0 24 24"><path d="M8.5 5.5v13l10-6.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'};
+/* 球在誰手上：▶ 換我處理／⏳ 等對方（點一下切換：沒設 → ▶ → ⏸ → 沒設） */
+var BALL_IC={me:'<svg viewBox="0 0 24 24"><path class="bi-me" d="M8.5 5.5v13l10-6.5z" fill="currentColor"/></svg>',wait:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><g class="bi-wt"><path d="M6.5 3h11M6.5 21h11M7.5 3c0 5 9 6 9 9s-9 4-9 9M16.5 3c0 5-9 6-9 9s9 4 9 9"/><path d="M9.8 6.2h4.4L12 9.4z" fill="currentColor" stroke="none"/><path d="M9.3 19.3h5.4L12 16.6z" fill="currentColor" stroke="none"/></g></svg>',none:'<svg viewBox="0 0 24 24"><path d="M8.5 5.5v13l10-6.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'};
 function ballBtn(t){var b=t.ball||'';return '<button class="ball'+(b?' '+b:'')+'" title="'+(b==='me'?'換我處理（點一下改成等對方）':b==='wait'?'等對方（點一下取消）':'標記：換我處理／等對方')+'" onclick="event.stopPropagation();cycleBall(\''+t.id+'\')">'+BALL_IC[b||'none']+'</button>';}
 function cycleBall(id){var t=caseById(id);if(!t)return;var o=t.ball||'',n=o===''?'me':o==='me'?'wait':'';setBall(id,n);}
 function setBall(id,n){var t=caseById(id);if(!t)return;var o=t.ball||'';if(o===n)return;t.ball=n;render();
-  send({act:'ball',id:id,ball:n},n==='me'?'▶ 換我處理':n==='wait'?'⏸ 等對方':'✓ 取消標記',function(){var t2=caseById(id);if(t2){t2.ball=o;render();}send({act:'ball',id:id,ball:o},'已復原');});}
+  send({act:'ball',id:id,ball:n},n==='me'?'▶ 換我處理':n==='wait'?'⏳ 等對方':'✓ 取消標記',function(){var t2=caseById(id);if(t2){t2.ball=o;render();}send({act:'ball',id:id,ball:o},'已復原');});}
 function flagBtn(t){return '<button class="flag'+(t.red?' on':'')+'" title="'+(t.red?'取消急件':'標成急件')+'" onclick="event.stopPropagation();setUrgent(\''+t.id+'\','+(!t.red)+')">!</button>';}
 function item(t,withCust,noDate){
   var di=dueInfo(t.due),lh=lastHist(t),txt=t.short||t.title,mach='';
