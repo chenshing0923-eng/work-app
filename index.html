@@ -541,6 +541,7 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 .tab.tab-today{font-weight:700;color:var(--navy);position:relative}
 .tab.tab-today.need{color:#B45309}
 .tneed{font-style:normal;font-size:11px;font-weight:800;background:#F59E0B;color:#fff;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px;animation:pulse 1.6s ease-in-out infinite}
+.lt-site.lt-empty{opacity:.6;border-style:dashed}.lt-site.lt-empty small{background:#CBD5E1}
 .lt-more{font-size:12px;color:#94A3B8;padding:2px 4px}
 .scrim{position:fixed;inset:0;background:rgba(15,34,64,.25);z-index:44}
 .side{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:#fff;z-index:45;overflow:auto;padding:20px;box-shadow:-12px 0 30px rgba(15,34,64,.18)}
@@ -875,7 +876,7 @@ function ltLeaf(t,pid){
 }
 function logicTree(M){
   var comps=[],idle=[];
-  M.order.forEach(function(n){var c=M.custs[n];if(c.show.length)comps.push(c);else if(n!=='未分類'&&!U.onlyUrg&&(!U.q||n.toLowerCase().indexOf(U.q.toLowerCase())>=0))idle.push(c);});
+  M.order.forEach(function(n){var c=M.custs[n];if(c.show.length||(!U.onlyUrg&&!U.q&&custSites(n).length&&n!=='未分類'))comps.push(c);else if(n!=='未分類'&&!U.onlyUrg&&(!U.q||n.toLowerCase().indexOf(U.q.toLowerCase())>=0))idle.push(c);});
   var urg=M.cases.filter(function(t){return t.red;}).length;
   var root='<div class="lt-n lt-root'+(U.sel==='root'?'':'')+'" id="lt-root"><b>我的工作</b><small>'+M.cases.length+' 件'+(urg?'・<span style="color:#DC2626">'+urg+' 急</span>':'')+'</small><span class="star">★</span></div>';
   var kids=comps.map(function(c,ci){
@@ -886,15 +887,13 @@ function logicTree(M){
     if(!open)return '<div class="lt-row">'+node+'</div>';
     var inner='';
     if(sites.length){
-      var groups=sites.map(function(s){return {s:s,l:c.show.filter(function(t){return caseSite(t)===s;})};}).filter(function(g){return g.l.length||DR.on;});
+      var groups=sites.map(function(s){return {s:s,l:c.show.filter(function(t){return caseSite(t)===s;})};});
       var un=c.show.filter(function(t){return sites.indexOf(caseSite(t))<0;});
       if(un.length)groups.push({s:'',l:un});
       inner=groups.map(function(g,gi){var sid=id+'s'+gi;
-        var sn='<div class="lt-n lt-site'+(g.s?'':' none')+'" id="'+sid+'" data-pid="'+id+'" data-drop="s:'+esc(n)+'|'+esc(g.s)+'" style="--h:'+h+'"><b>'+esc(g.s||'未分廠區')+'</b><small>'+g.l.length+'</small>'+
+        var sn='<div class="lt-n lt-site'+(g.s?'':' none')+(g.l.length?'':' lt-empty')+'" id="'+sid+'" data-pid="'+id+'" data-drop="s:'+esc(n)+'|'+esc(g.s)+'" style="--h:'+h+'"><b>'+esc(g.s||'未分廠區')+'</b><small>'+g.l.length+'</small>'+
           (g.s?'<button title="這個廠區新增事項" onclick="event.stopPropagation();openNew(\''+jsq(n)+'\');U.form.site=\''+jsq(g.s)+'\';render()">＋</button>':'')+'</div>';
         return '<div class="lt-row">'+sn+(g.l.length?'<div class="lt-kids">'+g.l.map(function(t){return ltLeaf(t,sid);}).join('')+'</div>':'')+'</div>';}).join('');
-      var hid=sites.length-sites.filter(function(s){return c.show.some(function(t){return caseSite(t)===s;});}).length;
-      if(hid&&!DR.on)inner+='<div class="lt-more">'+hid+' 個廠區沒有事項（已收起，拖曳時會出現）</div>';
     }else inner=c.show.map(function(t){return ltLeaf(t,id);}).join('');
     return '<div class="lt-row">'+node+(inner?'<div class="lt-kids">'+inner+'</div>':'')+'</div>';
   }).join('');
