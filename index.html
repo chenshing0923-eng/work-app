@@ -882,7 +882,6 @@ function logicTree(M){
       var groups=sites.map(function(s){return {s:s,l:c.show.filter(function(t){return caseSite(t)===s;})};}).filter(function(g){return g.l.length||DR.on;});
       var un=c.show.filter(function(t){return sites.indexOf(caseSite(t))<0;});
       if(un.length)groups.push({s:'',l:un});
-      if(!DR.on&&groups.length===1&&!groups[0].s){inner=un.map(function(t){return ltLeaf(t,id);}).join('');groups=[];}
       inner=groups.map(function(g,gi){var sid=id+'s'+gi;
         var sn='<div class="lt-n lt-site'+(g.s?'':' none')+'" id="'+sid+'" data-pid="'+id+'" data-drop="s:'+esc(n)+'|'+esc(g.s)+'" style="--h:'+h+'"><b>'+esc(g.s||'未分廠區')+'</b><small>'+g.l.length+'</small>'+
           (g.s?'<button title="這個廠區新增事項" onclick="event.stopPropagation();openNew(\''+jsq(n)+'\');U.form.site=\''+jsq(g.s)+'\';render()">＋</button>':'')+'</div>';
