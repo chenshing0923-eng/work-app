@@ -1862,10 +1862,10 @@ function noSpend(){var mo=D.money;mo.zero=true;gOnRecord();render();send({act:'z
 setInterval(function(){var e=document.getElementById('pend');if(e&&D&&U.mode==='money')e.textContent=fm(cPend());},1000);
 
 /* ================= 📊 花費分析 ================= */
-var FIXED=['房租','水費','電費','瓦斯','網路','管理費','訂閱','車貸','軟體訂閱','網域主機'];
-/* 固定支出：清單裡的項目＋停車月租（停車一筆 $1,000 以上） */
-function isFix(r){return FIXED.indexOf(r[3])>=0||(r[3]==='停車'&&r[4]>=1000);}
-function fixName(r){return r[3]==='停車'&&r[4]>=1000?'停車月租':r[3];}
+var FIXED=['房租','水費','瓦斯','網路','管理費','車貸','軟體訂閱','網域主機'];
+/* 固定支出：清單裡的項目＋停車月租（停車一筆 $1,000 以上）＋Claude 訂閱（訂閱一筆 $550～750） */
+function isFix(r){return FIXED.indexOf(r[3])>=0||(r[3]==='停車'&&r[4]>=1000)||(r[3]==='訂閱'&&r[4]>=550&&r[4]<=750);}
+function fixName(r){return r[3]==='停車'?'停車月租':r[3]==='訂閱'?'Claude 訂閱':r[3];}
 function anaRows(){return ((D.money&&D.money.rows)||[]).filter(function(r){return !r[1];});}
 function anaSum(fn){return anaRows().filter(fn).reduce(function(a,r){return a+r[4];},0);}
 function anaRange(){var t=D.today,r=U.ar||'month',m=U.am||t.slice(0,7);
@@ -1885,7 +1885,7 @@ function anaPage(){
   var budK=R.m?(bud?'<div class="k"><div class="l">預算</div><div class="v">'+money(Math.max(0,bud-tot))+'</div><div class="s">'+(tot<=bud?'還剩'+(isCur?'・每天還能花 <i>'+money(Math.floor((bud-tot)/Math.max(1,Math.round((pd(R.b)-pd(t))/864e5)+1)))+'</i>':''):'<b>超出 '+money(tot-bud)+'</b>')+'・<a onclick="anaBudget()">改</a></div></div>':
     '<div class="k click" onclick="anaBudget()"><div class="l">預算</div><div class="v">—</div><div class="s">點這裡設定每月預算</div></div>'):'<div class="k"><div class="l">記帳天數</div><div class="v">'+Object.keys(days).length+' 天</div><div class="s">'+rows.length+' 筆</div></div>';
   var kpi='<div class="kpis2"><div class="k"><div class="l">總支出</div><div class="v">'+money(tot)+'</div><div class="s">'+rows.length+' 筆・'+Object.keys(days).length+' 天有記</div></div>'+
-    '<div class="k"><div class="l">固定支出</div><div class="v">'+money(fixed)+'</div><div class="s">房租、水電、訂閱、車貸…</div></div>'+
+    '<div class="k"><div class="l">固定支出</div><div class="v">'+money(fixed)+'</div><div class="s">房租、車貸、停車月租、Claude…</div></div>'+
     '<div class="k"><div class="l">生活費日均</div><div class="v">'+money(Math.round(life/el))+'</div><div class="s">吃飯日均 <i>'+money(Math.round(food/el))+'</i></div></div>'+budK+'</div>';
   // 類別
   var cs2={};rows.forEach(function(r){cs2[r[2]]=(cs2[r[2]]||0)+r[4];});var ck=Object.keys(cs2).sort(function(a,b){return cs2[b]-cs2[a];});
