@@ -4,21 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <title>快速記帳</title>
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#FFEBD6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#2B1D14" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#FFEBD6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="記帳">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 /* 動作按鈕用的快捷頁：一秒內打開，記帳不用等整個 App */
-:root{color-scheme:light dark;--bg:#FBF1E4;--ink:#3B2416;--text:#5B3A26;--dim:#A8846B;--accent:#C2410C;--line:#F1DCC6;--card:rgba(255,251,246,.9);--field:#FFFBF6;--amtbg:#FFF4E6;--amtbd:#FBCFA0;--on:#3B2416;--onT:#FFF7ED;--sep:#F3E4D4;
+:root{color-scheme:light only;--bg:#FBF1E4;--ink:#3B2416;--text:#5B3A26;--dim:#A8846B;--accent:#C2410C;--line:#F1DCC6;--card:rgba(255,251,246,.9);--field:#FFFBF6;--amtbg:#FFF4E6;--amtbd:#FBCFA0;--on:#3B2416;--onT:#FFF7ED;--sep:#F3E4D4;
 --t1:#FFE6CC;--t1c:#9A3412;--t2:#FADCCF;--t2c:#9A3B23;--t3:#FCEFC7;--t3c:#854D0E;--t4:#EFDFCF;--t4c:#6B4226;
 --sky:radial-gradient(520px 380px at 100% -5%,rgba(251,146,60,.30),transparent 70%),radial-gradient(480px 360px at -10% 105%,rgba(244,164,96,.22),transparent 70%),linear-gradient(180deg,#FFEBD6 0%,#FBF1E4 42%,#F6E4CF 100%)}
-@media (prefers-color-scheme:dark){:root{--bg:#1C140F;--ink:#FBEBDD;--text:#EBD3BF;--dim:#B8977E;--accent:#FB923C;--line:#4A3426;--card:rgba(48,34,25,.92);--field:#2A1E16;--amtbg:#2E2017;--amtbd:#8A4F28;--on:#FBEBDD;--onT:#2A1C14;--sep:#3E2D22;
---t1:#40281A;--t1c:#FDBA74;--t2:#41241D;--t2c:#F4A48A;--t3:#3D3119;--t3c:#FCD34D;--t4:#362920;--t4c:#E7C7A8;
---sky:radial-gradient(520px 380px at 100% -5%,rgba(234,88,12,.28),transparent 70%),radial-gradient(480px 360px at -10% 105%,rgba(180,83,9,.20),transparent 70%),linear-gradient(180deg,#2B1D14 0%,#1F1610 45%,#1A120D 100%)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,'PingFang TC','Noto Sans TC',sans-serif;min-height:100vh}
 body{background:var(--sky),var(--bg);background-attachment:fixed}
