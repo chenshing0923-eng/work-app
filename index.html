@@ -314,6 +314,7 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 .mt2{height:74px;border:0;border-radius:18px;background:#FFF7ED;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:600;color:#7C2D12;transition:transform .12s,box-shadow .12s}
 .mt2:nth-child(4n+2){background:#FDF2F8;color:#831843}.mt2:nth-child(4n+3){background:#EFF6FF;color:#1E3A8A}.mt2:nth-child(4n){background:#F0FDF4;color:#14532D}
 .mt2 i{font-style:normal;font-size:26px;line-height:1}
+.mt2s.mfix{grid-template-columns:repeat(3,minmax(0,1fr))}.mt2s.mfix .mt2{height:72px;gap:2px;background:#FEF3E2}.mt2s.mfix .mt2 small{font-size:10.5px;font-weight:600;opacity:.75}
 .mt2:hover{box-shadow:0 6px 14px rgba(0,0,0,.08);transform:translateY(-2px)}
 .zero{width:100%;margin-top:10px;height:48px;border:0;border-radius:16px;background:#FEF3C7;color:#92400E;font-weight:700;font-size:15px;transition:transform .12s}
 .bud{height:12px;border-radius:99px;background:#F1F5F9;overflow:hidden;margin-bottom:4px}.bud i{display:block;height:100%;border-radius:99px}
@@ -1300,17 +1301,21 @@ function saveLog(){
 }
 function delLog(row,t){var l=D.logs.filter(function(x){return row?x.row===row:x.t===t;})[0];if(!l)return;if(!confirm('刪掉這筆紀錄？\n'+l.t))return;D.logs=D.logs.filter(function(x){return x!==l;});render();send({act:'logdel',row:row,d:l.d,t:l.t},'✓ 刪掉了');}
 function monDate(){return U.mon.date||D.today;}
-function addMoney(c,i){
-  var amt=Math.round(Number(U.mon.amt)),dt=monDate();
+// 固定支出：依繳費日排；沒輸入金額就用預設金額，寫進試算表用原本的分類／項目
+var FIXQ=[['車貸','交通','車貸',16667,'','🚗',1],['荷包防衛隊','個人','荷包防衛隊',5000,'','🛡️',1],['存錢','個人','存錢',3000,'','🐷',1],
+ ['停車月租','交通','停車',1400,'月租','🅿️',20],['房租','居家','房租',5200,'','🏠',25],['Claude 訂閱','娛樂','訂閱',630,'Claude','🤖',27]];
+function addFix(k){var f=FIXQ[k];addMoney(f[1],f[2],f[3],f[4],f[0]);}
+function addMoney(c,i,defAmt,defNote,label){
+  var amt=Math.round(Number(U.mon.amt||defAmt)),dt=monDate();
   if(!(amt>0)){toast('先輸入金額',true);var e=document.getElementById('amt');if(e)e.focus();return;}
   if(dt>D.today)return toast('不能記到未來的日期',true);
-  var mo=D.money,note=U.mon.note;
+  var mo=D.money,note=(U.mon.note||'').trim()||defNote||'';
   mo.rows=(mo.rows||[]).concat([[dt,c==='收入'?1:0,c,i,amt]]);
   if(c!=='收入'&&dt.slice(0,7)===D.today.slice(0,7))mo.monthOut+=amt;
   if(dt===D.today){mo.list=(mo.list||[]).concat([{row:0,item:i,amount:amt,note:note}]);mo.dayOut+=amt;gOnRecord();}
   else if(!((mo.rows||[]).filter(function(r){return r[0]===dt;}).length>1)&&D.game){D.game.days=(D.game.days||0)+1;} // 補記到沒記過的那天，也算一天
   U.mon={amt:'',note:'',date:U.mon.date};render();
-  send({act:'money',cat:c,item:i,amount:amt,note:note,date:dt},'✓ '+(dt===D.today?'':mdw(dt)+' ')+(EMO[i]||'')+' '+i+' '+money(amt));
+  send({act:'money',cat:c,item:i,amount:amt,note:note,date:dt},'✓ '+(dt===D.today?'':mdw(dt)+' ')+(EMO[i]||'')+' '+(label||i)+' '+money(amt));
 }
 function delMoney(i){var e=D.money.list[i];if(!e)return;D.money.list.splice(i,1);D.money.dayOut-=e.amount;D.money.monthOut-=e.amount;
   var rw=D.money.rows||[];for(var k=rw.length-1;k>=0;k--)if(rw[k][0]===D.today&&rw[k][3]===e.item&&rw[k][4]===e.amount){rw.splice(k,1);break;}
@@ -1842,6 +1847,7 @@ function recCard(){
     '<input class="amt2 num" id="amt" type="number" inputmode="numeric" placeholder="$ 0" value="'+esc(U.mon.amt)+'" oninput="U.mon.amt=this.value">'+
     '<input class="fi" style="margin-top:8px" placeholder="備註（選填）" value="'+esc(U.mon.note)+'" oninput="U.mon.note=this.value">'+
     '<div class="lbl" style="margin:12px 0 8px">輸入金額 → 點項目就存好</div><div class="mt2s">'+top.map(function(x){return '<button class="mt2" onclick="addMoney(\''+jsq(x[0])+'\',\''+jsq(x[1])+'\')"><i>'+(EMO[x[1]]||'✏️')+'</i>'+esc(x[1])+'</button>';}).join('')+'</div>'+
+    '<div class="lbl" style="margin:12px 0 8px">📌 固定支出（沒輸入金額＝記格子裡的金額）</div><div class="mt2s mfix">'+FIXQ.map(function(f,k){return '<button class="mt2" onclick="addFix('+k+')"><i>'+f[5]+'</i>'+esc(f[0])+'<small>'+money(f[3])+'・'+f[6]+'號</small></button>';}).join('')+'</div>'+
     '<select class="fi" style="margin-top:10px" onchange="if(this.value){var p=this.value.split(\'｜\');addMoney(p[0],p[1]);}"><option value="">更多項目…</option>'+Object.keys(cats).map(function(c){return '<optgroup label="'+esc(c)+'">'+cats[c].map(function(i){return '<option value="'+esc(c+'｜'+i)+'">'+esc(i)+'</option>';}).join('')+'</optgroup>';}).join('')+'</select>'+
     (isT?(!mo.recorded?'<button class="zero" onclick="noSpend()">🙌 今天沒花錢</button>':mo.zero?'<div class="lbl" style="margin-top:10px;text-align:center">今天標記沒花錢 👍</div>':''):(!dayRows.length?'<button class="zero" onclick="noSpendOn(\''+dt+'\')">🙌 '+md(dt)+' 沒花錢</button>':''))+
     (isT?'<div class="sec"><h3>今天 <span>'+(mo.list||[]).length+' 筆</span></h3>'+((mo.list||[]).length?mo.list.map(function(e,i){return '<div class="li"><span class="b">'+(EMO[e.item]||'・')+' '+esc(e.item)+(e.note?' <span style="color:var(--muted)">'+esc(e.note)+'</span>':'')+'</span><b class="num">'+money(e.amount)+'</b><button class="x" onclick="delMoney('+i+')">×</button></div>';}).join(''):'<div class="empty">今天還沒記</div>')+'</div>'
