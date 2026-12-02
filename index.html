@@ -1822,6 +1822,7 @@ function cGrowSpot(key){
 function cSim(fn){var before=cRate(),undo=fn();var after=cRate();undo();return after-before;}
 function cGainUp(key){var b=cs().b[key];return cSim(function(){b.lv=(b.lv||1)+1;return function(){b.lv--;};});}
 function cGainGrow(key){var b=cs().b[key],sp=cGrowSpot(key);if(!sp)return 0;return cSim(function(){var w=b.w,d=b.d;b.w=sp.w;b.d=sp.d;return function(){b.w=w;b.d=d;};});}
+function cPctVal(p){return cRate()*p/(1+cBonus());} // 全城 +p 現在等於每小時多少
 function cPay(c,g){if(!(g>0))return '—';var hr=c/g;return hr<1?'不到 1 小時':hr<48?Math.ceil(hr)+' 小時':Math.round(hr/24)+' 天';}
 /* 所有可以花錢的選項，依「幾小時回本」排；推薦最快回本的 */
 function cDeals(){
@@ -1883,15 +1884,16 @@ function cityPage(){
     '<div class="q'+(st>=7?' ok':'')+'"><span class="qi">🔥</span><span>連續記帳 <b>'+st+'</b> 天'+(nextS?'，再 '+(nextS-st)+' 天收入 ×'+(nextS===3?1.2:nextS===7?1.5:2):'，最高加成 ×2')+'</span></div>'+
     '<div class="q"><span class="qi">🏆</span><span>'+((D.money&&D.money.budget)?'月底守住預算 '+fm(D.money.budget)+' → 省下的錢 ×10 變成城市資金':'設定每月預算，月底守住有大獎')+'</span>'+((D.money&&D.money.budget)?'':'<b style="cursor:pointer" onclick="U.msub=\'ana\';render()">設定 ›</b>')+'</div></section>';
   var bl=Object.keys(s.b).map(function(k){return {key:k,b:s.b[k]};}).filter(function(x){return !cIsMark(x.b.k);}).sort(function(a,b){return cInc(b.b)-cInc(a.b);});
+  var ml=Object.keys(s.b).filter(function(k){return cIsMark(s.b[k].k);}).map(function(k){var d=cDef(s.b[k].k);return '<div class="biz"><div class="ic">'+d.ic+'</div><div onclick="cOpen(\''+k+'\')" style="cursor:pointer">'+esc(d.n)+' <span class="lv sz">地標</span><small>全城 +'+Math.round(d.b*100)+'%（現在 +'+fm(cPctVal(d.b))+'/小時）</small></div><span></span></div>';}).join('');
   var R=cBest(),bk=R.best?R.best.t+':'+(R.best.key||R.best.k):'';
-  var rec2=function(x,i){return '<div class="bestc"><div class="bi">'+x.ic+'</div><div class="bb"><div class="bt">💡 '+(i==='top'?'更划算（要再存一點）':'現在買得起、最划算')+'</div><b>'+esc(x.txt)+'</b><small>花 '+fm(x.cost)+'・每小時多 <i>+'+fm(x.gain)+'</i>・'+cPay(x.cost,x.gain)+'回本'+(x.ok?'':'・還差 '+fm(x.cost-s.cash))+'</small></div>'+(x.ok?'<button class="up2" onclick="cDoBest(\''+i+'\')">就這個</button>':'')+'</div>';};
+  var rec2=function(x,i){return '<div class="bestc"><div class="bi">'+x.ic+'</div><div class="bb"><div class="bt">💡 '+(i==='top'?'更划算（要再存一點）':'現在買得起、最划算')+'</div><b>'+esc(x.txt)+'</b><small>花 '+fm(x.cost)+'・每小時多 <i>+'+fm(x.gain)+'</i>'+(x.ok?'':'・還差 '+fm(x.cost-s.cash))+'</small></div>'+(x.ok?'<button class="up2" onclick="cDoBest(\''+i+'\')">就這個</button>':'')+'</div>';};
   var recBox=(R.best?rec2(R.best,'best'):'')+(R.top&&R.top!==R.best?rec2(R.top,'top'):'');
   var biz='<section class="mcard"><h3>🏢 我的事業<small>'+bl.length+' 間</small></h3>'+recBox+bl.map(function(x){var d=cDef(x.b.k),hq=x.b.k==='hq',c=hq?cHQCost():cUpCost(x.b),max=(x.b.lv||1)>=10,gn=max?0:cGainUp(x.key),g=cGrowNext(x.b),gs=g&&(x.b.lv||1)>=g.lv?cGrowSpot(x.key):null,sz=bW(x.b)*bD(x.b);
       return '<div class="biz"><div class="ic">'+d.ic+'</div><div onclick="cOpen(\''+x.key+'\')" style="cursor:pointer">'+esc(d.n)+' <span class="lv">Lv.'+x.b.lv+'</span>'+(sz>1?'<span class="lv sz">'+sz+' 格</span>':'')+(bk==='up:'+x.key||bk==='grow:'+x.key?'<span class="lv bestl">👍 最划算</span>':'')+
-        '<small>+'+fm(cInc(x.b)*cMul())+'/小時'+(hq?'・全城 +'+Math.round(cBonus()*100)+'%':'')+'</small>'+
-        (max?'':'<small class="upg">升級後每小時多 <i>+'+fm(gn)+'</i>・'+cPay(c,gn)+'回本</small>')+
-        (gs?'<small class="upg grow" onclick="event.stopPropagation();cGrow(\''+x.key+'\')">🏗️ 可以擴建成 '+g.n+' 格（'+fm(cGrowCost(x.b))+'，收入 ×'+(g.n===2?'1.3':'1.7')+'）›</small>':g&&(x.b.lv||1)>=g.lv?'<small class="upg" style="color:#94A3B8">要擴建得先搬到旁邊有空地的地方</small>':g?'<small class="upg" style="color:#94A3B8">Lv.'+g.lv+' 可以擴建成 '+g.n+' 格</small>':'')+'</div>'+
-        (max?'<span class="lbl">滿級</span>':'<button class="up2'+(s.cash<c?' poor':'')+'" onclick="cUpgrade(\''+x.key+'\')">升級 '+fm(c)+'</button>')+'</div>';}).join('')+'</section>';
+        '<small>+'+fm(cInc(x.b)*cMul())+'/小時'+(hq&&x.b.lv>1?'・全城 +'+Math.round(.05*(x.b.lv-1)*100)+'%（再 +'+fm(cPctVal(.05*(x.b.lv-1)))+'/小時）':'')+'</small>'+
+        (max?'':'<small class="upg">升級後每小時多 <i>+'+fm(gn)+'</i></small>')+
+        (gs?'<small class="upg grow" onclick="event.stopPropagation();cGrow(\''+x.key+'\')">🏗️ 可以擴建成 '+g.n+' 格（'+fm(cGrowCost(x.b))+'），每小時多 +'+fm(cGainGrow(x.key))+' ›</small>':g&&(x.b.lv||1)>=g.lv?'<small class="upg" style="color:#94A3B8">要擴建得先搬到旁邊有空地的地方</small>':g?'<small class="upg" style="color:#94A3B8">Lv.'+g.lv+' 可以擴建成 '+g.n+' 格</small>':'')+'</div>'+
+        (max?'<span class="lbl">滿級</span>':'<button class="up2'+(s.cash<c?' poor':'')+'" onclick="cUpgrade(\''+x.key+'\')">升級 '+fm(c)+'</button>')+'</div>';}).join('')+ml+'</section>';
   if(G2.partsOnly)return head+city;
   return '<div class="cityp"><div class="cpl">'+head+city+'</div><div class="cpr">'+quest+histCard()+biz+'</div></div>';
 }
@@ -2051,20 +2053,20 @@ function cityModal(){
   if(U.modal==='build'){var pk=F.key;
     var cnt={};for(var kk in s.b)cnt[s.b[kk].k]=(cnt[s.b[kk].k]||0)+1;var bn=cBest().all.filter(function(x){return x.t==='new'&&x.ok;})[0];
     var card=function(d,mark){var lock=d.u&&s.peak<d.u&&cNW()<d.u,has=mark&&Object.keys(s.b).some(function(k){return s.b[k].k===d.k;}),poor=s.cash<d.c,n=cnt[d.k]||0;
-      return '<button class="sit2'+(lock||has?' lock':poor?' poor':'')+'" '+(lock||has?'disabled':'onclick="cBuild(\''+d.k+'\')"')+'><span class="se">'+(lock?'🔒':d.ic)+'</span><span class="sn">'+esc(d.n)+(n&&!mark?'<i class="own">已有 '+n+' 間</i>':'')+(bn&&bn.k===d.k&&!lock?'<i class="own best">👍 最划算</i>':'')+'</span><span class="sc2">'+(has?'已經有了':lock?'身價 '+fm(d.u)+' 解鎖':fm(d.c))+'</span><span class="sd">'+(mark?'全城收入 +'+Math.round(d.b*100)+'%':'+'+fm(d.i*cMul())+'/小時・'+cPay(d.c,d.i*cMul())+'回本')+'</span>'+''+(d.d&&!lock?'<em>'+esc(d.d)+'</em>':'')+'</button>';};
+      return '<button class="sit2'+(lock||has?' lock':poor?' poor':'')+'" '+(lock||has?'disabled':'onclick="cBuild(\''+d.k+'\')"')+'><span class="se">'+(lock?'🔒':d.ic)+'</span><span class="sn">'+esc(d.n)+(n&&!mark?'<i class="own">已有 '+n+' 間</i>':'')+(bn&&bn.k===d.k&&!lock?'<i class="own best">👍 最划算</i>':'')+'</span><span class="sc2">'+(has?'已經有了':lock?'身價 '+fm(d.u)+' 解鎖':fm(d.c))+'</span><span class="sd">'+(mark?'全城 +'+Math.round(d.b*100)+'%（= +'+fm(cPctVal(d.b))+'/小時）':'+'+fm(d.i*cMul()*(cNews().k===d.k?cNews().m:1))+'/小時')+'</span>'+''+(d.d&&!lock?'<em>'+esc(d.d)+'</em>':'')+'</button>';};
     h='<div class="shead"><h2>🏗️ 開新店</h2><span class="coins sm">現金 <b>'+fm(s.cash)+'</b></span></div>'+(pk?'':'<div class="lbl">會蓋在離總部最近的空地，也可以直接點城市裡的空地</div>')+
       '<div class="lbl" style="margin:8px 0 6px;font-weight:700">店家（每小時自動賺錢）</div><div class="sgrid2">'+CST.map(function(d){return card(d,0);}).join('')+'</div>'+
       '<div class="lbl" style="margin:12px 0 6px;font-weight:700">地標（全城收入加成）</div><div class="sgrid2">'+CMK.map(function(d){return card(d,1);}).join('')+'</div>'+
       '<button class="go ghostbtn" onclick="closeModal()">關閉</button>';}
   else if(U.modal==='bld'){var b=s.b[F.key];if(!b){U.modal=false;return '';}var d=cDef(b.k),hq=b.k==='hq',mark=cIsMark(b.k),lv=b.lv||1,c=hq?cHQCost():mark?0:cUpCost(b);
     h='<div class="shead"><h2>'+d.ic+' '+esc(d.n)+(mark?'':' <span class="lv">Lv.'+lv+'</span>')+'</h2><span class="coins sm">現金 <b>'+fm(s.cash)+'</b></span></div>'+
-      (mark?'<div class="q ok"><span>全城收入</span><b>+'+Math.round(d.b*100)+'%</b></div>':
-      '<div class="kv2"><span>現在收入</span><b class="mono">+'+fm(cInc(b)*cMul())+'/小時</b>'+(lv<10?'<span>升級後</span><b class="mono" style="color:#059669">+'+fm(cInc(b)*cMul()+cGainUp(F.key))+'/小時（多 +'+fm(cGainUp(F.key))+'）</b><span>回本</span><b>'+cPay(c,cGainUp(F.key))+'</b>':'')+(bW(b)*bD(b)>1?'<span>佔地</span><b>'+bW(b)+'×'+bD(b)+' 格（收入 ×'+cSizeMul(b)+'）</b>':'')+(hq?'<span>金庫上限</span><b>'+cCapH()+' → '+(cCapH()+2)+' 小時</b><span>全城加成</span><b>+'+Math.round(cBonus()*100)+'%（升級再 +5%）</b>':'')+'<span>已投入</span><b class="mono">'+fm(b.inv||0)+'</b></div>'+
+      (mark?'<div class="q ok"><span>全城收入 +'+Math.round(d.b*100)+'%</span><b>現在 +'+fm(cPctVal(d.b))+'/小時</b></div>':
+      '<div class="kv2"><span>現在收入</span><b class="mono">+'+fm(cInc(b)*cMul())+'/小時</b>'+(lv<10?'<span>升級後</span><b class="mono" style="color:#059669">+'+fm(cInc(b)*cMul()+cGainUp(F.key))+'/小時（多 +'+fm(cGainUp(F.key))+'）</b>':'')+(bW(b)*bD(b)>1?'<span>佔地</span><b>'+bW(b)+'×'+bD(b)+' 格（收入 ×'+cSizeMul(b)+'）</b>':'')+(hq?'<span>金庫上限</span><b>'+cCapH()+' → '+(cCapH()+2)+' 小時</b><span>總部加成</span><b>+'+Math.round(.05*(lv-1)*100)+'%（現在 +'+fm(cPctVal(.05*(lv-1)))+'/小時）</b><span>全城加成合計</span><b>+'+Math.round(cBonus()*100)+'%（現在 +'+fm(cPctVal(cBonus()))+'/小時）</b>':'')+'<span>已投入</span><b class="mono">'+fm(b.inv||0)+'</b></div>'+
       (lv<10?'<button class="go'+(s.cash<c?' dis':'')+'" onclick="cUpgrade(\''+F.key+'\')">⬆️ 升級到 Lv.'+(lv+1)+'（'+fm(c)+'）</button>':'<div class="lbl">已經滿級 🎉</div>'))+
       (function(){var g=cGrowNext(b);if(!g)return '';var sp=lv>=g.lv?cGrowSpot(F.key):null,gc=cGrowCost(b);
         if(lv<g.lv)return '<div class="lbl" style="text-align:center">🏗️ 升到 Lv.'+g.lv+' 就能擴建成 '+g.n+' 格（收入 ×'+(g.n===2?'1.3':'1.7')+'，房子變大間）</div>';
         if(!sp)return '<div class="lbl" style="text-align:center">🏗️ 可以擴建成 '+g.n+' 格了，但旁邊沒空地 → 先「移動位置」到空一點的地方</div>';
-        var gg=cGainGrow(F.key);return '<button class="go'+(s.cash<gc?' dis':'')+'" style="background:#1D4ED8" onclick="cGrow(\''+F.key+'\')">🏗️ 擴建成 '+g.n+' 格（'+fm(gc)+'）・每小時多 +'+fm(gg)+'・'+cPay(gc,gg)+'回本</button>';})()+
+        var gg=cGainGrow(F.key);return '<button class="go'+(s.cash<gc?' dis':'')+'" style="background:#1D4ED8" onclick="cGrow(\''+F.key+'\')">🏗️ 擴建成 '+g.n+' 格（'+fm(gc)+'）・每小時多 +'+fm(gg)+'</button>';})()+
       (b.k==='boutique'?'<button class="go green" onclick="openWardrobe()">👔 進去逛逛（7 折）</button>':'')+(b.k==='barber'?'<button class="go green" onclick="openBarber()">💈 剪頭髮（免費）</button>':'')+
       '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="cMoveStart(\''+F.key+'\')">↔️ 移動位置</button>'+(hq?'':'<button class="go ghostbtn" style="flex:1" onclick="cSell(\''+F.key+'\')">賣掉</button>')+'</div><div class="row">'+'<button class="go ghostbtn" style="flex:1" onclick="closeModal()">關閉</button></div>';}
   else if(U.modal==='wear')return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in gin2">'+wearHtml()+'</div></div>';
