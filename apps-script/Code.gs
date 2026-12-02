@@ -342,7 +342,7 @@ function followUpTask(row, sheetRow, shortTitle, due) {
 }
 
 /* 事項的進度歷程：建立 → 工作紀錄 → 待辦履歷備註（M/d 開頭的每一行），去重後依日期排 */
-const PAST_NOTE = '原本排這天';
+const PAST_NOTE = '排這天處理';
 const HIST_OP = /^(改標題|合併|移到|標成急件|取消急件|廠區\s*→|刪除|改期|改成不排日期|從儀表板建立)|已合併/;
 function caseHistory(tk, created, logs) {
   const out = [];
@@ -520,7 +520,7 @@ function dashData() {
     let due = taskDue(tk);
     const c = created[tk.id];
     const since2 = c ? parseYmd(anyYmd(c)) : null;
-    if (due && due < key) { // 排的那天過了：不顯示日期，記在進度歷程
+    if (due && due < key) { // 排的處理日過了：不顯示日期，記在進度歷程（狀態不動）
       tk = Object.assign({}, tk, { notes: String(tk.notes || '') + '\n' + fmt(parseYmd(due), 'M/d') + ' ' + PAST_NOTE });
       due = '';
     }
@@ -2368,7 +2368,7 @@ function _dailyMorning() {
   cleanupProps();
 }
 
-/* 事項排的日期過了 → 清掉日期（那天一定有去做），進度歷程留一行「M/d 原本排這天」 */
+/* 事項排的處理日過了 → 不再顯示日期（狀態照舊，結不結案看自己更新），進度歷程留一行「M/d 排這天處理」 */
 function clearPastDue() {
   const sh = taskSheet(), n = sh.getLastRow();
   if (n < 2) return 0;

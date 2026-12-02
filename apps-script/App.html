@@ -2594,8 +2594,8 @@ function toolsHtml(){
   return '<div class="tools"><span class="seg"><button class="'+(U.view==='cust'?'on':'')+'" onclick="setView(\'cust\')">🌳 樹狀圖</button><button class="'+(U.view==='time'?'on':'')+'" onclick="setView(\'time\')">依日期</button></span>'+
     '<button class="tbtn'+(U.showQ||U.q?' on':'')+'" onclick="U.showQ=!U.showQ;if(!U.showQ)U.q=\'\';render();focusLater(\'q\')">🔍</button>'+'</div>';
 }
-/* 排的日期過了：不再顯示（那天一定有去做），日期收進進度歷程 */
-function normPast(){if(!D||!D.tracking||!D.today)return;D.tracking.forEach(function(t){if(t.due&&t.due<D.today){t.hist=(t.hist||[]);if(!t.hist.some(function(h){return h.t==='原本排這天'&&h.d===t.due;})){t.hist.push({d:t.due,t:'原本排這天',k:'note'});t.hist.sort(function(p,q){return (p.d||'')<(q.d||'')?-1:(p.d||'')>(q.d||'')?1:0;});}t.due='';}});}
+/* 排的處理日過了：不再顯示日期，收進進度歷程（狀態照舊） */
+function normPast(){if(!D||!D.tracking||!D.today)return;D.tracking.forEach(function(t){if(t.due&&t.due<D.today){t.hist=(t.hist||[]);if(!t.hist.some(function(h){return h.t==='排這天處理'&&h.d===t.due;})){t.hist.push({d:t.due,t:'排這天處理',k:'note'});t.hist.sort(function(p,q){return (p.d||'')<(q.d||'')?-1:(p.d||'')>(q.d||'')?1:0;});}t.due='';}});}
 function render(){normPast();
   if(!D)return;
   var ae=document.activeElement,aid=ae&&ae.id,pos=aid&&ae.selectionStart;
