@@ -285,7 +285,7 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 /* ===== 記帳頁 ===== */
 .mp{display:flex;flex-direction:column;gap:14px}
 .dk .mp{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
-.dk .mpl{position:sticky;top:24px}
+
 .mpr{display:flex;flex-direction:column;gap:14px}
 .town,.mcard{background:#fff;border-radius:26px;padding:16px;box-shadow:0 1px 2px rgba(47,107,79,.06),0 12px 30px rgba(47,107,79,.10)}
 .mcard h3{margin:0 0 10px;font-size:16px;display:flex;align-items:baseline;gap:8px}
@@ -336,7 +336,7 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 .cityp{display:flex;flex-direction:column;gap:14px}
 .cpl,.cpr{display:flex;flex-direction:column;gap:14px;min-width:0}
 .dk .cityp{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
-.dk .cpl{position:sticky;top:24px}
+
 .chead{display:flex;gap:14px;align-items:center}
 .cav{position:relative;flex:none;width:72px;height:128px;border-radius:18px;background:linear-gradient(#EEF4FB,#DCE7F3);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;cursor:pointer}
 .cav svg{margin-bottom:-6px}
@@ -491,7 +491,7 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 .today3{display:flex;flex-direction:column;gap:14px}
 .t3l,.t3r{display:flex;flex-direction:column;gap:14px;min-width:0}
 .dk .today3{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
-.dk .t3r{position:sticky;top:24px}
+
 .tdest{padding:14px 16px}
 .mpk{display:flex;flex-direction:column;gap:6px}
 .mpr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.mpc{min-width:0}.mpc select{width:100%}
@@ -1213,12 +1213,13 @@ function flush(){
     (res.results||[]).forEach(function(x){done[x.seq]=1;if(!x.ok)bad.push(x.error);
       if(x.tmp&&x.id){OUT.forEach(function(o){if(o.id===x.tmp)o.id=x.id;});D.tracking.forEach(function(t){if(t.id===x.tmp)t.id=x.id;});if(U.sel==='t:'+x.tmp)U.sel='t:'+x.id;}});
     OUT=OUT.filter(function(o){return !done[o.seq];});
-    if(!OUT.length&&res.snap&&!DR.on){D=res.snap;SYNC.at=Date.now();lsSet('wa_syncat',SYNC.at);}
-    saveLocal();softRender();
+    var chg=true;if(!OUT.length&&res.snap&&!DR.on){chg=snapSig(res.snap)!==snapSig(D);D=res.snap;SYNC.at=Date.now();lsSet('wa_syncat',SYNC.at);}
+    saveLocal();if(chg)softRender();else paintSync();
     if(bad.length)toast('有 '+bad.length+' 筆沒寫進去：'+bad[0],true);
     if(OUT.length)setTimeout(flush,300);
   }).catch(function(e){SYNC.busy=false;SYNC.err='連不到後台';paintSync();setTimeout(flush,20000);});
 }
+function snapSig(x){try{return JSON.stringify(x,function(k,v){return k==='now'?undefined:v;});}catch(e){return Math.random()+'';}}
 function load(manual){
   if(!CFG)return;
   if(OUT.length){flush();if(manual)toast('先把 '+OUT.length+' 筆寫進去，寫完會自動更新');return;}
@@ -1228,7 +1229,7 @@ function load(manual){
     if(!res.ok){SYNC.err=res.error||'讀取失敗';paintSync();if(/失效/.test(SYNC.err))openSetup(SYNC.err);return;}
     SYNC.err='';
     if(OUT.length||DR.on||U.modal){paintSync();return;}
-    D=res.snap;SYNC.at=Date.now();lsSet('wa_syncat',SYNC.at);saveLocal();softRender();if(manual)toast('✓ 已是最新');
+    var chg=snapSig(res.snap)!==snapSig(D);D=res.snap;SYNC.at=Date.now();lsSet('wa_syncat',SYNC.at);saveLocal();if(chg)softRender();else{if(D.now){var se=document.getElementById('sync');}paintSync();}if(manual)toast('✓ 已是最新');
   }).catch(function(){SYNC.busy=false;SYNC.err='連不到後台';paintSync();});
 }
 /* ---------- 右側詳情 ---------- */
@@ -1949,9 +1950,9 @@ function cWx(){
   if(c&&Date.now()-c.t<30*60*1000){G2.wx=c;return;}
   if(G2.wxBusy)return;G2.wxBusy=1;
   fetch('https://api.open-meteo.com/v1/forecast?latitude=24.15&longitude=120.67&current=weather_code,precipitation&timezone=Asia%2FTaipei').then(function(r){return r.json();}).then(function(j){
-    var code=(j.current||{}).weather_code||0,pr=(j.current||{}).precipitation||0;
+    var code=(j.current||{}).weather_code||0,pr=(j.current||{}).precipitation||0,was=!!(G2.wx&&G2.wx.rain);
     G2.wx={t:Date.now(),rain:pr>0||/^(5[1-9]|6[0-9]|8[0-2]|9[5-9])$/.test(String(code)),code:code};
-    try{localStorage.setItem('wa_wx',JSON.stringify(G2.wx));}catch(e){}G2.wxBusy=0;if(U.mode==='money')softRender();
+    try{localStorage.setItem('wa_wx',JSON.stringify(G2.wx));}catch(e){}G2.wxBusy=0;if(U.mode==='money'&&was!==G2.wx.rain)softRender();
   }).catch(function(){G2.wxBusy=0;});
 }
 function skyHtml(){
@@ -2488,7 +2489,8 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
   // 有新版：沒在打字、沒有待寫入的資料，就自動重新整理一次
   navigator.serviceWorker.addEventListener('controllerchange',function(){
     if(!hadSW||swReloaded)return;swReloaded=true;
-    var go=function(){if(OUT.length||busyUI()){setTimeout(go,3000);return;}location.reload();};go();
+    var go=function(){if(OUT.length||busyUI()){setTimeout(go,3000);return;}location.reload();};
+    if(performance.now()<6000)go();else document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')go();});
   });
 }
 </script>
