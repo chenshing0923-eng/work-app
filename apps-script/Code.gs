@@ -3,11 +3,12 @@
  *
  * 你在哪裡做什麼：
  *   ・工作整理區 App（主要）：事項、今日工作紀錄、油資、加油、代墊、記帳 → 都在這裡改
- *   ・快速記帳頁：iPhone 動作按鈕用
+ *   ・快速記帳頁：GitHub 的 money.html（iPhone 動作按鈕用）
  *   ・LINE：只看不改（三頁選單的圖表卡＋早安卡、晚安卡、週四週末好去處）
  *
  * 資料都在試算表：瀚軒-工作紀錄（工作紀錄、待辦履歷、機台清單、油資各月、代墊報帳）、融の記帳
  * 不用 AI、不用行事曆、不用滴答清單 → 沒有任何額外費用
+ * 檔案：Code.gs、App.html、選單圖片.gs（快速記帳在 GitHub 的 money.html）
  *
  * 指令碼屬性：LINE_TOKEN、WEBHOOK_KEY（DAILY_KEY 會自動產生）
  * 部署後執行一次 setupTriggers()（會順便清掉舊的垃圾設定）
@@ -29,6 +30,12 @@ const CONFIG = {
   WEBAPP_URL: 'https://script.google.com/macros/s/AKfycbwk1vxv5yzHSyVKkim2Ne5gs7PE_2rZPHcmyAtjEsX_DWUksgEwKAB2UAp2T7XKArvS/exec',
   APP_URL: 'https://chenshing0923-eng.github.io/work-app/', // App（GitHub Pages）；改成空白就改用 Apps Script 開
   TZ: 'Asia/Taipei',
+  // 各家客戶的廠區（樹狀圖：公司 → 廠區 → 事項）；要加廠區就改這裡
+  SITES: {
+    '美光': ['MTB', 'AATT2'],
+    '菱生': ['梧棲 T6 廠', '潭子 T1/T5 廠'],
+    '矽品': ['二林廠', '彰化廠', '中科廠'],
+  },
 };
 
 
@@ -66,7 +73,11 @@ function appPage(p) {
   const html = HtmlService.createHtmlOutputFromFile('App').getContent().replace('/*BOOT_CFG*/', 'window.BOOT_CFG=' + JSON.stringify(cfg) + ';');
   return HtmlService.createHtmlOutput(html).setTitle('工作整理區').addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
-function quickUrl(d) { return CONFIG.WEBAPP_URL + '?page=quick&k=' + dailyKey() + (d ? '&d=' + d : ''); }
+/* 快速記帳：GitHub 上的 money.html（有數字鍵盤、收入、固定支出）；沒設 APP_URL 才用 Apps Script 的舊頁 */
+function quickUrl(d) {
+  if (CONFIG.APP_URL) return CONFIG.APP_URL + 'money.html#u=' + encodeURIComponent(CONFIG.WEBAPP_URL) + '&k=' + dailyKey() + (d ? '&d=' + d : '');
+  return CONFIG.WEBAPP_URL + '?page=quick&k=' + dailyKey() + (d ? '&d=' + d : '');
+}
 
 /* ============================== LINE：只看不改 ============================== */
 function handleLineEvent(ev) {
@@ -76,17 +87,82 @@ function handleLineEvent(ev) {
   if (/^(記帳|記帳本|帳本)$/.test(text)) return replyMessages(ev, [moneyCard(parseYmd(logDate()))]);
   if (/^(快速記帳|記帳捷徑|記帳連結|動作按鈕)$/.test(text)) return reply(ev, '⚡ 快速記帳（iPhone 動作按鈕用）\n\n' + quickUrl());
   if (/^(說明|幫助|help|功能|指令)$/i.test(text)) return reply(ev, helpText());
+  if (/^(給我)?(連結|網址|工作整理區|app|打開app|開app)(連結)?$/i.test(text)) return reply(ev, dashHint());
   const card = menuCard(text);
   if (card) return replyMessages(ev, [card]);
-  reply(ev, dashHint());
+  const who = contactLookup(String(ev.message.text || ''));
+  if (who) return reply(ev, who);
+  if (/是誰|誰|電話|聯絡|分機|手機|信箱|email|mail/i.test(text)) return reply(ev, '📇 找不到「' + String(ev.message.text || '').trim() + '」\n聯絡人和公司同事表裡都沒有，換個關鍵字（公司、品牌、名字的一部分）試試');
+  reply(ev, '🤔 看不懂這句\n\n可以這樣用：\n・查人：「TEPLA 要聯絡誰」「Lanny 是誰」「Jasmine 電話」\n・看圖表：下面選單，或傳「待辦清單」「本月開銷」\n・要開工作整理區：傳「連結」\n・全部功能：傳「說明」');
 }
+/* ============================== 📇 查聯絡人：傳關鍵字就列出人和電話 ==============================
+ * 資料來源：瀚軒-工作紀錄的「聯絡人」（客戶、原廠、對應業務）和「公司同事」（公司名冊）
+ * 例：「TEPLA 要聯絡誰」「TEPLA 軟體」「美光 A300」「財會」「Jasmine 電話」「SEC 主管」
+ */
+function contactRows() {
+  const book = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID), out = [];
+  const read = function (name) { const sh = book.getSheetByName(name); return sh && sh.getLastRow() > 1 ? sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getDisplayValues() : []; };
+  const a = read('聯絡人');
+  a.slice(1).forEach(function (r) {
+    if (!String(r[0]).trim()) return;
+    out.push({ src: 'c', name: r[0], org: r[1], note: r[2], kind: r[4], brand: r[5], role: r[6], tel: r[7], mail: r[8], hay: r.join(' ') });
+  });
+  const b = read('公司同事');
+  b.slice(1).forEach(function (r) {
+    if (!String(r[0]).trim()) return;
+    out.push({ src: 'h', name: r[0] + (r[1] ? ' ' + r[1] : ''), org: '瀚軒', dept: [r[2], r[3]].filter(String).join(' '), role: r[4], site: r[6], ext: r[7], m1: r[8], m2: r[9], mail: r[10], note: r[11], hay: r.join(' ') + ' 瀚軒 同事' });
+  });
+  return out;
+}
+const CONTACT_FILLER = /要聯絡誰|聯絡誰|找誰|要找誰|聯絡方式|聯絡資訊|聯絡人|聯絡|的電話|電話|手機|分機|信箱|email|e-mail|mail|資訊|資料|是誰|請問|幫我查|幫我找|幫我|給我|查一下|查詢|查|一下|誰|的|嗎|呢|[？?！!。，,]/gi;
+const CONTACT_WORDS = ['軟體', '硬體', '主管', '業務', '秘書', '財會', '會計', '總經理', '董事長', '稽核', '窗口', '原廠', '客戶', '工程師', '採購', '倉管', '人資', '總務', '客服'];
+function contactLookup(text) {
+  const raw = String(text || '').trim();
+  if (!raw || raw.length > 40) return '';
+  let rows;
+  try { rows = contactRows(); } catch (e) { return ''; }
+  if (!rows.length) return '';
+  const q = raw.replace(CONTACT_FILLER, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+  if (!q) return '';
+  // 從問句裡挑出資料裡真的有的字（公司、品牌、名字、部門、職稱…），長的先挑
+  const vocab = {};
+  const addV = function (v) { String(v || '').split(/[\s｜|／/、,，（）()]+/).forEach(function (w) { w = w.trim().toLowerCase(); if (w.length >= 2) vocab[w] = 1; }); };
+  rows.forEach(function (r) { [r.name, r.org, r.brand, r.kind, r.dept, r.role, r.site].forEach(addV); });
+  CONTACT_WORDS.forEach(function (w) { vocab[w.toLowerCase()] = 1; });
+  let rest = q;
+  const terms = [];
+  Object.keys(vocab).sort(function (a, b) { return b.length - a.length; }).forEach(function (w) { if (rest.indexOf(w) >= 0) { terms.push(w); rest = rest.split(w).join(' '); } });
+  rest.split(' ').forEach(function (w) { if (w.trim().length >= 2) terms.push(w.trim()); });
+  if (!terms.length) return '';
+  const scored = rows.map(function (r) { const h = r.hay.toLowerCase(); return { r: r, n: terms.filter(function (t) { return h.indexOf(t) >= 0; }).length }; })
+    .filter(function (x) { return x.n > 0; });
+  if (!scored.length) return '';
+  const best = Math.max.apply(null, scored.map(function (x) { return x.n; }));
+  const hit = scored.filter(function (x) { return x.n === best; }).map(function (x) { return x.r; });
+  if (best < terms.length && terms.length > 1 && hit.length > 12) return '';
+  const line = function (r) {
+    const L = ['👤 ' + r.name + '｜' + (r.src === 'h' ? '瀚軒' + (r.dept ? ' ' + r.dept : '') : r.org)];
+    if (r.role) L.push('　' + r.role + (r.brand && r.src === 'c' && String(r.role).toUpperCase().indexOf(String(r.brand).toUpperCase()) < 0 && String(r.org).toUpperCase().indexOf(String(r.brand).toUpperCase()) < 0 ? '（' + r.brand + '）' : '') + (r.site ? '・' + r.site : ''));
+    if (r.src === 'h') {
+      if (r.ext) L.push('　☎ 分機 ' + r.ext);
+      if (r.m1) L.push('　📱 公務 ' + r.m1);
+      if (r.m2) L.push('　📱 ' + r.m2);
+    } else if (r.tel) L.push('　☎ ' + r.tel);
+    if (r.mail) L.push('　✉ ' + r.mail);
+    if (r.note && r.src === 'c' && r.note.indexOf(r.role || '\\u0000') < 0) L.push('　📝 ' + r.note);
+    else if (r.note && r.src === 'h') L.push('　📝 ' + r.note);
+    return L.join('\n');
+  };
+  const show = hit.slice(0, 10);
+  return '📇 ' + terms.join(' ').toUpperCase() + '（' + hit.length + ' 位）\n\n' + show.map(line).join('\n\n') + (hit.length > show.length ? '\n\n…還有 ' + (hit.length - show.length) + ' 位，關鍵字再多打一點' : '');
+}
+
 function dashHint() {
-  return '📊 新增、修改都在工作整理區\n' + appUrl() + '\n\n在這裡可以按下面的選單看圖表，或傳「說明」看我會什麼';
+  return '📊 工作整理區\n' + appUrl();
 }
 function helpText() {
   return '🙋 LINE 這邊只負責「看」\n\n' +
-    '可以傳（或按選單）：\n・今天行程／本週行程\n・待辦清單／機台狀況／本週工作\n・今天花費／本月開銷／近7天／本月明細／預算進度\n・週末好去處\n・快速記帳（拿動作按鈕的連結）\n\n' +
-    '新增、修改 → 工作整理區\n' + appUrl();
+    '可以傳（或按選單）：\n・查人：直接打關鍵字或名字，例「TEPLA 要聯絡誰」「TEPLA 軟體」「美光 A300」「Lanny 是誰」「Jasmine 電話」\n・今天行程／本週行程\n・待辦清單／機台狀況／本週工作\n・今天花費／本月開銷／近7天／本月明細／預算進度\n・週末好去處\n・快速記帳（拿動作按鈕的連結）\n・連結（開工作整理區，新增、修改都在那裡）';
 }
 
 
@@ -141,18 +217,19 @@ function withCustomer(customer, title, urgent) {
 }
 
 /* ============================== 待辦（存在試算表「待辦與任務履歷」） ==============================
- * A ID｜B 期限｜C 內容｜D 優先權｜E 狀態｜F 完成時間｜G 建立時間｜H 備註（進度歷程，一行一筆）
+ * A ID｜B 期限｜C 內容｜D 優先權｜E 狀態｜F 完成時間｜G 建立時間｜H 備註（進度歷程，一行一筆）｜I 廠區｜J 球在誰
+ * K 機台：「A300 SN0013」＝那一台、「機種:A300」＝只指定機種（零件共用的報價）、「-」＝不指定、空白＝看標題猜
  * 待辦物件：{ id, title, notes, due:'YYYY-MM-DDT00:00:00.000Z', status:'needsAction'|'completed' }
  */
 const TS = {
   rows: function () {
     const sh = taskSheet(), n = sh.getLastRow();
-    return n > 1 ? sh.getRange(2, 1, n - 1, 8).getValues() : [];
+    return n > 1 ? sh.getRange(2, 1, n - 1, 11).getValues() : []; // I 欄＝廠區、J 欄＝球在誰（我／對方）、K 欄＝機台
   },
   norm: function (r) {
     const done = /完成/.test(String(r[4] || ''));
     const due = anyYmd(r[1]);
-    return { id: String(r[0]), title: String(r[2] || ''), notes: String(r[7] || ''), due: due ? due + 'T00:00:00.000Z' : '', status: done ? 'completed' : 'needsAction' };
+    return { id: String(r[0]), title: String(r[2] || ''), notes: String(r[7] || ''), due: due ? due + 'T00:00:00.000Z' : '', status: done ? 'completed' : 'needsAction', site: String(r[8] || ''), ball: String(r[9] || ''), mach: String(r[10] || '') };
   },
   // 未完成清單快取 90 秒；有新增／修改就清掉
   listOpen: function () {
@@ -168,7 +245,7 @@ const TS = {
     this.bust();
     const id = 'S' + Utilities.getUuid().replace(/-/g, '').slice(0, 12);
     const due = String(t.due || '').slice(0, 10);
-    taskSheet().appendRow([id, due, t.title, /^🔴/.test(t.title) ? '高' : '中', '進行中', '', nowStr(), t.notes || '']);
+    taskSheet().appendRow([id, due, t.title, /^🔴/.test(t.title) ? '高' : '中', '進行中', '', nowStr(), t.notes || '', t.site || '', '', t.mach || '']);
     return { id: id, title: t.title };
   },
   /* 進度（備註）由 syncTaskRow 往 H 欄附加，這裡不動 */
@@ -264,14 +341,15 @@ function followUpTask(row, sheetRow, shortTitle, due) {
   }
 }
 
-/* 事項的進度歷程：建立 → 工作紀錄 → 滴答清單備註（M/d 開頭的每一行）→ 待辦履歷備註，去重後依日期排 */
+/* 事項的進度歷程：建立 → 工作紀錄 → 待辦履歷備註（M/d 開頭的每一行），去重後依日期排 */
+const HIST_OP = /^(改標題|合併|移到|標成急件|取消急件|廠區\s*→|刪除|改期|改成不排日期|從儀表板建立)|已合併/;
 function caseHistory(tk, created, logs) {
   const out = [];
   const seen = {};
   const kindOf = function (t) { return /^進度/.test(t) ? 'progress' : /還在等/.test(t) ? 'wait' : /^改期/.test(t) ? 'move' : /^處理/.test(t) ? 'work' : 'note'; };
   const add = function (dk, t, k) {
     t = String(t || '').trim();
-    if (!t) return;
+    if (!t || HIST_OP.test(t)) return; // 改標題、合併、移到、急件、廠區、改期、刪除這些操作不算進度
     const sig = dk + '|' + t.replace(/^(處理|進度)[：:]/, '').replace(/\s+/g, '').slice(0, 10);
     if (seen[sig]) return;
     seen[sig] = 1;
@@ -413,11 +491,11 @@ function dashData() {
   try {
     const msh = machineSheet();
     if (msh && msh.getLastRow() > 1) {
-      msh.getRange(2, 1, msh.getLastRow() - 1, 8).getDisplayValues().forEach(function (m, i) {
+      msh.getRange(2, 1, msh.getLastRow() - 1, 9).getDisplayValues().forEach(function (m, i) {
         if (!m[0] && !m[3]) return;
         const c = normCustomer(m[0]);
         if (c && custs.indexOf(c) < 0) custs.push(c);
-        machines.push({ row: i + 2, c: c, raw: m[0], label: machineLabel(m), brand: String(m[1] || ''), model: String(m[2] || ''), sn: String(m[3] || ''), loc: String(m[4] || ''), status: String(m[5] || ''), note: String(m[6] || '') });
+        machines.push({ row: i + 2, c: c, raw: m[0], label: machineLabel(m), brand: String(m[1] || ''), model: String(m[2] || ''), sn: String(m[3] || ''), loc: String(m[4] || ''), status: String(m[5] || ''), note: String(m[6] || '') , site: String(m[8] || '') });
       });
     }
   } catch (e) { /* ignore */ }
@@ -441,7 +519,7 @@ function dashData() {
     const due = taskDue(tk), c = created[tk.id];
     const since2 = c ? parseYmd(anyYmd(c)) : null;
     return {
-      id: tk.id, title: tk.title, due: due, customer: titleCustomer(tk.title), short: shortTitle(tk.title), red: /^🔴/.test(tk.title),
+      id: tk.id, title: tk.title, due: due, customer: titleCustomer(tk.title), short: shortTitle(tk.title), red: /^🔴/.test(tk.title), site: tk.site || '', mach: tk.mach || '', ball: tk.ball === '我' ? 'me' : tk.ball === '對方' ? 'wait' : '',
       age: since2 ? Math.max(0, Math.round((t0 - since2) / 86400000)) + 1 : 0,
       hist: caseHistory(tk, c, (linked[tk.id] || []).reverse()),
     };
@@ -459,7 +537,7 @@ function dashData() {
     fuel: fuel, fuelReady: !!loc, curDest: curDest, guess: curDest || (isWorkday(t0) ? fuelGuess(t0, destList) : ''),
     dests: destList.map(function (x) { return x.name; }), destKm: destList.reduce(function (o, x) { o[x.name] = x.km; return o; }, {}),
     gas: gas, payers: Object.keys(FUEL_PAYER_COL), advance: advanceInfo(key), money: money, game: game,
-    links: { quick: quickUrl() },
+    links: { quick: quickUrl() }, sites: CONFIG.SITES, asset: (function () { try { return assetInfo(); } catch (e) { return { err: String(e) }; } })(),
   };
 }
 
@@ -487,11 +565,35 @@ function dashActCore(a) {
       if (!sh || !(row >= 2)) throw new Error('找不到這台機台');
       if (String(sh.getRange(row, 4).getDisplayValue()) !== String(a.sn || '') || String(sh.getRange(row, 1).getDisplayValue()) !== String(a.raw || '')) throw new Error('機台清單有變動，重新整理後再改');
       sh.getRange(row, 6, 1, 3).setValues([[String(a.status || '').trim(), String(a.note || '').trim(), logDate()]]);
+    } else if (a.act === 'msite') {
+      const sh = machineSheet();
+      const row = Number(a.row);
+      if (!sh || !(row >= 2)) throw new Error('找不到這台機台');
+      if (String(sh.getRange(row, 4).getDisplayValue()) !== String(a.sn || '') || String(sh.getRange(row, 1).getDisplayValue()) !== String(a.raw || '')) throw new Error('機台清單有變動，重新整理後再改');
+      sh.getRange(row, 9).setValue(String(a.site || ''));
+    } else if (a.act === 'msn') {
+      const sh = machineSheet();
+      const row = Number(a.row);
+      if (!sh || !(row >= 2)) throw new Error('找不到這台機台');
+      if (String(sh.getRange(row, 4).getDisplayValue()) !== String(a.sn || '') || String(sh.getRange(row, 1).getDisplayValue()) !== String(a.raw || '')) throw new Error('機台清單有變動，重新整理後再改');
+      const nsn = String(a.newSn || '').trim();
+      if (!nsn) throw new Error('要填編號');
+      const oldL = machineLabel(sh.getRange(row, 1, 1, 8).getDisplayValues()[0]);
+      sh.getRange(row, 4).setValue(nsn);
+      const newL = machineLabel(sh.getRange(row, 1, 1, 8).getDisplayValues()[0]);
+      const tsh = taskSheet(), tn = tsh.getLastRow();
+      if (tn >= 2 && oldL !== newL) {
+        const v = tsh.getRange(2, 1, tn - 1, 11).getValues();
+        v.forEach(function (r, i) {
+          if (String(r[10]) === oldL) tsh.getRange(i + 2, 11).setValue(newL);
+          if (String(r[2]).indexOf(oldL) >= 0) tsh.getRange(i + 2, 3).setValue(String(r[2]).replace(oldL, newL));
+        });
+      }
     } else if (a.act === 'machine_new') {
       const sh = machineSheet();
       const cust = normCustomer(a.customer) || String(a.customer || '').trim();
       if (!sh || !cust || !String(a.model || '').trim()) throw new Error('要有公司和機種');
-      sh.appendRow([cust, String(a.brand || '').trim().toUpperCase(), String(a.model).trim(), String(a.sn || '').trim(), String(a.loc || '').trim(), String(a.status || '').trim(), '', logDate()]);
+      sh.appendRow([cust, String(a.brand || '').trim().toUpperCase(), String(a.model).trim(), String(a.sn || '').trim(), String(a.loc || '').trim(), String(a.status || '').trim(), '', logDate(), String(a.site || '').trim()]);
     } else if (a.act === 'log') {
       const content = String(a.content || '').trim();
       if (!content) throw new Error('要寫做了什麼');
@@ -558,6 +660,16 @@ function dashActCore(a) {
       const ps = PropertiesService.getScriptProperties();
       ps.setProperty('GAME', st);
       if (typeof a.hist === 'string') ps.setProperty('GAMEH', a.hist.slice(-8500));
+    } else if (a.act === 'asset_acct') {
+      assetSaveAccts(String(a.date || '').slice(0, 10), arr(a.list));
+      assetSnap();
+    } else if (a.act === 'asset_hold') {
+      assetSaveHold(arr(a.list));
+      stockRefresh();
+      assetSnap();
+    } else if (a.act === 'stock_refresh') {
+      stockRefresh();
+      assetSnap();
     } else if (a.act === 'budget') {
       const n = Math.round(Number(a.amount) || 0);
       if (n < 0) throw new Error('預算要是正數');
@@ -569,7 +681,7 @@ function dashActCore(a) {
       if (!title) throw new Error('要寫事項內容');
       const cust = !a.customer || a.customer === '其他' ? '' : normCustomer(a.customer);
       const full = withCustomer(cust || (a.customer === '其他' ? '' : guessCustomer(title)), title, !!a.urgent);
-      const c = TS.insert({ title: full, due: due, notes: dmd + ' 從儀表板建立' + (note ? '\n' + dmd + ' ' + note : '') });
+      const c = TS.insert({ title: full, due: due, site: String(a.site || ''), mach: String(a.mach || ''), notes: dmd + ' 從儀表板建立' + (note ? '\n' + dmd + ' ' + note : '') });
       res = { id: c.id };
     } else {
       const id = String(a.id || '');
@@ -607,6 +719,18 @@ function dashActCore(a) {
         if (!taskDue(into) && taskDue(tk)) { TS.patch(into.id, { due: taskDue(tk) }); }
         TS.patch(id, { status: 'deleted' });
         syncTaskRow({ id: id, title: title }, { note: dmd + ' 合併到「' + shortTitle(into.title) + '」' });
+      } else if (a.act === 'tsite') {
+        const row = findTaskRow(id);
+        if (row) taskSheet().getRange(row, 9).setValue(String(a.site || ''));
+        caseNote(id, title, dmd + ' 廠區 → ' + (a.site || '未指定'));
+      } else if (a.act === 'tmach') {
+        // 事項掛哪台機台：K 欄（不寫進度歷程）
+        const row = findTaskRow(id);
+        if (row) taskSheet().getRange(row, 11).setValue(String(a.mach || ''));
+      } else if (a.act === 'ball') {
+        // 球在誰手上：換我處理＝我、等對方＝對方（只是標記，不寫進度）
+        const row = findTaskRow(id);
+        if (row) taskSheet().getRange(row, 10).setValue(a.ball === 'me' ? '我' : a.ball === 'wait' ? '對方' : '');
       } else if (a.act === 'rename') {
         // 改標題：保留 🔴 和 [客戶]，只換後面的內容
         const nt = String(a.title || '').replace(/^\s*(?:🔴\s*)?(?:[\[［][^\]］]*[\]］]\s*)?/, '').trim();
@@ -636,8 +760,8 @@ function dashActCore(a) {
           const oldSn = oldM.split(' ').slice(1).join(' ');
           core = core.replace(oldM, '').replace(oldSn || '\u0000', '').replace(/^\s+|\s+$/g, '').replace(/\s{2,}/g, ' ');
         }
-        const newSn = newM.split(' ').slice(1).join(' ');
-        if (newM && core.indexOf(newSn || newM) < 0) core = newM + ' ' + core;
+        const trow = findTaskRow(id);
+        if (trow) taskSheet().getRange(trow, 11).setValue(newM);
         const cust = !a.customer || a.customer === '未分類' ? '' : normCustomer(a.customer);
         const full = (/^\s*🔴/.test(title) ? '🔴 ' : '') + (cust ? '[' + cust + '] ' : '') + core.trim();
         if (full !== title) {
@@ -1047,6 +1171,318 @@ function ledgerCats() {
 }
 
 /* 讀全部（含列號）：[{row, date, io, cat, item, amount, note, src}] */
+/* ============================== 💰 資產（融の記帳：資產-帳戶／資產-股票／資產-歷程） ==============================
+ * 現金＝帳戶起始金額 ＋ 起算日之後記帳的收入 − 支出（油資同步的不算）
+ * 油資：自己加的油（油資表「本人」那欄）和幫公司代墊的錢，都是先從自己口袋出去 → 從現金扣掉；
+ *       公司發錢那天記一筆收入「油資＋代墊」就加回來（家人朋友給的發票不是自己花的，不扣）
+ * 股票：只填代號、股數、均價；每天 15:40（興櫃、黃金 15:00 收盤後）自動抓價格，App 也可以按「更新股價」
+ */
+const ASSET_SAVE_ITEMS = []; // 存錢、荷包防衛隊是給家人的錢＝支出
+function assetSheet(name, head) {
+  const book = ledgerBook();
+  let sh = book.getSheetByName(name);
+  if (!sh) { sh = book.insertSheet(name); sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  return sh;
+}
+function acctSheet() { return assetSheet('資產-帳戶', ['帳戶', '金額', '起算日（這天結束時的餘額）']); }
+function holdSheet() { return assetSheet('資產-股票', ['代號', '名稱', '股數', '均價', '現價', '昨收', '更新時間']); }
+function histSheet() { return assetSheet('資產-歷程', ['日期', '現金', '存起來的', '股票', '總資產']); }
+function assetAccts() {
+  const sh = acctSheet(), n = sh.getLastRow();
+  const v = n > 1 ? sh.getRange(2, 1, n - 1, 3).getValues() : [];
+  let start = '';
+  const list = v.filter(function (r) { return String(r[0]).trim(); }).map(function (r) { if (!start && r[2]) start = cellYmd(r[2]); return { n: String(r[0]).trim(), a: Number(r[1]) || 0 }; });
+  return { start: start, list: list };
+}
+function assetHold() {
+  const sh = holdSheet(), n = sh.getLastRow();
+  const v = n > 1 ? sh.getRange(2, 1, n - 1, 7).getValues() : [];
+  return v.filter(function (r) { return String(r[0]).trim(); }).map(function (r, i) {
+    return { row: i + 2, c: stockCode(r[0]), n: String(r[1] || ''), q: Number(r[2]) || 0, cost: Number(r[3]) || 0, p: Number(r[4]) || 0, y: Number(r[5]) || 0, t: r[6] instanceof Date ? fmt(r[6], 'M/d HH:mm') : String(r[6] || '') };
+  });
+}
+function stockCode(v) { let c = String(v == null ? '' : v).trim().toUpperCase(); if (/^\d{1,3}$/.test(c)) c = ('0000' + c).slice(-4); return c; }
+function assetSaveAccts(date, list) {
+  const sh = acctSheet(), n = sh.getLastRow();
+  if (n > 1) sh.getRange(2, 1, n - 1, 3).clearContent();
+  const d = parseYmd(date) || parseYmd(logDate());
+  const rows = list.map(function (x) { return [String(x.n || '').trim(), Math.round(Number(x.a) || 0), d]; }).filter(function (r) { return r[0]; });
+  if (rows.length) sh.getRange(2, 1, rows.length, 3).setValues(rows);
+}
+function assetSaveHold(list) {
+  const sh = holdSheet(), old = {};
+  assetHold().forEach(function (h) { old[h.c] = h; });
+  const n = sh.getLastRow();
+  if (n > 1) sh.getRange(2, 1, n - 1, 7).clearContent();
+  const rows = list.map(function (x) {
+    const c = stockCode(x.c), o = old[c] || {}, mp = Number(x.p) || 0;
+    return [c, o.n || '', Number(x.q) || 0, Number(x.cost) || 0, mp || o.p || '', mp ? (o.y || mp) : (o.y || ''), mp ? '自己填' : (o.t || '')];
+  }).filter(function (r) { return r[0] && r[2] > 0; });
+  sh.getRange(2, 1, Math.max(rows.length, 1) + 20, 1).setNumberFormat('@'); // 代號存成文字
+  if (rows.length) sh.getRange(2, 1, rows.length, 7).setValues(rows);
+}
+/* 抓台股價格：先用證交所即時（盤中、收盤後都有），抓不到再用證交所／櫃買的每日收盤 */
+function stockQuotes(codes) {
+  const out = {};
+  if (!codes.length) return out;
+  try {
+    const ch = codes.map(function (c) { return 'tse_' + c + '.tw|otc_' + c + '.tw'; }).join('|');
+    const r = UrlFetchApp.fetch('https://mis.twse.com.tw/stock/api/getStockInfo.jsp?json=1&delay=0&ex_ch=' + encodeURIComponent(ch), { muteHttpExceptions: true });
+    (JSON.parse(r.getContentText()).msgArray || []).forEach(function (m) {
+      const num = function (v) { const x = Number(String(v || '').split('_')[0]); return x > 0 ? x : 0; };
+      const p = num(m.z) || num(m.pz) || num(m.b) || num(m.y), y = num(m.y);
+      if (m.c && p) out[String(m.c).toUpperCase()] = { n: m.n || '', p: p, y: y || p };
+    });
+  } catch (e) { console.warn('MIS 報價失敗：' + e); }
+  const miss = codes.filter(function (c) { return !out[c]; });
+  if (miss.length) {
+    const take = function (url, codeK, nameK, closeK, chgK) {
+      try {
+        const list = JSON.parse(UrlFetchApp.fetch(url, { muteHttpExceptions: true }).getContentText());
+        list.forEach(function (x) {
+          const c = String(x[codeK] || '').toUpperCase();
+          if (miss.indexOf(c) < 0 || out[c]) return;
+          const p = Number(String(x[closeK] || '').replace(/,/g, '')), ch = Number(String(x[chgK] || '0').replace(/[^\d.\-]/g, '')) || 0;
+          if (p > 0) out[c] = { n: x[nameK] || '', p: p, y: p - ch };
+        });
+      } catch (e) { console.warn('收盤價失敗：' + url + ' ' + e); }
+    };
+    take('https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL', 'Code', 'Name', 'ClosingPrice', 'Change');
+    take('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes', 'SecuritiesCompanyCode', 'CompanyName', 'Close', 'Change');
+  }
+  // 興櫃：櫃買 esb 最新成交（沒有成交就用均價）
+  let miss2 = codes.filter(function (c) { return !out[c]; });
+  if (miss2.length) {
+    try {
+      const n2 = function (v) { const x = Number(String(v || '').replace(/,/g, '')); return x > 0 ? x : 0; };
+      JSON.parse(UrlFetchApp.fetch('https://www.tpex.org.tw/openapi/v1/tpex_esb_latest_statistics', { muteHttpExceptions: true }).getContentText()).forEach(function (x) {
+        const c = String(x.SecuritiesCompanyCode || '').toUpperCase();
+        if (miss2.indexOf(c) < 0 || out[c]) return;
+        const p = n2(x.LatestPrice) || n2(x.Average), y = n2(x.PreviousAveragePrice) || p;
+        if (p) out[c] = { n: x.CompanyName || '', p: p, y: y };
+      });
+    } catch (e) { console.warn('興櫃報價失敗：' + e); }
+  }
+  // 櫃買黃金現貨（AU9901 等，報價單位：每台錢）
+  const golds = codes.filter(function (c) { return !out[c] && /^AU\d{4}$/.test(c); });
+  if (golds.length) goldQuotes(golds, out);
+  // 最後：Yahoo（上市 .TW、上櫃／興櫃 .TWO）
+  miss2 = codes.filter(function (c) { return !out[c]; });
+  miss2.forEach(function (c) {
+    ['.TWO', '.TW'].some(function (suf) {
+      try {
+        const r = UrlFetchApp.fetch('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(c + suf) + '?range=5d&interval=1d', { muteHttpExceptions: true, headers: { 'User-Agent': 'Mozilla/5.0' } });
+        if (r.getResponseCode() !== 200) return false;
+        const m = ((JSON.parse(r.getContentText()).chart || {}).result || [])[0];
+        const meta = m && m.meta, p = meta && Number(meta.regularMarketPrice);
+        if (!(p > 0)) return false;
+        out[c] = { n: '', p: p, y: Number(meta.chartPreviousClose || meta.previousClose) || p };
+        return true;
+      } catch (e) { return false; }
+    });
+  });
+  return out;
+}
+/* 櫃買黃金：1. 櫃買中心每日行情（每台錢） 2. 抓不到就用國際金價（Yahoo GC=F × 美元匯率 ÷ 31.1035 × 3.75）估算
+ * 櫃買的數字要跟國際金價差 15% 以內才採用，避免抓錯欄位把錢算錯 */
+function goldQuotes(codes, out) {
+  const yq = function (sym) {
+    try {
+      const r = UrlFetchApp.fetch('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?range=5d&interval=1d', { muteHttpExceptions: true, headers: { 'User-Agent': 'Mozilla/5.0' } });
+      if (r.getResponseCode() !== 200) return null;
+      const m = (((JSON.parse(r.getContentText()).chart || {}).result || [])[0] || {}).meta || {};
+      const p = Number(m.regularMarketPrice);
+      return p > 0 ? { p: p, y: Number(m.chartPreviousClose || m.previousClose) || p } : null;
+    } catch (e) { return null; }
+  };
+  // 取台灣下午 3 點（黃金收盤）那一刻的價：小時線裡 ≤ 最近一個 15:00 的最後一根
+  const at15 = function (sym) {
+    try {
+      const r = UrlFetchApp.fetch('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?range=5d&interval=60m', { muteHttpExceptions: true, headers: { 'User-Agent': 'Mozilla/5.0' } });
+      if (r.getResponseCode() !== 200) return null;
+      const m = ((JSON.parse(r.getContentText()).chart || {}).result || [])[0];
+      const ts = m.timestamp || [], cl = (((m.indicators || {}).quote || [])[0] || {}).close || [];
+      const now = Date.now(), d = new Date(now + 8 * 3600000);
+      let T = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 7, 0, 0); // 台北 15:00
+      if (T > now) T -= 86400000;
+      const last = function (lim) { for (let i = ts.length - 1; i >= 0; i--) if (ts[i] * 1000 <= lim && cl[i] > 0) return cl[i]; return 0; };
+      const p = last(T), y = last(T - 86400000);
+      return p ? { p: p, y: y || p } : null;
+    } catch (e) { return null; }
+  };
+  let est = null;
+  const g = at15('GC=F') || yq('GC=F'), fx = at15('TWD=X') || yq('TWD=X');
+  if (g && fx) est = { p: Math.round(g.p * fx.p / 31.1035 * 3.75), y: Math.round(g.y * fx.y / 31.1035 * 3.75) };
+  const num = function (v) { const x = Number(String(v == null ? '' : v).replace(/[,\s]/g, '')); return x > 0 ? x : 0; };
+  const near = function (p) { return p > 0 && (!est || Math.abs(p - est.p) / est.p < 0.15); };
+  // 櫃買「黃金現貨當日行情表」：沒有欄位名，照位置取 [0]代號 [2]前一次報價 [3]現在報價 [13]最高 [14]最低 [17]最後成交價
+  try {
+    const r = UrlFetchApp.fetch('https://www.tpex.org.tw/www/zh-tw/gold/latest?response=json', { muteHttpExceptions: true, headers: { 'User-Agent': 'Mozilla/5.0' } });
+    if (r.getResponseCode() === 200) ((JSON.parse(r.getContentText()).tables || [])[0] || {}).data.forEach(function (row) {
+      const c = String(row[0] || '').toUpperCase();
+      if (codes.indexOf(c) < 0 || out[c]) return;
+      const hi = num(row[13]), lo = num(row[14]);
+      let p = num(row[17]) || num(row[3]);
+      if (hi && lo && (p > hi * 1.001 || p < lo * 0.999)) p = num(row[3]); // 最後成交價不合理就用報價
+      const y = num(row[2]);
+      if (near(p)) out[c] = { n: String(row[1] || '櫃買黃金'), p: p, y: near(y) ? y : p };
+    });
+  } catch (e) { console.warn('櫃買黃金當日行情失敗：' + e); }
+  const urls = ['https://www.tpex.org.tw/www/zh-tw/gold/dss411?response=json', 'https://www.tpex.org.tw/www/zh-tw/gold/des410?response=json', 'https://www.tpex.org.tw/www/zh-tw/gold/highlight?response=json'];
+  urls.some(function (u) {
+    if (codes.every(function (c) { return out[c]; })) return true;
+    try {
+      const r = UrlFetchApp.fetch(u, { muteHttpExceptions: true, headers: { 'User-Agent': 'Mozilla/5.0' } });
+      if (r.getResponseCode() !== 200) return false;
+      const j = JSON.parse(r.getContentText());
+      (j.tables || [j]).forEach(function (t) {
+        const f = (t.fields || []).map(String), rows = t.data || t.aaData || [];
+        const iP = f.findIndex(function (x) { return /收盤|最後成交|成交價/.test(x) && !/克|盎司|價差/.test(x); });
+        const iA = f.findIndex(function (x) { return /均價|平均/.test(x) && !/克|盎司|前日|昨/.test(x); });
+        const iY = f.findIndex(function (x) { return /前日均價|昨|前一/.test(x) && !/克|盎司/.test(x); });
+        const iC = f.findIndex(function (x) { return /漲跌/.test(x) && !/%|％|幅/.test(x); });
+        rows.forEach(function (row) {
+          const c = codes.filter(function (k) { return String(row).toUpperCase().indexOf(k) >= 0; })[0];
+          if (!c || out[c]) return;
+          const p = (iP >= 0 && num(row[iP])) || (iA >= 0 && num(row[iA]));
+          if (!near(p)) return;
+          let y = iY >= 0 ? num(row[iY]) : 0;
+          if (!y && iC >= 0) y = p - (Number(String(row[iC]).replace(/[^\d.\-]/g, '')) || 0);
+          out[c] = { n: '櫃買黃金', p: p, y: near(y) ? y : p };
+        });
+      });
+    } catch (e) { console.warn('櫃買黃金失敗：' + u + ' ' + e); }
+    return false;
+  });
+  codes.forEach(function (c) { if (!out[c] && est) out[c] = { n: '黃金（國際金價估）', p: est.p, y: est.y }; });
+}
+function testGold() { const o = {}; goldQuotes(['AU9901'], o); console.log(JSON.stringify(o)); }
+/* 查櫃買黃金到底能從哪裡抓：把每個網址回什麼印出來，截圖給 Claude */
+function testGoldDebug() {
+  const d = new Date(Date.now() + 8 * 3600000), roc = (d.getUTCFullYear() - 1911) + '/' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '/' + ('0' + d.getUTCDate()).slice(-2);
+  const ad = d.getUTCFullYear() + '/' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '/' + ('0' + d.getUTCDate()).slice(-2);
+  ['https://www.tpex.org.tw/www/zh-tw/gold/dss411?response=json',
+   'https://www.tpex.org.tw/www/zh-tw/gold/dss411?date=' + ad + '&response=json',
+   'https://www.tpex.org.tw/www/zh-tw/gold/des410?response=json',
+   'https://www.tpex.org.tw/www/zh-tw/gold/highlight?response=json',
+   'https://www.tpex.org.tw/www/zh-tw/gold/latest?response=json',
+   'https://www.tpex.org.tw/openapi/swagger.json',
+   'https://mis.twse.com.tw/stock/api/getStockInfo.jsp?json=1&delay=0&ex_ch=otc_AU9901.tw',
+  ].forEach(function (u) {
+    try {
+      const r = UrlFetchApp.fetch(u, { muteHttpExceptions: true, headers: { 'User-Agent': 'Mozilla/5.0' } });
+      let t = r.getContentText();
+      if (/swagger/.test(u)) t = (t.match(/"\/[^"]*gold[^"]*"/gi) || ['（沒有 gold 的路徑）']).join(' ');
+      console.log(r.getResponseCode() + ' ' + u + '\n' + t.slice(0, 600));
+    } catch (e) { console.log('ERR ' + u + ' ' + e); }
+  });
+}
+
+function stockRefresh() {
+  const hold = assetHold();
+  if (!hold.length) return 0;
+  const q = stockQuotes(hold.map(function (h) { return h.c; }));
+  const sh = holdSheet(), now = new Date();
+  let n = 0;
+  hold.forEach(function (h) {
+    const x = q[h.c];
+    if (!x) return;
+    sh.getRange(h.row, 2).setValue(x.n || h.n);
+    sh.getRange(h.row, 5, 1, 3).setValues([[x.p, x.y, now]]);
+    n++;
+  });
+  return n;
+}
+function assetInfo() {
+  const ac = assetAccts(), hold = assetHold();
+  const start = ac.start;
+  let cash = ac.list.reduce(function (a, x) { return a + x.a; }, 0);
+  const save = {};
+  ASSET_SAVE_ITEMS.forEach(function (k) { save[k] = 0; });
+  let inSum = 0, outSum = 0;
+  if (start) ledgerRows().forEach(function (e) {
+    if (!e.date || e.date <= start || e.src === LEDGER_FUEL_SRC) return;
+    if (e.io === '收入') { cash += e.amount; inSum += e.amount; return; }
+    cash -= e.amount;
+    if (ASSET_SAVE_ITEMS.indexOf(e.item) >= 0) save[e.item] += e.amount; else outSum += e.amount;
+  });
+  const saveSum = Object.keys(save).reduce(function (a, k) { return a + save[k]; }, 0);
+  // 自己加油、幫公司代墊：先從口袋出去（公司發錢時記收入「油資＋代墊」再加回來）
+  let ownFuel = 0, adv = 0;
+  if (start) {
+    try { fuelPeriods().forEach(function (p) { ownFuel += fuelOwnSince(p, start); }); } catch (e) { /* ignore */ }
+    try { advanceRows().forEach(function (x) { if (x.date > start) adv += x.amount; }); } catch (e) { /* ignore */ }
+    cash -= ownFuel + adv;
+  }
+  const stock = hold.reduce(function (a, h) { return a + h.q * (h.p || h.cost); }, 0);
+  const sh = histSheet(), n = sh.getLastRow();
+  const hist = (n > 1 ? sh.getRange(Math.max(2, n - 399), 1, Math.min(n - 1, 400), 5).getValues() : [])
+    .filter(function (r) { return r[0]; }).map(function (r) { return [cellYmd(r[0]), Number(r[4]) || 0, Number(r[1]) || 0, Number(r[3]) || 0, Number(r[2]) || 0]; });
+  return { start: start, accts: ac.list, hold: hold, cash: Math.round(cash), save: save, saveSum: saveSum, stock: Math.round(stock),
+    total: Math.round(cash + saveSum + stock), inSum: inSum, outSum: outSum, ownFuel: ownFuel, adv: adv, hist: hist, fuel: fuelSummary() };
+}
+/* 某一期油資表裡，起算日之後「本人」加了多少油 */
+function fuelOwnSince(p, start) {
+  const days = Math.round((p.end - p.start) / 86400000) + 1;
+  if (days < 1 || days > 35 || ymd(p.end) <= start) return 0;
+  const v = p.sheet.getRange(8, 5, days, 1).getValues();
+  let sum = 0;
+  for (let i = 0; i < days; i++) if (ymd(addDays(p.start, i)) > start) sum += Number(v[i][0]) || 0;
+  return sum;
+}
+/* 每一期油資：可報（里程×4）、手上發票、自己加的油、家人朋友的發票、這期多賺、代墊 */
+function fuelSummary() {
+  const num = function (x) { return Number(String(x || '').replace(/[^\d.\-]/g, '')) || 0; };
+  const advs = (function () { try { return advanceRows(); } catch (e) { return []; } })();
+  return fuelPeriods().slice().sort(function (a, b) { return b.start - a.start; }).slice(0, 4).map(function (p) {
+    const sh = p.sheet, top = sh.getRange(4, 1, 3, 8).getDisplayValues();
+    const can = num(top[0][1]), km = num(top[0][3]), inv = num(top[1][1]), own = num(top[2][4]);
+    const a0 = ymd(p.start), a1 = ymd(p.end);
+    const adv = advs.filter(function (x) { return x.date >= a0 && x.date <= a1; }).reduce(function (a, x) { return a + x.amount; }, 0);
+    return { name: p.name, from: a0, to: a1, can: can, km: km, inv: inv, own: own, other: Math.max(0, inv - own), gain: can - own, short: Math.max(0, can - inv), adv: adv, now: logDate() >= a0 && logDate() <= a1 };
+  });
+}
+/* 每天記一筆總資產（同一天就覆蓋） */
+function assetSnap() {
+  const a = assetInfo();
+  if (!a.start && !a.hold.length) return;
+  const sh = histSheet(), key = logDate(), n = sh.getLastRow();
+  const row = [parseYmd(key), a.cash, a.saveSum, a.stock, a.total];
+  const last = n > 1 ? cellYmd(sh.getRange(n, 1).getValue()) : '';
+  if (last === key) sh.getRange(n, 1, 1, 5).setValues([row]); else sh.appendRow(row);
+}
+function assetDaily() { guard('15:40 股價', function () { stockRefresh(); assetSnap(); if (isWorkday(today())) { const c = stockCard(); if (c) pushMessages([c]); } }); }
+/* 今日股票損益卡（台股：漲紅跌綠） */
+function stockCard() {
+  const a = assetInfo(), hold = a.hold.filter(function (h) { return h.p; });
+  if (!hold.length) return null;
+  const UP = '#DC2626', DN = '#16A34A', col = function (v) { return v > 0 ? UP : v < 0 ? DN : C.gray; };
+  const sg = function (v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + '$' + Math.abs(Math.round(v)).toLocaleString(); };
+  const day = hold.reduce(function (s, h) { return s + h.q * (h.p - (h.y || h.p)); }, 0);
+  const un = hold.reduce(function (s, h) { return s + (h.cost ? h.q * (h.p - h.cost) : 0); }, 0);
+  const mv = hold.reduce(function (s, h) { return s + h.q * h.p; }, 0);
+  const rows = [
+    fbox('vertical', [fx('今天', { size: 'xs', color: C.gray }), fx(sg(day), { size: '3xl', weight: 'bold', color: col(day) })]),
+    fsep(),
+  ];
+  hold.slice().sort(function (x, y) { return Math.abs(y.q * (y.p - y.y)) - Math.abs(x.q * (x.p - x.y)); }).forEach(function (h) {
+    const ch = h.y ? (h.p - h.y) / h.y * 100 : 0, pl = h.q * (h.p - (h.y || h.p));
+    rows.push(fbox('horizontal', [
+      fbox('vertical', [fx(h.n || h.c, { size: 'sm', weight: 'bold', color: C.navy }), fx(h.c + '・' + h.q.toLocaleString() + (/^AU\d{4}$/.test(h.c) ? ' 台錢' : ' 股'), { size: 'xxs', color: C.gray })], { flex: 5 }),
+      fbox('vertical', [fx(String(h.p), { size: 'sm', weight: 'bold', align: 'end', color: col(ch) }), fx((ch > 0 ? '▲' : ch < 0 ? '▼' : '') + Math.abs(ch).toFixed(2) + '%', { size: 'xxs', align: 'end', color: col(ch) })], { flex: 3 }),
+      fx(sg(pl), { size: 'sm', weight: 'bold', align: 'end', gravity: 'center', color: col(pl), flex: 4 }),
+    ], { margin: 'md', spacing: 'sm' }));
+  });
+  rows.push(fsep());
+  rows.push(fbox('horizontal', [fx('股票市值', { size: 'xs', color: C.gray }), fx('$' + Math.round(mv).toLocaleString(), { size: 'xs', weight: 'bold', align: 'end' })], { margin: 'md' }));
+  rows.push(fbox('horizontal', [fx('帳上損益', { size: 'xs', color: C.gray }), fx(sg(un), { size: 'xs', weight: 'bold', align: 'end', color: col(un) })]));
+  rows.push(fbox('horizontal', [fx('總資產', { size: 'xs', color: C.gray }), fx('$' + a.total.toLocaleString(), { size: 'xs', weight: 'bold', align: 'end' })]));
+  const b = bubble('#7F1D1D', 'STOCKS・今日股票', md(today()) + ' 收盤', '', rows, '#FECACA');
+  b.footer = fbox('vertical', [{ type: 'button', style: 'primary', height: 'sm', color: C.navy, action: { type: 'uri', label: '看資產', uri: appUrl('money') } }], { paddingAll: '10px' });
+  return { type: 'flex', altText: '📈 今日股票 ' + sg(day), contents: b };
+}
+function testStock() { stockRefresh(); const c = stockCard(); if (c) pushMessages([c]); else console.log('沒有持股或抓不到股價'); }
+
 function ledgerRows() {
   const sh = ledgerSheet();
   const n = sh.getLastRow();
@@ -1128,7 +1564,6 @@ function moneyData(dateStr) {
   MONEY_DEFAULT_TOP.forEach(function (x) {
     if (top.length < 8 && (cats[x[0]] || []).indexOf(x[1]) >= 0 && !top.some(function (y) { return y[0] === x[0] && y[1] === x[1]; })) top.push(x);
   });
-  try { CacheService.getScriptCache().put('money_top', JSON.stringify(top), 21600); } catch (e) { /* ignore */ }
   // 連續記帳天數：今天還沒記不算斷
   const days = {};
   all.forEach(function (e) { if (e.src !== LEDGER_FUEL_SRC) days[e.date] = true; });
@@ -1206,38 +1641,11 @@ function moneyUnzero(dateStr) {
   PropertiesService.getScriptProperties().setProperty('LEDGER_ZERO', JSON.stringify(z));
 }
 
+/* 舊的快速記帳連結（?page=quick）→ 帶去新的快速記帳頁 */
 function quickPage(p) {
   if (String(p.k || '') !== dailyKey()) return HtmlService.createHtmlOutput('<p style="font-family:sans-serif;padding:24px">連結已失效，請在 LINE 傳「快速記帳」重新取得 🙏</p>');
-  const cats = ledgerCats();                       // 有快取（10 分鐘）
-  let top = null;
-  try { top = JSON.parse(CacheService.getScriptCache().get('money_top') || 'null'); } catch (e) { /* ignore */ }
-  if (!top) top = MONEY_DEFAULT_TOP.filter(function (x) { return (cats[x[0]] || []).indexOf(x[1]) >= 0; });
-  const t = HtmlService.createTemplateFromFile('Quick');
-  t.k = String(p.k);
-  t.boot = { cats: cats, top: top, today: logDate(), yday: ymd(addDays(parseYmd(logDate()), -1)), start: p.d === 'y' ? 'y' : p.d === 'pick' ? 'pick' : '' };
-  return t.evaluate().setTitle('記一筆').addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1');
-}
-
-/* 快速記一筆：寫入後只回傳那天合計 */
-function quickAdd(k, e) {
-  dailyCheckKey(k);
-  const lock = LockService.getScriptLock();
-  lock.waitLock(20000);
-  let added;
-  try {
-    added = ledgerAdd([{ date: e.date, io: e.cat === '收入' ? '收入' : '支出', cat: e.cat, item: e.item, amount: e.amount, note: e.note, src: MONEY_SRC }]);
-    moneyUnzero(e.date);
-  } finally { lock.releaseLock(); }
-  const key = String(e.date || '').slice(0, 10);
-  const dayOut = ledgerRows().filter(function (x) { return x.date === key && x.io === '支出'; }).reduce(function (a, x) { return a + x.amount; }, 0);
-  return { row: added && added[0] ? added[0].row : 0, dayOut: dayOut };
-}
-
-function quickDel(k, row, dateStr) {
-  dailyCheckKey(k);
-  const r = ledgerRows().filter(function (x) { return x.row === Number(row) && x.date === dateStr; })[0];
-  if (r) ledgerClear([r.row]);
-  return true;
+  const u = quickUrl(p.d === 'y' ? 'y' : '');
+  return HtmlService.createHtmlOutput('<div style="font-family:sans-serif;padding:40px 24px;text-align:center"><p style="font-size:17px;color:#334155">快速記帳搬到新頁面了</p><a href="' + u + '" target="_top" style="display:inline-block;margin-top:12px;padding:14px 28px;border-radius:14px;background:#EA580C;color:#fff;font-size:18px;font-weight:700;text-decoration:none">打開快速記帳</a><p style="font-size:13px;color:#94A3B8;margin-top:18px">iPhone 動作按鈕請改成在 LINE 傳「快速記帳」拿到的新連結</p></div>').setTitle('記一筆').addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
 /* LINE「記帳」→ 記帳本按鈕 */
@@ -1924,6 +2332,8 @@ function setupTriggers() {
   at('weekendBrief', 12, 30); // 週末好去處（只有週四會傳）
   at('eveningBrief', 20, 30); // 晚安卡
   at('fuelViewRefresh', 0, 15);
+  at('assetDaily', 15, 40);   // 興櫃、櫃買黃金 15:00 才收，等全部收盤後抓股價＋記一筆資產
+  at('assetSnap', 23, 50);    // 每天最後再記一次（今天的記帳也算進去）
   retry(function () { ScriptApp.newTrigger('dashSnapRefresh').timeBased().everyMinutes(10).create(); }); // App 快照
   retry(function () { ScriptApp.newTrigger('onFuelViewEdit').forSpreadsheet(CONFIG.FUEL_SHEET_ID).onEdit().create(); });
   retry(function () { ScriptApp.newTrigger('fuelViewRefresh').forSpreadsheet(CONFIG.FUEL_SHEET_ID).onOpen().create(); });
@@ -2059,9 +2469,7 @@ function alertHint(msg) {
   if (/monthly limit|exceeded|quota.*message/.test(m)) return '・LINE 這個月的免費推播額度用完了。回覆訊息還是可以用，推播要等下個月重置，或到 LINE Official Account Manager 升級方案。';
   if (/401|invalid.*token|authentication/.test(m) && /line|bot/.test(m + ' line')) return '・LINE_TOKEN 失效或錯誤。到 LINE Developers 的 Messaging API 分頁複製新的 Channel access token，更新到 Apps Script 的指令碼屬性。';
   if (/authoriz|授權|permission|權限/.test(m)) return '・Google 授權過期或缺少權限。打開 Apps Script，手動執行一次 testSetup，跳出授權畫面按允許。';
-  if (/ticktick/.test(m) && /401|授權|unauthorized/.test(m)) return '・滴答清單授權過期了。打開 Apps Script 執行 ticktickLogin，LINE 會收到授權連結，點開按「允許」就好。';
-  if (/tasks is not defined/.test(m)) return '・Google Tasks 服務沒開。Apps Script 左邊「服務」按 ＋，加入 Google Tasks API。';
-  if (/429|resource_exhausted|rate/.test(m)) return '・AI 額度用完（Gemini 免費版每天有上限）。等明天重置，或設定 Claude 的 API key 當主要大腦。';
+  if (/429|resource_exhausted|rate|too many times/.test(m)) return '・今天呼叫 Google 服務的次數太多（免費額度），明天會自動恢復。';
   if (/timed out|timeout|逾時|service invoked too many/.test(m)) return '・Google 服務暫時忙碌或逾時，通常下一次就會恢復，不用處理。';
   return '・把這封信的錯誤訊息貼給 Claude，請它幫忙看。';
 }

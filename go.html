@@ -89,6 +89,7 @@ var FIXQ=[['車貸','交通','車貸',16667,'','🚗',1],['荷包防衛隊','個
  ['停車月租','交通','停車',1400,'月租','🅿️',20],['房租','居家','房租',5200,'','🏠',25],['Claude 訂閱','娛樂','訂閱',630,'Claude','🤖',27]];
 var TOP=[['飲食','早餐'],['飲食','午餐'],['飲食','晚餐'],['飲食','飲料'],['飲食','點心'],['交通','停車'],['購物','日用品'],['購物','網購']];
 var F={amt:'',note:'',date:'',more:false,cat:''};
+try{var HD=new URLSearchParams(location.hash.slice(1)).get('d');if(HD==='y')F.date=addD(today(),-1);}catch(e){}
 function pad(n){return ('0'+n).slice(-2);}
 function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
 function today(){var d=new Date(Date.now()-4*3600e3);return ymd(d);} // 凌晨 4 點前算前一天
