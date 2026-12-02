@@ -478,6 +478,17 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 .msel{animation:mselp 1s ease-in-out infinite;filter:drop-shadow(0 0 6px #F59E0B)}@keyframes mselp{50%{opacity:.75}}.mdim{opacity:.8}
 .big3{display:inline-flex}.big3 button{height:40px;padding:0 18px;font-size:15px;font-weight:700}
 .recp{display:flex;flex-direction:column;gap:14px}.rpl,.rpr{display:flex;flex-direction:column;gap:14px;min-width:0}
+.assetp{display:flex;flex-direction:column;gap:14px}.assetp.dk2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}.assetp.dk2>div{display:flex;flex-direction:column;gap:14px;min-width:0}
+.ahero .nw{font-size:34px}.adelta{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.adelta span{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px;background:#F1F5F9}
+.gup{color:#047857}.gdn{color:#B45309}.adelta .gup{background:#ECFDF5}.adelta .gdn{background:#FEF3C7}.au{color:#DC2626}.ad{color:#16A34A}.adelta .au{background:#FEF2F2}.adelta .ad{background:#F0FDF4}
+.abar{display:flex;height:14px;border-radius:99px;overflow:hidden;gap:2px;background:#F1F5F9}.abar i{display:block}
+.alg{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:10px;font-size:13.5px}.alg div{display:flex;gap:6px;align-items:center}.alg i{width:10px;height:10px;border-radius:3px;flex:none}.alg span{flex:1;min-width:0}.alg em{font-style:normal;color:#94A3B8;font-size:12px;width:34px;text-align:right}
+.stk2{display:flex;flex-direction:column}.srow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid #EEF2F6;align-items:center}.srow:first-child{border-top:0}
+.srow b{display:block;font-size:14.5px}.srow small{display:block;font-size:12px;color:#64748B}.srow .sp,.srow .sv{text-align:right}.srow.tot{border-top:2px solid #E2E8F0}
+.srow small.au{color:#DC2626}.srow small.ad{color:#16A34A}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 30px;gap:6px;align-items:center}
+.asetup .go{height:48px}
+@media (max-width:440px){.alg{grid-template-columns:1fr}}
 .dk .recp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
 .dk .rec .mt2{height:86px;font-size:14px}.dk .rec .mt2 i{font-size:30px}.dk .rec .amt2{height:76px;font-size:40px}
 .remind{background:#FEF3C7;color:#92400E;border-radius:16px;padding:12px 16px;font-weight:700;font-size:14px;animation:pulse 1.8s ease-in-out infinite}
@@ -2203,8 +2214,85 @@ function anaBudget(){var cur=(D.money&&D.money.budget)||'';var v=prompt('每個�
   D.money.budget=n;render();send({act:'budget',amount:n},n?'✓ 每月預算 '+money(n):'✓ 已取消預算');}
 function moneyPage(){
   var sub=U.msub||'rec',b=function(v,l){return '<button class="'+(sub===v?'on':'')+'" onclick="U.msub=\''+v+'\';render();window.scrollTo(0,0)">'+l+'</button>';};
-  return '<div class="msub"><span class="seg big3">'+b('rec','🧾 記帳')+b('city','🏙️ 城市')+b('ana','📊 分析')+'</span></div>'+(sub==='ana'?anaPage():sub==='city'?cityPage():recPage());
+  return '<div class="msub"><span class="seg big3">'+b('rec','🧾 記帳')+b('asset','💰 資產')+b('city','🏙️ 城市')+b('ana','📊 分析')+'</span></div>'+(sub==='ana'?anaPage():sub==='city'?cityPage():sub==='asset'?assetPage():recPage());
 }
+/* ================= 💰 資產：現金（起始金額＋記帳收支）＋存起來的＋台股 ================= */
+function sgn(n){return (n>0?'+':n<0?'−':'')+money(Math.abs(Math.round(n)));}
+function upc(n){return n>0?'au':n<0?'ad':'';} // 台股：漲紅跌綠
+function assetPage(){
+  var A=D.asset||{},h=A.hist||[],hold=A.hold||[];
+  if(!D.asset||A.err)return '<div class="mcard"><h3>💰 資產</h3><div class="empty">後台還沒更新：把新的 Code.gs 貼進 Apps Script 重新部署就會出現</div></div>';
+  if(!A.start&&!hold.length)return '<div class="mcard asetup"><h3>💰 開始記錄總資產</h3><div class="lbl" style="line-height:1.8">1. 先填各帳戶現在的餘額（銀行、現金…），之後記帳的收入、支出會自動加減<br>2. 再填你的股票（代號、股數、均價），每天收盤後自動抓股價<br>3. 每天會記一筆總資產，看得出有沒有在變多</div>'+
+    '<div class="row" style="margin-top:12px"><button class="go" style="flex:1" onclick="openAcct()">① 填帳戶餘額</button><button class="go ghostbtn" style="flex:1" onclick="openHold()">② 加股票</button></div></div>';
+  var tot=A.total||0,prev=h.length>1&&h[h.length-1][0]===D.today?h[h.length-2]:h[h.length-1],d1=prev&&prev[0]!==D.today?tot-prev[1]:null;
+  var m30=h.filter(function(r){return r[0]>=add(D.today,-30);})[0],d30=m30&&m30[0]!==D.today?tot-m30[1]:null;
+  var dayPL=hold.reduce(function(a,x){return a+(x.p&&x.y?x.q*(x.p-x.y):0);},0),unPL=hold.reduce(function(a,x){return a+(x.p&&x.cost?x.q*(x.p-x.cost):0);},0);
+  var parts=[['💵 現金',A.cash||0,'#10B981'],['🐷 存錢',(A.save||{})['存錢']||0,'#F59E0B'],['🛡️ 荷包防衛隊',(A.save||{})['荷包防衛隊']||0,'#8B5CF6'],['📈 股票',A.stock||0,'#EF4444']].filter(function(x){return x[1];});
+  var pos=parts.reduce(function(a,x){return a+Math.max(0,x[1]);},0)||1;
+  var head='<section class="mcard ahero"><div class="lbl">總資產</div><div class="nw mono">'+money(tot)+'</div>'+
+    '<div class="adelta">'+(d1!==null?'<span class="'+(d1>=0?'gup':'gdn')+'">比昨天 '+sgn(d1)+'</span>':'')+(d30!==null?'<span class="'+(d30>=0?'gup':'gdn')+'">近 30 天 '+sgn(d30)+'</span>':'')+(hold.length?'<span class="'+(dayPL>=0?'au':'ad')+'">股票今天 '+sgn(dayPL)+'</span>':'')+'</div>'+
+    '<div class="abar">'+parts.map(function(x){return x[1]>0?'<i style="flex:'+x[1]+';background:'+x[2]+'"></i>':'';}).join('')+'</div>'+
+    '<div class="alg">'+parts.map(function(x){return '<div><i style="background:'+x[2]+'"></i><span>'+x[0]+'</span><b class="mono">'+money(x[1])+'</b><em>'+Math.round(Math.max(0,x[1])/pos*100)+'%</em></div>';}).join('')+'</div></section>';
+  // 走勢
+  var pts=(U.arng==='all'?h:h.slice(-(U.arng||90))),chart;
+  if(pts.length<2)chart='<div class="empty">從今天開始每天記一筆，明天就會有線 📈</div>';
+  else{var W=560,H=170,mn=Math.min.apply(null,pts.map(function(p){return p[1];})),mx=Math.max.apply(null,pts.map(function(p){return p[1];}));if(mx===mn){mx+=1;mn-=1;}
+    var X=function(i){return 8+i*(W-16)/(pts.length-1);},Y=function(v){return 12+(H-30)*(1-(v-mn)/(mx-mn));};
+    var dd=pts.map(function(p,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(p[1]).toFixed(1);}).join(' ');
+    chart='<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="display:block"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10B981" stop-opacity=".3"/><stop offset="1" stop-color="#10B981" stop-opacity="0"/></linearGradient></defs>'+
+      '<path d="'+dd+' L'+X(pts.length-1).toFixed(1)+' '+(H-18)+' L'+X(0)+' '+(H-18)+'Z" fill="url(#ag)"/><path d="'+dd+'" fill="none" stroke="#059669" stroke-width="2.4" stroke-linejoin="round"/><circle cx="'+X(pts.length-1).toFixed(1)+'" cy="'+Y(pts[pts.length-1][1]).toFixed(1)+'" r="4" fill="#059669"/>'+
+      '<text x="8" y="'+(H-3)+'" font-size="11" fill="#94A3B8">'+md(pts[0][0])+'</text><text x="'+(W-8)+'" y="'+(H-3)+'" font-size="11" fill="#94A3B8" text-anchor="end">'+md(pts[pts.length-1][0])+'</text>'+
+      '<text x="'+(W-8)+'" y="11" font-size="11" fill="#94A3B8" text-anchor="end">最高 '+esc(money(mx))+'</text></svg>';}
+  var rb=function(v,l){return '<button class="'+((U.arng||90)===v?'on':'')+'" onclick="U.arng='+(v==='all'?'\'all\'':v)+';render()">'+l+'</button>';};
+  var trend='<section class="mcard"><h3>📈 總資產走勢<span class="seg sm">'+rb(30,'30 天')+rb(90,'90 天')+rb('all','全部')+'</span></h3>'+chart+'</section>';
+  // 股票
+  var st='<section class="mcard"><h3>📊 股票<small>'+(hold.length?'市值 '+money(A.stock):'')+'</small></h3>'+
+    (hold.length?'<div class="stk2">'+hold.map(function(x){var ch=x.p&&x.y?(x.p-x.y)/x.y*100:0,pl=x.p&&x.cost?x.q*(x.p-x.cost):0;
+      return '<div class="srow"><div class="sn2"><b>'+esc(x.n||x.c)+'</b><small>'+esc(x.c)+'・'+x.q.toLocaleString()+' 股・均 '+x.cost+'</small></div>'+
+        '<div class="sp"><b class="mono '+upc(ch)+'">'+(x.p||'—')+'</b><small class="'+upc(ch)+'">'+(x.p&&x.y?(ch>0?'▲':ch<0?'▼':'')+Math.abs(ch).toFixed(2)+'%':'還沒抓到價格')+'</small></div>'+
+        '<div class="sv"><b class="mono">'+money(x.q*(x.p||x.cost))+'</b><small class="'+upc(pl)+'">'+(x.cost?'損益 '+sgn(pl):'')+'</small></div></div>';}).join('')+
+      '<div class="srow tot"><div class="sn2"><b>合計</b><small>'+(hold[0]&&hold[0].t?'股價更新 '+esc(hold[0].t):'')+'</small></div><div class="sp"><small class="'+upc(dayPL)+'">今天 '+sgn(dayPL)+'</small></div><div class="sv"><b class="mono">'+money(A.stock)+'</b><small class="'+upc(unPL)+'">損益 '+sgn(unPL)+'</small></div></div></div>'
+      :'<div class="empty">還沒加股票</div>')+
+    '<div class="row" style="margin-top:10px"><button class="go ghostbtn" style="flex:1" onclick="openHold()">✏️ 編輯持股</button>'+(hold.length?'<button class="go ghostbtn" style="flex:1" onclick="send({act:\'stock_refresh\'},\'⟳ 更新股價中…\');">⟳ 更新股價</button>':'')+'</div></section>';
+  // 現金
+  var cs3='<section class="mcard"><h3>💵 現金怎麼算的<small>從 '+(A.start?md(A.start):'—')+' 起算</small></h3><div class="kv2">'+
+    (A.accts||[]).map(function(x){return '<span>'+esc(x.n)+'（起始）</span><b class="mono">'+money(x.a)+'</b>';}).join('')+
+    '<span>之後記帳的收入</span><b class="mono gup">+'+money(A.inSum||0)+'</b><span>之後記帳的支出</span><b class="mono gdn">−'+money(A.outSum||0)+'</b>'+
+    ((A.saveSum||0)?'<span>搬去存起來的</span><b class="mono">−'+money(A.saveSum)+'（另外算資產）</b>':'')+
+    '<span><b>現在現金</b></span><b class="mono">'+money(A.cash||0)+'</b></div>'+
+    '<div class="lbl" style="margin-top:8px">薪水、獎金也要記成「收入」才會加進來；跟實際差太多就按「校正餘額」重填一次</div>'+
+    '<button class="go ghostbtn" style="width:100%;margin-top:10px" onclick="openAcct()">🔧 校正餘額</button></section>';
+  if(!WIDE())return '<div class="assetp">'+head+st+trend+cs3+'</div>';
+  return '<div class="assetp dk2"><div>'+head+trend+'</div><div>'+st+cs3+'</div></div>';
+}
+function openAcct(){var A=D.asset||{};U.modal='acct';U.form={date:D.today,list:(A.accts&&A.accts.length?A.accts:[{n:'銀行',a:''},{n:'現金',a:''}]).map(function(x){return {n:x.n,a:''};})};render();}
+function openHold(){var A=D.asset||{};U.modal='hold';U.form={list:(A.hold||[]).map(function(x){return {c:x.c,n:x.n,q:x.q,cost:x.cost};})};if(!U.form.list.length)U.form.list.push({c:'',q:'',cost:''});render();}
+function assetModal(){
+  var F=U.form;
+  if(U.modal==='acct'){
+    return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in"><h2>🔧 帳戶餘額</h2><div class="lbl">填「這天結束時」各帳戶的餘額。之後這天以後記的收入、支出會自動加減</div>'+
+      '<div class="row"><span class="lbl" style="flex:none">起算日</span><input type="date" max="'+D.today+'" value="'+esc(F.date)+'" onchange="U.form.date=this.value"></div>'+
+      F.list.map(function(x,i){return '<div class="row"><input style="flex:1" placeholder="帳戶名稱（例：郵局）" value="'+esc(x.n)+'" oninput="U.form.list['+i+'].n=this.value"><input class="num" style="flex:1" type="number" inputmode="numeric" placeholder="餘額" value="'+esc(x.a)+'" oninput="U.form.list['+i+'].a=this.value"><button class="x" onclick="U.form.list.splice('+i+',1);render()">×</button></div>';}).join('')+
+      '<button class="chip" style="align-self:flex-start" onclick="U.form.list.push({n:\'\',a:\'\'});render()">＋ 加一個帳戶</button>'+
+      '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="closeModal()">取消</button><button class="go" style="flex:2" onclick="saveAcct()">儲存</button></div></div></div>';
+  }
+  if(U.modal==='hold'){
+    return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in"><h2>📊 我的持股</h2><div class="lbl">台股代號、股數（1 張＝1000 股）、平均成本；名稱和股價會自動抓</div>'+
+      '<div class="hgrid"><span class="lbl">代號</span><span class="lbl">股數</span><span class="lbl">均價</span><span></span>'+
+      F.list.map(function(x,i){return '<input placeholder="2330" value="'+esc(x.c)+'" oninput="U.form.list['+i+'].c=this.value.trim()"><input class="num" type="number" inputmode="numeric" placeholder="1000" value="'+esc(x.q)+'" oninput="U.form.list['+i+'].q=this.value"><input class="num" type="number" inputmode="decimal" placeholder="成本" value="'+esc(x.cost)+'" oninput="U.form.list['+i+'].cost=this.value"><button class="x" onclick="U.form.list.splice('+i+',1);render()">×</button>';}).join('')+'</div>'+
+      '<button class="chip" style="align-self:flex-start" onclick="U.form.list.push({c:\'\',q:\'\',cost:\'\'});render()">＋ 加一檔</button>'+
+      '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="closeModal()">取消</button><button class="go" style="flex:2" onclick="saveHold()">儲存並抓股價</button></div></div></div>';
+  }
+  return '';
+}
+function saveAcct(){var F=U.form,l=F.list.filter(function(x){return String(x.n).trim();}).map(function(x){return {n:String(x.n).trim(),a:Math.round(Number(x.a)||0)};});
+  if(!l.length)return toast('至少填一個帳戶',true);if(!F.date)return toast('要選起算日',true);
+  var A=D.asset=D.asset||{};A.start=F.date;A.accts=l;A.cash=l.reduce(function(a,x){return a+x.a;},0);A.inSum=0;A.outSum=0;A.saveSum=0;A.save={};A.total=A.cash+(A.stock||0);
+  U.modal=false;U.form={};render();send({act:'asset_acct',date:F.date,list:l},'✓ 帳戶餘額存好了');}
+function saveHold(){var l=U.form.list.map(function(x){return {c:String(x.c||'').trim().toUpperCase(),q:Number(x.q)||0,cost:Number(x.cost)||0};}).filter(function(x){return x.c&&x.q>0;});
+  var A=D.asset=D.asset||{},old={};(A.hold||[]).forEach(function(h){old[h.c]=h;});
+  A.hold=l.map(function(x){var o=old[x.c]||{};return {c:x.c,n:o.n||'',q:x.q,cost:x.cost,p:o.p||0,y:o.y||0,t:o.t||''};});A.stock=A.hold.reduce(function(a,h){return a+h.q*(h.p||h.cost);},0);A.total=(A.cash||0)+(A.saveSum||0)+A.stock;
+  U.modal=false;U.form={};render();send({act:'asset_hold',list:l},'✓ 持股存好了，正在抓股價');}
 /* 記帳頁：記一筆放最前面，城市、本月摘要放旁邊 */
 function recPage(){
   cTick();
@@ -2246,7 +2334,7 @@ function machineFields(F,withCust){
 function modalHtml(){
   if(!U.modal)return '';
   var F=U.form,h='';
-  var cmh=cityModal();if(cmh)return cmh;if(!U.modal)return '';
+  var cmh=cityModal();if(cmh)return cmh;var amh=assetModal();if(amh)return amh;if(!U.modal)return '';
   if(U.modal==='issue'){
     var ms=F.cust?custMachines(F.cust):[];
     h='<h2>📌 新增問題／事項</h2>'+
