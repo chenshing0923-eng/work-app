@@ -2227,12 +2227,12 @@ function upc(n){return n>0?'au':n<0?'ad':'';} // 台股：漲紅跌綠
 function assetPage(){
   var A=D.asset||{},h=A.hist||[],hold=A.hold||[];
   if(!D.asset||A.err)return '<div class="mcard"><h3>💰 資產</h3><div class="empty">後台還沒更新：把新的 Code.gs 貼進 Apps Script 重新部署就會出現</div></div>';
-  if(!A.start&&!hold.length)return '<div class="mcard asetup"><h3>💰 開始記錄總資產</h3><div class="lbl" style="line-height:1.8">1. 先填身上現金加銀行現在總共多少，之後記帳的收入、支出會自動加減<br>2. 再填你的股票（代號、股數、均價），每天收盤後自動抓股價<br>3. 每天會記一筆總資產，看得出有沒有在變多</div>'+
-    '<div class="row" style="margin-top:12px"><button class="go" style="flex:1" onclick="openAcct()">① 填現金＋銀行</button><button class="go ghostbtn" style="flex:1" onclick="openHold()">② 加股票</button></div></div>';
+  if(!A.start&&!hold.length)return '<div class="mcard asetup"><h3>💰 開始記錄總資產</h3><div class="lbl" style="line-height:1.8">1. 先填現在手上能動用的錢總共多少（可用資金），之後記帳的收入、支出會自動加減<br>2. 再填你的股票（代號、股數、均價），每天 15:40 收盤後自動抓股價<br>3. 每天會記一筆總資產，看得出有沒有在變多</div>'+
+    '<div class="row" style="margin-top:12px"><button class="go" style="flex:1" onclick="openAcct()">① 填可用資金</button><button class="go ghostbtn" style="flex:1" onclick="openHold()">② 加股票</button></div></div>';
   var tot=A.total||0,prev=h.length>1&&h[h.length-1][0]===D.today?h[h.length-2]:h[h.length-1],d1=prev&&prev[0]!==D.today?tot-prev[1]:null;
   var m30=h.filter(function(r){return r[0]>=add(D.today,-30);})[0],d30=m30&&m30[0]!==D.today?tot-m30[1]:null;
   var dayPL=hold.reduce(function(a,x){return a+(x.p&&x.y?x.q*(x.p-x.y):0);},0),unPL=hold.reduce(function(a,x){return a+(x.p&&x.cost?x.q*(x.p-x.cost):0);},0);
-  var parts=[['💵 現金',A.cash||0,'#10B981'],['🐷 存錢',(A.save||{})['存錢']||0,'#F59E0B'],['🛡️ 荷包防衛隊',(A.save||{})['荷包防衛隊']||0,'#8B5CF6'],['📈 股票',A.stock||0,'#EF4444']].filter(function(x){return x[1];});
+  var parts=[['💵 可用資金',A.cash||0,'#10B981'],['🐷 存錢',(A.save||{})['存錢']||0,'#F59E0B'],['🛡️ 荷包防衛隊',(A.save||{})['荷包防衛隊']||0,'#8B5CF6'],['📈 股票',A.stock||0,'#EF4444']].filter(function(x){return x[1];});
   var pos=parts.reduce(function(a,x){return a+Math.max(0,x[1]);},0)||1;
   var head='<section class="mcard ahero"><div class="lbl">總資產</div><div class="nw mono">'+money(tot)+'</div>'+
     '<div class="adelta">'+(d1!==null?'<span class="'+(d1>=0?'gup':'gdn')+'">比昨天 '+sgn(d1)+'</span>':'')+(d30!==null?'<span class="'+(d30>=0?'gup':'gdn')+'">近 30 天 '+sgn(d30)+'</span>':'')+(hold.length?'<span class="'+(dayPL>=0?'au':'ad')+'">股票今天 '+sgn(dayPL)+'</span>':'')+'</div>'+
@@ -2260,13 +2260,13 @@ function assetPage(){
       :'<div class="empty">還沒加股票</div>')+
     '<div class="row" style="margin-top:10px"><button class="go ghostbtn" style="flex:1" onclick="openHold()">✏️ 編輯持股</button>'+(hold.length?'<button class="go ghostbtn" style="flex:1" onclick="send({act:\'stock_refresh\'},\'⟳ 更新股價中…\');">⟳ 更新股價</button>':'')+'</div></section>';
   // 現金
-  var cs3='<section class="mcard"><h3>💵 現金怎麼算的<small>從 '+(A.start?md(A.start):'—')+' 起算</small></h3><div class="kv2">'+
-    '<span>'+(A.start?md(A.start):'')+' 現金＋銀行</span><b class="mono">'+money((A.accts||[]).reduce(function(a,x){return a+x.a;},0))+'</b>'+
+  var cs3='<section class="mcard"><h3>💵 可用資金怎麼算的<small>從 '+(A.start?md(A.start):'—')+' 起算</small></h3><div class="kv2">'+
+    '<span>'+(A.start?md(A.start):'')+' 填的可用資金</span><b class="mono">'+money((A.accts||[]).reduce(function(a,x){return a+x.a;},0))+'</b>'+
     '<span>之後記帳的收入</span><b class="mono gup">+'+money(A.inSum||0)+'</b><span>之後記帳的支出</span><b class="mono gdn">−'+money(A.outSum||0)+'</b>'+
     ((A.saveSum||0)?'<span>搬去存起來的</span><b class="mono">−'+money(A.saveSum)+'（另外算資產）</b>':'')+
     ((A.ownFuel||0)?'<span>自己加的油（之後公司會發回來）</span><b class="mono gdn">−'+money(A.ownFuel)+'</b>':'')+((A.adv||0)?'<span>幫公司代墊（之後會發回來）</span><b class="mono gdn">−'+money(A.adv)+'</b>':'')+
-    '<span><b>現在現金</b></span><b class="mono">'+money(A.cash||0)+'</b></div>'+
-    '<div class="lbl" style="margin-top:8px;line-height:1.7">公司發的錢記成「收入」才會加進來：薪資、分紅、三節禮金、車補、油資＋代墊、生日禮金。跟戶頭差太多就按「校正餘額」重填一次</div>'+
+    '<span><b>現在可用資金</b></span><b class="mono">'+money(A.cash||0)+'</b></div>'+
+    '<div class="lbl" style="margin-top:8px;line-height:1.7">公司發的錢記成「收入」才會加進可用資金：薪資、分紅、三節禮金、車補、油資＋代墊、生日禮金。跟戶頭差太多就按「校正餘額」重填一次</div>'+
     '<button class="go ghostbtn" style="width:100%;margin-top:10px" onclick="openAcct()">🔧 校正餘額</button></section>';
   var FS=A.fuel||[],cur=FS.filter(function(x){return x.now;})[0]||FS[0],fuel='';
   if(cur){var ok=cur.inv>=cur.can;
@@ -2286,7 +2286,7 @@ function openHold(){var A=D.asset||{};U.modal='hold';U.form={list:(A.hold||[]).m
 function assetModal(){
   var F=U.form;
   if(U.modal==='acct'){
-    return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in"><h2>🔧 現金＋銀行</h2><div class="lbl">身上的現金加銀行，現在總共有多少？之後記的收入、支出會從這個數字自動加減</div>'+
+    return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in"><h2>🔧 可用資金</h2><div class="lbl">現在手上能動用的錢總共多少？之後記的收入、支出會從這個數字自動加減</div>'+
       '<input id="acA" class="amt2 num" type="number" inputmode="numeric" placeholder="$ 0" value="'+esc(F.a)+'" oninput="U.form.a=this.value">'+
       '<div class="row"><span class="lbl" style="flex:none">算到哪一天</span><input type="date" max="'+D.today+'" value="'+esc(F.date)+'" onchange="U.form.date=this.value"></div><div class="lbl">這天記的帳已經算在餘額裡了，從隔天開始加減</div>'+
       '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="closeModal()">取消</button><button class="go" style="flex:2" onclick="saveAcct()">儲存</button></div></div></div>';
@@ -2301,7 +2301,7 @@ function assetModal(){
   }
   return '';
 }
-function saveAcct(){var F=U.form;if(F.a===''||!(Number(F.a)>=0))return toast('要填金額',true);var l=[{n:'現金＋銀行',a:Math.round(Number(F.a))}];if(!F.date)return toast('要選起算日',true);
+function saveAcct(){var F=U.form;if(F.a===''||!(Number(F.a)>=0))return toast('要填金額',true);var l=[{n:'可用資金',a:Math.round(Number(F.a))}];if(!F.date)return toast('要選起算日',true);
   var A=D.asset=D.asset||{};A.start=F.date;A.accts=l;A.cash=l.reduce(function(a,x){return a+x.a;},0);A.inSum=0;A.outSum=0;A.saveSum=0;A.save={};A.total=A.cash+(A.stock||0);
   U.modal=false;U.form={};render();send({act:'asset_acct',date:F.date,list:l},'✓ 帳戶餘額存好了');}
 function saveHold(){var l=U.form.list.map(function(x){var c=String(x.c||'').trim().toUpperCase();if(/^\d{1,3}$/.test(c))c=('0000'+c).slice(-4);return {c:c,q:Number(x.q)||0,cost:Number(x.cost)||0,p:Number(x.p)||0};}).filter(function(x){return x.c&&x.q>0;});
