@@ -352,7 +352,34 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 .claim span{font-size:13px;font-weight:700}.claim b{font-size:19px}.claim small{font-size:10.5px;opacity:.85}
 .ccard{padding:12px}
 .news{font-size:13px;background:#F1F5F9;border-radius:12px;padding:8px 12px;margin-bottom:10px;color:#334155}
-.cbox{border-radius:18px;background:linear-gradient(#BFDCF5 0%,#E6F1FB 50%,#F5F9FC 100%);overflow:auto;display:flex;justify-content:center;-webkit-overflow-scrolling:touch}
+.cbox{border-radius:18px;background:transparent;overflow:auto;display:flex;justify-content:center;-webkit-overflow-scrolling:touch;position:relative;z-index:1}
+.cwrap{position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(#7DC3F5 0%,#CBE6FA 55%,#F2F8FC 100%);transition:background 1s}
+.cwrap.sky-dawn{background:linear-gradient(#F9A8D4 0%,#FDE2C4 45%,#E0F2FE 100%)}
+.cwrap.sky-sunset{background:linear-gradient(#F97316 0%,#FB923C 28%,#FDBA74 55%,#FEF3C7 100%)}
+.cwrap.sky-dusk{background:linear-gradient(#312E81 0%,#7C3AED 45%,#F0ABFC 100%)}
+.cwrap.sky-night{background:linear-gradient(#020617 0%,#0F1E3D 55%,#1E293B 100%)}
+.cwrap.sky-rain.sky-day{background:linear-gradient(#8A9BB0 0%,#C3CDD8 55%,#E5E9EE 100%)}
+.cwrap.sky-rain.sky-night{background:linear-gradient(#0B1220 0%,#1E293B 60%,#334155 100%)}
+.cwrap.sky-night .isle,.cwrap.sky-dusk .isle{filter:brightness(.78) saturate(.9)}
+.cwrap.sky-sunset .isle{filter:sepia(.18) saturate(1.1)}.cwrap.sky-rain .isle{filter:brightness(.9) saturate(.8)}
+.cwrap.sky-rain.sky-night .isle{filter:brightness(.72) saturate(.75)}
+.skyd{position:absolute;inset:0;pointer-events:none;z-index:0}.skyd i{position:absolute;display:block}
+.skyl{position:absolute;left:10px;top:8px;z-index:2;font-size:11.5px;font-weight:700;background:rgba(255,255,255,.75);color:#334155;border-radius:999px;padding:2px 9px}
+.sky-night .skyl,.sky-dusk .skyl{background:rgba(15,23,42,.55);color:#E2E8F0}
+.sun{right:12%;top:8%;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle,#FFF7C2 0%,#FDE047 55%,#FACC15 100%);box-shadow:0 0 40px 14px rgba(253,224,71,.55);animation:sunp 4s ease-in-out infinite}
+.sun.low{top:auto;bottom:38%;right:8%;width:70px;height:70px;background:radial-gradient(circle,#FFEDD5 0%,#FB923C 60%,#EA580C 100%);box-shadow:0 0 60px 24px rgba(251,146,60,.55)}
+.sun.low.pink{background:radial-gradient(circle,#FFF1F2 0%,#FDA4AF 60%,#FB7185 100%);box-shadow:0 0 50px 18px rgba(251,113,133,.4);right:auto;left:10%}
+@keyframes sunp{50%{box-shadow:0 0 52px 20px rgba(253,224,71,.65)}}
+.moon{right:12%;top:9%;width:38px;height:38px;border-radius:50%;box-shadow:-9px 4px 0 0 #FEF9C3;filter:drop-shadow(0 0 10px rgba(254,249,195,.6))}
+.stars{inset:0;background-image:radial-gradient(1.4px 1.4px at 8% 12%,#fff 60%,transparent),radial-gradient(1px 1px at 22% 30%,#fff 60%,transparent),radial-gradient(1.6px 1.6px at 35% 8%,#fff 60%,transparent),radial-gradient(1px 1px at 48% 22%,#fff 60%,transparent),radial-gradient(1.2px 1.2px at 63% 14%,#fff 60%,transparent),radial-gradient(1px 1px at 72% 34%,#fff 60%,transparent),radial-gradient(1.5px 1.5px at 90% 26%,#fff 60%,transparent),radial-gradient(1px 1px at 15% 44%,#fff 60%,transparent),radial-gradient(1.2px 1.2px at 55% 40%,#fff 60%,transparent),radial-gradient(1px 1px at 82% 6%,#fff 60%,transparent);animation:twk 3s ease-in-out infinite alternate}
+@keyframes twk{from{opacity:.55}to{opacity:1}}
+.cloud{width:90px;height:26px;border-radius:999px;background:rgba(255,255,255,.85);top:14%;left:-120px;animation:cdrift 70s linear infinite}
+.cloud:before,.cloud:after{content:'';position:absolute;background:inherit;border-radius:50%}.cloud:before{width:40px;height:40px;left:14px;top:-18px}.cloud:after{width:30px;height:30px;left:46px;top:-12px}
+.cloud.c2{top:30%;transform:scale(.7);animation-duration:95s;animation-delay:-40s}
+.sky-rain .cloud{background:rgba(100,116,139,.8)}.sky-sunset .cloud{background:rgba(255,237,213,.75)}.sky-dusk .cloud{background:rgba(196,181,253,.45)}
+@keyframes cdrift{to{left:110%}}
+.rainl{inset:0;z-index:3;background:repeating-linear-gradient(105deg,rgba(255,255,255,0) 0 9px,rgba(219,234,254,.5) 9px 10px,rgba(255,255,255,0) 10px 22px);background-size:120px 120px;animation:rainf .45s linear infinite;opacity:.8}
+@keyframes rainf{to{background-position:-30px 120px}}
 .cbox svg{display:block;flex:none}
 .pt{cursor:pointer}.pt:hover{filter:brightness(1.07)}
 .bld{cursor:pointer}.bld:hover{filter:brightness(1.06) saturate(1.05)}
@@ -368,12 +395,18 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 .biz .ic{width:42px;height:42px;border-radius:12px;background:#F1F5F9;display:flex;align-items:center;justify-content:center;font-size:20px}
 .biz small{display:block;color:#059669;font-size:12px;font-weight:600}
 .lv{font-size:11px;font-weight:800;color:#B45309;background:#FEF3C7;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+.lv.sz{color:#1D4ED8;background:#DBEAFE}.lv.bestl{color:#065F46;background:#D1FAE5}
+.biz small.upg{color:#64748B;font-weight:500}.biz small.upg i{font-style:normal;color:#059669;font-weight:800}.biz small.grow{color:#1D4ED8;font-weight:700;cursor:pointer}
+.bestc{display:flex;gap:10px;align-items:center;background:linear-gradient(135deg,#ECFDF5,#FEF9C3);border:1px solid #A7F3D0;border-radius:16px;padding:10px 12px;margin-bottom:8px}
+.bestc .bi{width:40px;height:40px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.bestc .bb{flex:1;min-width:0}.bestc .bt{font-size:11.5px;font-weight:800;color:#047857}.bestc b{display:block;font-size:14px}.bestc small{display:block;font-size:12px;color:#475569}.bestc small i{font-style:normal;color:#059669;font-weight:800}
 .up2{border:0;background:#0F2240;color:#fff;border-radius:10px;height:34px;padding:0 12px;font-size:12.5px;font-weight:700;white-space:nowrap}
 .up2.poor{background:#CBD5E1;color:#fff}
 .sgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .sit2{position:relative;border:1px solid #E2E8F0;background:#fff;border-radius:14px;padding:10px;display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto auto;column-gap:8px;text-align:left;transition:.12s}
 .sit2:hover{border-color:#F59E0B;transform:translateY(-1px)}
 .sit2 .se{grid-row:1/4;font-size:26px;align-self:center}.sit2 .sn{font-weight:800;font-size:14px}.sit2 .sc2{font-size:12.5px;font-weight:700;color:#B45309}.sit2 .sd{font-size:11.5px;color:#059669}
+.sit2 .own{font-style:normal;display:inline-block;margin-left:5px;font-size:10.5px;font-weight:800;color:#1D4ED8;background:#DBEAFE;border-radius:6px;padding:0 5px;vertical-align:1px}.sit2 .own.best{color:#065F46;background:#D1FAE5}
 .sit2 em{grid-column:1/3;font-style:normal;font-size:11px;color:#6366F1;margin-top:4px}
 .sit2.poor .sc2{color:#DC2626}.sit2.lock{opacity:.5;cursor:not-allowed}.sit2.lock .sc2{color:#94A3B8}
 .kv2{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;background:#F8FAFC;border-radius:14px;padding:12px 14px}.kv2 span{color:#64748B}.kv2 b{text-align:right}
@@ -1530,13 +1563,13 @@ function cityArt(A,OX,OY){
   // 一般店面／大樓
   K.store=function(x,y,b){
     var t=BT[b.k];if(!t)return '';
-    var f=t.fp,i=(1-f)/2,x0=x+i,y0=y+i,w=f,d=f,fl=t.fl(b.lv||1),h=fl*FH,s='';
+    var f=t.fp,i=(1-f)/2,x0=x+i,y0=y+i,w=bW(b)-1+f,d=bD(b)-1+f,lv=b.lv||1,fl=t.fl(lv)+(bW(b)*bD(b)>=4?2:bW(b)*bD(b)>=2?1:0),h=fl*FH,s='',WIN=G2.night?'#FDE68A':t.win;
     s+=K.shadow(x0,y0,w,d,h);
     if(t.tower){
-      var ph=FH*1.6;s+=K.box(x0,y0,w,d,0,ph,'#9AA7B5',{win:'#E2E8F0',fh:ph});
-      var ti=.1;s+=K.box(x0+ti,y0+ti,w-2*ti,d-2*ti,ph,h-ph,t.col,{win:t.win,edge:1});
+      var ph=FH*1.6;s+=K.box(x0,y0,w,d,0,ph,'#9AA7B5',{win:G2.night?'#FDE68A':'#E2E8F0',fh:ph});
+      var ti=.1;s+=K.box(x0+ti,y0+ti,w-2*ti,d-2*ti,ph,h-ph,t.col,{win:WIN,edge:1});
       if(t.balc)for(var z=ph+FH;z<h-FH;z+=FH*2)s+=line(P(x0+ti,y0+d-ti+.02,z),P(x0+w-ti,y0+d-ti+.02,z),'rgba(255,255,255,.55)',1);
-      var cw=w-2*ti-.14;s+=K.box(x0+ti+.07,y0+ti+.07,cw,cw,h,FH*.9,t.cap,{});
+      s+=K.box(x0+ti+.07,y0+ti+.07,w-2*ti-.14,d-2*ti-.14,h,FH*.9,lv>=7?'#D4AF37':t.cap,{});
       if(t.heli){var c=P(x0+w/2,y0+d/2,h+FH*.9);s+='<ellipse cx="'+c[0].toFixed(1)+'" cy="'+c[1].toFixed(1)+'" rx="'+(A*.2).toFixed(1)+'" ry="'+(A*.1).toFixed(1)+'" fill="none" stroke="#fff" stroke-width="1.2"/><text x="'+c[0].toFixed(1)+'" y="'+(c[1]+2.5).toFixed(1)+'" font-size="'+(A*.16).toFixed(1)+'" text-anchor="middle" fill="#fff" font-weight="800" font-family="sans-serif">H</text>';}
       var tp=P(x0+w/2,y0+d/2,h+FH*.9);s+=line(tp,[tp[0],tp[1]-FH*1.6],'#94A3B8',1.2)+'<circle cx="'+tp[0].toFixed(1)+'" cy="'+(tp[1]-FH*1.6).toFixed(1)+'" r="1.6" fill="#EF4444"><animate attributeName="opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/></circle>';
       return s;
@@ -1548,10 +1581,10 @@ function cityArt(A,OX,OY){
       for(var k=0;k<3;k++){var fp=P(x0+w*(.15+k*.35),y0+d+.08,0);s+=line(fp,[fp[0],fp[1]-FH*2.2],'#94A3B8',1)+'<polygon points="'+fp[0].toFixed(1)+','+(fp[1]-FH*2.2).toFixed(1)+' '+(fp[0]+A*.18).toFixed(1)+','+(fp[1]-FH*1.95).toFixed(1)+' '+fp[0].toFixed(1)+','+(fp[1]-FH*1.7).toFixed(1)+'" fill="'+['#DC2626','#F8FAFC','#1E3A5F'][k]+'"/>';}
       return s;
     }
-    s+=K.box(x0,y0,w,d,0,h,t.col,{win:t.win,from:t.glassG?1:0});
+    s+=K.box(x0,y0,w,d,0,h,t.col,{win:WIN,from:t.glassG?1:0});
     if(t.glassG){ // 一樓整片玻璃
-      s+=line(P(x0+w*.05,y0+d,FH*.45),P(x0+w*.95,y0+d,FH*.45),t.win,FH*.7,' opacity=".9"');
-      s+=line(P(x0+w,y0+d*.05,FH*.45),P(x0+w,y0+d*.95,FH*.45),t.win,FH*.7,' opacity=".6"');
+      s+=line(P(x0+w*.05,y0+d,FH*.45),P(x0+w*.95,y0+d,FH*.45),WIN,FH*.7,' opacity=".9"');
+      s+=line(P(x0+w,y0+d*.05,FH*.45),P(x0+w,y0+d*.95,FH*.45),WIN,FH*.7,' opacity=".6"');
     }
     if(t.doors)for(var dk=0;dk<3;dk++){var a1=x0+w*(.1+dk*.3);s+=poly([P(a1,y0+d,0),P(a1+w*.22,y0+d,0),P(a1+w*.22,y0+d,FH*.75),P(a1,y0+d,FH*.75)],'#A8A29E',' stroke="#78716C" stroke-width=".5"');}
     if(t.band){s+=line(P(x0,y0+d,h-FH*.28),P(x0+w,y0+d,h-FH*.28),t.band,FH*.34)+line(P(x0+w,y0,h-FH*.28),P(x0+w,y0+d,h-FH*.28),cShade(t.band,.8),FH*.34);
@@ -1568,6 +1601,13 @@ function cityArt(A,OX,OY){
     if(t.cols){for(var ci=0;ci<6;ci++){var cx=x0+w*(.08+ci*.168);s+=line(P(cx,y0+d+.03,0),P(cx,y0+d+.03,h*.82),'#FAFAF9',A*.05);}
       s+=K.box(x0-.03,y0-.03,w+.06,d+.06,h*.82,h*.18,'#F5F5F4',{});}
     if(t.ped)s+=poly([P(x0,y0+d,h),P(x0+w,y0+d,h),P(x0+w*.5,y0+d,h+FH*.9)],'#F5F5F4',' stroke="#D6D3D1" stroke-width=".6"');
+    var acc=t.band||t.awn||'#F59E0B',rz=h+(t.par?FH*.18:0);
+    if(lv>=4){s+=K.box(x0+w*.22,y0+d*.42,w*.56,.06,rz,FH*.75,acc,{});var sg=P(x0+w*.5,y0+d*.48,rz+FH*.38);
+      s+='<circle cx="'+sg[0].toFixed(1)+'" cy="'+sg[1].toFixed(1)+'" r="'+(FH*.18).toFixed(1)+'" fill="'+(G2.night?'#FEF08A':'#fff')+'"'+(G2.night?' opacity=".95"':' opacity=".8"')+'/>';}
+    if(lv>=7){s+=K.box(x0+w*.1,y0+d*.1,w*.28,d*.28,rz,FH*.3,'#4D7C3A',{tc:'#65A34A'});
+      s+=line(P(x0,y0+d,rz),P(x0+w,y0+d,rz),'#D4AF37',1.6)+line(P(x0+w,y0,rz),P(x0+w,y0+d,rz),'#B8962E',1.6);}
+    if(lv>=10){var fp2=P(x0+w*.85,y0+d*.2,rz);s+=line(fp2,[fp2[0],fp2[1]-FH*2.4],'#94A3B8',1.1)+'<path d="M'+fp2[0].toFixed(1)+' '+(fp2[1]-FH*2.4).toFixed(1)+' l'+(A*.22).toFixed(1)+' '+(FH*.3).toFixed(1)+' l-'+(A*.22).toFixed(1)+' '+(FH*.3).toFixed(1)+'z" fill="#DC2626"><animate attributeName="opacity" values="1;.75;1" dur="1.8s" repeatCount="indefinite"/></path>';
+      if(G2.night){var gl=P(x0+w/2,y0+d/2,rz);s+='<ellipse cx="'+gl[0].toFixed(1)+'" cy="'+gl[1].toFixed(1)+'" rx="'+(A*w*.6).toFixed(1)+'" ry="'+(A*d*.3).toFixed(1)+'" fill="#FDE68A" opacity=".18"/>';}}
     return s;
   };
   // 地標
@@ -1590,7 +1630,7 @@ function cityArt(A,OX,OY){
     else if(k==='spire'){var sh=FH*42;s+=K.shadow(x+.3,y+.3,.4,.4,sh)+K.box(x+.25,y+.25,.5,.5,0,FH*2,'#94A3B8',{})+K.box(x+.32,y+.32,.36,.36,FH*2,sh*.7,'#5B7FA8',{win:'#E0F2FE'})+K.box(x+.38,y+.38,.24,.24,FH*2+sh*.7,sh*.25,'#7DA3CC',{win:'#E0F2FE'});
       var sp2=P(x+.5,y+.5,FH*2+sh*.95);s+=line(sp2,[sp2[0],sp2[1]-FH*4],'#CBD5E1',1.5)+'<circle cx="'+sp2[0].toFixed(1)+'" cy="'+(sp2[1]-FH*4).toFixed(1)+'" r="2" fill="#EF4444"><animate attributeName="opacity" values="1;.2;1" dur="1.2s" repeatCount="indefinite"/></circle>';}
     return s;};
-  K.height=function(b){var t=BT[b.k];if(t)return t.fl(b.lv||1)*FH+(t.tower?FH*3.5:FH*1.5);if(b.k==='spire')return FH*48;if(b.k==='wheel')return A*2.4;return FH*2;};
+  K.height=function(b){var t=BT[b.k];if(t)return (t.fl(b.lv||1)+2)*FH+(t.tower?FH*3.5:FH*2.6);if(b.k==='spire')return FH*48;if(b.k==='wheel')return A*2.4;return FH*2;};
   return K;
 }
 
@@ -1756,7 +1796,11 @@ function cNews(){ // 每天一則城市新聞：某一種店今天收入變動
   var t=pool[h%pool.length],up=h%3!==0,pct=up?[30,50,80][h%3]:[20,30][h%2];
   var T={cafe:['網紅推薦你的咖啡','咖啡豆漲價'],mart:['颱風天大家搶購','對面開了新超商'],barber:['過年前大家都來剪頭髮','颱風天沒人出門'],diner:['美食節目來採訪','食材漲價'],boutique:['週年慶','換季清倉'],gym:['新年新希望健身潮','連假大家出遊'],cars:['新車發表會','車市淡季'],logi:['雙 11 爆單','油價上漲'],fab:['AI 晶片訂單大增','客戶砍單'],tech:['新產品爆紅','伺服器當機'],bank:['升息','壞帳增加'],hotel:['國際展覽來台','旅遊淡季']}[t.k]||['生意興隆','生意清淡'];
   return {k:t.k,n:t.n,m:up?1+pct/100:1-pct/100,txt:(up?'📈 ':'📉 ')+(up?T[0]:T[1])+'：'+t.n+'今天收入 '+(up?'+':'−')+pct+'%'};}
-function cInc(b){var d=cDef(b.k);if(!d||!d.i)return 0;var v=d.i*Math.pow(1.4,(b.lv||1)-1);var nw=cNews();if(nw.k===b.k)v*=nw.m;return v;}
+function bW(b){return b.w||1;}function bD(b){return b.d||1;}
+function cSizeMul(b){var n=bW(b)*bD(b);return n>=4?1.7:n>=2?1.3:1;}
+/* 哪一格被哪一棟佔著（大樓會佔 2 格或 4 格） */
+function cOcc(){var s=cs(),o={};for(var k in s.b){var b=s.b[k],p=k.split(','),x=+p[0],y=+p[1];for(var i=0;i<bW(b);i++)for(var j=0;j<bD(b);j++)o[(x+i)+','+(y+j)]=k;}return o;}
+function cInc(b){var d=cDef(b.k);if(!d||!d.i)return 0;var v=d.i*Math.pow(1.4,(b.lv||1)-1)*cSizeMul(b);var nw=cNews();if(nw.k===b.k)v*=nw.m;return v;}
 function cBonus(){var s=cs(),m=.05*(cHQ().lv-1);for(var k in s.b){var d=cDef(s.b[k].k);if(d&&d.b)m+=d.b;}return m;}
 function cMul(){return (cRecToday()?cStMul():.5)*(1+cBonus());}
 function cRate(){var s=cs(),t=0;for(var k in s.b)t+=cInc(s.b[k]);return t*cMul();}
@@ -1764,6 +1808,35 @@ function cCapH(){return 24+2*(cHQ().lv-1);}
 function cPend(){var s=cs(),h=Math.min(cCapH(),Math.max(0,(Date.now()-s.lastT)/36e5));return Math.floor(cRate()*h);}
 function cNW(){var s=cs(),v=s.cash+(s.land||0);for(var k in s.b)v+=s.b[k].inv||0;return v;}
 function cTitle(nw){var t=CTITLE[0][1];CTITLE.forEach(function(x){if(nw>=x[0])t=x[1];});return t;}
+function cGrowNext(b){if(!b||b.k==='hq'||cIsMark(b.k))return null;var n=bW(b)*bD(b);return n===1?{n:2,lv:5}:n===2?{n:4,lv:8}:null;}
+function cGrowCost(b){var g=cGrowNext(b);return g?Math.round(cDef(b.k).c*(g.n===2?3:6)):0;}
+function cGrowSpot(key){
+  var s=cs(),b=s.b[key],g=cGrowNext(b);if(!g)return null;var p=key.split(','),x=+p[0],y=+p[1],occ=cOcc();
+  var opts=g.n===2?[[x,y,2,1],[x-1,y,2,1],[x,y,1,2],[x,y-1,1,2]]:(bW(b)===2?[[x,y,2,2],[x,y-1,2,2]]:[[x,y,2,2],[x-1,y,2,2]]);
+  for(var i=0;i<opts.length;i++){var o=opts[i],ok=true;
+    for(var a=0;a<o[2]&&ok;a++)for(var c=0;c<o[3]&&ok;c++){var cx=o[0]+a,cy=o[1]+c,ck=cx+','+cy;if(cx<0||cy<0||cx>=s.size||cy>=s.size||cRoad(cx,cy)||(occ[ck]&&occ[ck]!==key))ok=false;}
+    if(ok)return {key:o[0]+','+o[1],w:o[2],d:o[3]};}
+  return null;
+}
+/* 試算：改了之後每小時多賺多少（直接模擬，總部加成、新聞都算進去） */
+function cSim(fn){var before=cRate(),undo=fn();var after=cRate();undo();return after-before;}
+function cGainUp(key){var b=cs().b[key];return cSim(function(){b.lv=(b.lv||1)+1;return function(){b.lv--;};});}
+function cGainGrow(key){var b=cs().b[key],sp=cGrowSpot(key);if(!sp)return 0;return cSim(function(){var w=b.w,d=b.d;b.w=sp.w;b.d=sp.d;return function(){b.w=w;b.d=d;};});}
+function cPay(c,g){if(!(g>0))return '—';var hr=c/g;return hr<1?'不到 1 小時':hr<48?Math.ceil(hr)+' 小時':Math.round(hr/24)+' 天';}
+/* 所有可以花錢的選項，依「幾小時回本」排；推薦最快回本的 */
+function cDeals(){
+  var s=cs(),out=[],free=!!cFreePlot();
+  for(var k in s.b){var b=s.b[k],d=cDef(b.k);if(!d||cIsMark(b.k))continue;
+    if((b.lv||1)<10){var c=b.k==='hq'?cHQCost():cUpCost(b);out.push({t:'up',key:k,n:d.n,ic:d.ic,cost:c,gain:cGainUp(k),txt:'升級 '+d.n+' Lv.'+b.lv+'→'+(b.lv+1)});}
+    var g=cGrowNext(b);if(g&&(b.lv||1)>=g.lv&&cGrowSpot(k)){var gc=cGrowCost(b);out.push({t:'grow',key:k,n:d.n,ic:d.ic,cost:gc,gain:cGainGrow(k),txt:d.n+' 擴建成 '+g.n+' 格'});}
+  }
+  if(free)CST.forEach(function(d){if(d.u&&s.peak<d.u&&cNW()<d.u)return;var nw=cNews(),m=nw.k===d.k?nw.m:1;out.push({t:'new',k:d.k,n:d.n,ic:d.ic,cost:d.c,gain:d.i*m*cMul(),txt:'開一間 '+d.n});});
+  out.forEach(function(x){x.pay=x.gain>0?x.cost/x.gain:1e12;x.ok=s.cash>=x.cost;});
+  return out.sort(function(a,b){return a.pay-b.pay;});
+}
+function cBest(){var all=cDeals(),ok=all.filter(function(x){return x.ok;});return {best:ok[0]||null,top:all[0]||null,all:all};}
+function cDo(x){if(x.t==='up')cUpgrade(x.key);else if(x.t==='grow')cGrow(x.key);else{U.form={};cBuild(x.k);}}
+function cDoBest(i){var r=cBest(),x=i==='top'?r.top:r.best;if(x)cDo(x);}
 function cUpCost(b){var d=cDef(b.k);return Math.round(d.c*.8*Math.pow(1.7,(b.lv||1)-1));}
 function cHQCost(){return Math.round(CHQ.c*Math.pow(1.9,cHQ().lv-1));}
 function cRoad(x,y){return x%4===2||y%4===2;}
@@ -1798,7 +1871,7 @@ function cityPage(){
     '<div class="nwd">'+(prev!==null?(nw>=prev?'<span class="upc">▲ '+fm(nw-prev)+'</span>':'<span class="dnc">▼ '+fm(prev-nw)+'</span>')+' 比上次':'')+'　現金 <b>'+fm(s.cash)+'</b></div>'+
     '<div class="cbtns"><button onclick="openWardrobe()">👔 服裝店</button><button onclick="openBarber()">💈 理髮廳</button></div></div>'+
     '<button class="claim" onclick="cClaim()"><span>💰 領取</span><b class="mono" id="pend">'+fm(cPend())+'</b><small>金庫上限 '+cCapH()+' 小時</small></button></section>';
-  var city='<section class="mcard ccard"><div class="news">'+esc(news.txt)+'</div><div class="cbox" id="cbox">'+citySvg()+'</div>'+
+  var city='<section class="mcard ccard"><div class="news">'+esc(news.txt)+'</div>'+(function(){cWx();var sk=skyHtml();return '<div class="cwrap '+sk.cls+'">'+sk.deco+'<div class="cbox" id="cbox">'+citySvg()+'</div></div>';})()+
     '<div class="cstats"><div><span class="lbl">每小時收入</span><b class="mono" style="color:#059669">+'+fm(cRate())+'</b></div><div><span class="lbl">加成</span><b class="mono">×'+cMul().toFixed(2)+'</b></div><div><span class="lbl">建築</span><b class="mono">'+Object.keys(s.b).length+' 棟</b></div><div><span class="lbl">土地</span><b class="mono">'+s.size+'×'+s.size+'</b></div></div>'+
     ((G2.move||G2.edit)?'<div class="gbar on">'+(G2.move?'↔️ 點綠色空地把「'+esc(cDef(s.b[G2.move].k).n)+'」搬過去，點另一棟就互換':'✏️ 編輯城市：先點要搬的建築')+'<button onclick="G2.move=null;G2.edit=false;render()">完成</button></div>':'')+
     '<div class="cbar2"><button class="gb" onclick="U.modal=\'build\';U.form={};render()">🏗️ 開新店</button><button class="gb" onclick="G2.edit=!G2.edit;G2.move=null;render()">✏️ '+(G2.edit?'結束編輯':'編輯城市')+'</button>'+(s.size<12?'<button class="gb" onclick="cExpand()">🗺️ 買地 '+(s.size+2)+'×'+(s.size+2)+'</button>':'')+'<span class="gtip">點空地開店・點建築升級</span></div></section>';
@@ -1810,8 +1883,14 @@ function cityPage(){
     '<div class="q'+(st>=7?' ok':'')+'"><span class="qi">🔥</span><span>連續記帳 <b>'+st+'</b> 天'+(nextS?'，再 '+(nextS-st)+' 天收入 ×'+(nextS===3?1.2:nextS===7?1.5:2):'，最高加成 ×2')+'</span></div>'+
     '<div class="q"><span class="qi">🏆</span><span>'+((D.money&&D.money.budget)?'月底守住預算 '+fm(D.money.budget)+' → 省下的錢 ×10 變成城市資金':'設定每月預算，月底守住有大獎')+'</span>'+((D.money&&D.money.budget)?'':'<b style="cursor:pointer" onclick="U.msub=\'ana\';render()">設定 ›</b>')+'</div></section>';
   var bl=Object.keys(s.b).map(function(k){return {key:k,b:s.b[k]};}).filter(function(x){return !cIsMark(x.b.k);}).sort(function(a,b){return cInc(b.b)-cInc(a.b);});
-  var biz='<section class="mcard"><h3>🏢 我的事業<small>'+bl.length+' 間</small></h3>'+bl.map(function(x){var d=cDef(x.b.k),hq=x.b.k==='hq',c=hq?cHQCost():cUpCost(x.b),max=(x.b.lv||1)>=10;
-      return '<div class="biz"><div class="ic">'+d.ic+'</div><div onclick="cOpen(\''+x.key+'\')" style="cursor:pointer">'+esc(d.n)+' <span class="lv">Lv.'+x.b.lv+'</span><small>+'+fm(cInc(x.b)*cMul())+'/小時'+(hq?'・全城 +'+Math.round(cBonus()*100)+'%':'')+'</small></div>'+
+  var R=cBest(),bk=R.best?R.best.t+':'+(R.best.key||R.best.k):'';
+  var rec2=function(x,i){return '<div class="bestc"><div class="bi">'+x.ic+'</div><div class="bb"><div class="bt">💡 '+(i==='top'?'更划算（要再存一點）':'現在買得起、最划算')+'</div><b>'+esc(x.txt)+'</b><small>花 '+fm(x.cost)+'・每小時多 <i>+'+fm(x.gain)+'</i>・'+cPay(x.cost,x.gain)+'回本'+(x.ok?'':'・還差 '+fm(x.cost-s.cash))+'</small></div>'+(x.ok?'<button class="up2" onclick="cDoBest(\''+i+'\')">就這個</button>':'')+'</div>';};
+  var recBox=(R.best?rec2(R.best,'best'):'')+(R.top&&R.top!==R.best?rec2(R.top,'top'):'');
+  var biz='<section class="mcard"><h3>🏢 我的事業<small>'+bl.length+' 間</small></h3>'+recBox+bl.map(function(x){var d=cDef(x.b.k),hq=x.b.k==='hq',c=hq?cHQCost():cUpCost(x.b),max=(x.b.lv||1)>=10,gn=max?0:cGainUp(x.key),g=cGrowNext(x.b),gs=g&&(x.b.lv||1)>=g.lv?cGrowSpot(x.key):null,sz=bW(x.b)*bD(x.b);
+      return '<div class="biz"><div class="ic">'+d.ic+'</div><div onclick="cOpen(\''+x.key+'\')" style="cursor:pointer">'+esc(d.n)+' <span class="lv">Lv.'+x.b.lv+'</span>'+(sz>1?'<span class="lv sz">'+sz+' 格</span>':'')+(bk==='up:'+x.key||bk==='grow:'+x.key?'<span class="lv bestl">👍 最划算</span>':'')+
+        '<small>+'+fm(cInc(x.b)*cMul())+'/小時'+(hq?'・全城 +'+Math.round(cBonus()*100)+'%':'')+'</small>'+
+        (max?'':'<small class="upg">升級後每小時多 <i>+'+fm(gn)+'</i>・'+cPay(c,gn)+'回本</small>')+
+        (gs?'<small class="upg grow" onclick="event.stopPropagation();cGrow(\''+x.key+'\')">🏗️ 可以擴建成 '+g.n+' 格（'+fm(cGrowCost(x.b))+'，收入 ×'+(g.n===2?'1.3':'1.7')+'）›</small>':g&&(x.b.lv||1)>=g.lv?'<small class="upg" style="color:#94A3B8">要擴建得先搬到旁邊有空地的地方</small>':g?'<small class="upg" style="color:#94A3B8">Lv.'+g.lv+' 可以擴建成 '+g.n+' 格</small>':'')+'</div>'+
         (max?'<span class="lbl">滿級</span>':'<button class="up2'+(s.cash<c?' poor':'')+'" onclick="cUpgrade(\''+x.key+'\')">升級 '+fm(c)+'</button>')+'</div>';}).join('')+'</section>';
   if(G2.partsOnly)return head+city;
   return '<div class="cityp"><div class="cpl">'+head+city+'</div><div class="cpr">'+quest+histCard()+biz+'</div></div>';
@@ -1822,7 +1901,8 @@ function citySvg(){
   var avail=wide?Math.min(900,(innerWidth-260-80)*0.6):Math.min(innerWidth-44,560);
   var A=Math.max(22,Math.min(40,Math.floor(avail/(2*n+2))));
   var tmp=cityArt(A,0,0),top=0,list=[];
-  for(var k in s.b){var p=k.split(','),x=+p[0],y=+p[1];list.push({k:k,x:x,y:y,b:s.b[k]});var t=(x+y+1)*A/2-tmp.height(s.b[k]);if(t<top)top=t;}
+  var occ=cOcc(),sk0=cSky();G2.night=sk0.ph==='night'||sk0.ph==='dusk';
+  for(var k in s.b){var p=k.split(','),x=+p[0],y=+p[1],bb=s.b[k];list.push({k:k,x:x,y:y,b:bb,z:x+bW(bb)-1+y+bD(bb)-1});var t=(x+y+1)*A/2-tmp.height(s.b[k]);if(t<top)top=t;}
   var OY=Math.max(24,-top+30),OX=n*A+A,W=2*n*A+2*A,H=OY+n*A+A*.6+16;
   var K=cityArt(A,OX,OY),P=K.P,g='',FH=K.FH;
   // 島的側面
@@ -1830,9 +1910,9 @@ function citySvg(){
   g+=K.poly([P(0,n,-14),P(n,n,-14),P(n,n,-20),P(0,n,-20)],'#9C8467')+K.poly([P(n,0,-14),P(n,n,-14),P(n,n,-20),P(n,0,-20)],'#86704F');
   var seed=function(x,y){return ((x*73856093)^(y*19349663))>>>0;};
   for(var y=0;y<n;y++)for(var x=0;x<n;x++){
-    var key=x+','+y,b=s.b[key],road=cRoad(x,y),col;
+    var key=x+','+y,b=occ[key]?s.b[occ[key]]:null,road=cRoad(x,y),col;
     var mv=G2.move||G2.edit;
-    if(road)col='#8C97A4';else if(mv&&key===G2.move)col='#FCD34D';else if(G2.move&&!b)col=(x+y)%2?'#A7F3D0':'#99EBC3';else if(b&&!cIsMark(b.k))col=(x+y)%2?'#E4E7EB':'#DDE1E6';else if(b&&b.k==='park')col='#B5D69E';else col=(x+y)%2?'#CFE4C0':'#C6DDB5';
+    if(road)col='#8C97A4';else if(mv&&occ[key]&&occ[key]===G2.move)col='#FCD34D';else if(G2.move&&!b)col=(x+y)%2?'#A7F3D0':'#99EBC3';else if(b&&!cIsMark(b.k))col=(x+y)%2?'#E4E7EB':'#DDE1E6';else if(b&&b.k==='park')col='#B5D69E';else col=(x+y)%2?'#CFE4C0':'#C6DDB5';
     g+='<polygon points="'+K.Q([P(x,y),P(x+1,y),P(x+1,y+1),P(x,y+1)])+'" fill="'+col+'" stroke="rgba(255,255,255,.4)" stroke-width=".6"'+(road?'':' class="pt" onclick="cTap('+x+','+y+')"')+'/>';
     if(road){var hz=x%4===2,vz=y%4===2;
       if(hz&&!vz)g+=K.line(P(x+.5,y+.2),P(x+.5,y+.8),'#F1F5F9',1.2,' stroke-dasharray="3 3"');
@@ -1840,15 +1920,15 @@ function citySvg(){
       if(hz&&vz)g+=K.poly([P(x+.15,y+.15),P(x+.85,y+.15),P(x+.85,y+.85),P(x+.15,y+.85)],'none',' stroke="#F8FAFC" stroke-width="1" stroke-dasharray="2 2"');}
   }
   // 空地上的樹（裝飾，蓋店會自動清掉）
-  var deco=[];for(y=0;y<n;y++)for(x=0;x<n;x++)if(!cRoad(x,y)&&!s.b[x+','+y]&&seed(x,y)%10<3)deco.push({x:x,y:y,tree:1});
-  var items=list.concat(deco).sort(function(a,b){return (a.x+a.y)-(b.x+b.y)||a.x-b.x;});
+  var deco=[];for(y=0;y<n;y++)for(x=0;x<n;x++)if(!cRoad(x,y)&&!occ[x+','+y]&&seed(x,y)%10<3)deco.push({x:x,y:y,tree:1,z:x+y});
+  var items=list.concat(deco).sort(function(a,b){return a.z-b.z||a.x-b.x;});
   var top3=list.filter(function(x){return !cIsMark(x.b.k);}).sort(function(a,b){return cInc(b.b)-cInc(a.b);}).slice(0,3).map(function(x){return x.k;});
   items.forEach(function(it){
     if(it.tree){g+='<g class="pt" onclick="cTap('+it.x+','+it.y+')">'+K.tree(it.x+.5,it.y+.55,.9)+'</g>';return;}
     var b=it.b,inner=cIsMark(b.k)?K.mark(it.x,it.y,b.k):K.store(it.x,it.y,b);
     g+='<g class="bld'+(G2.pop===it.k?' popin':'')+(G2.move===it.k?' msel':G2.move?' mdim':'')+'" onclick="cTap('+it.x+','+it.y+')">'+inner+'</g>';
     if(b.k==='hq'){var ap=P(it.x+1.02,it.y+.98);g+='<g transform="translate('+(ap[0]-FH*.55).toFixed(1)+','+(ap[1]-FH*2.6).toFixed(1)+') scale('+(FH*2.6/262).toFixed(3)+')">'+avatarG(s.av)+'</g>';}
-    if(top3.indexOf(it.k)>=0){var tp=P(it.x+.5,it.y+.5,K.height(b)+FH*.6),v='+'+fm(cInc(b)*cMul()).replace('$','$');
+    if(top3.indexOf(it.k)>=0){var tp=P(it.x+bW(b)/2,it.y+bD(b)/2,K.height(b)+FH*.2),v='+'+fm(cInc(b)*cMul()).replace('$','$');
       g+='<g><rect x="'+(tp[0]-30).toFixed(1)+'" y="'+(tp[1]-11).toFixed(1)+'" width="60" height="18" rx="9" fill="#FEF3C7" stroke="#F59E0B" stroke-width=".8"/><text x="'+tp[0].toFixed(1)+'" y="'+(tp[1]+2).toFixed(1)+'" text-anchor="middle" font-size="9.5" font-weight="800" fill="#92400E" font-family="sans-serif">'+esc(v)+'/h</text><animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="2.4s" repeatCount="indefinite"/></g>';}
   });
   // 路上的車
@@ -1858,22 +1938,48 @@ function citySvg(){
       var c=dir?P(n,r+.5):P(0,r+.5),d=dir?P(0,r+.5):P(n,r+.5);
       g+='<rect x="-6" y="-3.5" width="12" height="7" rx="2" fill="'+cars[ci++%5]+'" stroke="rgba(0,0,0,.3)" stroke-width=".5"><animateMotion dur="'+(11+r+dir*2)+'s" begin="-'+(r+dir*4)+'s" repeatCount="indefinite" path="M'+c[0].toFixed(1)+' '+c[1].toFixed(1)+' L'+d[0].toFixed(1)+' '+d[1].toFixed(1)+'"/></rect>';});}
   G2.pop=null;
-  return '<svg width="'+W.toFixed(0)+'" height="'+H.toFixed(0)+'" viewBox="0 0 '+W.toFixed(0)+' '+H.toFixed(0)+'">'+g+'</svg>';
+  return '<svg width="'+W.toFixed(0)+'" height="'+H.toFixed(0)+'" viewBox="0 0 '+W.toFixed(0)+' '+H.toFixed(0)+'" class="isle">'+g+'</svg>';
+}
+/* ---------- 天空：照現在時間（清晨／白天／夕陽／傍晚／星空）＋台中的天氣（下雨） ---------- */
+function cSky(){var d=new Date(),h=d.getHours()+d.getMinutes()/60;if(G2.fakeH!=null)h=G2.fakeH;var ph=h>=19||h<5?'night':h<6.5?'dawn':h<16.5?'day':h<18.2?'sunset':'dusk';return {ph:ph,rain:!!(G2.wx&&G2.wx.rain),h:h};}
+function cWx(){
+  var c=null;try{c=JSON.parse(localStorage.getItem('wa_wx')||'null');}catch(e){}
+  if(c&&Date.now()-c.t<30*60*1000){G2.wx=c;return;}
+  if(G2.wxBusy)return;G2.wxBusy=1;
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=24.15&longitude=120.67&current=weather_code,precipitation&timezone=Asia%2FTaipei').then(function(r){return r.json();}).then(function(j){
+    var code=(j.current||{}).weather_code||0,pr=(j.current||{}).precipitation||0;
+    G2.wx={t:Date.now(),rain:pr>0||/^(5[1-9]|6[0-9]|8[0-2]|9[5-9])$/.test(String(code)),code:code};
+    try{localStorage.setItem('wa_wx',JSON.stringify(G2.wx));}catch(e){}G2.wxBusy=0;if(U.mode==='money')softRender();
+  }).catch(function(){G2.wxBusy=0;});
+}
+function skyHtml(){
+  var k=cSky(),ph=k.ph,lbl={dawn:'🌅 清晨',day:k.rain?'🌧 下雨':'☀️ 白天',sunset:'🌇 夕陽',dusk:'🌆 傍晚',night:'🌙 晚上'}[ph]+(k.rain&&ph!=='day'?'・下雨':'');
+  var x='';
+  if(ph==='day'&&!k.rain)x+='<i class="sun"></i>';
+  if(ph==='dawn')x+='<i class="sun low pink"></i>';
+  if(ph==='sunset')x+='<i class="sun low"></i>';
+  if(ph==='night'||ph==='dusk'){x+='<i class="moon"></i><i class="stars"></i>';}
+  if(ph!=='night'||k.rain)x+='<i class="cloud c1"></i><i class="cloud c2"></i>';
+  if(k.rain)x+='<i class="rainl"></i>';
+  return {cls:'sky-'+ph+(k.rain?' sky-rain':''),deco:'<div class="skyd">'+x+'</div><span class="skyl">'+lbl+'</span>'};
 }
 /* 操作 */
-function cTap(x,y){var s=cs(),key=x+','+y;if(cRoad(x,y))return;
+function cTap(x,y){var s=cs(),key=x+','+y,occ=cOcc(),own=occ[key];if(cRoad(x,y))return;
   if(G2.move){
-    if(key===G2.move){G2.move=null;render();return;}
-    var a=s.b[G2.move],b=s.b[key];if(!a){G2.move=null;render();return;}
-    if(b)s.b[G2.move]=b;else delete s.b[G2.move];s.b[key]=a;G2.pop=key;G2.move=null;render();
-    cSave(b?'↔️ 兩棟互換位置了':'↔️ 搬好了');return;}
-  if(G2.edit){if(s.b[key]){G2.move=key;render();}else toast('先點要搬的建築');return;}
-  if(s.b[key])return cOpen(key);U.modal='build';U.form={key:key};render();}
+    if(own===G2.move){G2.move=null;render();return;}
+    var a=s.b[G2.move];if(!a){G2.move=null;render();return;}
+    var big=bW(a)*bD(a)>1,ob=own?s.b[own]:null;
+    if(ob&&(big||bW(ob)*bD(ob)>1))return toast('大樓不能互換，搬到空地就好',true);
+    if(big){for(var i=0;i<bW(a);i++)for(var j=0;j<bD(a);j++){var cx=x+i,cy=y+j,ck=cx+','+cy;if(cx>=s.size||cy>=s.size||cRoad(cx,cy)||(occ[ck]&&occ[ck]!==G2.move))return toast('這裡放不下（要 '+bW(a)+'×'+bD(a)+' 格空地，不能壓到路）',true);}}
+    if(ob){s.b[G2.move]=ob;}else delete s.b[G2.move];s.b[key]=a;G2.pop=key;G2.move=null;render();
+    cSave(ob?'↔️ 兩棟互換位置了':'↔️ 搬好了');return;}
+  if(G2.edit){if(own){G2.move=own;render();}else toast('先點要搬的建築');return;}
+  if(own)return cOpen(own);U.modal='build';U.form={key:key};render();}
 function cMoveStart(key){G2.move=key;U.modal=false;U.form={};render();var c=document.getElementById('cbox');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});}
 function cOpen(key){U.modal='bld';U.form={key:key};render();}
-function cFreePlot(){var s=cs(),best=null;for(var y=0;y<s.size;y++)for(var x=0;x<s.size;x++){var k=x+','+y;if(!cRoad(x,y)&&!s.b[k]){var d=Math.abs(x-3)+Math.abs(y-3);if(!best||d<best.d)best={k:k,d:d};}}return best&&best.k;}
+function cFreePlot(){var s=cs(),best=null,occ=cOcc();for(var y=0;y<s.size;y++)for(var x=0;x<s.size;x++){var k=x+','+y;if(!cRoad(x,y)&&!occ[k]){var d=Math.abs(x-3)+Math.abs(y-3);if(!best||d<best.d)best={k:k,d:d};}}return best&&best.k;}
 function cBuild(k){
-  var s=cs(),d=cDef(k),key=U.form.key||cFreePlot();if(!key)return toast('沒有空地了，先買地',true);
+  var s=cs(),d=cDef(k),key=U.form.key||cFreePlot();if(key&&cOcc()[key])key=cFreePlot();if(!key)return toast('沒有空地了，先買地',true);
   if(s.cash<d.c)return toast('現金不夠，還差 '+fm(d.c-s.cash),true);
   if(cIsMark(k)&&Object.keys(s.b).some(function(x){return s.b[x].k===k;}))return toast('這個地標已經有了',true);
   cCollect();s.cash-=d.c;s.b[key]={k:k,lv:1,inv:d.c};G2.pop=key;U.modal=false;U.form={};render();burst(['🏗️','✨','💵'],12);
@@ -1885,6 +1991,15 @@ function cUpgrade(key){
   if(s.cash<c)return toast('現金不夠，還差 '+fm(c-s.cash),true);
   cCollect();s.cash-=c;b.lv=(b.lv||1)+1;b.inv=(b.inv||0)+c;G2.pop=key;if(U.modal==='bld')U.form={key:key};render();burst(['⬆️','✨'],8);
   cSave('⬆️ '+cDef(b.k).n+' 升到 Lv.'+b.lv);
+}
+function cGrow(key){
+  var s=cs(),b=s.b[key];if(!b)return;var g=cGrowNext(b);if(!g)return toast('已經是最大了',true);
+  if((b.lv||1)<g.lv)return toast('要先升到 Lv.'+g.lv+' 才能擴建成 '+g.n+' 格',true);
+  var sp=cGrowSpot(key);if(!sp)return toast('旁邊沒有空地（被路或別棟擋住），先搬到空一點的地方',true);
+  var c=cGrowCost(b);if(s.cash<c)return toast('現金不夠，還差 '+fm(c-s.cash),true);
+  cCollect();s.cash-=c;b.inv=(b.inv||0)+c;delete s.b[key];b.w=sp.w;b.d=sp.d;s.b[sp.key]=b;G2.pop=sp.key;
+  if(U.modal==='bld')U.form={key:sp.key};render();burst(['🏗️','⬆️','✨','💵'],14);
+  cSave('🏗️ '+cDef(b.k).n+' 擴建成 '+g.n+' 格！');
 }
 function cSell(key){var s=cs(),b=s.b[key];if(!b||b.k==='hq')return;var d=cDef(b.k),v=Math.round((b.inv||0)*.6);
   if(!confirm('把「'+d.n+'」賣掉？可以拿回 '+fm(v)+'（投入的 6 成）'))return;cCollect();s.cash+=v;delete s.b[key];U.modal=false;render();cSave('✓ 賣掉了，拿回 '+fm(v));}
@@ -1934,8 +2049,9 @@ function hSave(){var s=cs(),c=hCost();if(s.cash<c)return toast('現金不夠',tr
 function cityModal(){
   var s=cs(),F=U.form,h='';
   if(U.modal==='build'){var pk=F.key;
-    var card=function(d,mark){var lock=d.u&&s.peak<d.u&&cNW()<d.u,has=mark&&Object.keys(s.b).some(function(k){return s.b[k].k===d.k;}),poor=s.cash<d.c;
-      return '<button class="sit2'+(lock||has?' lock':poor?' poor':'')+'" '+(lock||has?'disabled':'onclick="cBuild(\''+d.k+'\')"')+'><span class="se">'+(lock?'🔒':d.ic)+'</span><span class="sn">'+esc(d.n)+'</span><span class="sc2">'+(has?'已經有了':lock?'身價 '+fm(d.u)+' 解鎖':fm(d.c))+'</span><span class="sd">'+(mark?'全城收入 +'+Math.round(d.b*100)+'%':'+'+fm(d.i)+'/小時')+'</span>'+(d.d&&!lock?'<em>'+esc(d.d)+'</em>':'')+'</button>';};
+    var cnt={};for(var kk in s.b)cnt[s.b[kk].k]=(cnt[s.b[kk].k]||0)+1;var bn=cBest().all.filter(function(x){return x.t==='new'&&x.ok;})[0];
+    var card=function(d,mark){var lock=d.u&&s.peak<d.u&&cNW()<d.u,has=mark&&Object.keys(s.b).some(function(k){return s.b[k].k===d.k;}),poor=s.cash<d.c,n=cnt[d.k]||0;
+      return '<button class="sit2'+(lock||has?' lock':poor?' poor':'')+'" '+(lock||has?'disabled':'onclick="cBuild(\''+d.k+'\')"')+'><span class="se">'+(lock?'🔒':d.ic)+'</span><span class="sn">'+esc(d.n)+(n&&!mark?'<i class="own">已有 '+n+' 間</i>':'')+(bn&&bn.k===d.k&&!lock?'<i class="own best">👍 最划算</i>':'')+'</span><span class="sc2">'+(has?'已經有了':lock?'身價 '+fm(d.u)+' 解鎖':fm(d.c))+'</span><span class="sd">'+(mark?'全城收入 +'+Math.round(d.b*100)+'%':'+'+fm(d.i*cMul())+'/小時・'+cPay(d.c,d.i*cMul())+'回本')+'</span>'+''+(d.d&&!lock?'<em>'+esc(d.d)+'</em>':'')+'</button>';};
     h='<div class="shead"><h2>🏗️ 開新店</h2><span class="coins sm">現金 <b>'+fm(s.cash)+'</b></span></div>'+(pk?'':'<div class="lbl">會蓋在離總部最近的空地，也可以直接點城市裡的空地</div>')+
       '<div class="lbl" style="margin:8px 0 6px;font-weight:700">店家（每小時自動賺錢）</div><div class="sgrid2">'+CST.map(function(d){return card(d,0);}).join('')+'</div>'+
       '<div class="lbl" style="margin:12px 0 6px;font-weight:700">地標（全城收入加成）</div><div class="sgrid2">'+CMK.map(function(d){return card(d,1);}).join('')+'</div>'+
@@ -1943,8 +2059,12 @@ function cityModal(){
   else if(U.modal==='bld'){var b=s.b[F.key];if(!b){U.modal=false;return '';}var d=cDef(b.k),hq=b.k==='hq',mark=cIsMark(b.k),lv=b.lv||1,c=hq?cHQCost():mark?0:cUpCost(b);
     h='<div class="shead"><h2>'+d.ic+' '+esc(d.n)+(mark?'':' <span class="lv">Lv.'+lv+'</span>')+'</h2><span class="coins sm">現金 <b>'+fm(s.cash)+'</b></span></div>'+
       (mark?'<div class="q ok"><span>全城收入</span><b>+'+Math.round(d.b*100)+'%</b></div>':
-      '<div class="kv2"><span>現在收入</span><b class="mono">+'+fm(cInc(b)*cMul())+'/小時</b>'+(lv<10?'<span>升級後</span><b class="mono" style="color:#059669">+'+fm(cInc({k:b.k,lv:lv+1})*cMul())+'/小時</b>':'')+(hq?'<span>金庫上限</span><b>'+cCapH()+' → '+(cCapH()+2)+' 小時</b><span>全城加成</span><b>+'+Math.round(cBonus()*100)+'%（升級再 +5%）</b>':'')+'<span>已投入</span><b class="mono">'+fm(b.inv||0)+'</b></div>'+
+      '<div class="kv2"><span>現在收入</span><b class="mono">+'+fm(cInc(b)*cMul())+'/小時</b>'+(lv<10?'<span>升級後</span><b class="mono" style="color:#059669">+'+fm(cInc(b)*cMul()+cGainUp(F.key))+'/小時（多 +'+fm(cGainUp(F.key))+'）</b><span>回本</span><b>'+cPay(c,cGainUp(F.key))+'</b>':'')+(bW(b)*bD(b)>1?'<span>佔地</span><b>'+bW(b)+'×'+bD(b)+' 格（收入 ×'+cSizeMul(b)+'）</b>':'')+(hq?'<span>金庫上限</span><b>'+cCapH()+' → '+(cCapH()+2)+' 小時</b><span>全城加成</span><b>+'+Math.round(cBonus()*100)+'%（升級再 +5%）</b>':'')+'<span>已投入</span><b class="mono">'+fm(b.inv||0)+'</b></div>'+
       (lv<10?'<button class="go'+(s.cash<c?' dis':'')+'" onclick="cUpgrade(\''+F.key+'\')">⬆️ 升級到 Lv.'+(lv+1)+'（'+fm(c)+'）</button>':'<div class="lbl">已經滿級 🎉</div>'))+
+      (function(){var g=cGrowNext(b);if(!g)return '';var sp=lv>=g.lv?cGrowSpot(F.key):null,gc=cGrowCost(b);
+        if(lv<g.lv)return '<div class="lbl" style="text-align:center">🏗️ 升到 Lv.'+g.lv+' 就能擴建成 '+g.n+' 格（收入 ×'+(g.n===2?'1.3':'1.7')+'，房子變大間）</div>';
+        if(!sp)return '<div class="lbl" style="text-align:center">🏗️ 可以擴建成 '+g.n+' 格了，但旁邊沒空地 → 先「移動位置」到空一點的地方</div>';
+        var gg=cGainGrow(F.key);return '<button class="go'+(s.cash<gc?' dis':'')+'" style="background:#1D4ED8" onclick="cGrow(\''+F.key+'\')">🏗️ 擴建成 '+g.n+' 格（'+fm(gc)+'）・每小時多 +'+fm(gg)+'・'+cPay(gc,gg)+'回本</button>';})()+
       (b.k==='boutique'?'<button class="go green" onclick="openWardrobe()">👔 進去逛逛（7 折）</button>':'')+(b.k==='barber'?'<button class="go green" onclick="openBarber()">💈 剪頭髮（免費）</button>':'')+
       '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="cMoveStart(\''+F.key+'\')">↔️ 移動位置</button>'+(hq?'':'<button class="go ghostbtn" style="flex:1" onclick="cSell(\''+F.key+'\')">賣掉</button>')+'</div><div class="row">'+'<button class="go ghostbtn" style="flex:1" onclick="closeModal()">關閉</button></div>';}
   else if(U.modal==='wear')return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in gin2">'+wearHtml()+'</div></div>';
@@ -2002,6 +2122,7 @@ function noSpendOn(dt){if(D.game)D.game.days=(D.game.days||0)+1;render();send({a
 function noSpend(){var mo=D.money;mo.zero=true;gOnRecord();render();send({act:'zero',date:D.today,on:true},'🙌 今天沒花錢，記下了');}
 /* 領取金額即時跳動 */
 setInterval(function(){var e=document.getElementById('pend');if(e&&D&&U.mode==='money')e.textContent=fm(cPend());},1000);
+setInterval(function(){if(!D||U.mode!=='money')return;var p=cSky().ph;if(G2.lastPh&&G2.lastPh!==p)softRender();G2.lastPh=p;},60*1000);
 
 /* ================= 📊 花費分析 ================= */
 var FIXED=['房租','水費','瓦斯','網路','管理費','車貸','軟體訂閱','網域主機','荷包防衛隊','存錢'];
