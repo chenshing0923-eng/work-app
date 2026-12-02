@@ -342,6 +342,7 @@ function followUpTask(row, sheetRow, shortTitle, due) {
 }
 
 /* 事項的進度歷程：建立 → 工作紀錄 → 待辦履歷備註（M/d 開頭的每一行），去重後依日期排 */
+const PAST_NOTE = '原本排這天';
 const HIST_OP = /^(改標題|合併|移到|標成急件|取消急件|廠區\s*→|刪除|改期|改成不排日期|從儀表板建立)|已合併/;
 function caseHistory(tk, created, logs) {
   const out = [];
@@ -516,8 +517,13 @@ function dashData() {
   const created = {};
   TS.rows().forEach(function (r) { if (r[0]) created[String(r[0])] = r[6]; });
   const tracking = listOpenTasks().map(function (tk) {
-    const due = taskDue(tk), c = created[tk.id];
+    let due = taskDue(tk);
+    const c = created[tk.id];
     const since2 = c ? parseYmd(anyYmd(c)) : null;
+    if (due && due < key) { // 排的那天過了：不顯示日期，記在進度歷程
+      tk = Object.assign({}, tk, { notes: String(tk.notes || '') + '\n' + fmt(parseYmd(due), 'M/d') + ' ' + PAST_NOTE });
+      due = '';
+    }
     return {
       id: tk.id, title: tk.title, due: due, customer: titleCustomer(tk.title), short: shortTitle(tk.title), red: /^🔴/.test(tk.title), site: tk.site || '', mach: tk.mach || '', ball: tk.ball === '我' ? 'me' : tk.ball === '對方' ? 'wait' : '',
       age: since2 ? Math.max(0, Math.round((t0 - since2) / 86400000)) + 1 : 0,
@@ -1734,7 +1740,7 @@ function cardTodo() {
     (/^\s*🔴/.test(tk.title) ? groups.urg : due === key ? groups.today : due > key ? groups.later : groups.none).push({ tk: tk, due: due });
   });
   groups.later.sort(function (a, b) { return a.due < b.due ? -1 : 1; });
-  const meta = [['urg', '急件', C.red], ['today', '今天排的', C.cyan], ['later', '之後排的', C.blue], ['none', '沒排／排過', C.light]];
+  const meta = [['urg', '急件', C.red], ['today', '今天排的', C.cyan], ['later', '之後排的', C.blue], ['none', '沒排日期', C.light]];
   const total = meta.reduce(function (a, m) { return a + groups[m[0]].length; }, 0);
   const body = [
     fbox('horizontal', meta.map(function (m) {
@@ -2358,7 +2364,26 @@ function _dailyMorning() {
   try { fuelPrefillRest(periods); } catch (e) { console.log('fuelPrefillRest: ' + e); }
   try { fuelAutoRest(periods); } catch (e) { console.log('fuelAutoRest: ' + e); }
   try { fuelViewRefresh(); } catch (e) { /* ignore */ }
+  try { clearPastDue(); } catch (e) { console.log('clearPastDue: ' + e); }
   cleanupProps();
+}
+
+/* 事項排的日期過了 → 清掉日期（那天一定有去做），進度歷程留一行「M/d 原本排這天」 */
+function clearPastDue() {
+  const sh = taskSheet(), n = sh.getLastRow();
+  if (n < 2) return 0;
+  const key = logDate(), v = sh.getRange(2, 1, n - 1, 8).getValues();
+  let cnt = 0;
+  v.forEach(function (r, i) {
+    const due = anyYmd(r[1]);
+    if (!r[0] || !due || due >= key || /完成|刪除|取消|合併|封存/.test(String(r[4] || ''))) return;
+    const line = fmt(parseYmd(due), 'M/d') + ' ' + PAST_NOTE, old = String(r[7] || '');
+    sh.getRange(i + 2, 2).setValue('');
+    if (old.indexOf(line) < 0) sh.getRange(i + 2, 8).setValue(old ? old + '\n' + line : line);
+    cnt++;
+  });
+  if (cnt) TS.bust();
+  return cnt;
 }
 
 /* 清掉不再使用的指令碼屬性（舊的日報暫存、滴答清單、AI、對話記憶…），避免越堆越多 */
