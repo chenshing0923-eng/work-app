@@ -796,7 +796,7 @@ function apiGet(p) {
   try {
     dailyCheckKey(p.k);
     const snap = p.fresh === '1' ? dashSnapRefresh() : (dashSnapGet() || dashSnapRefresh());
-    return apiJson({ ok: true, snap: snap });
+    return apiJson({ ok: true, snap: p.lite === '1' ? liteSnap(snap) : snap });
   } catch (err) { return apiJson({ ok: false, error: String(err && err.message || err) }); }
 }
 
@@ -816,6 +816,14 @@ function apiPost(e) {
     });
     return apiJson({ ok: true, results: results, snap: dashSnapRefresh() });
   } catch (err) { return apiJson({ ok: false, error: String(err && err.message || err) }); }
+}
+
+/* 快速記帳只要記帳的部分（小很多，手機打開比較快） */
+function liteSnap(s) {
+  const m = s.money || {};
+  return { lite: 1, today: s.today, now: s.now,
+    money: { top: m.top, cats: m.cats, list: m.list, dayOut: m.dayOut, rows: arr(m.rows).filter(function (r) { return r[1] === 1; }) },
+    asset: { fuel: (s.asset && s.asset.fuel) || [] } };
 }
 
 /* 快照存在 CacheService（每塊 90KB，最多 6 小時） */
