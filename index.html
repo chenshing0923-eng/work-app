@@ -489,7 +489,7 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 .srow small.au{color:#DC2626}.srow small.ad{color:#16A34A}
 .fchk{display:flex;flex-direction:column;gap:2px;border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:14px;font-weight:700}.fchk small{font-weight:500;font-size:12px;opacity:.8}.fchk.ok{background:#ECFDF5;color:#065F46}.fchk.bad{background:#FEF3C7;color:#92400E}
 .fhis{display:flex;flex-direction:column}.fhis div{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding:6px 0;border-top:1px solid #EEF2F6;font-size:13.5px;align-items:center}.fhis div:first-child{border-top:0}.fhis small{color:#94A3B8;font-size:12px}
-.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 30px;gap:6px;align-items:center}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 30px;gap:6px;align-items:center}
 .asetup .go{height:48px}
 @media (max-width:440px){.alg{grid-template-columns:1fr}}
 .dk .recp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -2227,8 +2227,8 @@ function upc(n){return n>0?'au':n<0?'ad':'';} // 台股：漲紅跌綠
 function assetPage(){
   var A=D.asset||{},h=A.hist||[],hold=A.hold||[];
   if(!D.asset||A.err)return '<div class="mcard"><h3>💰 資產</h3><div class="empty">後台還沒更新：把新的 Code.gs 貼進 Apps Script 重新部署就會出現</div></div>';
-  if(!A.start&&!hold.length)return '<div class="mcard asetup"><h3>💰 開始記錄總資產</h3><div class="lbl" style="line-height:1.8">1. 先填各帳戶現在的餘額（銀行、現金…），之後記帳的收入、支出會自動加減<br>2. 再填你的股票（代號、股數、均價），每天收盤後自動抓股價<br>3. 每天會記一筆總資產，看得出有沒有在變多</div>'+
-    '<div class="row" style="margin-top:12px"><button class="go" style="flex:1" onclick="openAcct()">① 填帳戶餘額</button><button class="go ghostbtn" style="flex:1" onclick="openHold()">② 加股票</button></div></div>';
+  if(!A.start&&!hold.length)return '<div class="mcard asetup"><h3>💰 開始記錄總資產</h3><div class="lbl" style="line-height:1.8">1. 先填身上現金加銀行現在總共多少，之後記帳的收入、支出會自動加減<br>2. 再填你的股票（代號、股數、均價），每天收盤後自動抓股價<br>3. 每天會記一筆總資產，看得出有沒有在變多</div>'+
+    '<div class="row" style="margin-top:12px"><button class="go" style="flex:1" onclick="openAcct()">① 填現金＋銀行</button><button class="go ghostbtn" style="flex:1" onclick="openHold()">② 加股票</button></div></div>';
   var tot=A.total||0,prev=h.length>1&&h[h.length-1][0]===D.today?h[h.length-2]:h[h.length-1],d1=prev&&prev[0]!==D.today?tot-prev[1]:null;
   var m30=h.filter(function(r){return r[0]>=add(D.today,-30);})[0],d30=m30&&m30[0]!==D.today?tot-m30[1]:null;
   var dayPL=hold.reduce(function(a,x){return a+(x.p&&x.y?x.q*(x.p-x.y):0);},0),unPL=hold.reduce(function(a,x){return a+(x.p&&x.cost?x.q*(x.p-x.cost):0);},0);
@@ -2261,7 +2261,7 @@ function assetPage(){
     '<div class="row" style="margin-top:10px"><button class="go ghostbtn" style="flex:1" onclick="openHold()">✏️ 編輯持股</button>'+(hold.length?'<button class="go ghostbtn" style="flex:1" onclick="send({act:\'stock_refresh\'},\'⟳ 更新股價中…\');">⟳ 更新股價</button>':'')+'</div></section>';
   // 現金
   var cs3='<section class="mcard"><h3>💵 現金怎麼算的<small>從 '+(A.start?md(A.start):'—')+' 起算</small></h3><div class="kv2">'+
-    (A.accts||[]).map(function(x){return '<span>'+esc(x.n)+'（起始）</span><b class="mono">'+money(x.a)+'</b>';}).join('')+
+    '<span>'+(A.start?md(A.start):'')+' 現金＋銀行</span><b class="mono">'+money((A.accts||[]).reduce(function(a,x){return a+x.a;},0))+'</b>'+
     '<span>之後記帳的收入</span><b class="mono gup">+'+money(A.inSum||0)+'</b><span>之後記帳的支出</span><b class="mono gdn">−'+money(A.outSum||0)+'</b>'+
     ((A.saveSum||0)?'<span>搬去存起來的</span><b class="mono">−'+money(A.saveSum)+'（另外算資產）</b>':'')+
     ((A.ownFuel||0)?'<span>自己加的油（之後公司會發回來）</span><b class="mono gdn">−'+money(A.ownFuel)+'</b>':'')+((A.adv||0)?'<span>幫公司代墊（之後會發回來）</span><b class="mono gdn">−'+money(A.adv)+'</b>':'')+
@@ -2281,33 +2281,32 @@ function assetPage(){
   if(!WIDE())return '<div class="assetp">'+head+st+fuel+trend+cs3+'</div>';
   return '<div class="assetp dk2"><div>'+head+trend+fuel+'</div><div>'+st+cs3+'</div></div>';
 }
-function openAcct(){var A=D.asset||{};U.modal='acct';U.form={date:D.today,list:(A.accts&&A.accts.length?A.accts:[{n:'銀行',a:''},{n:'現金',a:''}]).map(function(x){return {n:x.n,a:''};})};render();}
-function openHold(){var A=D.asset||{};U.modal='hold';U.form={list:(A.hold||[]).map(function(x){return {c:x.c,n:x.n,q:x.q,cost:x.cost};})};if(!U.form.list.length)U.form.list.push({c:'',q:'',cost:''});render();}
+function openAcct(){U.modal='acct';U.form={date:D.today,a:''};render();focusLater('acA');}
+function openHold(){var A=D.asset||{};U.modal='hold';U.form={list:(A.hold||[]).map(function(x){return {c:x.c,n:x.n,q:x.q,cost:x.cost,p:x.t==='自己填'?x.p:''};})};if(!U.form.list.length)U.form.list.push({c:'',q:'',cost:''});render();}
 function assetModal(){
   var F=U.form;
   if(U.modal==='acct'){
-    return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in"><h2>🔧 帳戶餘額</h2><div class="lbl">填「這天結束時」各帳戶的餘額。之後這天以後記的收入、支出會自動加減</div>'+
-      '<div class="row"><span class="lbl" style="flex:none">起算日</span><input type="date" max="'+D.today+'" value="'+esc(F.date)+'" onchange="U.form.date=this.value"></div>'+
-      F.list.map(function(x,i){return '<div class="row"><input style="flex:1" placeholder="帳戶名稱（例：郵局）" value="'+esc(x.n)+'" oninput="U.form.list['+i+'].n=this.value"><input class="num" style="flex:1" type="number" inputmode="numeric" placeholder="餘額" value="'+esc(x.a)+'" oninput="U.form.list['+i+'].a=this.value"><button class="x" onclick="U.form.list.splice('+i+',1);render()">×</button></div>';}).join('')+
-      '<button class="chip" style="align-self:flex-start" onclick="U.form.list.push({n:\'\',a:\'\'});render()">＋ 加一個帳戶</button>'+
+    return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in"><h2>🔧 現金＋銀行</h2><div class="lbl">身上的現金加銀行，現在總共有多少？之後記的收入、支出會從這個數字自動加減</div>'+
+      '<input id="acA" class="amt2 num" type="number" inputmode="numeric" placeholder="$ 0" value="'+esc(F.a)+'" oninput="U.form.a=this.value">'+
+      '<div class="row"><span class="lbl" style="flex:none">算到哪一天</span><input type="date" max="'+D.today+'" value="'+esc(F.date)+'" onchange="U.form.date=this.value"></div><div class="lbl">這天記的帳已經算在餘額裡了，從隔天開始加減</div>'+
       '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="closeModal()">取消</button><button class="go" style="flex:2" onclick="saveAcct()">儲存</button></div></div></div>';
   }
   if(U.modal==='hold'){
     return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in"><h2>📊 我的持股</h2><div class="lbl">台股代號、股數（1 張＝1000 股）、平均成本；名稱和股價會自動抓</div>'+
-      '<div class="hgrid"><span class="lbl">代號</span><span class="lbl">股數</span><span class="lbl">均價</span><span></span>'+
-      F.list.map(function(x,i){return '<input placeholder="2330" value="'+esc(x.c)+'" oninput="U.form.list['+i+'].c=this.value.trim()"><input class="num" type="number" inputmode="numeric" placeholder="1000" value="'+esc(x.q)+'" oninput="U.form.list['+i+'].q=this.value"><input class="num" type="number" inputmode="decimal" placeholder="成本" value="'+esc(x.cost)+'" oninput="U.form.list['+i+'].cost=this.value"><button class="x" onclick="U.form.list.splice('+i+',1);render()">×</button>';}).join('')+'</div>'+
+      '<div class="hgrid"><span class="lbl">代號</span><span class="lbl">股數</span><span class="lbl">均價</span><span class="lbl">現價</span><span></span>'+
+      F.list.map(function(x,i){return '<input placeholder="2330" value="'+esc(x.c)+'" oninput="U.form.list['+i+'].c=this.value.trim()"><input class="num" type="number" inputmode="numeric" placeholder="1000" value="'+esc(x.q)+'" oninput="U.form.list['+i+'].q=this.value"><input class="num" type="number" inputmode="decimal" placeholder="成本" value="'+esc(x.cost)+'" oninput="U.form.list['+i+'].cost=this.value"><input class="num" type="number" inputmode="decimal" placeholder="自動" value="'+esc(x.p||'')+'" oninput="U.form.list['+i+'].p=this.value"><button class="x" onclick="U.form.list.splice('+i+',1);render()">×</button>';}).join('')+'</div>'+
+      '<div class="lbl">現價會自動抓（上市、上櫃、興櫃、櫃買黃金），抓不到才自己填。黃金：股數填「公克」、均價填「每公克」</div>'+
       '<button class="chip" style="align-self:flex-start" onclick="U.form.list.push({c:\'\',q:\'\',cost:\'\'});render()">＋ 加一檔</button>'+
       '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="closeModal()">取消</button><button class="go" style="flex:2" onclick="saveHold()">儲存並抓股價</button></div></div></div>';
   }
   return '';
 }
-function saveAcct(){var F=U.form,l=F.list.filter(function(x){return String(x.n).trim();}).map(function(x){return {n:String(x.n).trim(),a:Math.round(Number(x.a)||0)};});
-  if(!l.length)return toast('至少填一個帳戶',true);if(!F.date)return toast('要選起算日',true);
+function saveAcct(){var F=U.form;if(F.a===''||!(Number(F.a)>=0))return toast('要填金額',true);var l=[{n:'現金＋銀行',a:Math.round(Number(F.a))}];if(!F.date)return toast('要選起算日',true);
   var A=D.asset=D.asset||{};A.start=F.date;A.accts=l;A.cash=l.reduce(function(a,x){return a+x.a;},0);A.inSum=0;A.outSum=0;A.saveSum=0;A.save={};A.total=A.cash+(A.stock||0);
   U.modal=false;U.form={};render();send({act:'asset_acct',date:F.date,list:l},'✓ 帳戶餘額存好了');}
-function saveHold(){var l=U.form.list.map(function(x){return {c:String(x.c||'').trim().toUpperCase(),q:Number(x.q)||0,cost:Number(x.cost)||0};}).filter(function(x){return x.c&&x.q>0;});
+function saveHold(){var l=U.form.list.map(function(x){var c=String(x.c||'').trim().toUpperCase();if(/^\d{1,3}$/.test(c))c=('0000'+c).slice(-4);return {c:c,q:Number(x.q)||0,cost:Number(x.cost)||0,p:Number(x.p)||0};}).filter(function(x){return x.c&&x.q>0;});
   var A=D.asset=D.asset||{},old={};(A.hold||[]).forEach(function(h){old[h.c]=h;});
-  A.hold=l.map(function(x){var o=old[x.c]||{};return {c:x.c,n:o.n||'',q:x.q,cost:x.cost,p:o.p||0,y:o.y||0,t:o.t||''};});A.stock=A.hold.reduce(function(a,h){return a+h.q*(h.p||h.cost);},0);A.total=(A.cash||0)+(A.saveSum||0)+A.stock;
+  A.hold=l.map(function(x){var o=old[x.c]||{};return {c:x.c,n:o.n||'',q:x.q,cost:x.cost,p:x.p||o.p||0,y:o.y||x.p||0,t:x.p?'自己填':o.t||''};});A.stock=A.hold.reduce(function(a,h){return a+h.q*(h.p||h.cost);},0);A.total=(A.cash||0)+(A.saveSum||0)+A.stock;
   U.modal=false;U.form={};render();send({act:'asset_hold',list:l},'✓ 持股存好了，正在抓股價');}
 /* 記帳頁：記一筆放最前面，城市、本月摘要放旁邊 */
 function recPage(){
