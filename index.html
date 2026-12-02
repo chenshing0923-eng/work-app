@@ -308,6 +308,7 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 .q>span:nth-child(2){flex:1}.q b{white-space:nowrap;color:#B45309}
 .q.ok{background:#ECFDF5;color:#065F46}
 .qi{font-size:18px}
+.fi.inc{border-color:#86EFAC;background:#F0FDF4;color:#166534}
 .amt2{width:100%;height:66px;border-radius:18px;border:2px solid #D1FAE5;background:#F0FDF4;text-align:center;font-size:34px;font-weight:700;color:#14532D}
 .amt2:focus{outline:0;border-color:#34D399;box-shadow:0 0 0 4px rgba(52,211,153,.2)}
 .mt2s{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -807,7 +808,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
 var OUT=lsGet('wa_outbox',[]),SEQ=lsGet('wa_seq',0),SYNC={busy:false,at:lsGet('wa_syncat',0),err:''};
 var D=null,U={mode:'work',tab:'tree',view:'cust',hideIdle:false,panel:false,fab:false,showQ:false,showOpt:false,q:'',sel:'root',open:{},act:null,form:{},calM:'',modal:false,mopen:{},log:null,mon:{amt:'',note:''},pending:0};
 var WK=['日','一','二','三','四','五','六'];
-var EMO={'早餐':'🍳','午餐':'🍱','晚餐':'🍜','飲料':'🧋','點心':'🍰','水果':'🍎','宵夜':'🌙','聚餐':'🍻','加油':'⛽','停車':'🅿️','公車':'🚌','捷運':'🚇','計程車':'🚕','高鐵':'🚄','日用品':'🧻','網購':'📦','服飾':'👕','3C':'📱','訂閱':'📺','電影':'🎬','遊戲':'🎮','房租':'🏠','剪髮':'💇','抽菸':'🚬','車貸':'🚗','ETC':'🛣️','荷包防衛隊':'🛡️','存錢':'🐷','醫療':'🏥','薪資':'💰','獎金':'🎉','分紅':'🎉','三節禮金':'🧧','車補':'🚙','油資＋代墊':'⛽','生日禮金':'🎂','紅包':'🧧','利息':'🏦','投資':'📈','廣告費':'📣','PRO360報價':'💼','禮物':'🎁','其他':'✏️'};
+var EMO={'早餐':'🍳','午餐':'🍱','晚餐':'🍜','飲料':'🧋','點心':'🍰','水果':'🍎','宵夜':'🌙','聚餐':'🍻','加油':'⛽','停車':'🅿️','公車':'🚌','捷運':'🚇','計程車':'🚕','高鐵':'🚄','日用品':'🧻','網購':'📦','服飾':'👕','3C':'📱','訂閱':'📺','電影':'🎬','遊戲':'🎮','房租':'🏠','剪髮':'💇','抽菸':'🚬','車貸':'🚗','ETC':'🛣️','荷包防衛隊':'🛡️','存錢':'🐷','醫療':'🏥','薪資':'💰','獎金':'🎉','分紅':'🎉','三節禮金':'🧧','車補':'🚙','油資＋代墊':'⛽','兼職':'💼','補助':'🎁','廣告費':'📣','PRO360報價':'💼','禮物':'🎁','其他':'✏️'};
 try{var sv=JSON.parse(localStorage.getItem('dash_ui')||'{}');['tab','view','hideIdle','mode'].forEach(function(k){if(sv[k]!==undefined)U[k]=sv[k];});}catch(e){}
 if(U.tab==='today')U.tab='tree';
 function saveUI(){try{localStorage.setItem('dash_ui',JSON.stringify({tab:U.tab,view:U.view,hideIdle:U.hideIdle,mode:U.mode}));}catch(e){}}
@@ -1495,7 +1496,7 @@ function addMoney(c,i,defAmt,defNote,label){
   var mo=D.money,note=(U.mon.note||'').trim()||defNote||'';
   mo.rows=(mo.rows||[]).concat([[dt,c==='收入'?1:0,c,i,amt]]);
   if(c!=='收入'&&dt.slice(0,7)===D.today.slice(0,7))mo.monthOut+=amt;
-  if(dt===D.today){mo.list=(mo.list||[]).concat([{row:0,item:i,amount:amt,note:note}]);mo.dayOut+=amt;gOnRecord();}
+  if(dt===D.today){mo.list=(mo.list||[]).concat([{row:0,item:i,amount:amt,note:note,io:c==='收入'?'收入':'支出'}]);if(c!=='收入')mo.dayOut+=amt;gOnRecord();}
   else if(!((mo.rows||[]).filter(function(r){return r[0]===dt;}).length>1)&&D.game){D.game.days=(D.game.days||0)+1;} // 補記到沒記過的那天，也算一天
   U.mon={amt:'',note:'',date:U.mon.date};render();
   send({act:'money',cat:c,item:i,amount:amt,note:note,date:dt},'✓ '+(dt===D.today?'':mdw(dt)+' ')+(EMO[i]||'')+' '+(label||i)+' '+money(amt));
@@ -2119,7 +2120,8 @@ function recCard(){
     '<input class="amt2 num" id="amt" type="number" inputmode="numeric" placeholder="$ 0" value="'+esc(U.mon.amt)+'" oninput="U.mon.amt=this.value">'+
     '<input class="fi" style="margin-top:8px" placeholder="備註（選填）" value="'+esc(U.mon.note)+'" oninput="U.mon.note=this.value">'+
     '<div class="lbl" style="margin:12px 0 8px">輸入金額 → 點項目就存好</div><div class="mt2s">'+top.map(function(x){return '<button class="mt2" onclick="addMoney(\''+jsq(x[0])+'\',\''+jsq(x[1])+'\')"><i>'+(EMO[x[1]]||'✏️')+'</i>'+esc(x[1])+'</button>';}).join('')+'</div>'+
-    '<select class="fi" style="margin-top:10px" onchange="if(this.value){var p=this.value.split(\'｜\');addMoney(p[0],p[1]);}"><option value="">更多項目…</option>'+Object.keys(cats).map(function(c){return '<optgroup label="'+esc(c)+'">'+cats[c].map(function(i){return '<option value="'+esc(c+'｜'+i)+'">'+esc(i)+'</option>';}).join('')+'</optgroup>';}).join('')+'</select>'+
+    '<select class="fi" style="margin-top:10px" onchange="if(this.value){var p=this.value.split(\'｜\');addMoney(p[0],p[1]);}"><option value="">💸 更多花費項目…</option>'+Object.keys(cats).filter(function(c){return c!=='收入';}).map(function(c){return '<optgroup label="'+esc(c)+'">'+cats[c].map(function(i){return '<option value="'+esc(c+'｜'+i)+'">'+esc(i)+'</option>';}).join('')+'</optgroup>';}).join('')+'</select>'+
+    (cats['收入']?'<select class="fi inc" style="margin-top:8px" onchange="if(this.value){addMoney(\'收入\',this.value);}"><option value="">💰 記收入…（薪資、油資＋代墊…）</option>'+cats['收入'].map(function(i){return '<option value="'+esc(i)+'">'+(EMO[i]||'💵')+' '+esc(i)+'</option>';}).join('')+'</select>':'')+
     '<div class="lbl" style="margin:14px 0 8px">📌 固定支出（沒輸入金額＝記格子裡的金額）</div><div class="mt2s mfix">'+FIXQ.map(function(f,k){return '<button class="mt2" onclick="addFix('+k+')"><i>'+f[5]+'</i>'+esc(f[0])+'<small>'+money(f[3])+'・'+f[6]+'號</small></button>';}).join('')+'</div>'+
     (isT?(!mo.recorded?'<button class="zero" onclick="noSpend()">🙌 今天沒花錢</button>':mo.zero?'<div class="lbl" style="margin-top:10px;text-align:center">今天標記沒花錢 👍</div>':''):(!dayRows.length?'<button class="zero" onclick="noSpendOn(\''+dt+'\')">🙌 '+md(dt)+' 沒花錢</button>':''))+
     (isT?'<div class="sec"><h3>今天 <span>'+(mo.list||[]).length+' 筆</span></h3>'+((mo.list||[]).length?mo.list.map(function(e,i){return '<div class="li"><span class="b">'+(EMO[e.item]||'・')+' '+esc(e.item)+(e.note?' <span style="color:var(--muted)">'+esc(e.note)+'</span>':'')+'</span><b class="num">'+money(e.amount)+'</b><button class="x" onclick="delMoney('+i+')">×</button></div>';}).join(''):'<div class="empty">今天還沒記</div>')+'</div>'
