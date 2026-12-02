@@ -807,7 +807,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
 var OUT=lsGet('wa_outbox',[]),SEQ=lsGet('wa_seq',0),SYNC={busy:false,at:lsGet('wa_syncat',0),err:''};
 var D=null,U={mode:'work',tab:'tree',view:'cust',hideIdle:false,panel:false,fab:false,showQ:false,showOpt:false,q:'',sel:'root',open:{},act:null,form:{},calM:'',modal:false,mopen:{},log:null,mon:{amt:'',note:''},pending:0};
 var WK=['日','一','二','三','四','五','六'];
-var EMO={'早餐':'🍳','午餐':'🍱','晚餐':'🍜','飲料':'🧋','點心':'🍰','水果':'🍎','宵夜':'🌙','聚餐':'🍻','加油':'⛽','停車':'🅿️','公車':'🚌','捷運':'🚇','計程車':'🚕','高鐵':'🚄','日用品':'🧻','網購':'📦','服飾':'👕','3C':'📱','訂閱':'📺','電影':'🎬','遊戲':'🎮','房租':'🏠','剪髮':'💇','抽菸':'🚬','車貸':'🚗','荷包防衛隊':'🛡️','存錢':'🐷','醫療':'🏥','薪資':'💰','獎金':'🎉','分紅':'🎉','三節禮金':'🧧','車補':'🚙','油資＋代墊':'⛽','生日禮金':'🎂','紅包':'🧧','利息':'🏦','投資':'📈','廣告費':'📣','PRO360報價':'💼','禮物':'🎁','其他':'✏️'};
+var EMO={'早餐':'🍳','午餐':'🍱','晚餐':'🍜','飲料':'🧋','點心':'🍰','水果':'🍎','宵夜':'🌙','聚餐':'🍻','加油':'⛽','停車':'🅿️','公車':'🚌','捷運':'🚇','計程車':'🚕','高鐵':'🚄','日用品':'🧻','網購':'📦','服飾':'👕','3C':'📱','訂閱':'📺','電影':'🎬','遊戲':'🎮','房租':'🏠','剪髮':'💇','抽菸':'🚬','車貸':'🚗','ETC':'🛣️','荷包防衛隊':'🛡️','存錢':'🐷','醫療':'🏥','薪資':'💰','獎金':'🎉','分紅':'🎉','三節禮金':'🧧','車補':'🚙','油資＋代墊':'⛽','生日禮金':'🎂','紅包':'🧧','利息':'🏦','投資':'📈','廣告費':'📣','PRO360報價':'💼','禮物':'🎁','其他':'✏️'};
 try{var sv=JSON.parse(localStorage.getItem('dash_ui')||'{}');['tab','view','hideIdle','mode'].forEach(function(k){if(sv[k]!==undefined)U[k]=sv[k];});}catch(e){}
 if(U.tab==='today')U.tab='tree';
 function saveUI(){try{localStorage.setItem('dash_ui',JSON.stringify({tab:U.tab,view:U.view,hideIdle:U.hideIdle,mode:U.mode}));}catch(e){}}
@@ -1457,7 +1457,7 @@ function advBox(){
   var uses=['公司'].concat(D.customers.filter(function(c){return c!=='其他';}));
   return '<div class="pane"><h2>🧾 公司代墊<small>本月 '+A.monthN+' 筆・'+money(A.monthAmt)+'</small></h2>'+
     (A.mine.length?A.mine.map(function(a,i){return '<div class="li"><span class="b"><span class="pill p-cy">'+esc(a.use)+'</span> '+esc(a.item)+'<div style="font-size:12px;color:var(--muted)">'+esc(a.why)+'</div></span><b class="num">'+money(a.amount)+'</b><button class="x" onclick="delAdv('+i+')">×</button></div>';}).join(''):'<div class="empty">今天沒有代墊</div>')+
-    '<div class="form"><input placeholder="買了什麼？例：O-ring、停車費" value="'+esc(F.item)+'" oninput="U.adv.item=this.value">'+
+    '<div class="form"><div class="chips">'+[['🛣️ ETC','ETC','跑客戶的過路費'],['🅿️ 停車費','停車費','到客戶廠區停車']].map(function(q){return '<button type="button" class="chip'+(F.item===q[1]?' on':'')+'" onclick="U.adv.item=\''+q[1]+'\';if(!U.adv.why)U.adv.why=\''+q[2]+'\';render()">'+q[0]+'</button>';}).join('')+'</div><input placeholder="買了什麼？例：O-ring、停車費" value="'+esc(F.item)+'" oninput="U.adv.item=this.value">'+
     '<div class="row"><input class="num" type="number" inputmode="numeric" placeholder="金額" value="'+esc(F.amount)+'" oninput="U.adv.amount=this.value" style="flex:1">'+
     '<select style="flex:1" onchange="U.adv.use=this.value">'+uses.map(function(u){return '<option'+(u===F.use?' selected':'')+'>'+esc(u)+'</option>';}).join('')+'</select></div>'+
     '<input placeholder="用途／原因（報帳要寫）" value="'+esc(F.why)+'" oninput="U.adv.why=this.value">'+
