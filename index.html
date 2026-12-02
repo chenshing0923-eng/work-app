@@ -479,6 +479,7 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 .msel{animation:mselp 1s ease-in-out infinite;filter:drop-shadow(0 0 6px #F59E0B)}@keyframes mselp{50%{opacity:.75}}.mdim{opacity:.8}
 .big3{display:inline-flex}.big3 button{height:40px;padding:0 18px;font-size:15px;font-weight:700}
 .recp{display:flex;flex-direction:column;gap:14px}.rpl,.rpr{display:flex;flex-direction:column;gap:14px;min-width:0}
+.anasw{margin:-4px 0 14px}.anasw .seg button{height:36px;padding:0 16px;font-size:14px;font-weight:700}
 .assetp{display:flex;flex-direction:column;gap:14px}.assetp.dk2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}.assetp.dk2>div{display:flex;flex-direction:column;gap:14px;min-width:0}
 .ahero .nw{font-size:34px}.adelta{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.adelta span{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px;background:#F1F5F9}
 .gup{color:#047857}.gdn{color:#B45309}.adelta .gup{background:#ECFDF5}.adelta .gdn{background:#FEF3C7}.au{color:#DC2626}.ad{color:#16A34A}.adelta .au{background:#FEF2F2}.adelta .ad{background:#F0FDF4}
@@ -489,6 +490,8 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 .srow small.au{color:#DC2626}.srow small.ad{color:#16A34A}
 .fchk{display:flex;flex-direction:column;gap:2px;border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:14px;font-weight:700}.fchk small{font-weight:500;font-size:12px;opacity:.8}.fchk.ok{background:#ECFDF5;color:#065F46}.fchk.bad{background:#FEF3C7;color:#92400E}
 .fhis{display:flex;flex-direction:column}.fhis div{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding:6px 0;border-top:1px solid #EEF2F6;font-size:13.5px;align-items:center}.fhis div:first-child{border-top:0}.fhis small{color:#94A3B8;font-size:12px}
+.accr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px;align-items:center;padding:5px 0;border-top:1px solid #EEF2F6}.accr:first-of-type{border-top:0}.acn{font-weight:700;font-size:14.5px}.acn input{width:100%}
+.accr input{height:40px;border:1px solid #E2E8F0;border-radius:10px;padding:0 10px;background:#F8FAFC;font-size:16px;min-width:0}.accr input.acv{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.accr input:focus{outline:2px solid #10B981;background:#fff}
 .hgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 30px;gap:6px;align-items:center}
 .asetup .go{height:48px}
 @media (max-width:440px){.alg{grid-template-columns:1fr}}
@@ -2219,7 +2222,10 @@ function anaBudget(){var cur=(D.money&&D.money.budget)||'';var v=prompt('每個�
   D.money.budget=n;render();send({act:'budget',amount:n},n?'✓ 每月預算 '+money(n):'✓ 已取消預算');}
 function moneyPage(){
   var sub=U.msub||'rec',b=function(v,l){return '<button class="'+(sub===v?'on':'')+'" onclick="U.msub=\''+v+'\';render();window.scrollTo(0,0)">'+l+'</button>';};
-  return '<div class="msub"><span class="seg big3">'+b('rec','🧾 記帳')+b('asset','💰 資產')+b('city','🏙️ 城市')+b('ana','📊 分析')+'</span></div>'+(sub==='ana'?anaPage():sub==='city'?cityPage():sub==='asset'?assetPage():recPage());
+  if(sub==='asset'){sub=U.msub='ana';U.anaV='asset';}
+  var av=U.anaV||'spend',vb=function(v,l){return '<button class="'+(av===v?'on':'')+'" onclick="U.anaV=\''+v+'\';render()">'+l+'</button>';};
+  return '<div class="msub"><span class="seg big3">'+b('rec','🧾 記帳')+b('city','🏙️ 城市')+b('ana','📊 分析')+'</span></div>'+
+    (sub==='ana'?'<div class="anasw"><span class="seg">'+vb('spend','💸 花費分析')+vb('asset','💰 資產')+'</span></div>'+(av==='asset'?assetPage():anaPage()):sub==='city'?cityPage():recPage());
 }
 /* ================= 💰 資產：現金（起始金額＋記帳收支）＋存起來的＋台股 ================= */
 function sgn(n){return (n>0?'+':n<0?'−':'')+money(Math.abs(Math.round(n)));}
@@ -2227,7 +2233,7 @@ function upc(n){return n>0?'au':n<0?'ad':'';} // 台股：漲紅跌綠
 function assetPage(){
   var A=D.asset||{},h=A.hist||[],hold=A.hold||[];
   if(!D.asset||A.err)return '<div class="mcard"><h3>💰 資產</h3><div class="empty">後台還沒更新：把新的 Code.gs 貼進 Apps Script 重新部署就會出現</div></div>';
-  if(!A.start&&!hold.length)return '<div class="mcard asetup"><h3>💰 開始記錄總資產</h3><div class="lbl" style="line-height:1.8">1. 先填現在手上能動用的錢總共多少（可用資金），之後記帳的收入、支出會自動加減<br>2. 再填你的股票（代號、股數、均價），每天 15:40 收盤後自動抓股價<br>3. 每天會記一筆總資產，看得出有沒有在變多</div>'+
+  if(!A.start&&!hold.length)return acctCard(A)+'<div class="mcard asetup"><h3>💰 開始記錄總資產</h3><div class="lbl" style="line-height:1.8">1. 先填現在手上能動用的錢總共多少（可用資金），之後記帳的收入、支出會自動加減<br>2. 再填你的股票（代號、股數、均價），每天 15:40 收盤後自動抓股價<br>3. 每天會記一筆總資產，看得出有沒有在變多</div>'+
     '<div class="row" style="margin-top:12px"><button class="go" style="flex:1" onclick="openAcct()">① 填可用資金</button><button class="go ghostbtn" style="flex:1" onclick="openHold()">② 加股票</button></div></div>';
   var tot=A.total||0,prev=h.length>1&&h[h.length-1][0]===D.today?h[h.length-2]:h[h.length-1],d1=prev&&prev[0]!==D.today?tot-prev[1]:null;
   var m30=h.filter(function(r){return r[0]>=add(D.today,-30);})[0],d30=m30&&m30[0]!==D.today?tot-m30[1]:null;
@@ -2260,14 +2266,7 @@ function assetPage(){
       :'<div class="empty">還沒加股票</div>')+
     '<div class="row" style="margin-top:10px"><button class="go ghostbtn" style="flex:1" onclick="openHold()">✏️ 編輯持股</button>'+(hold.length?'<button class="go ghostbtn" style="flex:1" onclick="send({act:\'stock_refresh\'},\'⟳ 更新股價中…\');">⟳ 更新股價</button>':'')+'</div></section>';
   // 現金
-  var cs3='<section class="mcard"><h3>💵 可用資金怎麼算的<small>從 '+(A.start?md(A.start):'—')+' 起算</small></h3><div class="kv2">'+
-    '<span>'+(A.start?md(A.start):'')+' 填的可用資金</span><b class="mono">'+money((A.accts||[]).reduce(function(a,x){return a+x.a;},0))+'</b>'+
-    '<span>之後記帳的收入</span><b class="mono gup">+'+money(A.inSum||0)+'</b><span>之後記帳的支出</span><b class="mono gdn">−'+money(A.outSum||0)+'</b>'+
-    ((A.saveSum||0)?'<span>搬去存起來的</span><b class="mono">−'+money(A.saveSum)+'（另外算資產）</b>':'')+
-    ((A.ownFuel||0)?'<span>自己加的油（之後公司會發回來）</span><b class="mono gdn">−'+money(A.ownFuel)+'</b>':'')+((A.adv||0)?'<span>幫公司代墊（之後會發回來）</span><b class="mono gdn">−'+money(A.adv)+'</b>':'')+
-    '<span><b>現在可用資金</b></span><b class="mono">'+money(A.cash||0)+'</b></div>'+
-    '<div class="lbl" style="margin-top:8px;line-height:1.7">公司發的錢記成「收入」才會加進可用資金：薪資、分紅、三節禮金、車補、油資＋代墊、生日禮金。跟戶頭差太多就按「校正餘額」重填一次</div>'+
-    '<button class="go ghostbtn" style="width:100%;margin-top:10px" onclick="openAcct()">🔧 校正餘額</button></section>';
+  var cs3=acctCard(A);
   var FS=A.fuel||[],cur=FS.filter(function(x){return x.now;})[0]||FS[0],fuel='';
   if(cur){var ok=cur.inv>=cur.can;
     fuel='<section class="mcard"><h3>⛽ 油資報帳<small>'+esc(cur.name)+'・'+md(cur.from)+'～'+md(cur.to)+'</small></h3>'+
@@ -2281,6 +2280,25 @@ function assetPage(){
   if(!WIDE())return '<div class="assetp">'+head+st+fuel+trend+cs3+'</div>';
   return '<div class="assetp dk2"><div>'+head+trend+fuel+'</div><div>'+st+cs3+'</div></div>';
 }
+/* 💵 可用資金：各銀行帳戶直接在這裡改金額；之後記帳的收入、支出自動加減 */
+var ACC_DEF=['LINE BANK','Richart','國泰'];
+function acctCard(A){
+  var acc=(A.accts&&A.accts.length?A.accts:ACC_DEF.map(function(n){return {n:n,a:0};})),E=U.accE,sum0=acc.reduce(function(a,x){return a+x.a;},0),chg=(A.cash||0)-sum0;
+  if(E&&E.length!==acc.length&&!E.added)E=U.accE=null;
+  var rows=(E||acc).map(function(x,i){return '<div class="accr"><span class="acn">'+(E?'<input value="'+esc(x.n)+'" oninput="U.accE['+i+'].n=this.value" placeholder="帳戶名稱">':esc(x.n))+'</span>'+
+    '<input class="num acv" type="number" inputmode="numeric" value="'+esc(E?x.a:x.a)+'" onfocus="accEdit()" oninput="accEdit();U.accE['+i+'].a=this.value"></div>';}).join('');
+  return '<section class="mcard"><h3>💵 可用資金<small>現在 '+money(A.start?A.cash:sum0)+'</small></h3>'+
+    '<div class="lbl" style="margin-bottom:6px">'+(A.start?md(A.start)+' 時的戶頭金額，直接點數字改成現在戶頭的金額就好':'填各帳戶現在的金額')+'</div>'+rows+
+    (E?'<div class="row" style="margin-top:8px"><button class="chip" onclick="U.accE.push({n:\'\',a:0});U.accE.added=1;render()">＋ 加帳戶</button><span style="flex:1"></span><button class="go ghostbtn" onclick="U.accE=null;render()">取消</button><button class="go" onclick="saveAcct2()">存成今天的金額</button></div>':'')+
+    (A.start?'<div class="kv2" style="margin-top:10px"><span>之後記帳的收入</span><b class="mono gup">+'+money(A.inSum||0)+'</b><span>之後記帳的支出</span><b class="mono gdn">−'+money(A.outSum||0)+'</b>'+
+      ((A.ownFuel||0)?'<span>自己加的油（公司之後會發回來）</span><b class="mono gdn">−'+money(A.ownFuel)+'</b>':'')+((A.adv||0)?'<span>幫公司代墊（之後會發回來）</span><b class="mono gdn">−'+money(A.adv)+'</b>':'')+
+      '<span><b>現在可用資金</b></span><b class="mono">'+money(A.cash||0)+'</b></div>':'')+
+    '<div class="lbl" style="margin-top:8px;line-height:1.7">公司發的錢記成「收入」才會加進來（薪資、油資＋代墊、車補、獎金）</div></section>';
+}
+function accEdit(){if(U.accE)return;var A=D.asset||{};U.accE=(A.accts&&A.accts.length?A.accts:ACC_DEF.map(function(n){return {n:n,a:0};})).map(function(x){return {n:x.n,a:x.a};});var ae=document.activeElement,i=ae&&ae.className.indexOf('acv')>=0?Array.prototype.indexOf.call(document.querySelectorAll('.acv'),ae):-1;render();if(i>=0){var e2=document.querySelectorAll('.acv')[i];if(e2){e2.focus();try{e2.select();}catch(x){}}}}
+function saveAcct2(){var l=(U.accE||[]).filter(function(x){return String(x.n).trim();}).map(function(x){return {n:String(x.n).trim(),a:Math.round(Number(x.a)||0)};});if(!l.length)return toast('至少一個帳戶',true);
+  var A=D.asset=D.asset||{};A.start=D.today;A.accts=l;A.cash=l.reduce(function(a,x){return a+x.a;},0);A.inSum=0;A.outSum=0;A.ownFuel=0;A.adv=0;A.total=A.cash+(A.saveSum||0)+(A.stock||0);
+  U.accE=null;render();send({act:'asset_acct',date:D.today,list:l},'✓ 存好了，從今天重新算');}
 function openAcct(){U.modal='acct';U.form={date:D.today,a:''};render();focusLater('acA');}
 function openHold(){var A=D.asset||{};U.modal='hold';U.form={list:(A.hold||[]).map(function(x){return {c:x.c,n:x.n,q:x.q,cost:x.cost,p:x.t==='自己填'?x.p:''};})};if(!U.form.list.length)U.form.list.push({c:'',q:'',cost:''});render();}
 function assetModal(){
