@@ -1427,6 +1427,8 @@ function saveLog(){
 }
 function delLog(row,t){var l=D.logs.filter(function(x){return row?x.row===row:x.t===t;})[0];if(!l)return;if(!confirm('刪掉這筆紀錄？\n'+l.t))return;D.logs=D.logs.filter(function(x){return x!==l;});render();send({act:'logdel',row:row,d:l.d,t:l.t},'✓ 刪掉了');}
 var INC_DEF={'薪資':49773,'車補':26100}; // 收入沒打金額就直接記
+function fuelEst(S){var f=((S&&S.asset&&S.asset.fuel)||[]).filter(function(x){return x.now;})[0];if(!f||!f.can)return null;return {gain:f.can-f.own,can:f.can,own:f.own,km:f.km,short:f.short,adv:f.adv,name:f.name};} // 這期油資：可報（里程×4）－ 自己加的油
+
 function monDate(){return U.mon.date||D.today;}
 // 固定支出：依繳費日排；沒輸入金額就用預設金額，寫進試算表用原本的分類／項目
 var FIXQ=[['車貸','交通','車貸',16667,'','🚗',1],['荷包防衛隊','個人','荷包防衛隊',5000,'','🛡️',1],['存錢','個人','存錢',3000,'','🐷',1],
@@ -2189,7 +2191,7 @@ function recCard(){
     '<input class="fi" style="margin-top:8px" placeholder="備註（選填）" value="'+esc(U.mon.note)+'" oninput="U.mon.note=this.value">'+
     '<div class="lbl" style="margin:12px 0 8px">輸入金額 → 點項目就存好</div><div class="mt2s">'+top.map(function(x){return '<button class="mt2" onclick="addMoney(\''+jsq(x[0])+'\',\''+jsq(x[1])+'\')"><i>'+(EMO[x[1]]||'✏️')+'</i>'+esc(x[1])+'</button>';}).join('')+'</div>'+
     '<select class="fi" style="margin-top:10px" onchange="if(this.value){var p=this.value.split(\'｜\');addMoney(p[0],p[1]);}"><option value="">💸 更多花費項目…</option>'+Object.keys(cats).filter(function(c){return c!=='收入';}).map(function(c){return '<optgroup label="'+esc(c)+'">'+cats[c].map(function(i){return '<option value="'+esc(c+'｜'+i)+'">'+esc(i)+'</option>';}).join('')+'</optgroup>';}).join('')+'</select>'+
-    (cats['收入']?'<select class="fi inc" style="margin-top:8px" onchange="if(this.value){addMoney(\'收入\',this.value,INC_DEF[this.value]);}"><option value="">💰 記收入…（薪資、油資＋代墊…）</option>'+cats['收入'].map(function(i){return '<option value="'+esc(i)+'">'+(EMO[i]||'💵')+' '+esc(i)+(INC_DEF[i]?'（沒打金額＝'+money(INC_DEF[i])+'）':'')+'</option>';}).join('')+'</select>':'')+
+    (cats['收入']?'<select class="fi inc" style="margin-top:8px" onchange="if(this.value){addMoney(\'收入\',this.value,INC_DEF[this.value]);}"><option value="">💰 記收入…（薪資、油資＋代墊…）</option>'+cats['收入'].map(function(i){return '<option value="'+esc(i)+'">'+(EMO[i]||'💵')+' '+esc(i)+(INC_DEF[i]?'（沒打金額＝'+money(INC_DEF[i])+'）':'')+(i==='油資＋代墊'&&fuelEst(D)?'（這期預估 '+(fuelEst(D).gain>=0?'+':'−')+money(Math.abs(fuelEst(D).gain))+'，拿到錢再打實際金額）':'')+'</option>';}).join('')+'</select>':'')+
     '<div class="lbl" style="margin:14px 0 8px">📌 固定支出（沒輸入金額＝記格子裡的金額）</div><div class="mt2s mfix">'+FIXQ.map(function(f,k){return '<button class="mt2" onclick="addFix('+k+')"><i>'+f[5]+'</i>'+esc(f[0])+'<small>'+money(f[3])+'・'+f[6]+'號</small></button>';}).join('')+'</div>'+
     (isT?(!mo.recorded?'<button class="zero" onclick="noSpend()">🙌 今天沒花錢</button>':mo.zero?'<div class="lbl" style="margin-top:10px;text-align:center">今天標記沒花錢 👍</div>':''):(!dayRows.length?'<button class="zero" onclick="noSpendOn(\''+dt+'\')">🙌 '+md(dt)+' 沒花錢</button>':''))+
     (isT?'<div class="sec"><h3>今天 <span>'+(mo.list||[]).length+' 筆</span></h3>'+((mo.list||[]).length?mo.list.map(function(e,i){return '<div class="li"><span class="b">'+(EMO[e.item]||'・')+' '+esc(e.item)+(e.note?' <span style="color:var(--muted)">'+esc(e.note)+'</span>':'')+'</span><b class="num">'+money(e.amount)+'</b><button class="x" onclick="delMoney('+i+')">×</button></div>';}).join(''):'<div class="empty">今天還沒記</div>')+'</div>'
