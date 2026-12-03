@@ -1760,7 +1760,7 @@ function avatarSvg(av,h){return '<svg viewBox="0 0 120 262" height="'+h+'" width
 
 /* ================= 🏙️ 融氏集團：記帳 × 經營城市 =================
  * 錢從哪來：每記帳一天 → 創業資金；店家每小時自動賺錢（要回來「領取」，金庫有上限）
- * 加成：今天有記帳＝全速（連續 3/7/30 天 ×1.2/×1.5/×2）；今天還沒記＝半速
+ * 加成：今天或昨天有記帳＝全速（連續 3/7/30 天 ×1.2/×1.5/×2）；整整一天沒記（昨天、今天都沒有）才半速 → 晚上一起記不會被罰
  * 存檔：後台 GAME（城市）＋ GAMEH（身價歷程），手機電腦同一份
  * 想加新店：在 CST 加一行；新地標：在 CMK 加一行
  */
@@ -1816,6 +1816,8 @@ function cHist(){var g=D.game||{};return String(g.hist||'').split(',').filter(Bo
 function cHQ(){var s=cs();for(var k in s.b)if(s.b[k].k==='hq')return s.b[k];return {lv:1};}
 function cStreak(){return (D.money&&D.money.streak)||0;}
 function cRecToday(){return !!(D.money&&D.money.recorded);}
+/* 城市有沒有全速：今天記了，或昨天有記（連續天數還在）→ 今天晚上前記都不算斷 */
+function cActive(){return cRecToday()||cStreak()>0;}
 function cStMul(){var st=cStreak();return st>=30?2:st>=7?1.5:st>=3?1.2:1;}
 function cNews(){ // 每天一則城市新聞：某一種店今天收入變動
   var d=D.today,h=0;for(var i=0;i<d.length;i++)h=(h*31+d.charCodeAt(i))%9973;
@@ -1830,7 +1832,7 @@ function cSizeMul(b){var n=bW(b)*bD(b);return n>=4?1.7:n>=2?1.3:1;}
 function cOcc(){var s=cs(),o={};for(var k in s.b){var b=s.b[k],p=k.split(','),x=+p[0],y=+p[1];for(var i=0;i<bW(b);i++)for(var j=0;j<bD(b);j++)o[(x+i)+','+(y+j)]=k;}return o;}
 function cInc(b){var d=cDef(b.k);if(!d||!d.i)return 0;var v=d.i*Math.pow(1.4,(b.lv||1)-1)*cSizeMul(b);var nw=cNews();if(nw.k===b.k)v*=nw.m;return v;}
 function cBonus(){var s=cs(),m=.05*(cHQ().lv-1);for(var k in s.b){var d=cDef(s.b[k].k);if(d&&d.b)m+=d.b;}return m;}
-function cMul(){return (cRecToday()?cStMul():.5)*(1+cBonus());}
+function cMul(){return (cActive()?cStMul():.5)*(1+cBonus());}
 function cRate(){var s=cs(),t=0;for(var k in s.b)t+=cInc(s.b[k]);return t*cMul();}
 function cCapH(){return 24+2*(cHQ().lv-1);}
 function cPend(){var s=cs(),h=Math.min(cCapH(),Math.max(0,(Date.now()-s.lastT)/36e5));return Math.floor(cRate()*h);}
@@ -1906,7 +1908,7 @@ function cityPage(){
   var boxOK=rec&&s.box!==D.today;
   var st=cStreak(),nextS=st<3?3:st<7?7:st<30?30:0;
   var quest='<section class="mcard quest"><h3>🎯 今天</h3>'+
-    '<div class="q'+(rec?' ok':'')+'"><span class="qi">'+(rec?'✅':'⬜')+'</span><span>'+(rec?'今天記帳了，城市全速運轉':'今天還沒記帳，城市<b>半速</b>運轉中')+'</span><b>'+(rec?'×'+cStMul():'×0.5')+'</b></div>'+
+    '<div class="q'+(rec?' ok':'')+'"><span class="qi">'+(rec?'✅':cActive()?'🕗':'⬜')+'</span><span>'+(rec?'今天記帳了，城市全速運轉':cActive()?'今天還沒記帳，今天結束前記都算（城市照樣全速）':'昨天整天沒記帳，城市<b>半速</b>運轉中，記一筆就恢復')+'</span><b>'+(cActive()?'×'+cStMul():'×0.5')+'</b></div>'+
     '<div class="q'+(boxOK?' hot':s.box===D.today?' ok':'')+'"'+(boxOK?' onclick="cOpenBox()" style="cursor:pointer"':'')+'><span class="qi">📦</span><span>每日補給箱'+(s.box===D.today?'（今天開過了）':rec?'：可以開了！':'：記帳後就能開')+'</span><b>'+(boxOK?'開啟 ›':'')+'</b></div>'+
     '<div class="q'+(st>=7?' ok':'')+'"><span class="qi">🔥</span><span>連續記帳 <b>'+st+'</b> 天'+(nextS?'，再 '+(nextS-st)+' 天收入 ×'+(nextS===3?1.2:nextS===7?1.5:2):'，最高加成 ×2')+'</span></div>'+
     '<div class="q"><span class="qi">🏆</span><span>'+((D.money&&D.money.budget)?'月底守住預算 '+fm(D.money.budget)+' → 省下的錢 ×10 變成城市資金':'設定每月預算，月底守住有大獎')+'</span>'+((D.money&&D.money.budget)?'':'<b style="cursor:pointer" onclick="U.msub=\'ana\';render()">設定 ›</b>')+'</div></section>';
@@ -2043,7 +2045,7 @@ function cFeed(){var s=cs(),sk=cSky(),night=sk.ph==='night',out=[],slot=Math.flo
     var n=Math.max(1,Math.round(base*(night?.4:1)*(sk.rain&&/park|plaza|wheel/.test(b.k)?.3:1)*(.7+(h%7)/10)));
     out.push(t[h%t.length].replace('{n}',n).replace('{N}',(n*37).toLocaleString()));});
   if(sk.rain)out.push('☔ 下雨了，路上的人都撐起傘');
-  if(!cRecToday())out.push('😅 老闆今天還沒記帳，大家做事慢吞吞');
+  if(!cActive())out.push('😅 老闆昨天整天沒記帳，大家做事慢吞吞');
   var o=out.map(function(x,i){return [cHash(x+slot)%997,x];}).sort(function(a,b){return a[0]-b[0];}).map(function(x){return x[1];});
   return o;}
 setInterval(function(){var el=document.getElementById('cfeed');if(!el||document.hidden)return;var f=cFeed();if(!f.length)return;G2.fi=((G2.fi||0)+1)%f.length;el.style.opacity=0;setTimeout(function(){el.textContent=f[G2.fi%f.length];el.style.opacity=1;},250);},5000);
@@ -2434,11 +2436,11 @@ function saveHold(){var l=U.form.list.map(function(x){var c=String(x.c||'').trim
 function recPage(){
   cTick();
   var s=cs(),nw=cNW(),mo=D.money||{},rec=cRecToday(),boxOK=rec&&s.box!==D.today,st=cStreak();
-  var remind=rec?'':'<div class="remind">⏰ 今天還沒記帳'+(st?'，別讓連續 '+st+' 天斷掉':'')+'（城市現在半速運轉）</div>';
+  var remind=rec?'':cActive()?'':'<div class="remind">⏰ 昨天整天沒記帳，城市現在半速運轉，記一筆就恢復全速</div>';
   var mini='<section class="mcard cmini" onclick="U.msub=\'city\';render();window.scrollTo(0,0)"><div class="cav sm">'+avatarSvg(s.av,96)+'</div>'+
     '<div class="cinfo"><div class="lbl">融氏集團・<b style="color:#B45309">'+cTitle(nw)+'</b></div><div class="nw mono" style="font-size:24px">'+fm(nw)+'</div>'+
     '<div class="nwd">💰 待領 <b class="mono" id="pend">'+fm(cPend())+'</b>'+(boxOK?'・<span style="color:#B45309;font-weight:700">📦 補給箱可以開</span>':'')+'</div>'+
-    '<div class="nwd">'+(rec?'🔥 連續 '+st+' 天・收入 ×'+cStMul():'🐢 還沒記帳，城市半速')+'</div></div><span class="go2">進城市 ›</span></section>';
+    '<div class="nwd">'+(cActive()?'🔥 連續 '+st+' 天・收入 ×'+cStMul()+(rec?'':'（今天還沒記）'):'🐢 昨天沒記帳，城市半速')+'</div></div><span class="go2">進城市 ›</span></section>';
   var ym=D.today.slice(0,7),rows=anaRows().filter(function(r){return r[0].slice(0,7)===ym;}),tot=rows.reduce(function(a,r){return a+r[4];},0),bud=mo.budget||0,cs2={};
   rows.forEach(function(r){cs2[r[2]]=(cs2[r[2]]||0)+r[4];});var ck=Object.keys(cs2).sort(function(a,b){return cs2[b]-cs2[a];}).slice(0,4),mx=ck.length?cs2[ck[0]]:1;
   var month='<section class="mcard" onclick="U.msub=\'ana\';render();window.scrollTo(0,0)" style="cursor:pointer"><h3>📊 這個月<small>看分析 ›</small></h3>'+
