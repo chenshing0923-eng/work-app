@@ -810,6 +810,7 @@ function apiPost(e) {
   try {
     const body = JSON.parse((e.postData && e.postData.contents) || '{}');
     dailyCheckKey(body.k);
+    CacheService.getScriptCache().put('dsnap_w', String(Date.now()), 21600); // 有寫入：排程中的舊快照不要蓋過來
     const idMap = {};
     const results = arr(body.ops).map(function (op) {
       try {
@@ -849,9 +850,12 @@ function dashSnapGet() {
   } catch (e) { return null; }
 }
 
-function dashSnapRefresh() {
+/* 每 10 分鐘的排程（e 有值）算到一半，如果手機或電腦剛好寫了東西，就不要用舊資料蓋掉寫入後的新快照 */
+function dashSnapRefresh(e) {
+  const c0 = CacheService.getScriptCache(), w0 = c0.get('dsnap_w') || '';
   TS.bust();
   const snap = dashData();
+  if (e && (c0.get('dsnap_w') || '') !== w0) return snap;
   try {
     const s = JSON.stringify(snap), size = 90000, put = {};
     let n = 0;
