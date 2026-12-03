@@ -86,6 +86,7 @@ function handleLineEvent(ev) {
   const text = ev.message.type === 'text' ? String(ev.message.text || '').replace(/[\s，。！!？?]/g, '') : '';
   if (/^(記帳|記帳本|帳本)$/.test(text)) return replyMessages(ev, [moneyCard(parseYmd(logDate()))]);
   if (/^(快速記帳|記帳捷徑|記帳連結|動作按鈕)$/.test(text)) return reply(ev, '⚡ 快速記帳（iPhone 動作按鈕用）\n\n' + quickUrl());
+  if (/^(工作日誌|記工作|快速記工作|工作捷徑|工作連結|工作日誌連結)$/.test(text)) return reply(ev, '✍️ 快速記工作日誌（iPhone 動作按鈕用）\n打開就直接是「記今天工作」的畫面\n\n' + appUrl('log'));
   if (/^(說明|幫助|help|功能|指令)$/i.test(text)) return reply(ev, helpText());
   if (/^(給我)?(連結|網址|工作整理區|app|打開app|開app)(連結)?$/i.test(text)) return reply(ev, dashHint());
   const card = menuCard(text);
@@ -162,7 +163,7 @@ function dashHint() {
 }
 function helpText() {
   return '🙋 LINE 這邊只負責「看」\n\n' +
-    '可以傳（或按選單）：\n・查人：直接打關鍵字或名字，例「TEPLA 要聯絡誰」「TEPLA 軟體」「美光 A300」「Lanny 是誰」「Jasmine 電話」\n・今天行程／本週行程\n・待辦清單／機台狀況／本週工作\n・今天花費／本月開銷／近7天／本月明細／預算進度\n・週末好去處\n・快速記帳（拿動作按鈕的連結）\n・連結（開工作整理區，新增、修改都在那裡）';
+    '可以傳（或按選單）：\n・查人：直接打關鍵字或名字，例「TEPLA 要聯絡誰」「TEPLA 軟體」「美光 A300」「Lanny 是誰」「Jasmine 電話」\n・今天行程／本週行程\n・待辦清單／機台狀況／本週工作\n・今天花費／本月開銷／近7天／本月明細／預算進度\n・週末好去處\n・快速記帳（拿動作按鈕的連結）\n・工作日誌（拿快速記工作的連結）\n・連結（開工作整理區，新增、修改都在那裡）';
 }
 
 

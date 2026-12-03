@@ -2811,7 +2811,7 @@ var busyUI=function(){return OUT.length||U.modal||U.act||DR.on||(document.active
 function boot(){
   if(!CFG){openSetup();return;}
   U.tab='tree';
-  if(START_TAB){if(START_TAB==='money')U.mode='money';else{U.mode='work';U.tab=START_TAB==='today'?'tree':START_TAB;}START_TAB='';}
+  if(START_TAB){if(START_TAB==='money')U.mode='money';else if(START_TAB==='log'){U.mode='work';U.tab='tree';U.tbar='feed';U.log={cid:'other',status:'完成'};setTimeout(function(){var e=document.querySelector('.tfeed');if(e)e.scrollIntoView({block:'start'});},400);}else{U.mode='work';U.tab=START_TAB==='today'?'tree':START_TAB;}START_TAB='';}
   D=lsGet('wa_snap',null);
   if(D)render();else skeleton();     // 有存過就直接顯示，不用等
   if(OUT.length)flush();else load();
