@@ -1203,7 +1203,7 @@ function assetSheet(name, head) {
   return sh;
 }
 function acctSheet() { return assetSheet('資產-帳戶', ['帳戶', '金額', '起算日（這天結束時的餘額）']); }
-function holdSheet() { return assetSheet('資產-股票', ['代號', '名稱', '股數', '均價', '現價', '昨收', '更新時間']); }
+function holdSheet() { const sh = assetSheet('資產-股票', ['代號', '名稱', '股數', '均價', '現價', '昨收', '更新時間', '報價日期']); if (!sh.getRange(1, 8).getValue()) sh.getRange(1, 8).setValue('報價日期').setFontWeight('bold'); return sh; }
 function histSheet() { return assetSheet('資產-歷程', ['日期', '現金', '存起來的', '股票', '總資產']); }
 function assetAccts() {
   const sh = acctSheet(), n = sh.getLastRow();
@@ -1214,9 +1214,13 @@ function assetAccts() {
 }
 function assetHold() {
   const sh = holdSheet(), n = sh.getLastRow();
-  const v = n > 1 ? sh.getRange(2, 1, n - 1, 7).getValues() : [];
+  const v = n > 1 ? sh.getRange(2, 1, n - 1, 8).getValues() : [];
+  const now = fmt(new Date(), 'HH:mm'), key = ymd(new Date());
   return v.filter(function (r) { return String(r[0]).trim(); }).map(function (r, i) {
-    return { row: i + 2, c: stockCode(r[0]), n: String(r[1] || ''), q: Number(r[2]) || 0, cost: Number(r[3]) || 0, p: Number(r[4]) || 0, y: Number(r[5]) || 0, t: r[6] instanceof Date ? fmt(r[6], 'M/d HH:mm') : String(r[6] || '') };
+    const qd = r[7] instanceof Date ? ymd(r[7]) : String(r[7] || '').slice(0, 10);
+    // 顯示：今天盤中（15:00 前）寫「盤中 HH:mm」，其他寫「M/d 收盤」
+    const t = qd ? (qd === key && now < '15:00' && r[6] instanceof Date && ymd(r[6]) === key ? '盤中 ' + fmt(r[6], 'HH:mm') : fmt(parseYmd(qd), 'M/d') + ' 收盤') : (r[6] instanceof Date ? fmt(r[6], 'M/d HH:mm') : String(r[6] || ''));
+    return { row: i + 2, c: stockCode(r[0]), n: String(r[1] || ''), q: Number(r[2]) || 0, cost: Number(r[3]) || 0, p: Number(r[4]) || 0, y: Number(r[5]) || 0, t: t, qd: qd };
   });
 }
 function stockCode(v) { let c = String(v == null ? '' : v).trim().toUpperCase(); if (/^\d{1,3}$/.test(c)) c = ('0000' + c).slice(-4); return c; }
@@ -1231,74 +1235,90 @@ function assetSaveHold(list) {
   const sh = holdSheet(), old = {};
   assetHold().forEach(function (h) { old[h.c] = h; });
   const n = sh.getLastRow();
-  if (n > 1) sh.getRange(2, 1, n - 1, 7).clearContent();
+  if (n > 1) sh.getRange(2, 1, n - 1, 8).clearContent();
   const rows = list.map(function (x) {
     const c = stockCode(x.c), o = old[c] || {}, mp = Number(x.p) || 0;
-    return [c, o.n || '', Number(x.q) || 0, Number(x.cost) || 0, mp || o.p || '', mp ? (o.y || mp) : (o.y || ''), mp ? '自己填' : (o.t || '')];
+    return [c, o.n || '', Number(x.q) || 0, Number(x.cost) || 0, mp || o.p || '', mp ? (o.y || mp) : (o.y || ''), mp ? '自己填' : new Date(), mp ? '' : (o.qd || '')];
   }).filter(function (r) { return r[0] && r[2] > 0; });
   sh.getRange(2, 1, Math.max(rows.length, 1) + 20, 1).setNumberFormat('@'); // 代號存成文字
-  if (rows.length) sh.getRange(2, 1, rows.length, 7).setValues(rows);
+  sh.getRange(2, 8, Math.max(rows.length, 1) + 20, 1).setNumberFormat('@');
+  if (rows.length) sh.getRange(2, 1, rows.length, 8).setValues(rows);
 }
-/* 抓台股價格：先用證交所即時（盤中、收盤後都有），抓不到再用證交所／櫃買的每日收盤 */
+/* 抓台股價格：每個來源都抓，每檔挑「報價日期最新」的那一筆
+ * 為什麼：晚上證交所即時（MIS）有時抓不到，證交所／櫃買的每日收盤檔要到隔天才更新，
+ *         以前就會拿到「昨天的收盤」蓋掉今天的 → 現在每筆都帶日期，舊的不會蓋新的
+ * 來源：證交所即時 MIS → Yahoo（.TW/.TWO）→ 證交所／櫃買每日收盤 → 興櫃 → 櫃買黃金 */
+function rocYmd(v) {
+  const s = String(v == null ? '' : v).trim();
+  let m = /^(\d{3})(\d{2})(\d{2})$/.exec(s) || /(\d{2,3})\s*[年\/\-.]\s*(\d{1,2})\s*[月\/\-.]\s*(\d{1,2})/.exec(s);
+  if (m && Number(m[1]) < 1000) return (Number(m[1]) + 1911) + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+  m = /^(\d{4})(\d{2})(\d{2})$/.exec(s) || /^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/.exec(s);
+  return m ? m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2) : '';
+}
 function stockQuotes(codes) {
   const out = {};
   if (!codes.length) return out;
+  const put = function (c, q) { // 日期新的贏；一樣新就留先抓到的（MIS 最準）
+    c = String(c || '').toUpperCase();
+    if (codes.indexOf(c) < 0 || !(q.p > 0)) return;
+    const o = out[c];
+    if (!o || (q.d || '') > (o.d || '')) out[c] = q; else if (o && !o.n && q.n) o.n = q.n;
+  };
+  const num = function (v) { const x = Number(String(v == null ? '' : v).split('_')[0].replace(/,/g, '')); return x > 0 ? x : 0; };
+  // 1. 證交所即時（盤中、收盤後）
   try {
-    const ch = codes.map(function (c) { return 'tse_' + c + '.tw|otc_' + c + '.tw'; }).join('|');
-    const r = UrlFetchApp.fetch('https://mis.twse.com.tw/stock/api/getStockInfo.jsp?json=1&delay=0&ex_ch=' + encodeURIComponent(ch), { muteHttpExceptions: true });
-    (JSON.parse(r.getContentText()).msgArray || []).forEach(function (m) {
-      const num = function (v) { const x = Number(String(v || '').split('_')[0]); return x > 0 ? x : 0; };
-      const p = num(m.z) || num(m.pz) || num(m.b) || num(m.y), y = num(m.y);
-      if (m.c && p) out[String(m.c).toUpperCase()] = { n: m.n || '', p: p, y: y || p };
-    });
-  } catch (e) { console.warn('MIS 報價失敗：' + e); }
-  const miss = codes.filter(function (c) { return !out[c]; });
-  if (miss.length) {
-    const take = function (url, codeK, nameK, closeK, chgK) {
-      try {
-        const list = JSON.parse(UrlFetchApp.fetch(url, { muteHttpExceptions: true }).getContentText());
-        list.forEach(function (x) {
-          const c = String(x[codeK] || '').toUpperCase();
-          if (miss.indexOf(c) < 0 || out[c]) return;
-          const p = Number(String(x[closeK] || '').replace(/,/g, '')), ch = Number(String(x[chgK] || '0').replace(/[^\d.\-]/g, '')) || 0;
-          if (p > 0) out[c] = { n: x[nameK] || '', p: p, y: p - ch };
-        });
-      } catch (e) { console.warn('收盤價失敗：' + url + ' ' + e); }
-    };
-    take('https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL', 'Code', 'Name', 'ClosingPrice', 'Change');
-    take('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes', 'SecuritiesCompanyCode', 'CompanyName', 'Close', 'Change');
-  }
-  // 興櫃：櫃買 esb 最新成交（沒有成交就用均價）
-  let miss2 = codes.filter(function (c) { return !out[c]; });
-  if (miss2.length) {
-    try {
-      const n2 = function (v) { const x = Number(String(v || '').replace(/,/g, '')); return x > 0 ? x : 0; };
-      JSON.parse(UrlFetchApp.fetch('https://www.tpex.org.tw/openapi/v1/tpex_esb_latest_statistics', { muteHttpExceptions: true }).getContentText()).forEach(function (x) {
-        const c = String(x.SecuritiesCompanyCode || '').toUpperCase();
-        if (miss2.indexOf(c) < 0 || out[c]) return;
-        const p = n2(x.LatestPrice) || n2(x.Average), y = n2(x.PreviousAveragePrice) || p;
-        if (p) out[c] = { n: x.CompanyName || '', p: p, y: y };
+    const ch = codes.filter(function (c) { return !/^AU\d{4}$/.test(c); }).map(function (c) { return 'tse_' + c + '.tw|otc_' + c + '.tw'; }).join('|');
+    if (ch) {
+      const r = UrlFetchApp.fetch('https://mis.twse.com.tw/stock/api/getStockInfo.jsp?json=1&delay=0&ex_ch=' + encodeURIComponent(ch), { muteHttpExceptions: true });
+      (JSON.parse(r.getContentText()).msgArray || []).forEach(function (m) {
+        const y = num(m.y), p = num(m.z) || num(m.pz); // 沒有成交價就不用 MIS（不要拿買價或昨收充數）
+        if (m.c && p) put(m.c, { n: m.n || '', p: p, y: y || p, d: rocYmd(m.d), src: 'MIS' });
       });
-    } catch (e) { console.warn('興櫃報價失敗：' + e); }
-  }
-  // 櫃買黃金現貨（AU9901 等，報價單位：每台錢）
-  const golds = codes.filter(function (c) { return !out[c] && /^AU\d{4}$/.test(c); });
-  if (golds.length) goldQuotes(golds, out);
-  // 最後：Yahoo（上市 .TW、上櫃／興櫃 .TWO）
-  miss2 = codes.filter(function (c) { return !out[c]; });
-  miss2.forEach(function (c) {
-    ['.TWO', '.TW'].some(function (suf) {
+    }
+  } catch (e) { console.warn('MIS 報價失敗：' + e); }
+  // 2. Yahoo 日線（每一根都有日期；昨收＝前一根收盤）
+  codes.forEach(function (c) {
+    if (/^AU\d{4}$/.test(c)) return;
+    ['.TW', '.TWO'].some(function (suf) {
       try {
-        const r = UrlFetchApp.fetch('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(c + suf) + '?range=5d&interval=1d', { muteHttpExceptions: true, headers: { 'User-Agent': 'Mozilla/5.0' } });
+        const r = UrlFetchApp.fetch('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(c + suf) + '?range=10d&interval=1d', { muteHttpExceptions: true, headers: { 'User-Agent': 'Mozilla/5.0' } });
         if (r.getResponseCode() !== 200) return false;
         const m = ((JSON.parse(r.getContentText()).chart || {}).result || [])[0];
-        const meta = m && m.meta, p = meta && Number(meta.regularMarketPrice);
-        if (!(p > 0)) return false;
-        out[c] = { n: '', p: p, y: Number(meta.chartPreviousClose || meta.previousClose) || p };
+        if (!m || !m.meta) return false;
+        const ts = m.timestamp || [], cl = (((m.indicators || {}).quote || [])[0] || {}).close || [];
+        const bars = [];
+        ts.forEach(function (t, i) { if (cl[i] > 0) bars.push({ d: Utilities.formatDate(new Date(t * 1000), CONFIG.TZ, 'yyyy-MM-dd'), c: cl[i] }); });
+        const p = Number(m.meta.regularMarketPrice), d = m.meta.regularMarketTime ? Utilities.formatDate(new Date(m.meta.regularMarketTime * 1000), CONFIG.TZ, 'yyyy-MM-dd') : '';
+        if (!(p > 0) || !d) return false;
+        const prev = bars.filter(function (b) { return b.d < d; }).pop();
+        put(c, { n: '', p: Math.round(p * 100) / 100, y: prev ? Math.round(prev.c * 100) / 100 : p, d: d, src: 'Yahoo' });
         return true;
       } catch (e) { return false; }
     });
   });
+  // 3. 證交所／櫃買每日收盤（通常隔天才更新，有日期才用來比）
+  const take = function (url, codeK, nameK, closeK, chgK, src) {
+    try {
+      JSON.parse(UrlFetchApp.fetch(url, { muteHttpExceptions: true }).getContentText()).forEach(function (x) {
+        const c = String(x[codeK] || '').toUpperCase();
+        if (codes.indexOf(c) < 0) return;
+        const p = num(x[closeK]), ch = Number(String(x[chgK] || '0').replace(/[^\d.\-]/g, '')) || 0;
+        if (p) put(c, { n: x[nameK] || '', p: p, y: p - ch, d: rocYmd(x.Date), src: src });
+      });
+    } catch (e) { console.warn('收盤價失敗：' + url + ' ' + e); }
+  };
+  take('https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL', 'Code', 'Name', 'ClosingPrice', 'Change', '證交所收盤');
+  take('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes', 'SecuritiesCompanyCode', 'CompanyName', 'Close', 'Change', '櫃買收盤');
+  // 4. 興櫃：最新成交（沒有成交就用均價）
+  try {
+    JSON.parse(UrlFetchApp.fetch('https://www.tpex.org.tw/openapi/v1/tpex_esb_latest_statistics', { muteHttpExceptions: true }).getContentText()).forEach(function (x) {
+      const p = num(x.LatestPrice) || num(x.Average), y = num(x.PreviousAveragePrice) || p;
+      if (p) put(x.SecuritiesCompanyCode, { n: x.CompanyName || '', p: p, y: y, d: rocYmd(x.Date), src: '興櫃' });
+    });
+  } catch (e) { console.warn('興櫃報價失敗：' + e); }
+  // 5. 櫃買黃金現貨（AU9901 等，每台錢）
+  const golds = codes.filter(function (c) { return /^AU\d{4}$/.test(c); });
+  if (golds.length) { const g = {}; goldQuotes(golds, g); Object.keys(g).forEach(function (c) { put(c, g[c]); }); }
   return out;
 }
 /* 櫃買黃金：1. 櫃買中心每日行情（每台錢） 2. 抓不到就用國際金價（Yahoo GC=F × 美元匯率 ÷ 31.1035 × 3.75）估算
@@ -1336,14 +1356,15 @@ function goldQuotes(codes, out) {
   // 櫃買「黃金現貨當日行情表」：沒有欄位名，照位置取 [0]代號 [2]前一次報價 [3]現在報價 [13]最高 [14]最低 [17]最後成交價
   try {
     const r = UrlFetchApp.fetch('https://www.tpex.org.tw/www/zh-tw/gold/latest?response=json', { muteHttpExceptions: true, headers: { 'User-Agent': 'Mozilla/5.0' } });
-    if (r.getResponseCode() === 200) ((JSON.parse(r.getContentText()).tables || [])[0] || {}).data.forEach(function (row) {
+    const tb = r.getResponseCode() === 200 ? ((JSON.parse(r.getContentText()).tables || [])[0] || {}) : {}, gd = rocYmd(tb.date || '');
+    (tb.data || []).forEach(function (row) {
       const c = String(row[0] || '').toUpperCase();
       if (codes.indexOf(c) < 0 || out[c]) return;
       const hi = num(row[13]), lo = num(row[14]);
       let p = num(row[17]) || num(row[3]);
       if (hi && lo && (p > hi * 1.001 || p < lo * 0.999)) p = num(row[3]); // 最後成交價不合理就用報價
       const y = num(row[2]);
-      if (near(p)) out[c] = { n: String(row[1] || '櫃買黃金'), p: p, y: near(y) ? y : p };
+      if (near(p)) out[c] = { n: String(row[1] || '櫃買黃金'), p: p, y: near(y) ? y : p, d: gd, src: '櫃買黃金' };
     });
   } catch (e) { console.warn('櫃買黃金當日行情失敗：' + e); }
   const urls = ['https://www.tpex.org.tw/www/zh-tw/gold/dss411?response=json', 'https://www.tpex.org.tw/www/zh-tw/gold/des410?response=json', 'https://www.tpex.org.tw/www/zh-tw/gold/highlight?response=json'];
@@ -1372,7 +1393,7 @@ function goldQuotes(codes, out) {
     } catch (e) { console.warn('櫃買黃金失敗：' + u + ' ' + e); }
     return false;
   });
-  codes.forEach(function (c) { if (!out[c] && est) out[c] = { n: '黃金（國際金價估）', p: est.p, y: est.y }; });
+  codes.forEach(function (c) { if (!out[c] && est) out[c] = { n: '黃金（國際金價估）', p: est.p, y: est.y, d: '', src: '國際金價估' }; });
 }
 function testGold() { const o = {}; goldQuotes(['AU9901'], o); console.log(JSON.stringify(o)); }
 /* 查櫃買黃金到底能從哪裡抓：把每個網址回什麼印出來，截圖給 Claude */
@@ -1405,8 +1426,9 @@ function stockRefresh() {
   hold.forEach(function (h) {
     const x = q[h.c];
     if (!x) return;
+    if (h.qd && (!x.d || x.d < h.qd)) { console.log(h.c + '：抓到的是 ' + (x.d || '沒日期') + '（' + x.src + '），比表上的 ' + h.qd + ' 舊，不更新'); return; }
     sh.getRange(h.row, 2).setValue(x.n || h.n);
-    sh.getRange(h.row, 5, 1, 3).setValues([[x.p, x.y, now]]);
+    sh.getRange(h.row, 5, 1, 4).setValues([[x.p, x.y, now, x.d || '']]);
     n++;
   });
   return n;
@@ -1499,6 +1521,7 @@ function stockCard() {
   b.footer = fbox('vertical', [{ type: 'button', style: 'primary', height: 'sm', color: C.navy, action: { type: 'uri', label: '看資產', uri: appUrl('money') } }], { paddingAll: '10px' });
   return { type: 'flex', altText: '📈 今日股票 ' + sg(day), contents: b };
 }
+function testQuotes() { const h = assetHold(); console.log(JSON.stringify(stockQuotes(h.map(function (x) { return x.c; })), null, 1)); }
 function testStock() { stockRefresh(); const c = stockCard(); if (c) pushMessages([c]); else console.log('沒有持股或抓不到股價'); }
 
 function ledgerRows() {
