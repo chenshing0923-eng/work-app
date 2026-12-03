@@ -1510,7 +1510,7 @@ function cShade(c,f){var r,g,b,m=/rgb\((\d+),(\d+),(\d+)/.exec(c);if(m){r=+m[1];
 var BT={
   hq:{col:'#1E3A5F',win:'#C7DDF5',fp:.74,fl:function(l){return 7+l*2;},tower:1,cap:'#D4AF37',heli:1},
   cafe:{col:'#A94F33',win:'#FDE7B0',fp:.7,fl:function(l){return 2+Math.floor(l/4);},awn:'#1F5136',par:1,umb:1},
-  mart:{col:'#F4F6F8',win:'#7CC4EC',fp:.8,fl:function(l){return 1+Math.floor(l/4);},band:'#16A34A',band2:'#F97316',glassG:1},
+  mart:{col:'#F8FAFC',win:'#BAE6FD',fp:.8,fl:function(l){return 1+Math.floor(l/4);},band:'#0F766E',band2:'#FACC15',glassG:1},
   barber:{col:'#E3D6C2',win:'#6E93B8',fp:.6,fl:function(l){return 2+Math.floor(l/3);},pole:1,par:1,awn:'#1E3A5F'},
   diner:{col:'#F1E6D6',win:'#9A6B3F',fp:.74,fl:function(l){return 2+Math.floor(l/3);},awn:'#A31D1D',par:1,glassG:1},
   boutique:{col:'#262A33',win:'#F3D58A',fp:.7,fl:function(l){return 2+Math.floor(l/3);},band:'#C9A548',glassG:1},
@@ -1555,11 +1555,16 @@ function cityArt(A,OX,OY){
   // 一般店面／大樓
   K.store=function(x,y,b){
     var t=BT[b.k];if(!t)return '';
-    var f=t.fp,i=(1-f)/2,x0=x+i,y0=y+i,w=bW(b)-1+f,d=bD(b)-1+f,lv=b.lv||1,fl=t.fl(lv)+(bW(b)*bD(b)>=4?2:bW(b)*bD(b)>=2?1:0),h=fl*FH,s='',WIN=G2.night?'#FDE68A':t.win;
+    var f=t.fp,i=(1-f)/2,x0=x+i,y0=y+i,w=bW(b)-1+f,d=bD(b)-1+f,lv=b.lv||1,fl=t.fl(lv)+(bW(b)*bD(b)>=4?2:bW(b)*bD(b)>=2?1:0),h=fl*FH,s='',WIN=G2.night?'#FDE68A':t.win,yard=null;
+    if(bW(b)*bD(b)>1&&b.k!=='hq'){var L=t.tower?1.15:1.32;yard={x:x,y:y,w:bW(b),d:bD(b)};w=bW(b)===2?L:f;d=bD(b)===2?L:f;s+=K.yardGround(b.k,yard,x0,y0,w,d);}
     s+=K.shadow(x0,y0,w,d,h);
     if(t.tower){
-      var ph=FH*1.6;s+=K.box(x0,y0,w,d,0,ph,'#9AA7B5',{win:G2.night?'#FDE68A':'#E2E8F0',fh:ph});
-      var ti=.1;s+=K.box(x0+ti,y0+ti,w-2*ti,d-2*ti,ph,h-ph,t.col,{win:WIN,edge:1});
+      var ph=FH*1.6;s+=K.box(x0,y0,w,d,0,ph,'#9AA7B5',{});
+      s+=line(P(x0+w*.08,y0+d,ph*.42),P(x0+w*.92,y0+d,ph*.42),G2.night?'#FDE68A':'#E0F2FE',ph*.55,' opacity=".9"')+line(P(x0+w,y0+d*.08,ph*.42),P(x0+w,y0+d*.92,ph*.42),G2.night?'#FDE68A':'#BAE6FD',ph*.55,' opacity=".6"');
+      var ti=.1,gx=x0+ti,gy=y0+ti,gw=w-2*ti,gd=d-2*ti;s+=K.box(gx,gy,gw,gd,ph,h-ph,t.col,{edge:1});
+      for(var mv=1;mv<4;mv++){s+=line(P(gx+gw*mv/4,gy+gd,ph),P(gx+gw*mv/4,gy+gd,h),'rgba(255,255,255,.28)',.9)+line(P(gx+gw,gy+gd*mv/4,ph),P(gx+gw,gy+gd*mv/4,h),'rgba(255,255,255,.2)',.9);}
+      for(var mz=ph+FH*4;mz<h-FH;mz+=FH*4){s+=line(P(gx,gy+gd,mz),P(gx+gw,gy+gd,mz),'rgba(255,255,255,.35)',1.1)+line(P(gx+gw,gy,mz),P(gx+gw,gy+gd,mz),'rgba(255,255,255,.25)',1.1);}
+      if(G2.night)for(var nz=ph+FH*2;nz<h-FH;nz+=FH*5){s+=line(P(gx+gw*.1,gy+gd,nz),P(gx+gw*.9,gy+gd,nz),'#FDE68A',FH*.5,' opacity=".55"');}
       if(t.balc)for(var z=ph+FH;z<h-FH;z+=FH*2)s+=line(P(x0+ti,y0+d-ti+.02,z),P(x0+w-ti,y0+d-ti+.02,z),'rgba(255,255,255,.55)',1);
       s+=K.box(x0+ti+.07,y0+ti+.07,w-2*ti-.14,d-2*ti-.14,h,FH*.9,lv>=7?'#D4AF37':t.cap,{});
       if(t.heli){var c=P(x0+w/2,y0+d/2,h+FH*.9);s+='<ellipse cx="'+c[0].toFixed(1)+'" cy="'+c[1].toFixed(1)+'" rx="'+(A*.2).toFixed(1)+'" ry="'+(A*.1).toFixed(1)+'" fill="none" stroke="#fff" stroke-width="1.2"/><text x="'+c[0].toFixed(1)+'" y="'+(c[1]+2.5).toFixed(1)+'" font-size="'+(A*.16).toFixed(1)+'" text-anchor="middle" fill="#fff" font-weight="800" font-family="sans-serif">H</text>';}
@@ -1567,6 +1572,7 @@ function cityArt(A,OX,OY){
       if(b.k==='tech'){var sc=P(x0+w,y0+d*.5,h*.7);s+=poly([P(x0+w+.01,y0+d*.2,h*.62),P(x0+w+.01,y0+d*.8,h*.62),P(x0+w+.01,y0+d*.8,h*.62+FH*1.6),P(x0+w+.01,y0+d*.2,h*.62+FH*1.6)],G2.night?'#38BDF8':'#0EA5E9',' opacity=".9"')+'<text x="'+sc[0].toFixed(1)+'" y="'+(sc[1]+1).toFixed(1)+'" font-size="'+(FH*1.1).toFixed(1)+'" text-anchor="middle" fill="#fff" font-weight="800" font-family="sans-serif">AI</text>';}
       if(b.k==='hotel'){var cn=P(x0+w*.5,y0+d+.1,0);s+=K.box(x0+w*.3,y0+d-.02,w*.4,.16,FH*.9,FH*.15,'#7F1D1D',{})+poly([P(x0+w*.38,y0+d,0),P(x0+w*.62,y0+d,0),P(x0+w*.62,y0+d+.35,0),P(x0+w*.38,y0+d+.35,0)],'#B91C1C');}
       s+=K.sign(P(x0+w*.5,y0+d+.01,h*.86),cDef(b.k).ic,t.cap,1.15);
+      if(yard)s+=K.yardDeco(b.k,yard,x0,y0,w,d,lv);
       var tp=P(x0+w/2,y0+d/2,h+FH*.9);s+=line(tp,[tp[0],tp[1]-FH*1.6],'#94A3B8',1.2)+'<circle cx="'+tp[0].toFixed(1)+'" cy="'+(tp[1]-FH*1.6).toFixed(1)+'" r="1.6" fill="#EF4444"><animate attributeName="opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/></circle>';
       return s;
     }
@@ -1575,10 +1581,16 @@ function cityArt(A,OX,OY){
       var cc=P(x0+w*.5,y0+d*.75,FH*.12);s+='<rect x="'+(cc[0]-A*.2).toFixed(1)+'" y="'+(cc[1]-A*.12).toFixed(1)+'" width="'+(A*.4).toFixed(1)+'" height="'+(A*.13).toFixed(1)+'" rx="3" fill="#DC2626"/><rect x="'+(cc[0]-A*.1).toFixed(1)+'" y="'+(cc[1]-A*.19).toFixed(1)+'" width="'+(A*.2).toFixed(1)+'" height="'+(A*.08).toFixed(1)+'" rx="2" fill="#B91C1C"/>';
       s+=K.box(x0-.02,y0-.02,w+.04,d+.04,h*.95+FH*.4,FH*.3,'#334155',{});
       K.top=h*.95+FH*2.4;s+=K.sign(P(x0+w*.5,y0+d+.02,h*.95+FH*.55),'🚘','#334155',1.05);
+      if(yard)s+=K.yardDeco(b.k,yard,x0,y0,w,d,lv);
       for(var k=0;k<3;k++){var fp=P(x0+w*(.15+k*.35),y0+d+.08,0);s+=line(fp,[fp[0],fp[1]-FH*2.2],'#94A3B8',1)+'<polygon points="'+fp[0].toFixed(1)+','+(fp[1]-FH*2.2).toFixed(1)+' '+(fp[0]+A*.18).toFixed(1)+','+(fp[1]-FH*1.95).toFixed(1)+' '+fp[0].toFixed(1)+','+(fp[1]-FH*1.7).toFixed(1)+'" fill="'+['#DC2626','#F8FAFC','#1E3A5F'][k]+'"/>';}
       return s;
     }
-    s+=K.box(x0,y0,w,d,0,h,t.col,{win:WIN,from:t.glassG?1:0});
+    s+=K.box(x0,y0,w,d,0,h,t.col,{});
+    if(!t.glassG&&!t.doors&&!t.cols&&b.k!=='fab'){ // 一樓店面玻璃
+      s+=poly([P(x0+w*.12,y0+d+.003,FH*.08),P(x0+w*.88,y0+d+.003,FH*.08),P(x0+w*.88,y0+d+.003,FH*.8),P(x0+w*.12,y0+d+.003,FH*.8)],WIN,' opacity=".9"');}
+    if(fl>=2&&!t.cols){var wz=FH*1.25,ww=b.k==='gym'?.84:.5; // 二樓一扇大窗（健身房是整片玻璃）
+      s+=poly([P(x0+w*(.5-ww/2),y0+d+.003,wz),P(x0+w*(.5+ww/2),y0+d+.003,wz),P(x0+w*(.5+ww/2),y0+d+.003,wz+FH*.55),P(x0+w*(.5-ww/2),y0+d+.003,wz+FH*.55)],WIN,' opacity=".85" stroke="'+cShade(t.col,.8)+'" stroke-width=".7"');
+      s+=poly([P(x0+w+.003,y0+d*(.5-ww/2),wz),P(x0+w+.003,y0+d*(.5+ww/2),wz),P(x0+w+.003,y0+d*(.5+ww/2),wz+FH*.55),P(x0+w+.003,y0+d*(.5-ww/2),wz+FH*.55)],WIN,' opacity=".6" stroke="'+cShade(t.col,.7)+'" stroke-width=".7"');}
     if(t.glassG){ // 一樓整片玻璃
       s+=line(P(x0+w*.05,y0+d,FH*.45),P(x0+w*.95,y0+d,FH*.45),WIN,FH*.7,' opacity=".9"');
       s+=line(P(x0+w,y0+d*.05,FH*.45),P(x0+w,y0+d*.95,FH*.45),WIN,FH*.7,' opacity=".6"');
@@ -1601,6 +1613,10 @@ function cityArt(A,OX,OY){
     var acc=t.band||t.awn||'#F59E0B',rz=h+(t.par?FH*.18:0);K.top=rz+(lv>=4?FH*.8:0)+(lv>=10?FH*2.4:0);
     // 特色：餐廳紅燈籠、超商貨架、物流貨箱、工廠鋸齒屋頂、銀行金圓頂
     if(b.k==='diner')[.2,.5,.8].forEach(function(f){var lp=P(x0+w*f,y0+d+.12,FH*.62);s+=line([lp[0],lp[1]-FH*.32],lp,'#57534E',.6)+'<ellipse cx="'+lp[0].toFixed(1)+'" cy="'+(lp[1]+A*.05).toFixed(1)+'" rx="'+(A*.06).toFixed(1)+'" ry="'+(A*.08).toFixed(1)+'" fill="#DC2626"/>'+(G2.night?'<circle cx="'+lp[0].toFixed(1)+'" cy="'+(lp[1]+A*.05).toFixed(1)+'" r="'+(A*.16).toFixed(1)+'" fill="#F87171" opacity=".25"/>':'');});
+    if(b.k==='mart'){[['#F97316',.16],['#EC4899',.3],['#22C55E',.74]].forEach(function(q){var pz=P(x0+w*q[1],y0+d+.006,FH*.32);s+='<rect x="'+(pz[0]-A*.035).toFixed(1)+'" y="'+(pz[1]-A*.05).toFixed(1)+'" width="'+(A*.07).toFixed(1)+'" height="'+(A*.1).toFixed(1)+'" fill="'+q[0]+'" opacity=".9"/>';});
+      s+=K.box(x0+w+.005,y0+d*.18,.05,d*.16,FH*.1,FH*.55,'#64748B',{})+poly([P(x0+w+.056,y0+d*.2,FH*.4),P(x0+w+.056,y0+d*.32,FH*.4),P(x0+w+.056,y0+d*.32,FH*.55),P(x0+w+.056,y0+d*.2,FH*.55)],'#38BDF8');
+      if(!yard)s+=K.scooter(x0+w*.82,y0+d+.08,'#2563EB');}
+    if(b.k==='cafe'&&lv>=3&&!yard)s+=K.sakura(x0+w+.06,y0+d+.06,.5);
     if(b.k==='mart')[0,1,2].forEach(function(r){s+=line(P(x0+w*.12,y0+d+.005,FH*(.25+r*.2)),P(x0+w*.6,y0+d+.005,FH*(.25+r*.2)),['#F59E0B','#16A34A','#DC2626'][r],FH*.08,' stroke-dasharray="'+(A*.05).toFixed(1)+' '+(A*.03).toFixed(1)+'"');});
     if(b.k==='logi'){s+=K.box(x0+w+.03,y0+d*.15,.16,.16,0,FH*.5,'#B45309',{})+K.box(x0+w+.03,y0+d*.35,.16,.16,0,FH*.5,'#C2853E',{})+K.box(x0+w+.03,y0+d*.25,.16,.16,FH*.5,FH*.5,'#A16207',{});}
     if(b.k==='fab'){for(var sk=0;sk<3;sk++){var sx0=x0+w*(.32+sk*.22);s+=poly([P(sx0,y0+d*.15,rz),P(sx0,y0+d*.85,rz),P(sx0+w*.2,y0+d*.85,rz+FH*.7),P(sx0+w*.2,y0+d*.15,rz+FH*.7)],'#93C5FD',' stroke="#64748B" stroke-width=".5"')+poly([P(sx0+w*.2,y0+d*.15,rz),P(sx0+w*.2,y0+d*.85,rz),P(sx0+w*.2,y0+d*.85,rz+FH*.7),P(sx0+w*.2,y0+d*.15,rz+FH*.7)],'#CBD5E1');}}
@@ -1618,9 +1634,43 @@ function cityArt(A,OX,OY){
     if(lv>=10){var fp2=P(x0+w*.85,y0+d*.2,rz);s+=line(fp2,[fp2[0],fp2[1]-FH*2.4],'#94A3B8',1.1)+'<path d="M'+fp2[0].toFixed(1)+' '+(fp2[1]-FH*2.4).toFixed(1)+' l'+(A*.22).toFixed(1)+' '+(FH*.3).toFixed(1)+' l-'+(A*.22).toFixed(1)+' '+(FH*.3).toFixed(1)+'z" fill="#DC2626"><animate attributeName="opacity" values="1;.75;1" dur="1.8s" repeatCount="indefinite"/></path>';
       if(G2.night){var gl=P(x0+w/2,y0+d/2,rz);s+='<ellipse cx="'+gl[0].toFixed(1)+'" cy="'+gl[1].toFixed(1)+'" rx="'+(A*w*.6).toFixed(1)+'" ry="'+(A*d*.3).toFixed(1)+'" fill="#FDE68A" opacity=".18"/>';}}
     s+=K.prop(b.k,x0,y0,w,d,rz);
+    if(yard)s+=K.yardDeco(b.k,yard,x0,y0,w,d,lv);
     if(b.k==='bank'){var dc=P(x0+w*.5,y0+d*.5,rz+FH*.9);s+='<ellipse cx="'+dc[0].toFixed(1)+'" cy="'+(dc[1]+FH*.6).toFixed(1)+'" rx="'+(A*w*.3).toFixed(1)+'" ry="'+(A*w*.12).toFixed(1)+'" fill="#B8962E"/><path d="M'+(dc[0]-A*w*.3).toFixed(1)+' '+(dc[1]+FH*.6).toFixed(1)+' A'+(A*w*.3).toFixed(1)+' '+(A*w*.3).toFixed(1)+' 0 0 1 '+(dc[0]+A*w*.3).toFixed(1)+' '+(dc[1]+FH*.6).toFixed(1)+'Z" fill="#D4AF37"/><line x1="'+dc[0].toFixed(1)+'" y1="'+(dc[1]+FH*.6-A*w*.3).toFixed(1)+'" x2="'+dc[0].toFixed(1)+'" y2="'+(dc[1]+FH*.6-A*w*.3-FH*.8).toFixed(1)+'" stroke="#B8962E" stroke-width="1.2"/>';K.top+=FH*2;}
     return s;
   };
+  // 🌸 櫻花樹（花瓣會飄）
+  K.sakura=function(x,y,sc){sc=sc||1;var b=P(x,y),r=A*.24*sc,h=A*.7*sc,o='';
+    o+='<ellipse cx="'+b[0].toFixed(1)+'" cy="'+(b[1]+1).toFixed(1)+'" rx="'+(r*1.1).toFixed(1)+'" ry="'+(r*.42).toFixed(1)+'" fill="rgba(30,41,59,.13)"/>';
+    o+='<path d="M'+b[0].toFixed(1)+' '+b[1].toFixed(1)+' q'+(-r*.1).toFixed(1)+' '+(-h*.25).toFixed(1)+' '+(r*.05).toFixed(1)+' '+(-h*.42).toFixed(1)+'" stroke="#6B3F2A" stroke-width="'+(2.2*sc+.6).toFixed(1)+'" fill="none"/>';
+    [[0,-.62,1,'#F9A8D4'],[-.45,-.5,.7,'#FBCFE8'],[.45,-.52,.72,'#F472B6'],[.1,-.82,.62,'#FCE7F3']].forEach(function(c){o+='<circle cx="'+(b[0]+r*c[0]).toFixed(1)+'" cy="'+(b[1]+h*c[1]).toFixed(1)+'" r="'+(r*c[2]).toFixed(1)+'" fill="'+c[3]+'"/>';});
+    for(var k=0;k<3;k++){var px=b[0]+r*(k-1)*.6;o+='<circle cx="'+px.toFixed(1)+'" cy="'+(b[1]-h*.5).toFixed(1)+'" r="'+(1.1*sc+.4).toFixed(1)+'" fill="#F9A8D4" opacity="0"><animate attributeName="cy" values="'+(b[1]-h*.5).toFixed(1)+';'+(b[1]+2).toFixed(1)+'" dur="'+(3+k)+'s" begin="'+(k*1.3)+'s" repeatCount="indefinite"/><animate attributeName="cx" values="'+px.toFixed(1)+';'+(px+r*.5).toFixed(1)+'" dur="'+(3+k)+'s" begin="'+(k*1.3)+'s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" dur="'+(3+k)+'s" begin="'+(k*1.3)+'s" repeatCount="indefinite"/></circle>';}
+    return o;};
+  // 🛵 機車（台灣街景）
+  K.scooter=function(x,y,col){var b=P(x,y),u=A*.11;return '<g transform="translate('+b[0].toFixed(1)+','+b[1].toFixed(1)+')"><ellipse cx="0" cy="1" rx="'+(u*1.4).toFixed(1)+'" ry="'+(u*.4).toFixed(1)+'" fill="rgba(30,41,59,.18)"/><circle cx="'+(-u).toFixed(1)+'" cy="'+(-u*.35).toFixed(1)+'" r="'+(u*.38).toFixed(1)+'" fill="#1F2937"/><circle cx="'+u.toFixed(1)+'" cy="'+(-u*.35).toFixed(1)+'" r="'+(u*.38).toFixed(1)+'" fill="#1F2937"/><path d="M'+(-u*1.2).toFixed(1)+' '+(-u*.5).toFixed(1)+'h'+(u*1.6).toFixed(1)+'l'+(u*.6).toFixed(1)+' '+(-u*.9).toFixed(1)+'h'+(-u*.25).toFixed(1)+'l-'+(u*.4).toFixed(1)+' '+(u*.5).toFixed(1)+'h-'+(u*1.1).toFixed(1)+'z" fill="'+col+'"/><rect x="'+(-u*1.05).toFixed(1)+'" y="'+(-u*1.15).toFixed(1)+'" width="'+(u*.9).toFixed(1)+'" height="'+(u*.35).toFixed(1)+'" rx="'+(u*.15).toFixed(1)+'" fill="#111827"/><line x1="'+(u*.85).toFixed(1)+'" y1="'+(-u*1.4).toFixed(1)+'" x2="'+(u*1.2).toFixed(1)+'" y2="'+(-u*1.55).toFixed(1)+'" stroke="#374151" stroke-width="1"/></g>';};
+  // ☂️ 露天桌（陽傘＋兩張椅子）
+  K.cafeTable=function(x,y,col){var b=P(x,y),u=A*.12;return '<ellipse cx="'+b[0].toFixed(1)+'" cy="'+b[1].toFixed(1)+'" rx="'+(u*1.1).toFixed(1)+'" ry="'+(u*.5).toFixed(1)+'" fill="#F5F5F4" stroke="#A8A29E" stroke-width=".5"/><rect x="'+(b[0]-u*1.5).toFixed(1)+'" y="'+(b[1]-u*.2).toFixed(1)+'" width="'+(u*.45).toFixed(1)+'" height="'+(u*.5).toFixed(1)+'" fill="#92400E"/><rect x="'+(b[0]+u*1.05).toFixed(1)+'" y="'+(b[1]-u*.2).toFixed(1)+'" width="'+(u*.45).toFixed(1)+'" height="'+(u*.5).toFixed(1)+'" fill="#92400E"/>'+line(b,[b[0],b[1]-u*2.6],'#78716C',1)+'<path d="M'+(b[0]-u*1.5).toFixed(1)+' '+(b[1]-u*2.2).toFixed(1)+' Q'+b[0].toFixed(1)+' '+(b[1]-u*3.4).toFixed(1)+' '+(b[0]+u*1.5).toFixed(1)+' '+(b[1]-u*2.2).toFixed(1)+'Z" fill="'+col+'"/>';};
+  // 擴建後的庭院地面（畫在房子前）
+  K.yardGround=function(k,Y,bx,by,bw,bd){var G={cafe:'#DCEBD0',mart:'#A8AEB6',barber:'#E7E2D8',diner:'#E9DCC9',boutique:'#F1E4DA',gym:'#C9D7C0',cars:'#B4BAC2',logi:'#A3A3A3',fab:'#C9CDD3',bank:'#D9E6CF',tech:'#D5E6D0',hotel:'#E7DCC8'}[k]||'#DCE5D3';
+    var o=poly([P(Y.x+.04,Y.y+.04),P(Y.x+Y.w-.04,Y.y+.04),P(Y.x+Y.w-.04,Y.y+Y.d-.04),P(Y.x+.04,Y.y+Y.d-.04)],G);
+    if(k==='mart'||k==='cars')for(var pk=0;pk<4;pk++){var px=bx+bw+.08+pk*.13;if(px<Y.x+Y.w-.05)o+=line(P(px,by+.1),P(px,by+bd*.7),'#F8FAFC',1,' opacity=".8"');}
+    if(k==='cafe'||k==='bank'||k==='boutique')o+=line(P(bx+bw*.5,by+bd),P(Y.x+Y.w*.5,Y.y+Y.d-.05),'#E7DCC8',A*.1,' stroke-linecap="round" opacity=".9"');
+    if(k==='gym'){var gc=P(Y.x+Y.w-.5,Y.y+Y.d-.5);o+='<ellipse cx="'+gc[0].toFixed(1)+'" cy="'+gc[1].toFixed(1)+'" rx="'+(A*.42).toFixed(1)+'" ry="'+(A*.21).toFixed(1)+'" fill="none" stroke="#DC6B4A" stroke-width="'+(A*.09).toFixed(1)+'"/>';}
+    if(k==='hotel'||k==='bank'){var pc=P(Y.x+Y.w-.5,Y.y+Y.d-.5);o+='<ellipse cx="'+pc[0].toFixed(1)+'" cy="'+pc[1].toFixed(1)+'" rx="'+(A*.36).toFixed(1)+'" ry="'+(A*.18).toFixed(1)+'" fill="#7DD3FC" stroke="#F8FAFC" stroke-width="1.5"/>';}
+    return o;};
+  // 擴建後的庭院擺設（畫在房子後面＝前景）
+  K.yardDeco=function(k,Y,bx,by,bw,bd,lv){var o='',ex=Y.x+Y.w,ey=Y.y+Y.d,fx=bx+bw,fy=by+bd,mx=(fx+ex)/2,my=(fy+ey)/2,wide=Y.w>=2,deep=Y.d>=2;
+    var spots=[];if(wide)spots.push([mx,Y.y+.3],[mx,Y.y+.72]);if(deep)spots.push([Y.x+.3,my],[Y.x+.72,my]);if(wide&&deep)spots.push([mx,my]);
+    var sp=function(i){return spots[i%spots.length];};
+    if(k==='cafe'){o+=K.sakura(sp(0)[0],sp(0)[1],.9)+K.cafeTable(sp(1)[0],sp(1)[1],'#F9A8D4');if(spots[2])o+=K.cafeTable(sp(2)[0],sp(2)[1],'#FDF2F8');if(spots[3])o+=K.sakura(sp(3)[0],sp(3)[1],.8);if(spots[4])o+=K.sakura(sp(4)[0],sp(4)[1],1.05);}
+    else if(k==='mart'){spots.forEach(function(p,i){o+=K.scooter(p[0],p[1],['#2563EB','#DC2626','#F8FAFC','#16A34A','#FACC15'][i%5]);});}
+    else if(k==='diner'){o+=K.cafeTable(sp(0)[0],sp(0)[1],'#DC2626')+K.cafeTable(sp(1)[0],sp(1)[1],'#F8FAFC');for(var li=0;li<5;li++){var lp=P(fx+.05+(ex-fx-.1)*li/4,Y.y+.08,FH*1.3);o+='<ellipse cx="'+lp[0].toFixed(1)+'" cy="'+lp[1].toFixed(1)+'" rx="'+(A*.05).toFixed(1)+'" ry="'+(A*.07).toFixed(1)+'" fill="#DC2626"/>';}}
+    else if(k==='boutique'||k==='barber'||k==='tech'){spots.forEach(function(p,i){o+=i%2?K.tree(p[0],p[1],.7):'<ellipse cx="'+P(p[0],p[1])[0].toFixed(1)+'" cy="'+P(p[0],p[1])[1].toFixed(1)+'" rx="'+(A*.2).toFixed(1)+'" ry="'+(A*.1).toFixed(1)+'" fill="#F472B6"/><ellipse cx="'+P(p[0],p[1])[0].toFixed(1)+'" cy="'+(P(p[0],p[1])[1]-2).toFixed(1)+'" rx="'+(A*.14).toFixed(1)+'" ry="'+(A*.06).toFixed(1)+'" fill="#FDE68A"/>';});}
+    else if(k==='gym'){o+=K.tree(sp(0)[0],sp(0)[1],.75);}
+    else if(k==='cars'){spots.slice(0,3).forEach(function(p,i){var c=P(p[0],p[1]);o+='<rect x="'+(c[0]-A*.18).toFixed(1)+'" y="'+(c[1]-A*.1).toFixed(1)+'" width="'+(A*.36).toFixed(1)+'" height="'+(A*.12).toFixed(1)+'" rx="3" fill="'+['#F8FAFC','#111827','#1E3A5F'][i]+'"/><rect x="'+(c[0]-A*.09).toFixed(1)+'" y="'+(c[1]-A*.16).toFixed(1)+'" width="'+(A*.18).toFixed(1)+'" height="'+(A*.07).toFixed(1)+'" rx="2" fill="#94A3B8"/>';});}
+    else if(k==='logi'){spots.forEach(function(p,i){o+=K.box(p[0]-.18,p[1]-.08,.36,.16,0,FH*.75,['#2563EB','#DC2626','#16A34A','#F59E0B','#0F766E'][i%5],{});});}
+    else if(k==='fab'){spots.slice(0,3).forEach(function(p){var c=P(p[0],p[1]);o+='<rect x="'+(c[0]-A*.12).toFixed(1)+'" y="'+(c[1]-A*.5).toFixed(1)+'" width="'+(A*.24).toFixed(1)+'" height="'+(A*.5).toFixed(1)+'" fill="#E2E8F0"/><ellipse cx="'+c[0].toFixed(1)+'" cy="'+(c[1]-A*.5).toFixed(1)+'" rx="'+(A*.12).toFixed(1)+'" ry="'+(A*.05).toFixed(1)+'" fill="#F8FAFC"/><ellipse cx="'+c[0].toFixed(1)+'" cy="'+c[1].toFixed(1)+'" rx="'+(A*.12).toFixed(1)+'" ry="'+(A*.05).toFixed(1)+'" fill="#CBD5E1"/>';});}
+    else if(k==='bank'||k==='hotel'){spots.slice(0,2).forEach(function(p){var c=P(p[0],p[1]);o+=line(c,[c[0],c[1]-A*.6],'#8B5E3C',2)+'<path d="M'+c[0].toFixed(1)+' '+(c[1]-A*.6).toFixed(1)+' q-'+(A*.25).toFixed(1)+' -'+(A*.05).toFixed(1)+' -'+(A*.32).toFixed(1)+' '+(A*.12).toFixed(1)+' M'+c[0].toFixed(1)+' '+(c[1]-A*.6).toFixed(1)+' q'+(A*.25).toFixed(1)+' -'+(A*.05).toFixed(1)+' '+(A*.32).toFixed(1)+' '+(A*.12).toFixed(1)+' M'+c[0].toFixed(1)+' '+(c[1]-A*.6).toFixed(1)+' q-'+(A*.05).toFixed(1)+' -'+(A*.25).toFixed(1)+' -'+(A*.22).toFixed(1)+' -'+(A*.2).toFixed(1)+' M'+c[0].toFixed(1)+' '+(c[1]-A*.6).toFixed(1)+' q'+(A*.05).toFixed(1)+' -'+(A*.25).toFixed(1)+' '+(A*.22).toFixed(1)+' -'+(A*.2).toFixed(1)+'" stroke="#16A34A" stroke-width="2.4" fill="none" stroke-linecap="round"/>';});}
+    return o;};
   // 店面招牌：正面掛一塊圖示招牌（跟真的店一樣，不看字也知道是什麼店）
   K.sign=function(pt,ic,bd,sc){sc=sc||1;var r=A*.2*sc;return '<g><rect x="'+(pt[0]-r).toFixed(1)+'" y="'+(pt[1]-r).toFixed(1)+'" width="'+(r*2).toFixed(1)+'" height="'+(r*2).toFixed(1)+'" rx="'+(r*.35).toFixed(1)+'" fill="'+(G2.night?'#FFFBEB':'#fff')+'" stroke="'+bd+'" stroke-width="'+(1.6*sc).toFixed(1)+'"/>'+(G2.night?'<rect x="'+(pt[0]-r*1.4).toFixed(1)+'" y="'+(pt[1]-r*1.4).toFixed(1)+'" width="'+(r*2.8).toFixed(1)+'" height="'+(r*2.8).toFixed(1)+'" rx="'+r.toFixed(1)+'" fill="#FDE68A" opacity=".22"/>':'')+'<text x="'+pt[0].toFixed(1)+'" y="'+(pt[1]+r*.42).toFixed(1)+'" font-size="'+(r*1.3).toFixed(1)+'" text-anchor="middle">'+ic+'</text></g>';};
   // 屋頂道具：健身房啞鈴、咖啡店大杯子、餐廳煙囪冒煙、工廠冒蒸氣、銀行 $、物流貨車、理髮廳、服裝店衣架、超商 24H
