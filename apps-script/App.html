@@ -1833,7 +1833,19 @@ function cOcc(){var s=cs(),o={};for(var k in s.b){var b=s.b[k],p=k.split(','),x=
 function cInc(b){var d=cDef(b.k);if(!d||!d.i)return 0;var v=d.i*Math.pow(1.4,(b.lv||1)-1)*cSizeMul(b);var nw=cNews();if(nw.k===b.k)v*=nw.m;return v;}
 function cBonus(){var s=cs(),m=.05*(cHQ().lv-1);for(var k in s.b){var d=cDef(s.b[k].k);if(d&&d.b)m+=d.b;}return m;}
 function cMul(){return (cActive()?cStMul():.5)*(1+cBonus());}
-function cRate(){var s=cs(),t=0;for(var k in s.b)t+=cInc(s.b[k]);return t*cMul();}
+function cRate(){var s=cs(),t=0,dz=cDis();for(var k in s.b){if(dz&&dz.fire[k])continue;t+=cInc(s.b[k]);}return t*cMul();}
+/* 🔥 沒記帳的災難：整整一天沒記（城市半速）就開始出事，越久越慘；記一筆帳消防隊馬上來
+ *   沒記 1 天：一間店失火（那間不賺錢）
+ *   沒記 2 天：兩間失火＋員工到總部抗議
+ *   沒記 3 天以上：三間失火＋抗議＋暴風雨閃電 */
+function cGap(){var rows=(D.money&&D.money.rows)||[],l='';rows.forEach(function(r){if(r[0]>l)l=r[0];});if(!l)return 0;return Math.round((pd(D.today)-pd(l))/864e5);}
+function cDis(){if(!D||cActive())return null;var s=cs(),g=Math.max(2,cGap()),lv=g>=4?3:g>=3?2:1,keys=Object.keys(s.b).filter(function(k){return !cIsMark(s.b[k].k)&&s.b[k].k!=='hq';});
+  keys.sort(function(a,b){return cHash(D.today+a)-cHash(D.today+b);});var fire={};keys.slice(0,lv).forEach(function(k){fire[k]=1;});
+  var names=keys.slice(0,lv).map(function(k){return cDef(s.b[k].k).n;}),miss=g-1;
+  var T=[['🔥 '+(names[0]||'城市')+'失火了！消防隊：「老闆先記帳，我們才出動」','🔥 '+(names[0]||'城市')+'冒煙中，市民議論：老闆是不是又忘記記帳了？','🚒 消防隊在等你的帳本，帳本不來，水也不來'],
+    ['🪧 員工在總部門口抗議：「老闆快記帳！」','🔥 '+names.join('、')+'都燒起來了，保險公司說：沒帳本不理賠','📰 號外：融氏集團老闆失聯 '+miss+' 天，帳本下落不明'],
+    ['⛈️ 暴風雨襲擊融氏集團！氣象局：這次颱風名叫「忘記記帳」','📰 頭條：市長融已經 '+miss+' 天沒記帳，全城陷入混亂','🦖 有人看到怪獸在城外徘徊，據說牠只怕帳本']][lv-1];
+  return {lv:lv,fire:fire,names:names,miss:miss,news:T[cHash(D.today)%T.length],strike:lv>=2,storm:lv>=3};}
 function cCapH(){return 24+2*(cHQ().lv-1);}
 function cPend(){var s=cs(),h=Math.min(cCapH(),Math.max(0,(Date.now()-s.lastT)/36e5));return Math.floor(cRate()*h);}
 function cNW(){var s=cs(),v=s.cash+(s.land||0);for(var k in s.b)v+=s.b[k].inv||0;return v;}
@@ -1895,7 +1907,7 @@ function cTick(){
 }
 function cityPage(){
   cTick();
-  var s=cs(),nw=cNW(),h=cHist(),prev=h.length>1?h[h.length-2][1]:null,news=cNews(),rec=cRecToday();
+  var s=cs(),nw=cNW(),h=cHist(),prev=h.length>1?h[h.length-2][1]:null,news=cDis()?{txt:cDis().news}:cNews(),rec=cRecToday();
   var head='<section class="mcard chead"><div class="cav" onclick="openWardrobe()">'+avatarSvg(s.av,118)+'<span class="cavb">換裝</span></div>'+
     '<div class="cinfo"><div class="lbl">融氏集團・<b style="color:#B45309">'+cTitle(nw)+'</b></div><div class="nw mono" id="nw">'+fm(nw)+'</div>'+
     '<div class="nwd">'+(prev!==null?(nw>=prev?'<span class="upc">▲ '+fm(nw-prev)+'</span>':'<span class="dnc">▼ '+fm(prev-nw)+'</span>')+' 比上次':'')+'　現金 <b>'+fm(s.cash)+'</b></div>'+
@@ -1908,7 +1920,7 @@ function cityPage(){
   var boxOK=rec&&s.box!==D.today;
   var st=cStreak(),nextS=st<3?3:st<7?7:st<30?30:0;
   var quest='<section class="mcard quest"><h3>🎯 今天</h3>'+
-    '<div class="q'+(rec?' ok':'')+'"><span class="qi">'+(rec?'✅':cActive()?'🕗':'⬜')+'</span><span>'+(rec?'今天記帳了，城市全速運轉':cActive()?'今天還沒記帳，今天結束前記都算（城市照樣全速）':'昨天整天沒記帳，城市<b>半速</b>運轉中，記一筆就恢復')+'</span><b>'+(cActive()?'×'+cStMul():'×0.5')+'</b></div>'+
+    '<div class="q'+(rec?' ok':'')+'"><span class="qi">'+(rec?'✅':cActive()?'🕗':'⬜')+'</span><span>'+(rec?'今天記帳了，城市全速運轉':cActive()?'今天還沒記帳，今天結束前記都算（城市照樣全速）':(cDis()?'🔥 '+cDis().names.join('、')+'失火中、城市<b>半速</b>，記一筆帳消防隊就來':'昨天整天沒記帳，城市<b>半速</b>運轉中，記一筆就恢復'))+'</span><b>'+(cActive()?'×'+cStMul():'×0.5')+'</b></div>'+
     '<div class="q'+(boxOK?' hot':s.box===D.today?' ok':'')+'"'+(boxOK?' onclick="cOpenBox()" style="cursor:pointer"':'')+'><span class="qi">📦</span><span>每日補給箱'+(s.box===D.today?'（今天開過了）':rec?'：可以開了！':'：記帳後就能開')+'</span><b>'+(boxOK?'開啟 ›':'')+'</b></div>'+
     '<div class="q'+(st>=7?' ok':'')+'"><span class="qi">🔥</span><span>連續記帳 <b>'+st+'</b> 天'+(nextS?'，再 '+(nextS-st)+' 天收入 ×'+(nextS===3?1.2:nextS===7?1.5:2):'，最高加成 ×2')+'</span></div>'+
     '<div class="q"><span class="qi">🏆</span><span>'+((D.money&&D.money.budget)?'月底守住預算 '+fm(D.money.budget)+' → 省下的錢 ×10 變成城市資金':'設定每月預算，月底守住有大獎')+'</span>'+((D.money&&D.money.budget)?'':'<b style="cursor:pointer" onclick="U.msub=\'ana\';render()">設定 ›</b>')+'</div></section>';
@@ -1919,7 +1931,7 @@ function cityPage(){
   var recBox=(R.best?rec2(R.best,'best'):'')+(R.top&&R.top!==R.best?rec2(R.top,'top'):'');
   var biz='<section class="mcard"><h3>🏢 我的事業<small>'+bl.length+' 間</small></h3>'+recBox+bl.map(function(x){var d=cDef(x.b.k),hq=x.b.k==='hq',c=hq?cHQCost():cUpCost(x.b),max=(x.b.lv||1)>=10,gn=max?0:cGainUp(x.key),g=cGrowNext(x.b),gs=g&&(x.b.lv||1)>=g.lv?cGrowSpot(x.key):null,sz=bW(x.b)*bD(x.b);
       return '<div class="biz"><div class="ic">'+d.ic+'</div><div onclick="cOpen(\''+x.key+'\')" style="cursor:pointer">'+esc(d.n)+' <span class="lv">Lv.'+x.b.lv+'</span>'+(sz>1?'<span class="lv sz">'+sz+' 格</span>':'')+(bk==='up:'+x.key||bk==='grow:'+x.key?'<span class="lv bestl">👍 最划算</span>':'')+
-        '<small>+'+fm(cInc(x.b)*cMul())+'/小時'+(hq&&x.b.lv>1?'・全城 +'+Math.round(.05*(x.b.lv-1)*100)+'%（再 +'+fm(cPctVal(.05*(x.b.lv-1)))+'/小時）':'')+'</small>'+
+        '<small>'+(cDis()&&cDis().fire[x.key]?'<b style="color:#DC2626">🔥 失火中，記一筆帳就滅火</b>・':'')+'+'+fm(cInc(x.b)*cMul())+'/小時'+(hq&&x.b.lv>1?'・全城 +'+Math.round(.05*(x.b.lv-1)*100)+'%（再 +'+fm(cPctVal(.05*(x.b.lv-1)))+'/小時）':'')+'</small>'+
         (max?'':'<small class="upg">升級後每小時多 <i>+'+fm(gn)+'</i></small>')+
         (gs?'<small class="upg grow" onclick="event.stopPropagation();cGrow(\''+x.key+'\')">🏗️ 可以擴建成 '+g.n+' 格（'+fm(cGrowCost(x.b))+'），每小時多 +'+fm(cGainGrow(x.key))+' ›</small>':g&&(x.b.lv||1)>=g.lv?'<small class="upg" style="color:#94A3B8">要擴建得先搬到旁邊有空地的地方</small>':g?'<small class="upg" style="color:#94A3B8">Lv.'+g.lv+' 可以擴建成 '+g.n+' 格</small>':'')+'</div>'+
         (max?'<span class="lbl">滿級</span>':'<button class="up2'+(s.cash<c?' poor':'')+'" onclick="cUpgrade(\''+x.key+'\')">升級 '+fm(c)+'</button>')+'</div>';}).join('')+ml+'</section>';
@@ -1953,6 +1965,7 @@ function citySvg(){
   // 空地上的樹（裝飾，蓋店會自動清掉）
   var deco=[];for(y=0;y<n;y++)for(x=0;x<n;x++)if(!cRoad(x,y)&&!occ[x+','+y]&&seed(x,y)%10<3)deco.push({x:x,y:y,tree:1,z:x+y});
   var items=list.concat(deco).sort(function(a,b){return a.z-b.z||a.x-b.x;});
+  var DZ=cDis();
   var top3=list.filter(function(x){return !cIsMark(x.b.k);}).sort(function(a,b){return cInc(b.b)-cInc(a.b);}).slice(0,3).map(function(x){return x.k;}),tags=[];
   items.forEach(function(it){
     if(it.tree){g+='<g class="pt" onclick="cTap('+it.x+','+it.y+')">'+K.tree(it.x+.5,it.y+.55,.9)+'</g>';return;}
@@ -1960,8 +1973,10 @@ function citySvg(){
     g+='<g class="bld'+(G2.pop===it.k?' popin':'')+(G2.move===it.k?' msel':G2.move?' mdim':'')+'" onclick="cTap('+it.x+','+it.y+')">'+inner+'</g>';
     if(b.k==='hq'){var ap=P(it.x+1.02,it.y+.98);g+='<g transform="translate('+(ap[0]-FH*.55).toFixed(1)+','+(ap[1]-FH*2.6).toFixed(1)+') scale('+(FH*2.6/262).toFixed(3)+')">'+avatarG(s.av)+'</g>';}
     g+=cLife(K,it,sk0);
+    if(DZ&&DZ.fire[it.k])g+=cFire(K,it);
+    if(DZ&&DZ.strike&&b.k==='hq')g+=cStrike(K,it);
     if(G2.tags!==false){var zt=cIsMark(b.k)?Math.min(K.height(b),FH*9):(K.top||K.height(b)),tp=P(it.x+bW(b)/2,it.y+bD(b)/2,zt),d=cDef(b.k),hot=top3.indexOf(it.k)>=0;
-      tags.push({x:tp[0],y:tp[1]-5,t:A<32?d.ic:d.ic+' '+d.n,ic:A<32,hot:hot,tx:it.x,ty:it.y});}
+      var fi=DZ&&DZ.fire[it.k]?'🔥':d.ic;tags.push({x:tp[0],y:tp[1]-5-(fi==='🔥'?A*1.05:0),t:A<32?fi:fi+' '+d.n+(fi==='🔥'?'失火':''),ic:A<32,hot:hot,tx:it.x,ty:it.y});}
   });
   // 路燈（晚上亮）、路人、公車
   for(var r=2;r<n;r+=4)for(var q=2;q<n;q+=4){var lp=P(r+.08,q+.08);g+=K.line(lp,[lp[0],lp[1]-FH*2.2],'#64748B',1.1)+'<circle cx="'+lp[0].toFixed(1)+'" cy="'+(lp[1]-FH*2.3).toFixed(1)+'" r="1.8" fill="'+(G2.night?'#FEF08A':'#CBD5E1')+'"/>'+(G2.night?'<circle cx="'+lp[0].toFixed(1)+'" cy="'+(lp[1]-FH*.6).toFixed(1)+'" r="'+(A*.45).toFixed(1)+'" fill="#FEF08A" opacity=".16"/>':'');}
@@ -1981,6 +1996,7 @@ function citySvg(){
     placed.push({x:t.x,y:t.y,w:w});
     g+='<g class="pt" onclick="cTap('+t.tx+','+t.ty+')"><rect x="'+(t.x-w/2).toFixed(1)+'" y="'+(t.y-hh+1).toFixed(1)+'" width="'+w+'" height="'+hh+'" rx="'+(hh/2)+'" fill="'+(t.hot?'#FEF3C7':'rgba(255,255,255,.94)')+'" stroke="'+(t.hot?'#F59E0B':'#CBD5E1')+'" stroke-width=".8"/><text x="'+t.x.toFixed(1)+'" y="'+(t.y-hh*.27).toFixed(1)+'" font-size="'+fs+'" text-anchor="middle" font-weight="800" fill="'+(t.hot?'#92400E':'#334155')+'" font-family="sans-serif">'+esc(t.t)+'</text></g>';});
   G2.pop=null;
+  if(DZ&&DZ.storm)g+='<rect x="0" y="0" width="'+W.toFixed(0)+'" height="'+H.toFixed(0)+'" fill="#1E293B" opacity=".28" pointer-events="none"/><rect x="0" y="0" width="'+W.toFixed(0)+'" height="'+H.toFixed(0)+'" fill="#F8FAFC" opacity="0" pointer-events="none"><animate attributeName="opacity" values="0;0;.75;0;.5;0;0" keyTimes="0;.8;.82;.84;.86;.9;1" dur="7s" repeatCount="indefinite"/></rect><path d="M'+(W*.62).toFixed(0)+' 0 l-18 '+(H*.18).toFixed(0)+' h14 l-22 '+(H*.2).toFixed(0)+'" stroke="#FDE047" stroke-width="3" fill="none" opacity="0" pointer-events="none"><animate attributeName="opacity" values="0;0;1;0;1;0;0" keyTimes="0;.8;.82;.84;.86;.9;1" dur="7s" repeatCount="indefinite"/></path>';
   return '<svg width="'+W.toFixed(0)+'" height="'+H.toFixed(0)+'" viewBox="0 0 '+W.toFixed(0)+' '+H.toFixed(0)+'" class="isle">'+g+'</svg>';
 }
 /* ---------- 🧍 城市居民：每間店前面有人在做事，偶爾冒一句話；路上有路人（下雨撐傘、晚上變少） ---------- */
@@ -2020,12 +2036,26 @@ function cLife(K,it,sky){
       o+='<g transform="translate('+pt[0].toFixed(1)+','+pt[1].toFixed(1)+')">'+man+'</g>';}
   });
   var talk=(CTALK[b.k]||[]).slice();
-  if(b.k==='hq'&&!cRecToday())talk=['老闆今天還沒記帳 😅'];
+  if(b.k==='hq'&&!cRecToday())talk=cDis()?['老闆快回來記帳 😭','城市燒起來了啦！']:['老闆今天還沒記帳 😅'];
   if(sky.rain)talk.push('下雨了 ☔');
   if(night)talk=talk.concat(['下班了 🌙']);
   if(spot&&talk.length)o+=K.bub(spot[0],spot[1]-h*1.15,talk[hs%talk.length],(hs%17)+1,16+hs%9);
   return o;
 }
+/* 失火：屋頂冒火＋黑煙＋喊救命 */
+function cFire(K,it){var P=K.P,A=K.FH/.3,b=it.b,top=K.top||K.height(b),c=P(it.x+bW(b)/2,it.y+bD(b)/2,top*.85),o='',hs=cHash(it.k);
+  o+=K.smoke([c[0],c[1]-A*.3],'#334155',4);
+  [[-.22,.9,'#DC2626'],[.18,.75,'#EA580C'],[0,1.1,'#F97316'],[0,.6,'#FACC15']].forEach(function(f,i){var w=A*.45*f[1],h=A*.95*f[1],x=c[0]+A*f[0]*1.4;
+    o+='<g transform="translate('+x.toFixed(1)+','+c[1].toFixed(1)+')"><path d="M'+(-w/2).toFixed(1)+' 0 Q'+(-w/2).toFixed(1)+' '+(-h*.6).toFixed(1)+' 0 '+(-h).toFixed(1)+' Q'+(w/2).toFixed(1)+' '+(-h*.6).toFixed(1)+' '+(w/2).toFixed(1)+' 0Z" fill="'+f[2]+'" opacity=".92"><animateTransform attributeName="transform" type="scale" values="1 1;1.12 .86;.92 1.14;1 1" dur="'+(.5+i*.13).toFixed(2)+'s" repeatCount="indefinite"/></path></g>';});
+  o+='<circle cx="'+c[0].toFixed(1)+'" cy="'+(c[1]-A*.2).toFixed(1)+'" r="'+(A*.75).toFixed(1)+'" fill="#F97316" opacity=".18"><animate attributeName="opacity" values=".1;.28;.1" dur="1.1s" repeatCount="indefinite"/></circle>';
+  var pt=P(it.x+bW(b)*.5,it.y+bD(b)-.05),say=['救命啊 🔥','老闆快記帳！','誰來滅火！','帳本在哪裡？'][hs%4];
+  o+='<g transform="translate('+pt[0].toFixed(1)+','+pt[1].toFixed(1)+')">'+K.man(A*.55,{pose:'run',c:'#64748B',i:hs})+'</g>'+K.bub(pt[0],pt[1]-A*.62,say,hs%5,7);
+  return o;}
+/* 員工到總部抗議（舉牌來回走） */
+function cStrike(K,it){var P=K.P,A=K.FH/.3,o='',a=P(it.x+.15,it.y+bD(it.b)+.12),b=P(it.x+bW(it.b)-.1,it.y+bD(it.b)+.12),signs=['快記帳！','帳本呢？','老闆出來！'];
+  for(var i=0;i<3;i++){var h=A*.5,sg='<g>'+K.man(h,{pose:'walk',c:['#DC2626','#2563EB','#16A34A'][i],i:i+7})+'<line x1="'+(h*.2)+'" y1="'+(-h*.5)+'" x2="'+(h*.2)+'" y2="'+(-h*1.5)+'" stroke="#78350F" stroke-width="1.2"/><rect x="'+(h*.2-h*.6)+'" y="'+(-h*2.05)+'" width="'+(h*1.2)+'" height="'+(h*.58)+'" rx="2" fill="#FEF3C7" stroke="#B45309" stroke-width=".7"/><text x="'+(h*.2)+'" y="'+(-h*1.66)+'" font-size="'+(h*.27).toFixed(1)+'" text-anchor="middle" font-weight="900" fill="#B91C1C" font-family="sans-serif">'+signs[i]+'</text>';
+    o+=sg+'<animateMotion dur="'+(8+i*1.5)+'s" begin="-'+(i*2.7)+'s" repeatCount="indefinite" values="'+a[0].toFixed(1)+','+a[1].toFixed(1)+';'+b[0].toFixed(1)+','+b[1].toFixed(1)+';'+a[0].toFixed(1)+','+a[1].toFixed(1)+'"/></g>';}
+  return o;}
 function cWalkers(K,n,sky){
   var P=K.P,A=K.FH/.3,h=A*.5,o='',idx=0,night=sky.ph==='night',per=night?1:sky.rain?2:3,cols=['#2563EB','#DC2626','#16A34A','#F59E0B','#7C3AED','#0F766E','#DB2777','#475569'];
   for(var r=2;r<n;r+=4)for(var k=0;k<per;k++){[0,1].forEach(function(dir){var i=idx++,side=(i%2)?.13:.87,a,b,len=n;
@@ -2045,13 +2075,13 @@ function cFeed(){var s=cs(),sk=cSky(),night=sk.ph==='night',out=[],slot=Math.flo
     var n=Math.max(1,Math.round(base*(night?.4:1)*(sk.rain&&/park|plaza|wheel/.test(b.k)?.3:1)*(.7+(h%7)/10)));
     out.push(t[h%t.length].replace('{n}',n).replace('{N}',(n*37).toLocaleString()));});
   if(sk.rain)out.push('☔ 下雨了，路上的人都撐起傘');
-  if(!cActive())out.push('😅 老闆昨天整天沒記帳，大家做事慢吞吞');
+  var dz=cDis();if(dz){out=[dz.news];dz.names.forEach(function(n){out.push('🔥 '+n+'還在燒，消防車停在路口等老闆記帳');});if(dz.strike)out.push('🪧 員工舉牌抗議中：「老闆快記帳！」');if(dz.storm)out.push('⛈️ 暴風雨不停，市民躲在家裡等老闆回來');out.push('😅 老闆已經 '+dz.miss+' 天沒記帳，大家做事慢吞吞');}
   var o=out.map(function(x,i){return [cHash(x+slot)%997,x];}).sort(function(a,b){return a[0]-b[0];}).map(function(x){return x[1];});
   return o;}
 setInterval(function(){var el=document.getElementById('cfeed');if(!el||document.hidden)return;var f=cFeed();if(!f.length)return;G2.fi=((G2.fi||0)+1)%f.length;el.style.opacity=0;setTimeout(function(){el.textContent=f[G2.fi%f.length];el.style.opacity=1;},250);},5000);
 function cPop(){var s=cs(),n=0;for(var k in s.b){var b=s.b[k],lv=b.lv||1;n+=b.k==='hq'?20+lv*6:cIsMark(b.k)?40:(6+lv*3)*bW(b)*bD(b);}return n;}
 /* ---------- 天空：照現在時間（清晨／白天／夕陽／傍晚／星空）＋台中的天氣（下雨） ---------- */
-function cSky(){var d=new Date(),h=d.getHours()+d.getMinutes()/60;if(G2.fakeH!=null)h=G2.fakeH;var ph=h>=19||h<5?'night':h<6.5?'dawn':h<16.5?'day':h<18.2?'sunset':'dusk';return {ph:ph,rain:!!(G2.wx&&G2.wx.rain),h:h};}
+function cSky(){var d=new Date(),h=d.getHours()+d.getMinutes()/60;if(G2.fakeH!=null)h=G2.fakeH;var ph=h>=19||h<5?'night':h<6.5?'dawn':h<16.5?'day':h<18.2?'sunset':'dusk';var st=false;try{st=!!(D&&cDis()&&cDis().storm);}catch(e){}return {ph:ph,rain:!!(G2.wx&&G2.wx.rain)||st,storm:st,h:h};}
 function cWx(){
   var c=null;try{c=JSON.parse(localStorage.getItem('wa_wx')||'null');}catch(e){}
   if(c&&Date.now()-c.t<30*60*1000){G2.wx=c;return;}
@@ -2063,7 +2093,7 @@ function cWx(){
   }).catch(function(){G2.wxBusy=0;});
 }
 function skyHtml(){
-  var k=cSky(),ph=k.ph,lbl={dawn:'🌅 清晨',day:k.rain?'🌧 下雨':'☀️ 白天',sunset:'🌇 夕陽',dusk:'🌆 傍晚',night:'🌙 晚上'}[ph]+(k.rain&&ph!=='day'?'・下雨':'');
+  var k=cSky(),ph=k.ph,lbl=k.storm?'⛈️ 暴風雨（沒記帳）':{dawn:'🌅 清晨',day:k.rain?'🌧 下雨':'☀️ 白天',sunset:'🌇 夕陽',dusk:'🌆 傍晚',night:'🌙 晚上'}[ph]+(k.rain&&ph!=='day'?'・下雨':'');
   var x='';
   if(ph==='day'&&!k.rain)x+='<i class="sun"></i>';
   if(ph==='dawn')x+='<i class="sun low pink"></i>';
@@ -2244,8 +2274,9 @@ function burst(list,n){for(var i=0;i<n;i++){var e=document.createElement('div');
   var a=Math.random()*Math.PI*2,d=80+Math.random()*130;e.style.setProperty('--dx',Math.cos(a)*d+'px');e.style.setProperty('--dy',(Math.sin(a)*d-60)+'px');
   e.style.left=(innerWidth/2)+'px';e.style.top=(innerHeight*0.42+window.scrollY)+'px';document.body.appendChild(e);(function(x){setTimeout(function(){x.remove();},1300);})(e);}}
 /* 今天第一筆帳：城市馬上切成全速 */
-function gOnRecord(){var mo=D.money;if(!mo||mo.recorded)return;var s=cs();cCollect();mo.recorded=true;mo.streak=(mo.streak||0)+1;var g=D.game||(D.game={});g.days=(g.days||0)+1;
-  if(mo.week)mo.week.forEach(function(w){if(w.today)w.done=true;});setTimeout(function(){toast('🏙️ 城市全速運轉！補給箱可以開了');},900);}
+function gOnRecord(){var mo=D.money;if(!mo||mo.recorded)return;var s=cs(),dz=cDis();cCollect();mo.recorded=true;
+  if(dz){setTimeout(function(){burst(['💧','🚒','💦','✨'],18);toast('🚒 消防隊出動！'+dz.names.join('、')+'的火滅了'+(dz.strike?'，員工也回去上班了':'')+(dz.storm?'，暴風雨也停了':''));},400);}mo.streak=(mo.streak||0)+1;var g=D.game||(D.game={});g.days=(g.days||0)+1;
+  if(mo.week)mo.week.forEach(function(w){if(w.today)w.done=true;});if(!dz)setTimeout(function(){toast('🏙️ 城市全速運轉！補給箱可以開了');},900);}
 function noSpendOn(dt){if(D.game)D.game.days=(D.game.days||0)+1;render();send({act:'zero',date:dt,on:true},'🙌 '+mdw(dt)+' 標記沒花錢');}
 function noSpend(){var mo=D.money;mo.zero=true;gOnRecord();render();send({act:'zero',date:D.today,on:true},'🙌 今天沒花錢，記下了');}
 /* 領取金額即時跳動 */
