@@ -2110,7 +2110,8 @@ function cityPage(){
       '<div class="etools">'+[['move','🏠 搬建築'],['road','🛣️ 鋪路／拆路'],['zone','🗺️ 分區']].map(function(x){return '<button class="'+((G2.tool||'move')===x[0]?'on':'')+'" onclick="G2.tool=\''+x[0]+'\';render()">'+x[1]+'</button>';}).join('')+'</div>'+
       ((G2.tool||'move')==='move'?'點要搬的建築，再點空地':(G2.tool==='road'?'點空地鋪路、點路拆掉（有建築的格子不能鋪）':'選一個分區，再點格子塗上去（再點一次清掉）<div class="ztools">'+Object.keys(ZONES).map(function(z){return '<button class="'+(G2.zone===z?'on':'')+'" style="background:'+ZONES[z].c+'" onclick="G2.zone=\''+z+'\';render()">'+ZONES[z].ic+' '+ZONES[z].n+'</button>';}).join('')+'<button class="'+(G2.zone==='erase'?'on':'')+'" onclick="G2.zone=\'erase\';render()">🧽 清除</button></div><small>店蓋在對的分區收入 +15%</small>')))+
       '<button onclick="G2.move=null;G2.edit=false;G2.tool=\'move\';render()">完成</button></div>':'')+
-    '<div class="cbar2"><button class="gb" onclick="U.modal=\'build\';U.form={};render()">🏗️ 開新店</button><button class="gb" onclick="G2.edit=!G2.edit;G2.move=null;render()">✏️ '+(G2.edit?'結束編輯':'編輯城市')+'</button>'+'<button class="gb" onclick="U.modal=\'land\';render()">🗺️ 買地</button>'+'<button class="gb" onclick="G2.tags=G2.tags===false;try{localStorage.setItem(\'wa_ctag\',G2.tags?\'1\':\'0\');}catch(e){}render()">🏷️ '+(G2.tags===false?'顯示招牌':'隱藏招牌')+'</button><span class="gtip">點空地開店・點建築升級</span></div></section>';
+    (G2.undoLay?'<div class="gbar on">🪄 城市規劃好了，不喜歡可以換回去<button onclick="cAutoUndo()">↩️ 復原</button><button onclick="G2.undoLay=null;render()">滿意</button></div>':'')+
+    '<div class="cbar2"><button class="gb" style="background:#FEF3C7;color:#92400E" onclick="cAutoRun()">🪄 自動規劃</button><button class="gb" onclick="U.modal=\'build\';U.form={};render()">🏗️ 開新店</button><button class="gb" onclick="G2.edit=!G2.edit;G2.move=null;render()">✏️ '+(G2.edit?'結束編輯':'編輯城市')+'</button>'+'<button class="gb" onclick="U.modal=\'land\';render()">🗺️ 買地</button>'+'<button class="gb" onclick="G2.tags=G2.tags===false;try{localStorage.setItem(\'wa_ctag\',G2.tags?\'1\':\'0\');}catch(e){}render()">🏷️ '+(G2.tags===false?'顯示招牌':'隱藏招牌')+'</button><span class="gtip">點空地開店・點建築升級</span></div></section>';
   var boxOK=rec&&s.box!==D.today;
   var st=cStreak(),nextS=st<3?3:st<7?7:st<30?30:0;
   var quest='<section class="mcard quest"><h3>🎯 今天</h3>'+
@@ -2347,9 +2348,63 @@ function cRotSpots(key){var s=cs(),b=s.b[key];if(!b||bW(b)*bD(b)!==2)return [];v
 function cRotate(key){if(!cReady())return;var s=cs(),b=s.b[key],r=cRotSpots(key)[0];if(!r)return toast('轉方向後會壓到路或別棟，先移動到空一點的地方',true);
   delete s.b[key];b.w=r.w;b.d=r.d;s.b[r.key]=b;G2.pop=r.key;U.form={key:r.key};render();cSave('🔄 轉好方向了');}
 function cOpen(key){U.modal='bld';U.form={key:key};render();}
-function cFreePlot(){var s=cs(),best=null,occ=cOcc();for(var y=0;y<cSH();y++)for(var x=0;x<cSW();x++){var k=x+','+y;if(!cRoad(x,y)&&!occ[k]){var d=Math.abs(x-3)+Math.abs(y-3);if(!best||d<best.d)best={k:k,d:d};}}return best&&best.k;}
+/* 找空地：有指定店種就先找「它的分區」裡的空地（留一格給它以後擴建）；分區滿了就把旁邊一整塊空的街區劃給它 */
+function cFreePlot(kind){var s=cs(),occ=cOcc(),z=s.zn||{},want=kind&&ZCAT[kind],hq=Object.keys(s.b).filter(function(k){return s.b[k].k==='hq';})[0]||'3,3',hp=hq.split(','),cx=+hp[0],cy=+hp[1];
+  var free=function(x,y){return x>=0&&y>=0&&x<cSW()&&y<cSH()&&!cRoad(x,y)&&!occ[x+','+y];};
+  var pick=function(test){var best=null;for(var y=0;y<cSH();y++)for(var x=0;x<cSW();x++){if(!free(x,y)||!test(x,y))continue;var room=(free(x+1,y)?1:0)+(free(x,y+1)?1:0),d=Math.abs(x-cx)+Math.abs(y-cy)-room*.6;if(!best||d<best.d)best={k:x+','+y,d:d};}return best&&best.k;};
+  if(want){var k1=pick(function(x,y){return z[x+','+y]===want;});if(k1)return k1;
+    var blk=cBlocks().filter(function(b){return b.cells.every(function(c){return !z[c]&&!occ[c];});}).sort(function(a,b){return Math.abs(a.cx-cx)+Math.abs(a.cy-cy)-(Math.abs(b.cx-cx)+Math.abs(b.cy-cy));})[0];
+    if(blk){blk.cells.forEach(function(c){z[c]=want;});s.zn=z;return blk.cells[0];}}
+  return pick(function(x,y){return !z[x+','+y];})||pick(function(){return true;});}
+/* 街區：路和路中間的一塊塊空地 */
+function cBlocks(){var nx=cSW(),ny=cSH(),seen={},out=[];
+  for(var y=0;y<ny;y++)for(var x=0;x<nx;x++){var k=x+','+y;if(seen[k]||cRoad(x,y))continue;var q=[[x,y]],cells=[];seen[k]=1;
+    while(q.length){var c=q.pop();cells.push(c[0]+','+c[1]);[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(dv){var a=c[0]+dv[0],b=c[1]+dv[1],kk=a+','+b;if(a<0||b<0||a>=nx||b>=ny||seen[kk]||cRoad(a,b))return;seen[kk]=1;q.push([a,b]);});}
+    var xs=cells.map(function(c){return +c.split(',')[0];}),ys=cells.map(function(c){return +c.split(',')[1];});
+    out.push({cells:cells.sort(function(a,b){var p=a.split(','),q2=b.split(',');return (+p[1])-(+q2[1])||(+p[0])-(+q2[0]);}),x0:Math.min.apply(null,xs),y0:Math.min.apply(null,ys),x1:Math.max.apply(null,xs),y1:Math.max.apply(null,ys),cx:(Math.min.apply(null,xs)+Math.max.apply(null,xs))/2,cy:(Math.min.apply(null,ys)+Math.max.apply(null,ys))/2});}
+  return out;}
+/* 🪄 自動規劃：總部放中間，逛街區圍著總部，其他區照扇形一區一區排，每區都留空位給擴建和以後的新店 */
+function cAutoPlan(){var s=cs(),nx=cSW(),ny=cSH(),old=s.rd;delete s.rd;G2.rsig=null;
+  try{
+    var blocks=cBlocks(),mx=(nx-1)/2,my=(ny-1)/2;if(!blocks.length)return null;
+    blocks.forEach(function(b){b.d=Math.hypot(b.cx-mx,b.cy-my);b.a=Math.atan2(b.cy-my,b.cx-mx);b.zone=null;});
+    var center=blocks.slice().sort(function(a,b){return a.d-b.d||b.cells.length-a.cells.length;})[0];center.zone='shop';
+    var list=Object.keys(s.b).map(function(k){var b=s.b[k];return {k:k,b:b,z:b.k==='hq'?'hq':(ZCAT[b.k]||'civic'),n:bW(b)*bD(b)};});
+    var need={shop:2,work:2,fun:2,home:2,edu:2,civic:1};
+    list.forEach(function(x){if(x.z==='hq')return;var g=cGrowNext(x.b),fut=g?4:x.n;need[x.z]=(need[x.z]||0)+Math.max(x.n,fut===4&&x.n===1?2:fut);});
+    var cap={shop:center.cells.length-1};
+    var order=['shop','work','fun','edu','home','civic'],rest=blocks.filter(function(b){return b!==center;}).sort(function(a,b){return a.a-b.a;});
+    // 從逛街區旁邊開始轉一圈，每一區拿相連的幾塊
+    var start=0,bestD=1e9;rest.forEach(function(b,i){if(b.d<bestD){bestD=b.d;start=i;}});rest=rest.slice(start).concat(rest.slice(0,start));
+    var zi=0;rest.forEach(function(b){while(zi<order.length&&(cap[order[zi]]||0)>=need[order[zi]])zi++;if(zi>=order.length)return;b.zone=order[zi];cap[order[zi]]=(cap[order[zi]]||0)+b.cells.length;});
+    // 擺建築：大的先擺
+    var occ={},nb={},used=function(c){return occ[c];};
+    var fits=function(blk,w,d){for(var i=0;i<blk.cells.length;i++){var p=blk.cells[i].split(','),x=+p[0],y=+p[1],ok=true;
+        for(var a=0;a<w&&ok;a++)for(var c=0;c<d&&ok;c++){var kk=(x+a)+','+(y+c);if(blk.cells.indexOf(kk)<0||occ[kk])ok=false;}if(ok)return {x:x,y:y};}return null;};
+    var put=function(x,blks){var sz=[[bW(x.b),bD(x.b)]];if(x.n===2)sz.push([bD(x.b),bW(x.b)]);
+      for(var i=0;i<blks.length;i++)for(var j=0;j<sz.length;j++){var f=fits(blks[i],sz[j][0],sz[j][1]);if(f){x.b.w=sz[j][0]>1?sz[j][0]:undefined;x.b.d=sz[j][1]>1?sz[j][1]:undefined;
+          for(var a=0;a<sz[j][0];a++)for(var c=0;c<sz[j][1];c++)occ[(f.x+a)+','+(f.y+c)]=1;nb[f.x+','+f.y]=x.b;return true;}}return false;};
+    var hqx=list.filter(function(x){return x.z==='hq';});
+    hqx.forEach(function(x){var c=center.cells.slice().sort(function(a,b){var p=a.split(','),q=b.split(',');return Math.hypot(+p[0]-mx,+p[1]-my)-Math.hypot(+q[0]-mx,+q[1]-my);})[0].split(',');occ[c.join(',')]=1;nb[c.join(',')]=x.b;});
+    var left=[];
+    list.filter(function(x){return x.z!=='hq';}).sort(function(a,b){return b.n-a.n||cInc(b.b)-cInc(a.b);}).forEach(function(x){
+      var zb=blocks.filter(function(b){return b.zone===x.z;}).sort(function(a,b){return a.d-b.d;});
+      if(!put(x,zb)){var free=blocks.filter(function(b){return !b.zone;}).sort(function(a,b){return a.d-b.d;});if(put(x,free)){free.forEach(function(b){if(!b.zone&&b.cells.some(function(c){return occ[c];}))b.zone=x.z==='civic'?'civic':x.z;});}else if(!put(x,blocks.slice().sort(function(a,b){return a.d-b.d;})))left.push(x);}});
+    if(left.length)return {fail:left.length};
+    var zn={};blocks.forEach(function(b){if(b.zone&&b.zone!=='civic')b.cells.forEach(function(c){zn[c]=b.zone;});});
+    var cnt={};blocks.forEach(function(b){if(b.zone)cnt[b.zone]=(cnt[b.zone]||0)+b.cells.filter(function(c){return !occ[c];}).length;});
+    return {b:nb,zn:zn,free:cnt};
+  }finally{if(old!=null)s.rd=old;G2.rsig=null;}}
+function cAutoRun(){if(!cReady())return;var s=cs();
+  if(!confirm('🪄 自動規劃城市\n\n把所有建築照分區重新擺好：總部在中間、逛街區圍著總部，其他區一區一區排，每區都留空位給擴建和新店。\n道路會換回標準的棋盤路。\n\n不喜歡可以馬上按「復原」。確定嗎？'))return;
+  var plan=cAutoPlan();if(!plan)return toast('土地太小，沒辦法規劃',true);if(plan.fail)return toast('土地不夠擺下全部（還差 '+plan.fail+' 棟），先買地再規劃',true);
+  var before=JSON.stringify({b:s.b,zn:s.zn||null,rd:s.rd==null?null:s.rd});
+  var gain0=cRate();s.b=plan.b;s.zn=plan.zn;delete s.rd;G2.rsig=null;G2.undoLay=before;G2.plan=null;var gain1=cRate();
+  G2.edit=false;G2.move=null;render();burst(['🪄','🏙️','✨'],20);
+  cSave('🪄 城市規劃好了'+(gain1>gain0?'，分區加成讓每小時多 +'+fm(gain1-gain0):''));}
+function cAutoUndo(){var s=cs();if(!G2.undoLay)return;var o=JSON.parse(G2.undoLay);s.b=o.b;if(o.zn)s.zn=o.zn;else delete s.zn;if(o.rd!=null)s.rd=o.rd;else delete s.rd;G2.rsig=null;G2.undoLay=null;G2.plan=null;render();cSave('↩️ 換回規劃前的樣子');}
 function cBuild(k){if(!cReady())return;
-  var s=cs(),d=cDef(k),key=U.form.key||cFreePlot();if(key&&cOcc()[key])key=cFreePlot();if(!key)return toast('沒有空地了，先買地',true);
+  var s=cs(),d=cDef(k),key=U.form.key||cFreePlot(k);if(key&&cOcc()[key])key=cFreePlot(k);if(!key)return toast('沒有空地了，先買地',true);
   if(s.cash<d.c)return toast('現金不夠，還差 '+fm(d.c-s.cash),true);
   if(cIsMark(k)&&Object.keys(s.b).some(function(x){return s.b[x].k===k;}))return toast('這個地標已經有了',true);
   cCollect();s.cash-=d.c;s.b[key]={k:k,lv:1,inv:d.c};G2.pop=key;U.modal=false;U.form={};render();burst(['🏗️','✨','💵'],12);
@@ -2424,7 +2479,7 @@ function cityModal(){
     var cnt={};for(var kk in s.b)cnt[s.b[kk].k]=(cnt[s.b[kk].k]||0)+1;var bn=null; // 不推薦開新店（一種店一間，慢慢升級）
     var card=function(d,mark){var lock=d.u&&s.peak<d.u&&cNW()<d.u,has=mark&&Object.keys(s.b).some(function(k){return s.b[k].k===d.k;}),poor=s.cash<d.c,n=cnt[d.k]||0;
       return '<button class="sit2'+(lock||has?' lock':poor?' poor':'')+'" '+(lock||has?'disabled':'onclick="cBuild(\''+d.k+'\')"')+'><span class="se">'+(lock?'🔒':d.ic)+'</span><span class="sn">'+esc(d.n)+(n&&!mark?'<i class="own">已有 '+n+' 間</i>':'')+(bn&&bn.k===d.k&&!lock?'<i class="own best">👍 最划算</i>':'')+'</span><span class="sc2">'+(has?'已經有了':lock?'身價 '+fm(d.u)+' 解鎖':fm(d.c))+'</span><span class="sd">'+(mark?'全城 +'+Math.round(d.b*100)+'%（= +'+fm(cPctVal(d.b))+'/小時）':'+'+fm(d.i*cMul()*(cNews().k===d.k?cNews().m:1))+'/小時')+'</span>'+''+(d.d&&!lock?'<em>'+esc(d.d)+'</em>':'')+'</button>';};
-    h='<div class="shead"><h2>🏗️ 開新店</h2><span class="coins sm">現金 <b>'+fm(s.cash)+'</b></span></div>'+(pk?'':'<div class="lbl">會蓋在離總部最近的空地，也可以直接點城市裡的空地</div>')+
+    h='<div class="shead"><h2>🏗️ 開新店</h2><span class="coins sm">現金 <b>'+fm(s.cash)+'</b></span></div>'+(pk?'':'<div class="lbl">會自動蓋在它的分區（有加成），分區滿了會自動再劃一塊；也可以直接點城市裡的空地</div>')+
       [['shop','🛍️ 逛街（放逛街區 +15%）'],['work','💼 上班（放上班區 +15%）'],['fun','🎡 休閒（放休閒區 +15%）'],['home','🏠 住宅（放住宅區 +15%）'],['edu','🎓 教育（放教學區，加成 ×1.2）'],['civic','🏛️ 公共設施（哪裡都可以）']].map(function(g){
         var ds=CST.filter(function(d){return (ZCAT[d.k]||'civic')===g[0];}).map(function(d){return card(d,0);}).concat(CMK.filter(function(d){return (ZCAT[d.k]||'civic')===g[0];}).map(function(d){return card(d,1);}));
         return ds.length?'<div class="lbl" style="margin:12px 0 6px;font-weight:800">'+g[1]+'</div><div class="sgrid2">'+ds.join('')+'</div>':'';}).join('')+
