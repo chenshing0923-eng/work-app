@@ -1227,7 +1227,7 @@ function flush(){
   if(SYNC.busy||!OUT.length||!CFG)return;
   SYNC.busy=true;paintSync();
   var batch=OUT.slice();
-  fetch(CFG.url+'?api=1',{method:'POST',body:JSON.stringify({k:CFG.k,ops:batch})}).then(function(r){return r.json();}).then(function(res){
+  fetch(CFG.url+'?api=1',{method:'POST',body:JSON.stringify({k:CFG.k,ops:batch}),keepalive:JSON.stringify(batch).length<60000}).then(function(r){return r.json();}).then(function(res){
     SYNC.busy=false;
     if(!res.ok)throw new Error(res.error||'後台沒回應');
     SYNC.err='';
@@ -2825,7 +2825,11 @@ window.addEventListener('focus',function(){if(!busyUI()&&Date.now()-SYNC.at>20*1
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&D&&!busyUI()&&Date.now()-SYNC.at>20*1000)load();});
 window.addEventListener('pageshow',function(e){if(e.persisted&&D&&!busyUI())load();});
 window.addEventListener('online',function(){SYNC.err='';flush();});
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&OUT.length)flush();});
+/* 關掉／切走／休眠前：馬上送出還沒存的（keepalive：視窗關了請求也會送完）；回來時當作資料可能舊了，先跟後台對過才自動存城市 */
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){G2.hidAt=Date.now();if(OUT.length){clearTimeout(send.tm);flush();}}else if(G2.hidAt&&Date.now()-G2.hidAt>60*1000){G2.synced=false;}});
+window.addEventListener('pagehide',function(){if(OUT.length){clearTimeout(send.tm);flush();}});
+/* 電腦休眠醒來（畫面一直開著，visibilitychange 不會觸發）：計時器發現時間跳了一大段 → 馬上重抓 */
+(function(){var last=Date.now();setInterval(function(){var n=Date.now();if(n-last>60*1000){G2.synced=false;if(D&&!busyUI())load();}last=n;},5000);})();
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   var hadSW=!!navigator.serviceWorker.controller,swReloaded=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
