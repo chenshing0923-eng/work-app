@@ -539,7 +539,9 @@ function dashData() {
       week: m.week, recorded: m.recorded, zero: m.zero, rows: m.rows };
     game = gameInfo(m.recList);
   } catch (e) { /* ignore */ }
+  if (!game) { try { game = gameInfo(null); game.partial = 1; } catch (e) { game = { err: String(e), state: null }; } }
   return {
+    ver: 'gs-1204',
     today: key, now: nowStr(), tracking: tracking, customers: custs.concat(['其他']), cal: [], machines: machines, logs: logs, types: DAILY_TYPES,
     fuel: fuel, fuelReady: !!loc, curDest: curDest, guess: curDest || (isWorkday(t0) ? fuelGuess(t0, destList) : ''),
     dests: destList.map(function (x) { return x.name; }), destKm: destList.reduce(function (o, x) { o[x.name] = x.km; return o; }, {}),
@@ -813,12 +815,17 @@ function apiPost(e) {
       try {
         if (op.id && idMap[op.id]) op.id = idMap[op.id];
         if (String(op.id || '').indexOf('tmp') === 0) return { seq: op.seq, ok: false, error: '事項還沒建立成功' };
+        const dk = op.cid && op.seq ? 'op_' + op.cid + '_' + op.seq : '', cc = CacheService.getScriptCache();
+        if (dk) { const was = cc.get(dk); if (was) { const w = JSON.parse(was); if (op.act === 'new' && op.tmp && w.id) idMap[op.tmp] = w.id; return { seq: op.seq, ok: true, id: w.id || '', tmp: op.tmp || '', dup: 1 }; } }
         const r = dashActCore(op) || {};
+        if (dk) cc.put(dk, JSON.stringify({ id: r.id || '' }), 21600);
         if (op.act === 'new' && op.tmp && r.id) idMap[op.tmp] = r.id;
         return { seq: op.seq, ok: true, id: r.id || '', tmp: op.tmp || '' };
       } catch (err) { return { seq: op.seq, ok: false, error: String(err && err.message || err) }; }
     });
-    return apiJson({ ok: true, results: results, snap: dashSnapRefresh() });
+    let snap = null;
+    try { snap = dashSnapRefresh(); } catch (err) { console.warn('寫入後重算快照失敗：' + err); }
+    return apiJson({ ok: true, results: results, snap: snap });
   } catch (err) { return apiJson({ ok: false, error: String(err && err.message || err) }); }
 }
 
@@ -1680,9 +1687,11 @@ function gameBackup(raw, force) {
   let idx = []; try { idx = JSON.parse(ps.getProperty('GAME_BAKI') || '[]'); } catch (e) { /* ignore */ }
   const now = Date.now();
   if (!force && idx.length && now - idx[idx.length - 1].t < 15 * 60000) return;
-  let slot = 0; const used = idx.map(function (x) { return x.s; });
-  while (used.indexOf(slot) >= 0 && slot < 10) slot++;
-  if (slot >= 10) { slot = idx.shift().s; }
+  // 份數照城市大小調（設定空間總共 500KB，備份最多用 250KB），太多就丟最舊的
+  const maxN = Math.max(3, Math.min(10, Math.floor(250000 / Math.max(raw.length, 1))));
+  while (idx.length >= maxN) { const o = idx.shift(); for (let i = 0; i < (o.n || 0); i++) ps.deleteProperty('GAME_BAK' + o.s + '_' + i); }
+  const used = idx.map(function (x) { return x.s; });
+  let slot = 0; while (used.indexOf(slot) >= 0) slot++;
   const size = 8000, put = {};
   let n = 0;
   for (let i = 0; i < raw.length; i += size) put['GAME_BAK' + slot + '_' + (n++)] = raw.slice(i, i + size);
@@ -1747,7 +1756,9 @@ function gameInfo(recList) {
   earned += full * 30;
   let state = {};
   state = gameLoad();
-  return { earned: earned, days: arr(recList).length, best: best, full: full, state: state, hist: prop('GAMEH') || '' };
+  const none = !gameRaw();
+  if (recList === null) return { partial: 1, state: state, none: none, hist: prop('GAMEH') || '' }; // 記帳讀不到：只給城市，不算天數
+  return { earned: earned, days: arr(recList).length, best: best, full: full, state: state, none: none, hist: prop('GAMEH') || '' };
 }
 
 function moneyUnzero(dateStr) {
