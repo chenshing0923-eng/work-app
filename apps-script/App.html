@@ -1865,7 +1865,7 @@ function cSim(fn){var before=cRate(),undo=fn();var after=cRate();undo();return a
 function cGainUp(key){var b=cs().b[key];return cSim(function(){b.lv=(b.lv||1)+1;return function(){b.lv--;};});}
 function cGainGrow(key){var b=cs().b[key],sp=cGrowSpot(key);if(!sp)return 0;return cSim(function(){var w=b.w,d=b.d;b.w=sp.w;b.d=sp.d;return function(){b.w=w;b.d=d;};});}
 function cPctVal(p){return cRate()*p/(1+cBonus());} // 全城 +p 現在等於每小時多少
-/* 所有可以花錢的選項，依「幾小時回本」排；推薦最快回本的 */
+/* 所有可以花錢的選項，依「幾小時回本」排；推薦只看升級和擴建（不推薦開新店，一種店一間慢慢升級） */
 function cDeals(){
   var s=cs(),out=[],free=!!cFreePlot();
   for(var k in s.b){var b=s.b[k],d=cDef(b.k);if(!d||cIsMark(b.k))continue;
@@ -1876,7 +1876,7 @@ function cDeals(){
   out.forEach(function(x){x.pay=x.gain>0?x.cost/x.gain:1e12;x.ok=s.cash>=x.cost;});
   return out.sort(function(a,b){return a.pay-b.pay;});
 }
-function cBest(){var all=cDeals(),ok=all.filter(function(x){return x.ok;});return {best:ok[0]||null,top:all[0]||null,all:all};}
+function cBest(){var all=cDeals().filter(function(x){return x.t!=='new';}),ok=all.filter(function(x){return x.ok;});return {best:ok[0]||null,top:all[0]||null,all:all};}
 function cDo(x){if(x.t==='up')cUpgrade(x.key);else if(x.t==='grow')cGrow(x.key);else{U.form={};cBuild(x.k);}}
 function cDoBest(i){var r=cBest(),x=i==='top'?r.top:r.best;if(x)cDo(x);}
 function cUpCost(b){var d=cDef(b.k);return Math.round(d.c*.8*Math.pow(1.7,(b.lv||1)-1));}
@@ -1905,6 +1905,7 @@ function cTick(){
     s.settled=ym;msgs.push('');
   }
   if(G2.fresh){G2.fresh=false;msgs.push('');}
+  if(!s.comp1204){s.cash+=3000000;s.comp1204=1;msgs.unshift('🎁 城市被舊資料蓋掉的補償 +$300 萬');setTimeout(function(){burst(['💵','💰','🎁','✨'],24);},300);}
   if(msgs.length){cSave(msgs.filter(Boolean)[0]||'✓ 城市更新了');if(msgs[0]){setTimeout(function(){burst(['💵','✨','📈'],12);},120);}}
 }
 function cityPage(){
@@ -2191,7 +2192,7 @@ function hSave(){var s=cs(),c=hCost();if(s.cash<c)return toast('現金不夠',tr
 function cityModal(){
   var s=cs(),F=U.form,h='';
   if(U.modal==='build'){var pk=F.key;
-    var cnt={};for(var kk in s.b)cnt[s.b[kk].k]=(cnt[s.b[kk].k]||0)+1;var bn=cBest().all.filter(function(x){return x.t==='new'&&x.ok;})[0];
+    var cnt={};for(var kk in s.b)cnt[s.b[kk].k]=(cnt[s.b[kk].k]||0)+1;var bn=null; // 不推薦開新店（一種店一間，慢慢升級）
     var card=function(d,mark){var lock=d.u&&s.peak<d.u&&cNW()<d.u,has=mark&&Object.keys(s.b).some(function(k){return s.b[k].k===d.k;}),poor=s.cash<d.c,n=cnt[d.k]||0;
       return '<button class="sit2'+(lock||has?' lock':poor?' poor':'')+'" '+(lock||has?'disabled':'onclick="cBuild(\''+d.k+'\')"')+'><span class="se">'+(lock?'🔒':d.ic)+'</span><span class="sn">'+esc(d.n)+(n&&!mark?'<i class="own">已有 '+n+' 間</i>':'')+(bn&&bn.k===d.k&&!lock?'<i class="own best">👍 最划算</i>':'')+'</span><span class="sc2">'+(has?'已經有了':lock?'身價 '+fm(d.u)+' 解鎖':fm(d.c))+'</span><span class="sd">'+(mark?'全城 +'+Math.round(d.b*100)+'%（= +'+fm(cPctVal(d.b))+'/小時）':'+'+fm(d.i*cMul()*(cNews().k===d.k?cNews().m:1))+'/小時')+'</span>'+''+(d.d&&!lock?'<em>'+esc(d.d)+'</em>':'')+'</button>';};
     h='<div class="shead"><h2>🏗️ 開新店</h2><span class="coins sm">現金 <b>'+fm(s.cash)+'</b></span></div>'+(pk?'':'<div class="lbl">會蓋在離總部最近的空地，也可以直接點城市裡的空地</div>')+
