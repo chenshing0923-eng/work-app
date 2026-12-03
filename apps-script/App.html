@@ -1228,7 +1228,7 @@ function flush(){
     (res.results||[]).forEach(function(x){done[x.seq]=1;if(!x.ok)bad.push(x.error);
       if(x.tmp&&x.id){OUT.forEach(function(o){if(o.id===x.tmp)o.id=x.id;});D.tracking.forEach(function(t){if(t.id===x.tmp)t.id=x.id;});if(U.sel==='t:'+x.tmp)U.sel='t:'+x.id;}});
     OUT=OUT.filter(function(o){return !done[o.seq];});
-    var chg=true;if(!OUT.length&&res.snap&&!DR.on){chg=snapSig(res.snap)!==snapSig(D);D=res.snap;SYNC.at=Date.now();lsSet('wa_syncat',SYNC.at);}
+    var chg=true;if(!OUT.length&&res.snap&&!DR.on){G2.synced=true;chg=snapSig(res.snap)!==snapSig(D);D=res.snap;SYNC.at=Date.now();lsSet('wa_syncat',SYNC.at);}
     saveLocal();if(chg)softRender();else paintSync();
     if(bad.length)toast('有 '+bad.length+' 筆沒寫進去：'+bad[0],true);
     if(OUT.length)setTimeout(flush,300);
@@ -1244,7 +1244,7 @@ function load(manual){
     if(!res.ok){SYNC.err=res.error||'讀取失敗';paintSync();if(/失效/.test(SYNC.err))openSetup(SYNC.err);return;}
     SYNC.err='';
     if(OUT.length||DR.on||U.modal){paintSync();return;}
-    var chg=snapSig(res.snap)!==snapSig(D);D=res.snap;SYNC.at=Date.now();lsSet('wa_syncat',SYNC.at);saveLocal();if(chg)softRender();else{if(D.now){var se=document.getElementById('sync');}paintSync();}if(manual)toast('✓ 已是最新');
+    G2.synced=true;var chg=snapSig(res.snap)!==snapSig(D);D=res.snap;SYNC.at=Date.now();lsSet('wa_syncat',SYNC.at);saveLocal();if(chg)softRender();else{if(D.now){var se=document.getElementById('sync');}paintSync();}if(manual)toast('✓ 已是最新');
   }).catch(function(){SYNC.busy=false;SYNC.err='連不到後台';paintSync();});
 }
 /* ---------- 右側詳情 ---------- */
@@ -1887,11 +1887,13 @@ function cSave(msg){
   var h=cHist(),day=D.today.replace(/-/g,'').slice(2);
   if(h.length&&h[h.length-1][0]===day)h[h.length-1][1]=nw;else h.push([day,nw]);
   h=h.slice(-365);D.game.hist=h.map(function(x){return x[0]+':'+Math.round(x[1]);}).join(',');
+  s.rev=(s.rev||0)+1; // 版本號：拿舊資料的裝置存不進去，不會蓋掉新的城市
   send({act:'game',state:s,hist:D.game.hist},msg||'✓ 存好了');
 }
 function cCollect(){var s=cs(),p=cPend();s.cash+=p;s.lastT=Date.now();return p;}
 /* 每次打開城市：把新的記帳天數換成創業資金、月結算 */
 function cTick(){
+  if(!G2.synced)return; // 還沒跟後台對過最新資料，不要自動存（避免手機上的舊城市蓋掉新的）
   var s=cs(),g=D.game,msgs=[];
   var days=g.days||0;
   if(days>s.cred){var n=days-s.cred,amt=n>3?n*10000:Math.round(n*(10000+3*cRate())*cStMul());s.cash+=amt;s.cred=days;msgs.push('📈 記帳 '+n+' 天 → 創業資金 +'+fm(amt));}

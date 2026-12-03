@@ -661,11 +661,7 @@ function dashActCore(a) {
       if (a.on !== false) z.push(zd);
       PropertiesService.getScriptProperties().setProperty('LEDGER_ZERO', JSON.stringify(z));
     } else if (a.act === 'game') {
-      const st = JSON.stringify(a.state || {});
-      if (st.length > 8500) throw new Error('城市資料太大了');
-      const ps = PropertiesService.getScriptProperties();
-      ps.setProperty('GAME', st);
-      if (typeof a.hist === 'string') ps.setProperty('GAMEH', a.hist.slice(-8500));
+      gameSave(a.state || {}, a.hist);
     } else if (a.act === 'asset_acct') {
       assetSaveAccts(String(a.date || '').slice(0, 10), arr(a.list));
       assetSnap();
@@ -1655,6 +1651,82 @@ function moneyData(dateStr) {
   };
 }
 
+/* ============================== 🏙️ 城市存檔 ==============================
+ * 1. 不限大小：拆成好幾格存（GAME_0、GAME_1…）
+ * 2. 版本號 rev：每存一次 +1；拿舊資料的裝置（rev 比較小）存不進來 → 不會再被別台的舊城市蓋掉
+ * 3. 自動備份：每 15 分鐘留一份，最多 10 份；Apps Script 執行 gameBackups() 看清單、gameRestore(編號) 還原
+ */
+function gameRaw() {
+  const ps = PropertiesService.getScriptProperties(), n = Number(ps.getProperty('GAME_N') || 0);
+  if (!n) return ps.getProperty('GAME') || '';
+  let s = '';
+  for (let i = 0; i < n; i++) s += ps.getProperty('GAME_' + i) || '';
+  return s;
+}
+function gameLoad() { try { return JSON.parse(gameRaw() || '{}'); } catch (e) { return {}; } }
+function gameWriteRaw(st) {
+  const ps = PropertiesService.getScriptProperties(), size = 8000, put = {}, old = Number(ps.getProperty('GAME_N') || 0);
+  let n = 0;
+  for (let i = 0; i < st.length; i += size) put['GAME_' + (n++)] = st.slice(i, i + size);
+  put.GAME_N = String(n);
+  ps.setProperties(put);
+  for (let i = n; i < old; i++) ps.deleteProperty('GAME_' + i);
+  ps.deleteProperty('GAME');
+}
+function gameBackup(raw, force) {
+  if (!raw) return;
+  const ps = PropertiesService.getScriptProperties();
+  let idx = []; try { idx = JSON.parse(ps.getProperty('GAME_BAKI') || '[]'); } catch (e) { /* ignore */ }
+  const now = Date.now();
+  if (!force && idx.length && now - idx[idx.length - 1].t < 15 * 60000) return;
+  let slot = 0; const used = idx.map(function (x) { return x.s; });
+  while (used.indexOf(slot) >= 0 && slot < 10) slot++;
+  if (slot >= 10) { slot = idx.shift().s; }
+  const size = 8000, put = {};
+  let n = 0;
+  for (let i = 0; i < raw.length; i += size) put['GAME_BAK' + slot + '_' + (n++)] = raw.slice(i, i + size);
+  let st = {}; try { st = JSON.parse(raw); } catch (e) { /* ignore */ }
+  idx.push({ s: slot, n: n, t: now, b: Object.keys(st.b || {}).length, rev: st.rev || 0, cash: Math.round(st.cash || 0) });
+  put.GAME_BAKI = JSON.stringify(idx);
+  ps.setProperties(put);
+}
+function gameSave(state, hist) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const raw = gameRaw(); let old = {};
+    try { old = JSON.parse(raw || '{}'); } catch (e) { /* ignore */ }
+    const oldRev = Number(old.rev) || 0, newRev = Number(state.rev) || 0;
+    const ob = Object.keys(old.b || {}).length, nb = Object.keys(state.b || {}).length;
+    if (oldRev && newRev <= oldRev) throw new Error('城市在另一台裝置改過了，這台的舊資料沒有存，已換成最新的城市');
+    if (ob > 3 && nb <= 1) throw new Error('這份城市資料是空的，為了保護你的城市沒有存');
+    gameBackup(raw);
+    gameWriteRaw(JSON.stringify(state));
+    if (typeof hist === 'string') PropertiesService.getScriptProperties().setProperty('GAMEH', hist.slice(-8500));
+  } finally { lock.releaseLock(); }
+}
+/* 看備份清單（執行紀錄會列出：編號、時間、幾棟建築、現金） */
+function gameBackups() {
+  let idx = []; try { idx = JSON.parse(prop('GAME_BAKI') || '[]'); } catch (e) { /* ignore */ }
+  const cur = gameLoad();
+  console.log('現在：' + Object.keys(cur.b || {}).length + ' 棟、現金 ' + Math.round(cur.cash || 0) + '、版本 ' + (cur.rev || 0));
+  idx.slice().reverse().forEach(function (x) { console.log('備份 ' + x.s + '：' + fmt(new Date(x.t), 'M/d HH:mm') + '・' + x.b + ' 棟・現金 ' + x.cash); });
+  if (!idx.length) console.log('還沒有備份（新版存過一次城市之後才會開始備份）');
+}
+/* 還原：gameRestore(3) → 把備份 3 換回來（現在的會先備份起來） */
+function gameRestore(slot) {
+  let idx = []; try { idx = JSON.parse(prop('GAME_BAKI') || '[]'); } catch (e) { /* ignore */ }
+  const x = idx.filter(function (b) { return b.s === Number(slot); })[0];
+  if (!x) return console.log('找不到備份 ' + slot + '，先執行 gameBackups 看編號');
+  let raw = '';
+  for (let i = 0; i < x.n; i++) raw += prop('GAME_BAK' + x.s + '_' + i) || '';
+  const st = JSON.parse(raw), cur = gameLoad();
+  st.rev = (Number(cur.rev) || 0) + 1;
+  gameBackup(gameRaw(), true); // 現在的也先留一份，還原錯了還能換回來
+  gameWriteRaw(JSON.stringify(st));
+  dashSnapRefresh();
+  console.log('✅ 還原成備份 ' + slot + '（' + fmt(new Date(x.t), 'M/d HH:mm') + '・' + x.b + ' 棟），App 重新整理就會看到');
+}
+
 /* 記帳小鎮：金幣照記帳紀錄算（每天 +10，連續 3/7/30 天再加碼，一週 7 天全記 +30）；蓋了什麼存在 GAME */
 function gameInfo(recList) {
   let earned = 0, run = 0, best = 0, prev = null;
@@ -1673,7 +1745,7 @@ function gameInfo(recList) {
   Object.keys(wk).forEach(function (m) { if (wk[m] >= 7) full++; });
   earned += full * 30;
   let state = {};
-  try { state = JSON.parse(prop('GAME') || '{}'); } catch (e) { /* ignore */ }
+  state = gameLoad();
   return { earned: earned, days: arr(recList).length, best: best, full: full, state: state, hist: prop('GAMEH') || '' };
 }
 
@@ -2415,12 +2487,12 @@ function clearPastDue() {
 
 /* 清掉不再使用的指令碼屬性（舊的日報暫存、滴答清單、AI、對話記憶…），避免越堆越多 */
 function cleanupProps() {
-  const KEEP = ['LINE_TOKEN', 'WEBHOOK_KEY', 'DAILY_KEY', 'LEDGER_ZERO', 'LEDGER_BUDGET', 'EVENTS_CACHE', 'GAME', 'GAMEH'];
+  const KEEP = ['LINE_TOKEN', 'WEBHOOK_KEY', 'DAILY_KEY', 'LEDGER_ZERO', 'LEDGER_BUDGET', 'EVENTS_CACHE', 'GAME', 'GAMEH', 'GAME_N', 'GAME_BAKI'];
   const store = PropertiesService.getScriptProperties();
   const all = store.getProperties();
   let n = 0;
   Object.keys(all).forEach(function (k) {
-    if (KEEP.indexOf(k) >= 0 || /^FUEL_PREFILL_/.test(k)) return;
+    if (KEEP.indexOf(k) >= 0 || /^FUEL_PREFILL_|^GAME_\d+$|^GAME_BAK\d+_?\d*$/.test(k)) return;
     store.deleteProperty(k); n++;
   });
   // 預填旗標只留最近 3 個月
