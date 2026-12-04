@@ -497,6 +497,7 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 .accr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px;align-items:center;padding:5px 0;border-top:1px solid #EEF2F6}.accr:first-of-type{border-top:0}.acn{font-weight:700;font-size:14.5px}.acn input{width:100%}
 .accr input{height:40px;border:1px solid #E2E8F0;border-radius:10px;padding:0 10px;background:#F8FAFC;font-size:16px;min-width:0}.accr input.acv{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.accr input:focus{outline:2px solid #10B981;background:#fff}
 .hgrid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr) 26px;gap:5px;align-items:center}
+.bakl{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto;margin-top:8px}.bakr{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 10px;border:1px solid #E2E8F0;border-radius:10px}.bakr small{display:block;font-size:11.5px;color:#64748B}.bakr .go{height:34px;padding:0 10px;font-size:13px}
 .hlist{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto}
 .hit{border:1px solid #E2E8F0;border-radius:12px;padding:8px;background:#FAFBFC}
 .hr1{display:flex;gap:6px;align-items:center}.hr1 input{flex:1;min-width:0}.hr1 .seg button{padding:0 9px}
@@ -1232,6 +1233,7 @@ document.addEventListener('focusout',function(){setTimeout(function(){if(NEED&&!
 function saveLocal(){lsSet('wa_snap',D);lsSet('wa_outbox',OUT);lsSet('wa_seq',SEQ);}
 var DEV=(function(){var d=lsGet('wa_dev','');if(!d){d=Math.random().toString(36).slice(2,10);lsSet('wa_dev',d);}return d;})();
 function send(op,okMsg,undo){
+  if(op.act==='game')OUT=OUT.filter(function(o){return o.act!=='game';}); // 城市每次都存整份：只留最新的一筆，不用一筆一筆排隊
   op.seq=++SEQ;op.cid=DEV;OUT.push(op);saveLocal();
   toast(okMsg,false,undo);paintSync();
   clearTimeout(send.tm);send.tm=setTimeout(flush,1500); // 1.5 秒內的修改合成一批
@@ -1239,9 +1241,10 @@ function send(op,okMsg,undo){
 function flush(){
   if(SYNC.busy||!OUT.length||!CFG)return;
   SYNC.busy=true;paintSync();
-  var batch=OUT.slice();
-  fetch(CFG.url+'?api=1',{method:'POST',body:JSON.stringify({k:CFG.k,ops:batch}),keepalive:JSON.stringify(batch).length<60000}).then(function(r){return r.json();}).then(function(res){
-    SYNC.busy=false;
+  var batch=OUT.slice(),ac=window.AbortController?new AbortController():null,tmo=setTimeout(function(){if(ac)ac.abort();},90000);
+  fetch(CFG.url+'?api=1',{method:'POST',body:JSON.stringify({k:CFG.k,ops:batch}),keepalive:JSON.stringify(batch).length<60000,signal:ac?ac.signal:undefined}).then(function(r){return r.json();}).then(function(res){
+    clearTimeout(tmo);SYNC.busy=false;if(res.ver)G2.sver=res.ver;
+    if(batch.some(function(o){return o.act==='game_restore';})&&res.ok){setTimeout(function(){G2.synced=false;gameSync();toast('🕘 換回來了');},50);}
     if(!res.ok)throw new Error(res.error||'後台沒回應');
     SYNC.err='';
     var done={},bad=[];
@@ -1254,7 +1257,7 @@ function flush(){
     if(bad.length)toast('有 '+bad.length+' 筆沒寫進去：'+bad[0],true);
     if(bad.some(function(m){return /另一台裝置|保護你的城市/.test(m);})){G2.warn=bad.filter(function(m){return /另一台裝置|保護你的城市/.test(m);})[0];softRender();}
     if(OUT.length)setTimeout(flush,300);
-  }).catch(function(e){SYNC.busy=false;SYNC.err='連不到後台';paintSync();setTimeout(flush,20000);});
+  }).catch(function(e){clearTimeout(tmo);SYNC.busy=false;SYNC.err='連不到後台';paintSync();setTimeout(flush,8000);});
 }
 function snapSig(x){try{return JSON.stringify(x,function(k,v){return k==='now'?undefined:v;});}catch(e){return Math.random()+'';}}
 function load(manual){
@@ -2137,6 +2140,7 @@ function gameSync(){
   G2.gsBusy=true;
   fetch(CFG.url+'?page=api&game=1&k='+encodeURIComponent(CFG.k)+'&_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(res){
     G2.gsBusy=false;
+    if(res.ver)G2.sver=res.ver;
     if(!res.ok||!res.game||res.game.none||G2.synced)return;
     if(OUT.some(function(o){return o.act==='game';}))return;
     var g=D.game=D.game||{},st=res.game.state||{},chg=JSON.stringify(st)!==JSON.stringify(g.state||{});
@@ -2174,6 +2178,7 @@ function cTick(){
   if(!s.comp1204){s.cash+=3000000;s.comp1204=1;msgs.unshift('🎁 城市被舊資料蓋掉的補償 +$300 萬');setTimeout(function(){burst(['💵','💰','🎁','✨'],24);},300);}
   if(msgs.length){cSave(msgs.filter(Boolean)[0]||'✓ 城市更新了');if(msgs[0]){setTimeout(function(){burst(['💵','✨','📈'],12);},120);}}
 }
+function cOldGs(){var v=G2.sver||(D&&D.ver)||'';return v&&v<'gs-1204b';}
 function cityPage(){if(!G2.synced&&!G2.gsBusy)setTimeout(gameSync,0);
   cTick();
   var s=cs(),nw=cNW(),h=cHist(),prev=h.length>1?h[h.length-2][1]:null,news=cDis()?{txt:cDis().news}:cNews(),rec=cRecToday();
@@ -2183,14 +2188,14 @@ function cityPage(){if(!G2.synced&&!G2.gsBusy)setTimeout(gameSync,0);
     '<div class="cbtns"><button onclick="openWardrobe()">👔 服裝店</button><button onclick="openBarber()">💈 理髮廳</button></div></div>'+
     '<button class="claim" onclick="cClaim()"><span>💰 領取</span><b class="mono" id="pend">'+fm(cPend())+'</b><small>金庫上限 '+cCapH()+' 小時</small></button></section>';
   var city='<section class="mcard ccard">'+(G2.warn?'<div class="cwarn">⚠️ '+esc(G2.warn)+'<br><small>你剛剛在這台的那幾下沒存到，現在顯示的是最新的城市，照這個再改一次就好</small><button onclick="G2.warn=\'\';render()">知道了</button></div>':'')+
-    (!G2.synced||cs()._tmp?'<div class="csync">'+(cs()._tmp?'⚠️ 城市資料沒讀到，先不能改（保護你的城市）・按右上角 🔄 重新整理':'🔄 正在跟後台對最新的城市…對完才能改')+'</div>':'')+'<div class="news">'+esc(news.txt)+'</div><div class="cfeed" id="cfeed">'+esc(cFeed()[0]||'')+'</div>'+(function(){cWx();var sk=skyHtml();return '<div class="cwrap '+sk.cls+'">'+sk.deco+'<div class="cbox" id="cbox">'+citySvg()+'</div></div>';})()+
+    (cOldGs()?'<div class="cwarn">⚠️ 後台還是舊版，所以城市存檔、對資料會很慢（每次都要重算全部）<br><small>把最新的 Code.gs 貼到 程式碼.gs → 儲存 → 部署 → 管理部署 → 編輯 → 版本選「新版本」→ 部署</small></div>':'')+(!G2.synced||cs()._tmp?'<div class="csync">'+(cs()._tmp?'⚠️ 城市資料沒讀到，先不能改（保護你的城市）・按右上角 🔄 重新整理':'🔄 正在跟後台對最新的城市…對完才能改')+'</div>':'')+'<div class="news">'+esc(news.txt)+'</div><div class="cfeed" id="cfeed">'+esc(cFeed()[0]||'')+'</div>'+(function(){cWx();var sk=skyHtml();return '<div class="cwrap '+sk.cls+'">'+sk.deco+'<div class="cbox" id="cbox">'+citySvg()+'</div></div>';})()+
     '<div class="cstats"><div><span class="lbl">每小時收入</span><b class="mono" style="color:#059669">+'+fm(cRate())+'</b></div><div><span class="lbl">加成</span><b class="mono">×'+cMul().toFixed(2)+'</b></div><div><span class="lbl">居民</span><b class="mono">'+cPop().toLocaleString()+' 人</b></div><div><span class="lbl">土地</span><b class="mono">'+cSW()+'×'+cSH()+'</b></div></div>'+
     ((G2.move||G2.edit)?'<div class="gbar on">'+(G2.move?'↔️ 點綠色空地把「'+esc(cDef(s.b[G2.move].k).n)+'」搬過去，點另一棟就互換':
       '<div class="etools">'+[['move','🏠 搬建築'],['road','🛣️ 鋪路／拆路']].map(function(x){return '<button class="'+((G2.tool||'move')===x[0]?'on':'')+'" onclick="G2.tool=\''+x[0]+'\';render()">'+x[1]+'</button>';}).join('')+'</div>'+
       ((G2.tool||'move')==='move'?'點要搬的建築，再點空地':(G2.tool==='road'?'點空地鋪路、點路拆掉（有建築的格子不能鋪）':'選一個分區，再點格子塗上去（再點一次清掉）<div class="ztools">'+Object.keys(ZONES).map(function(z){return '<button class="'+(G2.zone===z?'on':'')+'" style="background:'+ZONES[z].c+'" onclick="G2.zone=\''+z+'\';render()">'+ZONES[z].ic+' '+ZONES[z].n+'</button>';}).join('')+'<button class="'+(G2.zone==='erase'?'on':'')+'" onclick="G2.zone=\'erase\';render()">🧽 清除</button></div><small>店蓋在對的分區收入 +15%</small>')))+
       '<button onclick="G2.move=null;G2.edit=false;G2.tool=\'move\';render()">完成</button></div>':'')+
     (G2.undoLay?'<div class="gbar on">🪄 城市規劃好了，不喜歡可以換回去<button onclick="cAutoUndo()">↩️ 復原</button><button onclick="G2.undoLay=null;render()">滿意</button></div>':'')+
-    '<div class="cbar2"><button class="gb" style="background:#FEF3C7;color:#92400E" onclick="cAutoRun()">🪄 自動規劃</button><button class="gb" onclick="U.modal=\'build\';U.form={};render()">🏗️ 開新店</button><button class="gb" onclick="G2.edit=!G2.edit;G2.move=null;render()">✏️ '+(G2.edit?'結束編輯':'編輯城市')+'</button>'+'<button class="gb" onclick="U.modal=\'land\';render()">🗺️ 買地</button>'+'<button class="gb" onclick="G2.tags=G2.tags===false;try{localStorage.setItem(\'wa_ctag\',G2.tags?\'1\':\'0\');}catch(e){}render()">🏷️ '+(G2.tags===false?'顯示招牌':'隱藏招牌')+'</button><span class="gtip">點空地開店・點建築升級</span></div></section>';
+    '<div class="cbar2"><button class="gb" style="background:#FEF3C7;color:#92400E" onclick="cAutoRun()">🪄 自動規劃</button><button class="gb" onclick="U.modal=\'build\';U.form={};render()">🏗️ 開新店</button><button class="gb" onclick="G2.edit=!G2.edit;G2.move=null;render()">✏️ '+(G2.edit?'結束編輯':'編輯城市')+'</button>'+'<button class="gb" onclick="U.modal=\'land\';render()">🗺️ 買地</button><button class="gb" onclick="cBakOpen()">🕘 城市備份</button>'+'<button class="gb" onclick="G2.tags=G2.tags===false;try{localStorage.setItem(\'wa_ctag\',G2.tags?\'1\':\'0\');}catch(e){}render()">🏷️ '+(G2.tags===false?'顯示招牌':'隱藏招牌')+'</button><span class="gtip">點空地開店・點建築升級</span></div></section>';
   var boxOK=rec&&s.box!==D.today;
   var st=cStreak(),nextS=st<3?3:st<7?7:st<30?30:0;
   var quest='<section class="mcard quest"><h3>🎯 今天</h3>'+
@@ -2213,7 +2218,7 @@ function cityPage(){if(!G2.synced&&!G2.gsBusy)setTimeout(gameSync,0);
   var recBox=plan||((R.top?rec2(R.top,'top'):''));
   var biz='<section class="mcard"><h3>🏢 我的事業<small>'+bl.length+' 間</small></h3>'+recBox+bl.map(function(x){var d=cDef(x.b.k),hq=x.b.k==='hq',c=hq?cHQCost():cUpCost(x.b),max=(x.b.lv||1)>=10,gn=max?0:cGainUp(x.key),g=cGrowNext(x.b),gs=g&&(x.b.lv||1)>=g.lv?cGrowSpot(x.key):null,sz=bW(x.b)*bD(x.b);
       return '<div class="biz"><div class="ic">'+d.ic+'</div><div onclick="cOpen(\''+x.key+'\')" style="cursor:pointer">'+esc(d.n)+' <span class="lv">Lv.'+x.b.lv+'</span>'+(sz>1?'<span class="lv sz">'+sz+' 格</span>':'')+(bk==='up:'+x.key||bk==='grow:'+x.key?'<span class="lv bestl">👍 最划算</span>':'')+
-        '<small>'+(cDis()&&cDis().fire[x.key]?'<b style="color:#DC2626">🔥 失火中，記一筆帳就滅火</b>・':'')+'+'+fm(cInc(x.b)*cZoneMul(x.key)*cMul())+'/小時'+(ZCAT[x.b.k]?(cZoneOK(x.key)?'・<b style="color:#059669">'+ZONES[ZCAT[x.b.k]].ic+' 在'+ZONES[ZCAT[x.b.k]].n+' +15%</b>':''):'')+(hq&&x.b.lv>1?'・全城 +'+Math.round(.05*(x.b.lv-1)*100)+'%（再 +'+fm(cPctVal(.05*(x.b.lv-1)))+'/小時）':'')+'</small>'+
+        '<small>'+(cDis()&&cDis().fire[x.key]?'<b style="color:#DC2626">🔥 失火中，記一筆帳就滅火</b>・':'')+'+'+fm(cInc(x.b)*cZoneMul(x.key)*cMul())+'/小時'+(ZCAT[x.b.k]?(''):'')+(hq&&x.b.lv>1?'・全城 +'+Math.round(.05*(x.b.lv-1)*100)+'%（再 +'+fm(cPctVal(.05*(x.b.lv-1)))+'/小時）':'')+'</small>'+
         (max?'':'<small class="upg">升級後每小時多 <i>+'+fm(gn)+'</i></small>')+
         (gs?'<small class="upg grow" onclick="event.stopPropagation();cGrow(\''+x.key+'\')">🏗️ 可以擴建成 '+g.n+' 格（'+fm(cGrowCost(x.b))+'），每小時多 +'+fm(cGainGrow(x.key))+' ›</small>':g&&(x.b.lv||1)>=g.lv?'<small class="upg" style="color:#94A3B8">要擴建得先搬到旁邊有空地的地方</small>':g?'<small class="upg" style="color:#94A3B8">Lv.'+g.lv+' 可以擴建成 '+g.n+' 格</small>':'')+'</div>'+
         (max?'<span class="lbl">滿級</span>':'<button class="up2'+(s.cash<c?' poor':'')+'" onclick="cUpgrade(\''+x.key+'\')">升級 '+fm(c)+'</button>')+'</div>';}).join('')+ml+'</section>';
@@ -2477,6 +2482,12 @@ function cAutoRun(){if(!cReady())return;var s=cs();
   var gain0=cRate();s.b=plan.b;s.zn=plan.zn;s.lay3=1;delete s.rd;G2.rsig=null;G2.undoLay=before;G2.plan=null;var gain1=cRate();
   G2.edit=false;G2.move=null;render();burst(['🪄','🏙️','✨'],20);
   cSave('🪄 城市規劃好了');}
+function cBakOpen(){U.modal='cbak';G2.bak='load';render();
+  fetch(CFG.url+'?page=api&game=bak&k='+encodeURIComponent(CFG.k)+'&_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(res){G2.bak=res.list?res.list:'old';if(U.modal==='cbak')render();}).catch(function(){G2.bak=[];if(U.modal==='cbak')render();toast('連不到後台',true);});}
+function cBakUse(slot){var x=(G2.bak||[]).filter(function(b){return b.s===slot;})[0];if(!x)return;
+  if(!confirm('換回 '+new Date(x.t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 的城市？\n身價 '+fm(x.nw||0)+'・'+x.b+' 棟\n\n現在的城市會先備份起來'))return;
+  OUT=OUT.filter(function(o){return o.act!=='game';});G2.synced=false;U.modal=false;render();
+  send({act:'game_restore',slot:slot},'🕘 換回備份中…');}
 function cAutoUndo(){var s=cs();if(!G2.undoLay)return;var o=JSON.parse(G2.undoLay);s.b=o.b;if(o.zn)s.zn=o.zn;else delete s.zn;if(o.rd!=null)s.rd=o.rd;else delete s.rd;G2.rsig=null;G2.undoLay=null;G2.plan=null;render();cSave('↩️ 換回規劃前的樣子');}
 function cBuild(k){if(!cReady())return;
   var s=cs(),d=cDef(k),key=U.form.key||cFreePlot(k);if(key&&cOcc()[key])key=cFreePlot(k);if(!key)return toast('沒有空地了，先買地',true);
@@ -2559,6 +2570,11 @@ function cityModal(){
         var ds=CST.filter(function(d){return (ZCAT[d.k]||'civic')===g[0];}).map(function(d){return card(d,0);}).concat(CMK.filter(function(d){return (ZCAT[d.k]||'civic')===g[0];}).map(function(d){return card(d,1);}));
         return ds.length?'<div class="lbl" style="margin:12px 0 6px;font-weight:800">'+g[1]+'</div><div class="sgrid2">'+ds.join('')+'</div>':'';}).join('')+
       '<button class="go ghostbtn" onclick="closeModal()">關閉</button>';}
+  else if(U.modal==='cbak'){var L=G2.bak;
+    h='<div class="shead"><h2>🕘 城市備份</h2></div><div class="lbl">後台每 15 分鐘自動留一份；身價突然掉很多（被舊資料蓋到）也會先把原本的存起來。點「換回這份」就回到那時候的城市（現在的也會先備份，換錯了還能再換回來）</div>'+
+      (L==='load'?'<div class="empty">讀取中…</div>':L==='old'?'<div class="empty">後台還是舊版，先把新的 Code.gs 部署上去才看得到</div>':!L||!L.length?'<div class="empty">還沒有備份</div>':
+      '<div class="bakl">'+L.map(function(x){var d=new Date(x.t);return '<div class="bakr"><span><b>'+(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</b><small>'+x.b+' 棟・現金 '+fm(x.cash)+'</small></span><b class="mono">'+(x.nw?fm(x.nw):'')+'</b><button class="go ghostbtn" onclick="cBakUse('+x.s+')">換回這份</button></div>';}).join('')+'</div>')+
+      '<div class="lbl" style="margin-top:6px">現在身價 <b>'+fm(cNW())+'</b></div><button class="go ghostbtn" style="width:100%;margin-top:10px" onclick="closeModal()">關閉</button>';}
   else if(U.modal==='land'){var w0=cSW(),h0=cSH(),op=function(dir,nw,nh){var c=cLandCost(nw*nh),u=c*2,lock=s.peak<u&&cNW()<u,max=nw>24||nh>24;
       return '<button class="sit2'+(lock||max?' lock':s.cash<c?' poor':'')+'" '+(lock||max?'disabled':'onclick="cExpand(\''+dir+'\')"')+'><span class="se">'+(dir==='w'?'↘':'↙')+'</span><span class="sn">'+(dir==='w'?'往右下擴（變寬）':'往左下擴（變長）')+'</span><span class="sc2">'+(max?'已經最大':lock?'身價 '+fm(u)+' 解鎖':fm(c))+'</span><span class="sd">'+w0+'×'+h0+' → '+nw+'×'+nh+'</span></button>';};
     h='<div class="shead"><h2>🗺️ 買地</h2><span class="coins sm">現金 <b>'+fm(s.cash)+'</b></span></div><div class="lbl">現在 '+w0+'×'+h0+'，可以只擴一邊，照你想要的形狀規劃</div><div class="sgrid2" style="margin-top:10px">'+op('w',w0+2,h0)+op('h',w0,h0+2)+'</div><button class="go ghostbtn" onclick="closeModal()">關閉</button>';}

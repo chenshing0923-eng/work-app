@@ -541,7 +541,7 @@ function dashData() {
   } catch (e) { /* ignore */ }
   if (!game) { try { game = gameInfo(null); game.partial = 1; } catch (e) { game = { err: String(e), state: null }; } }
   return {
-    ver: 'gs-1204',
+    ver: 'gs-1204b',
     today: key, now: nowStr(), tracking: tracking, customers: custs.concat(['其他']), cal: [], machines: machines, logs: logs, types: DAILY_TYPES,
     fuel: fuel, fuelReady: !!loc, curDest: curDest, guess: curDest || (isWorkday(t0) ? fuelGuess(t0, destList) : ''),
     dests: destList.map(function (x) { return x.name; }), destKm: destList.reduce(function (o, x) { o[x.name] = x.km; return o; }, {}),
@@ -665,6 +665,8 @@ function dashActCore(a) {
       PropertiesService.getScriptProperties().setProperty('LEDGER_ZERO', JSON.stringify(z));
     } else if (a.act === 'game') {
       gameSave(a.state || {}, a.hist);
+    } else if (a.act === 'game_restore') {
+      gameRestoreCore(Number(a.slot));
     } else if (a.act === 'asset_acct') {
       assetSaveAccts(String(a.date || '').slice(0, 10), arr(a.list));
       assetSnap();
@@ -806,7 +808,8 @@ function apiJson(o) { return ContentService.createTextOutput(JSON.stringify(o)).
 function apiGet(p) {
   try {
     dailyCheckKey(p.k);
-    if (p.game === '1') { const g = gameLoad(); return apiJson({ ok: true, game: { state: g, none: !gameRaw(), hist: prop('GAMEH') || '' } }); } // 城市：只讀城市（很快）
+    if (p.game === 'bak') return apiJson({ ok: true, ver: 'gs-1204b', list: gameBakList() });
+    if (p.game === '1') { const g = gameLoad(); return apiJson({ ok: true, ver: 'gs-1204b', game: { state: g, none: !gameRaw(), hist: prop('GAMEH') || '' } }); } // 城市：只讀城市（很快）
     const snap = p.fresh === '1' ? dashSnapRefresh() : (dashSnapGet() || dashSnapRefresh());
     return apiJson({ ok: true, snap: p.lite === '1' ? liteSnap(snap) : snap });
   } catch (err) { return apiJson({ ok: false, error: String(err && err.message || err) }); }
@@ -832,9 +835,9 @@ function apiPost(e) {
     });
     // 只有存城市：不用整份重算（很慢），把快取裡的城市換掉就好
     const ops = arr(body.ops);
-    if (ops.length && ops.every(function (o) { return o.act === 'game'; }) && results.every(function (r) { return r.ok; })) {
+    if (ops.length && ops.every(function (o) { return o.act === 'game' || o.act === 'game_restore'; }) && results.every(function (r) { return r.ok; })) {
       try { dashSnapPatch(function (s) { const g = s.game = s.game || {}; g.state = gameLoad(); g.none = false; g.hist = prop('GAMEH') || ''; }); } catch (err) { console.warn('快照換城市失敗：' + err); }
-      return apiJson({ ok: true, results: results, snap: null, light: 1 });
+      return apiJson({ ok: true, results: results, snap: null, light: 1, ver: 'gs-1204b' });
     }
     let snap = null;
     try { snap = dashSnapRefresh(); } catch (err) { console.warn('寫入後重算快照失敗：' + err); }
@@ -863,6 +866,7 @@ function dashSnapGet() {
     for (let i = 0; i < n; i++) { if (parts['dsnap_' + i] == null) return null; s += parts['dsnap_' + i]; }
     const snap = JSON.parse(s);
     if (snap.today !== logDate()) return null; // 過了半夜就重算
+    if (snap.ver !== 'gs-1204b') return null; // 後台換新版：舊快照不要用
     return snap;
   } catch (e) { return null; }
 }
@@ -1759,7 +1763,7 @@ function gameBackup(raw, force) {
   let n = 0;
   for (let i = 0; i < raw.length; i += size) put['GAME_BAK' + slot + '_' + (n++)] = raw.slice(i, i + size);
   let st = {}; try { st = JSON.parse(raw); } catch (e) { /* ignore */ }
-  idx.push({ s: slot, n: n, t: now, b: Object.keys(st.b || {}).length, rev: st.rev || 0, cash: Math.round(st.cash || 0) });
+  idx.push({ s: slot, n: n, t: now, b: Object.keys(st.b || {}).length, rev: st.rev || 0, cash: Math.round(st.cash || 0), nw: gameNW(st) });
   put.GAME_BAKI = JSON.stringify(idx);
   ps.setProperties(put);
 }
@@ -1772,10 +1776,33 @@ function gameSave(state, hist) {
     const ob = Object.keys(old.b || {}).length, nb = Object.keys(state.b || {}).length;
     if (oldRev && newRev <= oldRev) throw new Error('城市在另一台裝置改過了，這台的舊資料沒有存，已換成最新的城市');
     if (ob > 3 && nb <= 1) throw new Error('這份城市資料是空的，為了保護你的城市沒有存');
-    gameBackup(raw);
+    // 身價一下掉超過 10%（可能是舊資料蓋過來）→ 先強制備份舊的，之後可以在 App 換回來
+    gameBackup(raw, oldRev && gameNW(old) > gameNW(state) * 1.1);
     gameWriteRaw(JSON.stringify(state));
     if (typeof hist === 'string') PropertiesService.getScriptProperties().setProperty('GAMEH', hist.slice(-8500));
   } finally { lock.releaseLock(); }
+}
+function gameNW(st) { let v = (Number(st.cash) || 0) + (Number(st.land) || 0); const b = st.b || {}; Object.keys(b).forEach(function (k) { v += Number(b[k].inv) || 0; }); return Math.round(v); }
+/* App 用：備份清單（新到舊），含身價 */
+function gameBakList() {
+  let idx = []; try { idx = JSON.parse(prop('GAME_BAKI') || '[]'); } catch (e) { /* ignore */ }
+  return idx.slice().reverse().map(function (x) {
+    let nw = x.nw;
+    if (nw == null) { try { let raw = ''; for (let i = 0; i < x.n; i++) raw += prop('GAME_BAK' + x.s + '_' + i) || ''; nw = gameNW(JSON.parse(raw)); } catch (e) { nw = 0; } }
+    return { s: x.s, t: x.t, b: x.b, cash: x.cash, nw: nw };
+  });
+}
+function gameRestoreCore(slot) {
+  let idx = []; try { idx = JSON.parse(prop('GAME_BAKI') || '[]'); } catch (e) { /* ignore */ }
+  const x = idx.filter(function (b) { return b.s === Number(slot); })[0];
+  if (!x) throw new Error('找不到這份備份');
+  let raw = '';
+  for (let i = 0; i < x.n; i++) raw += prop('GAME_BAK' + x.s + '_' + i) || '';
+  const st = JSON.parse(raw), cur = gameLoad();
+  st.rev = (Number(cur.rev) || 0) + 1;
+  gameBackup(gameRaw(), true); // 現在的也先留一份，換錯了還能換回來
+  gameWriteRaw(JSON.stringify(st));
+  return st;
 }
 /* 看備份清單（執行紀錄會列出：編號、時間、幾棟建築、現金） */
 function gameBackups() {
