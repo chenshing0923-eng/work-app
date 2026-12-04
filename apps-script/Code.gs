@@ -91,7 +91,7 @@ function handleLineEvent(ev) {
   if (/^(說明|幫助|help|功能|指令)$/i.test(text)) return reply(ev, helpText());
   if (/^(錯誤紀錄|錯誤|出錯紀錄|bug)$/i.test(text)) return reply(ev, errText());
   if (/^(清除錯誤|清掉錯誤)$/.test(text)) { PropertiesService.getScriptProperties().deleteProperty('ERR_LOG'); return reply(ev, '🧹 錯誤紀錄清掉了'); }
-  if (/^(版本|後台版本)$/.test(text)) return reply(ev, '🔧 後台版本 ' + (prop('CODE_VER') || '（還沒自動更新過）') + (prop('CODE_AT') ? '\n更新時間 ' + prop('CODE_AT') : ''));
+  if (/^(版本|後台版本)$/.test(text)) return reply(ev, '🔧 後台第 ' + (prop('CODE_N') || '1') + ' 版（' + (prop('CODE_VER') || '還沒自動更新過') + '）' + (prop('CODE_AT') ? '\n更新時間 ' + prop('CODE_AT') : '') + '\n（從 2026/12/5 自動更新開始算第 1 版）');
   if (/^(給我)?(連結|網址|工作整理區|app|打開app|開app)(連結)?$/i.test(text)) return reply(ev, dashHint());
   const card = menuCard(text);
   if (card) return replyMessages(ev, [card]);
@@ -968,7 +968,7 @@ function autoUpdate(want) {
     const v = api('post', '/versions', { description: 'auto ' + ver }).versionNumber;
     const dep = (/\/s\/([^/]+)\/exec/.exec(CONFIG.WEBAPP_URL) || [])[1];
     api('put', '/deployments/' + dep, { deploymentConfig: { scriptId: id, versionNumber: v, manifestFileName: 'appsscript', description: 'auto ' + ver } });
-    PropertiesService.getScriptProperties().setProperties({ CODE_VER: ver, CODE_AT: nowStr() });
+    PropertiesService.getScriptProperties().setProperties({ CODE_VER: ver, CODE_AT: nowStr(), CODE_N: String((Number(prop('CODE_N')) || 1) + 1) });
     if (v >= 185) alertMe('自動更新', '版本數已經到 ' + v + '（Google 上限 200），請到 Apps Script「部署 → 管理部署」旁的版本紀錄刪掉舊版本');
     return { ok: true, updated: 1, ver: ver, v: v };
   } catch (err) {
@@ -981,7 +981,7 @@ function testAutoUpdate() { PropertiesService.getScriptProperties().deleteProper
 
 /* ============================== 🐞 出錯回報 ==============================
  * App（手機、平板、電腦）或後台出錯 → 記在 ERR_LOG（最近 30 筆）
- * 同一種錯 24 小時內只用 LINE 通知一次、一天最多 3 則（LINE 免費推播每月 200 則）
+ * 同一種錯 24 小時內只用 LINE 通知一次、一天最多 3 則、一個月最多 20 則（LINE 免費推播每月 200 則）
  * LINE 傳「錯誤紀錄」看最近的、「清除錯誤」清掉
  */
 function errPost(e) {
@@ -1004,9 +1004,10 @@ function errLog(x, fromServer) {
   const c = CacheService.getScriptCache(), key = 'errp_' + sha12(sig), day = logDate();
   if (c.get(key)) return;
   let cnt = {}; try { cnt = JSON.parse(prop('ERR_PUSH') || '{}'); } catch (e) { /* ignore */ }
-  if (cnt.d !== day) cnt = { d: day, n: 0 };
-  if (cnt.n >= 3) return;
-  cnt.n++; PropertiesService.getScriptProperties().setProperty('ERR_PUSH', JSON.stringify(cnt));
+  if (cnt.m !== day.slice(0, 7)) cnt = { m: day.slice(0, 7), mn: 0 };
+  if (cnt.d !== day) { cnt.d = day; cnt.n = 0; }
+  if (cnt.n >= 3 || (cnt.mn || 0) >= 20) return; // 一天最多 3 則、一個月最多 20 則（留額度給早安卡、股票卡）
+  cnt.n++; cnt.mn = (cnt.mn || 0) + 1; PropertiesService.getScriptProperties().setProperty('ERR_PUSH', JSON.stringify(cnt));
   c.put(key, '1', 86400);
   push('🐞 App 出錯了（' + (x.d || x.src) + '）\n' + x.m + (x.at ? '\n位置：' + x.at : '') + (x.w ? '\n當時在：' + x.w : '') + '\n\n我已經記下來了，傳「錯誤紀錄」可以看全部。截這則給 Claude 就能修。');
 }
@@ -2743,7 +2744,7 @@ function clearPastDue() {
 
 /* 清掉不再使用的指令碼屬性（舊的日報暫存、滴答清單、AI、對話記憶…），避免越堆越多 */
 function cleanupProps() {
-  const KEEP = ['CODE_VER', 'CODE_AT', 'ERR_LOG', 'ERR_PUSH', 'GAME_META', 'GAME_LOG', 'SNAP_TRIG', 'LINE_TOKEN', 'WEBHOOK_KEY', 'DAILY_KEY', 'LEDGER_ZERO', 'LEDGER_BUDGET', 'EVENTS_CACHE', 'GAME', 'GAMEH', 'GAME_N', 'GAME_BAKI'];
+  const KEEP = ['CODE_N', 'CODE_VER', 'CODE_AT', 'ERR_LOG', 'ERR_PUSH', 'GAME_META', 'GAME_LOG', 'SNAP_TRIG', 'LINE_TOKEN', 'WEBHOOK_KEY', 'DAILY_KEY', 'LEDGER_ZERO', 'LEDGER_BUDGET', 'EVENTS_CACHE', 'GAME', 'GAMEH', 'GAME_N', 'GAME_BAKI'];
   const store = PropertiesService.getScriptProperties();
   const all = store.getProperties();
   let n = 0;
