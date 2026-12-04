@@ -893,23 +893,23 @@ function dashSnapRefresh(e) {
   const snap = dashData();
   snap.at = at; // 這份快照是什麼時候開始算的（App 用來判斷是不是比自己剛寫的舊）
   if ((c0.get('dsnap_w') || '') !== w0) return snap; // 算的途中又有人寫入：這份不存（下一分鐘會再算）
-  try { dashSnapPut(snap); c0.putAll({ dsnap_bw: w0, dsnap_at: String(at) }, 21600); } catch (err) { console.warn('快照存不進快取：' + err); }
+  try { dashSnapPut(snap); c0.putAll({ dsnap_bw: w0, dsnap_at: String(at), dsnap_day: snap.today }, 21600); } catch (err) { console.warn('快照存不進快取：' + err); }
   return snap;
 }
-/* 每分鐘：有新寫入（或快照超過 10 分鐘）才重算，沒事就馬上結束（幾乎不花額度） */
+/* 每 5 分鐘：有新寫入、換日、或快照超過 1 小時才重算，沒事就馬上結束
+ * 免費帳號的排程每天總共只能跑 90 分鐘：這樣一天大約只用 20～30 分鐘 */
 function dashSnapTick() {
   const c = CacheService.getScriptCache(), w = c.get('dsnap_w') || '', bw = c.get('dsnap_bw');
-  const n = Number(c.get('dsnap_n') || 0), age = Date.now() - Number(c.get('dsnap_at') || 0);
-  if (n && bw !== null && bw === w && age < 10 * 60000) return;
+  const n = Number(c.get('dsnap_n') || 0), age = Date.now() - Number(c.get('dsnap_at') || 0), day = c.get('dsnap_day');
+  if (n && bw !== null && bw === w && age < 60 * 60000 && day === logDate()) return;
   dashSnapRefresh({ tick: 1 });
 }
 /* 第一次用到新版就自己把排程換成每分鐘（不用再手動執行 setupTriggers） */
 function ensureSnapTrigger() {
-  if (prop('SNAP_TRIG') === '2') return;
-  const ts = ScriptApp.getProjectTriggers();
-  ts.forEach(function (t) { if (t.getHandlerFunction() === 'dashSnapRefresh') ScriptApp.deleteTrigger(t); });
-  if (!ts.some(function (t) { return t.getHandlerFunction() === 'dashSnapTick'; })) ScriptApp.newTrigger('dashSnapTick').timeBased().everyMinutes(1).create();
-  PropertiesService.getScriptProperties().setProperty('SNAP_TRIG', '2');
+  if (prop('SNAP_TRIG') === '3') return;
+  ScriptApp.getProjectTriggers().forEach(function (t) { const h = t.getHandlerFunction(); if (h === 'dashSnapRefresh' || h === 'dashSnapTick') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('dashSnapTick').timeBased().everyMinutes(5).create();
+  PropertiesService.getScriptProperties().setProperty('SNAP_TRIG', '3');
 }
 
 /* ============================== 油資 ============================== */
@@ -1584,7 +1584,7 @@ function assetSnap() {
   const last = n > 1 ? cellYmd(sh.getRange(n, 1).getValue()) : '';
   if (last === key) sh.getRange(n, 1, 1, 5).setValues([row]); else sh.appendRow(row);
 }
-function assetDaily() { guard('15:40 股價', function () { stockRefresh(); assetSnap(); if (isWorkday(today())) { const c = stockCard(); if (c) pushMessages([c]); } }); }
+function assetDaily() { guard('15:40 股價', function () { stockRefresh(); assetSnap(); snapDirty(); if (isWorkday(today())) { const c = stockCard(); if (c) pushMessages([c]); } }); }
 /* 今日股票損益卡（台股：漲紅跌綠） */
 function stockCard() {
   const a = assetInfo(), hold = a.hold.filter(function (h) { return h.p; });
@@ -2594,8 +2594,8 @@ function setupTriggers() {
   at('fuelViewRefresh', 0, 15);
   at('assetDaily', 15, 40);   // 興櫃、櫃買黃金 15:00 才收，等全部收盤後抓股價＋記一筆資產
   at('assetSnap', 23, 50);    // 每天最後再記一次（今天的記帳也算進去）
-  retry(function () { ScriptApp.newTrigger('dashSnapTick').timeBased().everyMinutes(1).create(); }); // App 快照：有寫入才重算
-  PropertiesService.getScriptProperties().setProperty('SNAP_TRIG', '2');
+  retry(function () { ScriptApp.newTrigger('dashSnapTick').timeBased().everyMinutes(5).create(); }); // App 快照：有寫入才重算
+  PropertiesService.getScriptProperties().setProperty('SNAP_TRIG', '3');
   retry(function () { ScriptApp.newTrigger('onFuelViewEdit').forSpreadsheet(CONFIG.FUEL_SHEET_ID).onEdit().create(); });
   retry(function () { ScriptApp.newTrigger('fuelViewRefresh').forSpreadsheet(CONFIG.FUEL_SHEET_ID).onOpen().create(); });
   cleanupProps();
@@ -2603,7 +2603,8 @@ function setupTriggers() {
   console.log('✅ 排程設定完成，舊的設定也清乾淨了');
 }
 
-function dailyMorning() { guard('07:30 整理', _dailyMorning); }
+function snapDirty() { try { CacheService.getScriptCache().put('dsnap_w', String(Date.now()), 21600); } catch (e) { /* ignore */ } }
+function dailyMorning() { guard('07:30 整理', _dailyMorning); snapDirty(); }
 function _dailyMorning() {
   CacheService.getScriptCache().remove('fuel_periods'); // 每天重抓一次（新增月分頁才看得到）
   const periods = fuelPeriods();
