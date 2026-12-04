@@ -672,6 +672,12 @@ function dashActCore(a) {
       assetSaveHold(arr(a.list));
       stockRefresh();
       assetSnap();
+    } else if (a.act === 'stock_sell') {
+      stockSell(a);
+      assetSnap();
+    } else if (a.act === 'stock_sell_del') {
+      stockSellDel(a.row);
+      assetSnap();
     } else if (a.act === 'stock_refresh') {
       stockRefresh();
       assetSnap();
@@ -800,6 +806,7 @@ function apiJson(o) { return ContentService.createTextOutput(JSON.stringify(o)).
 function apiGet(p) {
   try {
     dailyCheckKey(p.k);
+    if (p.game === '1') { const g = gameLoad(); return apiJson({ ok: true, game: { state: g, none: !gameRaw(), hist: prop('GAMEH') || '' } }); } // 城市：只讀城市（很快）
     const snap = p.fresh === '1' ? dashSnapRefresh() : (dashSnapGet() || dashSnapRefresh());
     return apiJson({ ok: true, snap: p.lite === '1' ? liteSnap(snap) : snap });
   } catch (err) { return apiJson({ ok: false, error: String(err && err.message || err) }); }
@@ -823,6 +830,12 @@ function apiPost(e) {
         return { seq: op.seq, ok: true, id: r.id || '', tmp: op.tmp || '' };
       } catch (err) { return { seq: op.seq, ok: false, error: String(err && err.message || err) }; }
     });
+    // 只有存城市：不用整份重算（很慢），把快取裡的城市換掉就好
+    const ops = arr(body.ops);
+    if (ops.length && ops.every(function (o) { return o.act === 'game'; }) && results.every(function (r) { return r.ok; })) {
+      try { dashSnapPatch(function (s) { const g = s.game = s.game || {}; g.state = gameLoad(); g.none = false; g.hist = prop('GAMEH') || ''; }); } catch (err) { console.warn('快照換城市失敗：' + err); }
+      return apiJson({ ok: true, results: results, snap: null, light: 1 });
+    }
     let snap = null;
     try { snap = dashSnapRefresh(); } catch (err) { console.warn('寫入後重算快照失敗：' + err); }
     return apiJson({ ok: true, results: results, snap: snap });
@@ -855,18 +868,21 @@ function dashSnapGet() {
 }
 
 /* 每 10 分鐘的排程（e 有值）算到一半，如果手機或電腦剛好寫了東西，就不要用舊資料蓋掉寫入後的新快照 */
+function dashSnapPut(snap) {
+  const s = JSON.stringify(snap), size = 90000, put = {};
+  let n = 0;
+  for (let i = 0; i < s.length; i += size) put['dsnap_' + (n++)] = s.slice(i, i + size);
+  put.dsnap_n = String(n);
+  CacheService.getScriptCache().putAll(put, 21600);
+}
+/* 改快取裡的快照一小塊（沒有快取就算了，下次讀會整份重算） */
+function dashSnapPatch(fn) { const snap = dashSnapGet(); if (!snap) return; fn(snap); dashSnapPut(snap); }
 function dashSnapRefresh(e) {
   const c0 = CacheService.getScriptCache(), w0 = c0.get('dsnap_w') || '';
   TS.bust();
   const snap = dashData();
   if (e && (c0.get('dsnap_w') || '') !== w0) return snap;
-  try {
-    const s = JSON.stringify(snap), size = 90000, put = {};
-    let n = 0;
-    for (let i = 0; i < s.length; i += size) put['dsnap_' + (n++)] = s.slice(i, i + size);
-    put.dsnap_n = String(n);
-    CacheService.getScriptCache().putAll(put, 21600);
-  } catch (e) { console.warn('快照存不進快取：' + e); }
+  try { dashSnapPut(snap); } catch (err) { console.warn('快照存不進快取：' + err); }
   return snap;
 }
 
@@ -1207,7 +1223,47 @@ function assetSheet(name, head) {
   return sh;
 }
 function acctSheet() { return assetSheet('資產-帳戶', ['帳戶', '金額', '起算日（這天結束時的餘額）']); }
-function holdSheet() { const sh = assetSheet('資產-股票', ['代號', '名稱', '股數', '均價', '現價', '昨收', '更新時間', '報價日期']); if (!sh.getRange(1, 8).getValue()) sh.getRange(1, 8).setValue('報價日期').setFontWeight('bold'); return sh; }
+function holdSheet() {
+  const sh = assetSheet('資產-股票', ['代號', '名稱', '股數', '均價', '現價', '昨收', '更新時間', '報價日期', '券商']);
+  if (!sh.getRange(1, 8).getValue()) sh.getRange(1, 8).setValue('報價日期').setFontWeight('bold');
+  if (!sh.getRange(1, 9).getValue()) sh.getRange(1, 9).setValue('券商').setFontWeight('bold');
+  return sh;
+}
+/* 賣股票紀錄：自己填賣幾股＋損益（手續費、稅都已經算在損益裡）→ 入帳現金＝股數×均價＋損益 */
+function sellSheet() { return assetSheet('資產-賣股', ['日期', '券商', '代號', '名稱', '股數', '均價', '損益', '入帳']); }
+const BROKERS = ['國泰', 'LINE Bank'];
+function brokerName(v) { const s = String(v || '').trim(); if (/line/i.test(s)) return 'LINE Bank'; if (/國泰|cathay/i.test(s)) return '國泰'; return s; }
+function sellRows() {
+  const sh = sellSheet(), n = sh.getLastRow();
+  const v = n > 1 ? sh.getRange(2, 1, n - 1, 8).getValues() : [];
+  return v.map(function (r, i) { return { row: i + 2, d: cellYmd(r[0]), b: brokerName(r[1]), c: stockCode(r[2]), n: String(r[3] || ''), q: Number(r[4]) || 0, cost: Number(r[5]) || 0, pl: Number(r[6]) || 0, inn: Number(r[7]) || 0 }; })
+    .filter(function (x) { return x.d && x.c; });
+}
+/* 賣股票：扣持股、記一筆入帳 */
+function stockSell(a) {
+  const c = stockCode(a.c), b = brokerName(a.b), q = Number(a.q) || 0, pl = Math.round(Number(a.pl) || 0);
+  const d = String(a.date || logDate()).slice(0, 10);
+  if (!c || !(q > 0)) throw new Error('要選股票、填賣幾股');
+  const hold = assetHold(), h = hold.filter(function (x) { return x.c === c && x.b === b; })[0] || hold.filter(function (x) { return x.c === c && !b; })[0];
+  if (!h) throw new Error('持股裡找不到 ' + c + (b ? '（' + b + '）' : ''));
+  if (q > h.q + 1e-9) throw new Error(c + ' 只有 ' + h.q + '，不能賣 ' + q);
+  const inn = Math.round(q * h.cost + pl);
+  const sh = sellSheet();
+  sh.appendRow([parseYmd(d), h.b || b, c, h.n, q, h.cost, pl, inn]);
+  sh.getRange(sh.getLastRow(), 3).setNumberFormat('@').setValue(c);
+  const hs = holdSheet(), left = Math.round((h.q - q) * 10000) / 10000;
+  if (left > 0) hs.getRange(h.row, 3).setValue(left); else hs.deleteRow(h.row);
+  return { inn: inn };
+}
+/* 刪掉一筆賣股（記錯了）：股數加回持股 */
+function stockSellDel(row) {
+  const x = sellRows().filter(function (s) { return s.row === Number(row); })[0];
+  if (!x) throw new Error('找不到這筆賣股紀錄');
+  const hold = assetHold(), h = hold.filter(function (y) { return y.c === x.c && y.b === x.b; })[0], hs = holdSheet();
+  if (h) hs.getRange(h.row, 3).setValue(h.q + x.q);
+  else { const r = hs.getLastRow() + 1; hs.getRange(r, 1).setNumberFormat('@'); hs.getRange(r, 1, 1, 9).setValues([[x.c, x.n, x.q, x.cost, '', '', new Date(), '', x.b]]); }
+  sellSheet().deleteRow(x.row);
+}
 function histSheet() { return assetSheet('資產-歷程', ['日期', '現金', '存起來的', '股票', '總資產']); }
 function assetAccts() {
   const sh = acctSheet(), n = sh.getLastRow();
@@ -1218,13 +1274,14 @@ function assetAccts() {
 }
 function assetHold() {
   const sh = holdSheet(), n = sh.getLastRow();
-  const v = n > 1 ? sh.getRange(2, 1, n - 1, 8).getValues() : [];
+  const v = n > 1 ? sh.getRange(2, 1, n - 1, 9).getValues() : [];
   const now = fmt(new Date(), 'HH:mm'), key = ymd(new Date());
-  return v.filter(function (r) { return String(r[0]).trim(); }).map(function (r, i) {
+  return v.map(function (r, i) { return [r, i]; }).filter(function (x) { return String(x[0][0]).trim(); }).map(function (x) {
+    const r = x[0], i = x[1];
     const qd = r[7] instanceof Date ? ymd(r[7]) : String(r[7] || '').slice(0, 10);
     // 顯示：今天盤中（15:00 前）寫「盤中 HH:mm」，其他寫「M/d 收盤」
     const t = qd ? (qd === key && now < '15:00' && r[6] instanceof Date && ymd(r[6]) === key ? '盤中 ' + fmt(r[6], 'HH:mm') : fmt(parseYmd(qd), 'M/d') + ' 收盤') : (r[6] instanceof Date ? fmt(r[6], 'M/d HH:mm') : String(r[6] || ''));
-    return { row: i + 2, c: stockCode(r[0]), n: String(r[1] || ''), q: Number(r[2]) || 0, cost: Number(r[3]) || 0, p: Number(r[4]) || 0, y: Number(r[5]) || 0, t: t, qd: qd };
+    return { row: i + 2, c: stockCode(r[0]), n: String(r[1] || ''), q: Number(r[2]) || 0, cost: Number(r[3]) || 0, p: Number(r[4]) || 0, y: Number(r[5]) || 0, t: t, qd: qd, b: brokerName(r[8]) };
   });
 }
 function stockCode(v) { let c = String(v == null ? '' : v).trim().toUpperCase(); if (/^\d{1,3}$/.test(c)) c = ('0000' + c).slice(-4); return c; }
@@ -1239,14 +1296,14 @@ function assetSaveHold(list) {
   const sh = holdSheet(), old = {};
   assetHold().forEach(function (h) { old[h.c] = h; });
   const n = sh.getLastRow();
-  if (n > 1) sh.getRange(2, 1, n - 1, 8).clearContent();
+  if (n > 1) sh.getRange(2, 1, n - 1, 9).clearContent();
   const rows = list.map(function (x) {
     const c = stockCode(x.c), o = old[c] || {}, mp = Number(x.p) || 0;
-    return [c, o.n || '', Number(x.q) || 0, Number(x.cost) || 0, mp || o.p || '', mp ? (o.y || mp) : (o.y || ''), mp ? '自己填' : new Date(), mp ? '' : (o.qd || '')];
+    return [c, o.n || '', Number(x.q) || 0, Number(x.cost) || 0, mp || o.p || '', mp ? (o.y || mp) : (o.y || ''), mp ? '自己填' : new Date(), mp ? '' : (o.qd || ''), brokerName(x.b)];
   }).filter(function (r) { return r[0] && r[2] > 0; });
   sh.getRange(2, 1, Math.max(rows.length, 1) + 20, 1).setNumberFormat('@'); // 代號存成文字
   sh.getRange(2, 8, Math.max(rows.length, 1) + 20, 1).setNumberFormat('@');
-  if (rows.length) sh.getRange(2, 1, rows.length, 8).setValues(rows);
+  if (rows.length) sh.getRange(2, 1, rows.length, 9).setValues(rows);
 }
 /* 抓台股價格：每個來源都抓，每檔挑「報價日期最新」的那一筆
  * 為什麼：晚上證交所即時（MIS）有時抓不到，證交所／櫃買的每日收盤檔要到隔天才更新，
@@ -1458,12 +1515,18 @@ function assetInfo() {
     try { advanceRows().forEach(function (x) { if (x.date > start) adv += x.amount; }); } catch (e) { /* ignore */ }
     cash -= ownFuel + adv;
   }
+  // 賣股票：入帳（股數×均價＋損益）加進現金
+  let sellIn = 0, plYear = 0;
+  const sells = (function () { try { return sellRows(); } catch (e) { return []; } })(), yr = logDate().slice(0, 4);
+  sells.forEach(function (x) { if (start && x.d > start) sellIn += x.inn; if (x.d.slice(0, 4) === yr) plYear += x.pl; });
+  cash += sellIn;
   const stock = hold.reduce(function (a, h) { return a + h.q * (h.p || h.cost); }, 0);
   const sh = histSheet(), n = sh.getLastRow();
   const hist = (n > 1 ? sh.getRange(Math.max(2, n - 399), 1, Math.min(n - 1, 400), 5).getValues() : [])
     .filter(function (r) { return r[0]; }).map(function (r) { return [cellYmd(r[0]), Number(r[4]) || 0, Number(r[1]) || 0, Number(r[3]) || 0, Number(r[2]) || 0]; });
   return { start: start, accts: ac.list, hold: hold, cash: Math.round(cash), save: save, saveSum: saveSum, stock: Math.round(stock),
-    total: Math.round(cash + saveSum + stock), inSum: inSum, outSum: outSum, ownFuel: ownFuel, adv: adv, hist: hist, fuel: fuelSummary() };
+    total: Math.round(cash + saveSum + stock), inSum: inSum, outSum: outSum, ownFuel: ownFuel, adv: adv, hist: hist, fuel: fuelSummary(),
+    sellIn: sellIn, plYear: plYear, sells: sells.slice(-30).reverse() };
 }
 /* 某一期油資表裡，起算日之後「本人」加了多少油 */
 function fuelOwnSince(p, start) {

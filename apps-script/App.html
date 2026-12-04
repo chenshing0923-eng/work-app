@@ -365,9 +365,9 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 .cwrap.sky-night{background:linear-gradient(#020617 0%,#0F1E3D 55%,#1E293B 100%)}
 .cwrap.sky-rain.sky-day{background:linear-gradient(#8A9BB0 0%,#C3CDD8 55%,#E5E9EE 100%)}
 .cwrap.sky-rain.sky-night{background:linear-gradient(#0B1220 0%,#1E293B 60%,#334155 100%)}
-.cwrap.sky-night .isle,.cwrap.sky-dusk .isle{filter:brightness(.78) saturate(.9)}
-.cwrap.sky-sunset .isle{filter:sepia(.18) saturate(1.1)}.cwrap.sky-rain .isle{filter:brightness(.9) saturate(.8)}
-.cwrap.sky-rain.sky-night .isle{filter:brightness(.72) saturate(.75)}
+
+
+
 .skyd{position:absolute;inset:0;pointer-events:none;z-index:0}.skyd i{position:absolute;display:block}
 .skyl{position:absolute;left:10px;top:8px;z-index:2;font-size:11.5px;font-weight:700;background:rgba(255,255,255,.75);color:#334155;border-radius:999px;padding:2px 9px}
 .sky-night .skyl,.sky-dusk .skyl{background:rgba(15,23,42,.55);color:#E2E8F0}
@@ -387,7 +387,7 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 @keyframes rainf{to{background-position:-30px 120px}}
 .cbox svg{display:block;flex:none}
 .pt{cursor:pointer}.pt:hover{filter:brightness(1.07)}
-.bld{cursor:pointer}.bld:hover{filter:brightness(1.06) saturate(1.05)}
+.bld{cursor:pointer}@media (hover:hover){.bld:hover{filter:brightness(1.06) saturate(1.05)}}
 .popin{animation:popin .6s cubic-bezier(.3,1.5,.5,1);transform-box:fill-box;transform-origin:50% 100%}
 @keyframes popin{0%{transform:scaleY(.1);opacity:.3}100%{transform:scaleY(1);opacity:1}}
 .cstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
@@ -496,7 +496,15 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 .fhis{display:flex;flex-direction:column}.fhis div{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding:6px 0;border-top:1px solid #EEF2F6;font-size:13.5px;align-items:center}.fhis div:first-child{border-top:0}.fhis small{color:#94A3B8;font-size:12px}
 .accr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px;align-items:center;padding:5px 0;border-top:1px solid #EEF2F6}.accr:first-of-type{border-top:0}.acn{font-weight:700;font-size:14.5px}.acn input{width:100%}
 .accr input{height:40px;border:1px solid #E2E8F0;border-radius:10px;padding:0 10px;background:#F8FAFC;font-size:16px;min-width:0}.accr input.acv{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.accr input:focus{outline:2px solid #10B981;background:#fff}
-.hgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 30px;gap:6px;align-items:center}
+.hgrid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr) 26px;gap:5px;align-items:center}
+.hlist{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto}
+.hit{border:1px solid #E2E8F0;border-radius:12px;padding:8px;background:#FAFBFC}
+.hr1{display:flex;gap:6px;align-items:center}.hr1 input{flex:1;min-width:0}.hr1 .seg button{padding:0 9px}
+.hr2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}.hr2 label{display:flex;flex-direction:column;gap:2px}.hr2 small{font-size:11px;color:#64748B}.hr2 input{min-width:0}
+.sbk{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0 4px;margin-top:4px;border-top:1px dashed #E2E8F0;font-size:13.5px}.stk2>.sbk:first-child{border-top:0;margin-top:0}
+.sbk small{font-size:12px}.sellh{margin-top:12px;border-top:1px solid #EEF2F6}
+.sellr{display:grid;grid-template-columns:44px minmax(0,1fr) auto 26px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #F1F5F9;font-size:13.5px}
+.sellr small{display:block;font-size:11.5px;color:#64748B}.sellr>span:nth-child(3){text-align:right}.sellr .x{width:24px;height:24px}
 .asetup .go{height:48px}
 @media (max-width:440px){.alg{grid-template-columns:1fr}}
 .dk .recp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -1240,7 +1248,8 @@ function flush(){
     (res.results||[]).forEach(function(x){done[x.seq]=1;if(!x.ok)bad.push(x.error);
       if(x.tmp&&x.id){OUT.forEach(function(o){if(o.id===x.tmp)o.id=x.id;});D.tracking.forEach(function(t){if(t.id===x.tmp)t.id=x.id;});if(U.sel==='t:'+x.tmp)U.sel='t:'+x.id;}});
     OUT=OUT.filter(function(o){return !done[o.seq];});
-    var chg=true;if(!OUT.length&&res.snap&&!DR.on){G2.synced=true;chg=snapSig(res.snap)!==snapSig(D);D=res.snap;SYNC.at=Date.now();lsSet('wa_syncat',SYNC.at);}
+    if(!OUT.length&&res.light&&!bad.length)G2.synced=true; // 只存城市：後台不重算整份，畫面上的就是最新的
+    var chg=!res.light;if(!OUT.length&&res.snap&&!DR.on){keepGame(res.snap);G2.synced=true;chg=snapSig(res.snap)!==snapSig(D);D=res.snap;SYNC.at=Date.now();lsSet('wa_syncat',SYNC.at);}
     saveLocal();if(chg)softRender();else paintSync();
     if(bad.length)toast('有 '+bad.length+' 筆沒寫進去：'+bad[0],true);
     if(bad.some(function(m){return /另一台裝置|保護你的城市/.test(m);})){G2.warn=bad.filter(function(m){return /另一台裝置|保護你的城市/.test(m);})[0];softRender();}
@@ -1257,7 +1266,7 @@ function load(manual){
     if(!res.ok){SYNC.err=res.error||'讀取失敗';paintSync();if(/失效/.test(SYNC.err))openSetup(SYNC.err);return;}
     SYNC.err='';
     if(OUT.length||DR.on||U.modal){paintSync();return;}
-    G2.synced=true;var chg=snapSig(res.snap)!==snapSig(D);D=res.snap;SYNC.at=Date.now();lsSet('wa_syncat',SYNC.at);saveLocal();if(chg)softRender();else{if(D.now){var se=document.getElementById('sync');}paintSync();}if(manual)toast('✓ 已是最新');
+    keepGame(res.snap);G2.synced=true;var chg=snapSig(res.snap)!==snapSig(D);D=res.snap;SYNC.at=Date.now();lsSet('wa_syncat',SYNC.at);saveLocal();if(chg)softRender();else{if(D.now){var se=document.getElementById('sync');}paintSync();}if(manual)toast('✓ 已是最新');
   }).catch(function(){SYNC.busy=false;SYNC.err='連不到後台';paintSync();});
 }
 /* ---------- 右側詳情 ---------- */
@@ -2067,7 +2076,24 @@ function cLines(){var nx=cSW(),ny=cSH(),cols=[],rows=[];for(var x=0;x<nx;x++){va
 function cLandCost(a){return Math.round(5e5*Math.pow(a/64,4.1)/1e4)*1e4;}
 /* 城市能不能動：要先跟後台對過最新的（避免拿舊城市改、存了又被拒收）＋城市資料有讀到 */
 function cReady(){if(G2.synced&&!cs()._tmp)return true;
-  toast(cs()._tmp?'⚠️ 城市資料沒讀到，先不能改（不然會變空城市），按右上角重新整理':'🔄 正在跟後台對最新的城市，等一兩秒再按',true);if(D&&!busyUI())load();return false;}
+  toast(cs()._tmp?'⚠️ 城市資料沒讀到，先不能改（不然會變空城市），按右上角重新整理':'🔄 正在跟後台對最新的城市，等一兩秒再按',true);gameSync();return false;}
+/* 只跟後台對「城市」（很快，不用等整份資料）：對完就能改 */
+/* 新讀到的整份資料如果城市比手上的舊（讀的途中剛好存了城市），城市留手上這份 */
+function keepGame(ns){try{var a=D&&D.game&&D.game.state,b=ns&&ns.game&&ns.game.state;if(a&&b&&!a._tmp&&(a.rev||0)>(b.rev||0)){ns.game.state=a;if(D.game.hist)ns.game.hist=D.game.hist;}}catch(e){}}
+function gameSync(){
+  if(!CFG||!D||G2.synced||G2.gsBusy)return;
+  if(OUT.some(function(o){return o.act==='game';})){flush();return;}
+  G2.gsBusy=true;
+  fetch(CFG.url+'?page=api&game=1&k='+encodeURIComponent(CFG.k)+'&_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(res){
+    G2.gsBusy=false;
+    if(!res.ok||!res.game||res.game.none||G2.synced)return;
+    if(OUT.some(function(o){return o.act==='game';}))return;
+    var g=D.game=D.game||{},st=res.game.state||{},chg=JSON.stringify(st)!==JSON.stringify(g.state||{});
+    g.state=st;if(res.game.hist)g.hist=res.game.hist;
+    G2.synced=true;saveLocal();
+    if(U.mode==='money')softRender();
+  }).catch(function(){G2.gsBusy=false;});
+}
 function cSave(msg){
   if(cs()._tmp)return toast('⚠️ 城市資料沒讀到，這次沒存（保護你的城市）',true);
   var s=cs(),nw=cNW();if(nw>s.peak)s.peak=nw;
@@ -2095,7 +2121,7 @@ function cTick(){
   if(!s.comp1204){s.cash+=3000000;s.comp1204=1;msgs.unshift('🎁 城市被舊資料蓋掉的補償 +$300 萬');setTimeout(function(){burst(['💵','💰','🎁','✨'],24);},300);}
   if(msgs.length){cSave(msgs.filter(Boolean)[0]||'✓ 城市更新了');if(msgs[0]){setTimeout(function(){burst(['💵','✨','📈'],12);},120);}}
 }
-function cityPage(){
+function cityPage(){if(!G2.synced&&!G2.gsBusy)setTimeout(gameSync,0);
   cTick();
   var s=cs(),nw=cNW(),h=cHist(),prev=h.length>1?h[h.length-2][1]:null,news=cDis()?{txt:cDis().news}:cNews(),rec=cRecToday();
   var head='<section class="mcard chead"><div class="cav" onclick="openWardrobe()">'+avatarSvg(s.av,118)+'<span class="cavb">換裝</span></div>'+
@@ -2202,6 +2228,9 @@ function citySvg(){
     g+='<g class="pt" onclick="cTap('+t.tx+','+t.ty+')"><rect x="'+(t.x-w/2).toFixed(1)+'" y="'+(t.y-hh+1).toFixed(1)+'" width="'+w+'" height="'+hh+'" rx="'+(hh/2)+'" fill="'+(t.hot?'#FEF3C7':'rgba(255,255,255,.94)')+'" stroke="'+(t.hot?'#F59E0B':'#CBD5E1')+'" stroke-width=".8"/><text x="'+t.x.toFixed(1)+'" y="'+(t.y-hh*.27).toFixed(1)+'" font-size="'+fs+'" text-anchor="middle" font-weight="800" fill="'+(t.hot?'#92400E':'#334155')+'" font-family="sans-serif">'+esc(t.t)+'</text></g>';});
   G2.pop=null;
   if(DZ&&DZ.storm)g+='<rect x="0" y="0" width="'+W.toFixed(0)+'" height="'+H.toFixed(0)+'" fill="#1E293B" opacity=".28" pointer-events="none"/><rect x="0" y="0" width="'+W.toFixed(0)+'" height="'+H.toFixed(0)+'" fill="#F8FAFC" opacity="0" pointer-events="none"><animate attributeName="opacity" values="0;0;.75;0;.5;0;0" keyTimes="0;.8;.82;.84;.86;.9;1" dur="7s" repeatCount="indefinite"/></rect><path d="M'+(W*.62).toFixed(0)+' 0 l-18 '+(H*.18).toFixed(0)+' h14 l-22 '+(H*.2).toFixed(0)+'" stroke="#FDE047" stroke-width="3" fill="none" opacity="0" pointer-events="none"><animate attributeName="opacity" values="0;0;1;0;1;0;0" keyTimes="0;.8;.82;.84;.86;.9;1" dur="7s" repeatCount="indefinite"/></path>';
+  // 夜晚／黃昏：蓋一層半透明的色（以前用 CSS filter 會讓手機每一格動畫都重算整張圖，很卡）
+  var sk=cSky(),tc=sk.cls||'',tint=/night/.test(tc)?(/rain/.test(tc)?'rgba(2,6,23,.3)':'rgba(2,6,23,.22)'):/dusk/.test(tc)?'rgba(2,6,23,.2)':/sunset/.test(tc)?'rgba(234,120,40,.09)':/rain/.test(tc)?'rgba(15,23,42,.1)':'';
+  if(tint)g+='<rect x="0" y="0" width="'+W.toFixed(0)+'" height="'+H.toFixed(0)+'" fill="'+tint+'" pointer-events="none"/>';
   return '<svg width="'+W.toFixed(0)+'" height="'+H.toFixed(0)+'" viewBox="0 0 '+W.toFixed(0)+' '+H.toFixed(0)+'" class="isle">'+g+'</svg>';
 }
 /* ---------- 🧍 城市居民：每間店前面有人在做事，偶爾冒一句話；路上有路人（下雨撐傘、晚上變少） ---------- */
@@ -2697,14 +2726,26 @@ function assetPage(){
   var trend='<section class="mcard"><h3>📈 總資產走勢<span class="seg sm">'+rb(30,'30 天')+rb(90,'90 天')+rb('all','全部')+'</span></h3>'+chart+'</section>';
   // 股票
   var qdMax=hold.reduce(function(a,h){return h.qd&&h.qd>a?h.qd:a;},'');
-  var st='<section class="mcard"><h3>📊 股票<small>'+(hold.length?'市值 '+money(A.stock):'')+'</small></h3>'+
-    (hold.length?'<div class="stk2">'+hold.map(function(x){var ch=x.p&&x.y?(x.p-x.y)/x.y*100:0,pl=x.p&&x.cost?x.q*(x.p-x.cost):0,old=x.qd&&qdMax&&x.qd<qdMax;
+  var srow=function(x){var ch=x.p&&x.y?(x.p-x.y)/x.y*100:0,pl=x.p&&x.cost?x.q*(x.p-x.cost):0,old=x.qd&&qdMax&&x.qd<qdMax;
       return '<div class="srow"><div class="sn2"><b>'+esc(x.n||x.c)+'</b><small>'+esc(x.c)+'・'+x.q.toLocaleString()+(/^AU\d{4}$/.test(x.c)?' 台錢':' 股')+'・均 '+x.cost+(old?' <span style="color:#B45309">（'+md(x.qd)+' 的價）</span>':'')+'</small></div>'+
         '<div class="sp"><b class="mono '+upc(ch)+'">'+(x.p||'—')+'</b><small class="'+upc(ch)+'">'+(x.p&&x.y?(ch>0?'▲':ch<0?'▼':'')+Math.abs(ch).toFixed(2)+'%':'還沒抓到價格')+'</small></div>'+
-        '<div class="sv"><b class="mono">'+money(x.q*(x.p||x.cost))+'</b><small class="'+upc(pl)+'">'+(x.cost?'損益 '+sgn(pl):'')+'</small></div></div>';}).join('')+
+        '<div class="sv"><b class="mono">'+money(x.q*(x.p||x.cost))+'</b><small class="'+upc(pl)+'">'+(x.cost?'損益 '+sgn(pl):'')+'</small></div></div>';};
+  // 依券商分組（國泰、LINE Bank、還沒選）
+  var grp=BROKERS.concat(['']).map(function(b){return {b:b,l:hold.filter(function(x){return (x.b||'')===b;})};}).filter(function(g){return g.l.length;});
+  var multi=grp.length>1||(grp[0]&&grp[0].b==='');
+  var body=grp.map(function(g){var v=g.l.reduce(function(a,x){return a+x.q*(x.p||x.cost);},0),gp=g.l.reduce(function(a,x){return a+(x.p&&x.cost?x.q*(x.p-x.cost):0);},0);
+    return (multi?'<div class="sbk"><b>'+(g.b?'🏦 '+esc(g.b)+(g.b==='國泰'?' 證券':' 證券'):'❓ 還沒選券商')+'</b><span class="mono">'+money(v)+' <small class="'+upc(gp)+'">'+sgn(gp)+'</small></span></div>':'')+
+      (g.b===''?'<div class="lbl" style="margin:-2px 0 4px">按「✏️ 編輯」選是國泰還是 LINE Bank</div>':'')+g.l.map(srow).join('');}).join('');
+  var sells=A.sells||[];
+  var st='<section class="mcard"><h3>📊 股票<small>'+(hold.length?'市值 '+money(A.stock):'')+'</small></h3>'+
+    (hold.length?'<div class="stk2">'+body+
       '<div class="srow tot"><div class="sn2"><b>合計</b><small>'+(hold[0]&&hold[0].t?'股價 '+esc((hold.filter(function(h){return h.qd===qdMax;})[0]||hold[0]).t):'')+'</small></div><div class="sp"><small class="'+upc(dayPL)+'">今天 '+sgn(dayPL)+'</small></div><div class="sv"><b class="mono">'+money(A.stock)+'</b><small class="'+upc(unPL)+'">損益 '+sgn(unPL)+'</small></div></div></div>'
       :'<div class="empty">還沒加股票</div>')+
-    '<div class="row" style="margin-top:10px"><button class="go ghostbtn" style="flex:1" onclick="openHold()">✏️ 編輯持股</button>'+(hold.length?'<button class="go ghostbtn" style="flex:1" onclick="send({act:\'stock_refresh\'},\'⟳ 更新股價中…\');">⟳ 更新股價</button>':'')+'</div></section>';
+    '<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="go ghostbtn" style="flex:1" onclick="openHold()">✏️ 編輯</button>'+(hold.length?'<button class="go ghostbtn" style="flex:1" onclick="openSell()">💸 賣出</button><button class="go ghostbtn" style="flex:1" onclick="send({act:\'stock_refresh\'},\'⟳ 更新股價中…\');">⟳ 股價</button>':'')+'</div>'+
+    (sells.length||A.plYear?'<div class="sellh"><div class="sbk"><b>💸 賣掉的</b><span>今年已實現 <b class="mono '+upc(A.plYear||0)+'">'+sgn(A.plYear||0)+'</b></span></div>'+
+      sells.slice(0,U.sellAll?30:4).map(function(x){return '<div class="sellr"><span>'+md(x.d)+'</span><span>'+esc(x.n||x.c)+'<small>'+esc(x.b||'')+'・'+x.q.toLocaleString()+(/^AU\d{4}$/.test(x.c)?' 台錢':' 股')+'</small></span><span class="mono '+upc(x.pl)+'">'+sgn(x.pl)+'<small>入帳 '+money(x.inn)+'</small></span><button class="x" title="刪掉（股數加回去）" onclick="delSell('+x.row+')">×</button></div>';}).join('')+
+      (sells.length>4&&!U.sellAll?'<button class="chip" style="margin-top:6px" onclick="U.sellAll=1;render()">看全部 '+sells.length+' 筆</button>':'')+'</div>':'')+
+    '</section>';
   // 現金
   var cs3=acctCard(A);
   var FS=A.fuel||[],cur=FS.filter(function(x){return x.now;})[0]||FS[0],fuel='';
@@ -2731,7 +2772,7 @@ function acctCard(A){
     '<div class="lbl" style="margin-bottom:6px">'+(A.start?md(A.start)+' 時的戶頭金額，直接點數字改成現在戶頭的金額就好':'填各帳戶現在的金額')+'</div>'+rows+
     (E?'<div class="row" style="margin-top:8px"><button class="chip" onclick="U.accE.push({n:\'\',a:0});U.accE.added=1;render()">＋ 加帳戶</button><span style="flex:1"></span><button class="go ghostbtn" onclick="U.accE=null;render()">取消</button><button class="go" onclick="saveAcct2()">存成今天的金額</button></div>':'')+
     (A.start?'<div class="kv2" style="margin-top:10px"><span>之後記帳的收入</span><b class="mono gup">+'+money(A.inSum||0)+'</b><span>之後記帳的支出</span><b class="mono gdn">−'+money(A.outSum||0)+'</b>'+
-      ((A.ownFuel||0)?'<span>自己加的油（公司之後會發回來）</span><b class="mono gdn">−'+money(A.ownFuel)+'</b>':'')+((A.adv||0)?'<span>幫公司代墊（之後會發回來）</span><b class="mono gdn">−'+money(A.adv)+'</b>':'')+
+      ((A.sellIn||0)?'<span>賣股票進來的</span><b class="mono gup">+'+money(A.sellIn)+'</b>':'')+((A.ownFuel||0)?'<span>自己加的油（公司之後會發回來）</span><b class="mono gdn">−'+money(A.ownFuel)+'</b>':'')+((A.adv||0)?'<span>幫公司代墊（之後會發回來）</span><b class="mono gdn">−'+money(A.adv)+'</b>':'')+
       '<span><b>現在可用資金</b></span><b class="mono">'+money(A.cash||0)+'</b></div>':'')+
     '<div class="lbl" style="margin-top:8px;line-height:1.7">公司發的錢記成「收入」才會加進來（薪資、油資＋代墊、車補、獎金）</div></section>';
 }
@@ -2740,7 +2781,22 @@ function saveAcct2(){var l=(U.accE||[]).filter(function(x){return String(x.n).tr
   var A=D.asset=D.asset||{};A.start=D.today;A.accts=l;A.cash=l.reduce(function(a,x){return a+x.a;},0);A.inSum=0;A.outSum=0;A.ownFuel=0;A.adv=0;A.total=A.cash+(A.saveSum||0)+(A.stock||0);
   U.accE=null;render();send({act:'asset_acct',date:D.today,list:l},'✓ 存好了，從今天重新算');}
 function openAcct(){U.modal='acct';U.form={date:D.today,a:''};render();focusLater('acA');}
-function openHold(){var A=D.asset||{};U.modal='hold';U.form={list:(A.hold||[]).map(function(x){return {c:x.c,n:x.n,q:x.q,cost:x.cost,p:x.t==='自己填'?x.p:''};})};if(!U.form.list.length)U.form.list.push({c:'',q:'',cost:''});render();}
+var BROKERS=['國泰','LINE Bank'];
+function openHold(){var A=D.asset||{};U.modal='hold';U.form={list:(A.hold||[]).map(function(x){return {c:x.c,n:x.n,q:x.q,cost:x.cost,b:x.b||'',p:x.t==='自己填'?x.p:''};})};if(!U.form.list.length)U.form.list.push({c:'',q:'',cost:'',b:''});render();}
+function openSell(){var h=(D.asset||{}).hold||[];if(!h.length)return;U.modal='sell';U.form={i:0,date:D.today,q:'',pl:'',neg:false};render();}
+function sellPrev(){var F=U.form,h=((D.asset||{}).hold||[])[F.i],q=Number(F.q)||0,pl=(Number(F.pl)||0)*(F.neg?-1:1);if(!h)return null;return {h:h,q:q,pl:pl,inn:Math.round(q*h.cost+pl),left:Math.round((h.q-q)*10000)/10000};}
+function saveSell(){var F=U.form,p=sellPrev();if(!p)return;
+  if(!(p.q>0))return toast('要填賣幾股',true);if(p.q>p.h.q)return toast(p.h.n+' 只有 '+p.h.q.toLocaleString()+'，不能賣 '+p.q.toLocaleString(),true);if(F.pl===''||isNaN(Number(F.pl)))return toast('要填損益（賺多少／賠多少）',true);
+  var A=D.asset,h=p.h;
+  if(p.left>0)h.q=p.left;else A.hold.splice(F.i,1);
+  if(!A.start||F.date>A.start){A.cash=(A.cash||0)+p.inn;A.sellIn=(A.sellIn||0)+p.inn;}
+  if(F.date.slice(0,4)===D.today.slice(0,4))A.plYear=(A.plYear||0)+p.pl;
+  (A.sells=A.sells||[]).unshift({row:0,d:F.date,b:h.b||'',c:h.c,n:h.n,q:p.q,cost:h.cost,pl:p.pl,inn:p.inn});
+  A.stock=A.hold.reduce(function(a,x){return a+x.q*(x.p||x.cost);},0);A.total=(A.cash||0)+(A.saveSum||0)+A.stock;
+  U.modal=false;U.form={};render();send({act:'stock_sell',date:F.date,c:h.c,b:h.b||'',q:p.q,pl:p.pl},'✓ 賣掉 '+(h.n||h.c)+' '+p.q.toLocaleString()+' 股，'+money(p.inn)+' 進現金');}
+function delSell(row){if(!row)return toast('還在寫進去，等一下再刪',true);var A=D.asset||{},x=(A.sells||[]).filter(function(y){return y.row===row;})[0];if(!x)return;
+  if(!confirm('刪掉這筆賣股？\n'+(x.n||x.c)+' '+x.q+' 股會加回持股，現金扣回 '+money(x.inn)))return;
+  send({act:'stock_sell_del',row:row},'✓ 刪掉了，股數加回去');}
 function assetModal(){
   var F=U.form;
   if(U.modal==='acct'){
@@ -2749,22 +2805,33 @@ function assetModal(){
       '<div class="row"><span class="lbl" style="flex:none">算到哪一天</span><input type="date" max="'+D.today+'" value="'+esc(F.date)+'" onchange="U.form.date=this.value"></div><div class="lbl">這天記的帳已經算在餘額裡了，從隔天開始加減</div>'+
       '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="closeModal()">取消</button><button class="go" style="flex:2" onclick="saveAcct()">儲存</button></div></div></div>';
   }
+  if(U.modal==='sell'){var H=(D.asset||{}).hold||[],p=sellPrev(),gold=p&&/^AU\d{4}$/.test(p.h.c);
+    return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in"><h2>💸 賣股票</h2><div class="lbl">損益填你看到的（手續費、稅都已經扣好的），會自動換成現金：入帳＝股數 × 均價 ＋ 損益</div>'+
+      '<select onchange="U.form.i=+this.value;render()">'+H.map(function(x,i){return '<option value="'+i+'"'+(i===F.i?' selected':'')+'>'+esc((x.b?x.b+'・':'')+(x.n||x.c)+' '+x.c+'（'+x.q.toLocaleString()+(/^AU\d{4}$/.test(x.c)?' 台錢':' 股')+'，均 '+x.cost+'）')+'</option>';}).join('')+'</select>'+
+      '<div class="row"><span class="lbl" style="flex:none">賣出日</span><input type="date" max="'+D.today+'" value="'+esc(F.date)+'" onchange="U.form.date=this.value"></div>'+
+      '<div class="row"><span class="lbl" style="flex:none;width:60px">賣幾'+(gold?'台錢':'股')+'</span><input id="slQ" class="num" style="flex:1" type="number" inputmode="decimal" placeholder="'+(p?p.h.q:'')+'" value="'+esc(F.q)+'" oninput="U.form.q=this.value;sellPaint()"><button class="chip" onclick="U.form.q=String(sellPrev().h.q);render()">全部</button></div>'+
+      '<div class="row"><span class="lbl" style="flex:none;width:60px">損益</span><span class="seg"><button class="'+(F.neg?'':'on')+'" onclick="U.form.neg=false;render()">賺</button><button class="'+(F.neg?'on':'')+'" onclick="U.form.neg=true;render()">賠</button></span><input id="slP" class="num" style="flex:1" type="number" inputmode="numeric" placeholder="$ 0" value="'+esc(F.pl)+'" oninput="U.form.pl=this.value.replace(\'-\',\'\');sellPaint()"></div>'+
+      '<div id="slPrev" class="kv2">'+sellPrevHtml()+'</div>'+
+      '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="closeModal()">取消</button><button class="go" style="flex:2" onclick="saveSell()">賣掉，換成現金</button></div></div></div>';
+  }
   if(U.modal==='hold'){
     return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in"><h2>📊 我的持股</h2><div class="lbl">台股代號、股數（1 張＝1000 股）、平均成本；名稱和股價會自動抓</div>'+
-      '<div class="hgrid"><span class="lbl">代號</span><span class="lbl">股數</span><span class="lbl">均價</span><span class="lbl">現價</span><span></span>'+
-      F.list.map(function(x,i){return '<input placeholder="2330" value="'+esc(x.c)+'" oninput="U.form.list['+i+'].c=this.value.trim()"><input class="num" type="number" inputmode="numeric" placeholder="1000" value="'+esc(x.q)+'" oninput="U.form.list['+i+'].q=this.value"><input class="num" type="number" inputmode="decimal" placeholder="成本" value="'+esc(x.cost)+'" oninput="U.form.list['+i+'].cost=this.value"><input class="num" type="number" inputmode="decimal" placeholder="自動" value="'+esc(x.p||'')+'" oninput="U.form.list['+i+'].p=this.value"><button class="x" onclick="U.form.list.splice('+i+',1);render()">×</button>';}).join('')+'</div>'+
+      '<div class="hlist">'+F.list.map(function(x,i){return '<div class="hit"><div class="hr1"><input placeholder="代號 例 2330" value="'+esc(x.c)+'" oninput="U.form.list['+i+'].c=this.value.trim()"><span class="seg">'+BROKERS.map(function(b){return '<button class="'+(x.b===b?'on':'')+'" onclick="U.form.list['+i+'].b=\''+b+'\';render()">'+b+'</button>';}).join('')+'</span><button class="x" onclick="U.form.list.splice('+i+',1);render()">×</button></div>'+
+        '<div class="hr2"><label><small>股數</small><input class="num" type="number" inputmode="decimal" placeholder="1000" value="'+esc(x.q)+'" oninput="U.form.list['+i+'].q=this.value"></label><label><small>均價</small><input class="num" type="number" inputmode="decimal" placeholder="成本" value="'+esc(x.cost)+'" oninput="U.form.list['+i+'].cost=this.value"></label><label><small>現價</small><input class="num" type="number" inputmode="decimal" placeholder="自動" value="'+esc(x.p||'')+'" oninput="U.form.list['+i+'].p=this.value"></label></div></div>';}).join('')+'</div>'+
       '<div class="lbl">現價會自動抓（上市、上櫃、興櫃、櫃買黃金），抓不到才自己填。黃金：股數填「公克」、均價填「每公克」</div>'+
-      '<button class="chip" style="align-self:flex-start" onclick="U.form.list.push({c:\'\',q:\'\',cost:\'\'});render()">＋ 加一檔</button>'+
+      '<button class="chip" style="align-self:flex-start" onclick="U.form.list.push({c:\'\',q:\'\',cost:\'\',b:\'\'});render()">＋ 加一檔</button>'+
       '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="closeModal()">取消</button><button class="go" style="flex:2" onclick="saveHold()">儲存並抓股價</button></div></div></div>';
   }
   return '';
 }
+function sellPrevHtml(){var p=sellPrev();if(!p)return '';return '<span>賣出成本（'+p.q.toLocaleString()+' × '+p.h.cost+'）</span><b class="mono">'+money(Math.round(p.q*p.h.cost))+'</b><span>損益</span><b class="mono '+upc(p.pl)+'">'+sgn(p.pl)+'</b><span><b>進現金</b></span><b class="mono">'+money(p.inn)+'</b><span>剩下</span><b class="mono">'+(p.left>0?p.left.toLocaleString():'全部賣掉')+'</b>';}
+function sellPaint(){var e=document.getElementById('slPrev');if(e)e.innerHTML=sellPrevHtml();}
 function saveAcct(){var F=U.form;if(F.a===''||!(Number(F.a)>=0))return toast('要填金額',true);var l=[{n:'可用資金',a:Math.round(Number(F.a))}];if(!F.date)return toast('要選起算日',true);
   var A=D.asset=D.asset||{};A.start=F.date;A.accts=l;A.cash=l.reduce(function(a,x){return a+x.a;},0);A.inSum=0;A.outSum=0;A.saveSum=0;A.save={};A.total=A.cash+(A.stock||0);
   U.modal=false;U.form={};render();send({act:'asset_acct',date:F.date,list:l},'✓ 帳戶餘額存好了');}
-function saveHold(){var l=U.form.list.map(function(x){var c=String(x.c||'').trim().toUpperCase();if(/^\d{1,3}$/.test(c))c=('0000'+c).slice(-4);return {c:c,q:Number(x.q)||0,cost:Number(x.cost)||0,p:Number(x.p)||0};}).filter(function(x){return x.c&&x.q>0;});
+function saveHold(){var l=U.form.list.map(function(x){var c=String(x.c||'').trim().toUpperCase();if(/^\d{1,3}$/.test(c))c=('0000'+c).slice(-4);return {c:c,b:x.b||'',q:Number(x.q)||0,cost:Number(x.cost)||0,p:Number(x.p)||0};}).filter(function(x){return x.c&&x.q>0;});
   var A=D.asset=D.asset||{},old={};(A.hold||[]).forEach(function(h){old[h.c]=h;});
-  A.hold=l.map(function(x){var o=old[x.c]||{};return {c:x.c,n:o.n||'',q:x.q,cost:x.cost,p:x.p||o.p||0,y:o.y||x.p||0,t:x.p?'自己填':o.t||''};});A.stock=A.hold.reduce(function(a,h){return a+h.q*(h.p||h.cost);},0);A.total=(A.cash||0)+(A.saveSum||0)+A.stock;
+  A.hold=l.map(function(x){var o=old[x.c]||{};return {c:x.c,b:x.b,n:o.n||'',q:x.q,cost:x.cost,p:x.p||o.p||0,y:o.y||x.p||0,qd:o.qd,t:x.p?'自己填':o.t||''};});A.stock=A.hold.reduce(function(a,h){return a+h.q*(h.p||h.cost);},0);A.total=(A.cash||0)+(A.saveSum||0)+A.stock;
   U.modal=false;U.form={};render();send({act:'asset_hold',list:l},'✓ 持股存好了，正在抓股價');}
 /* 記帳頁：記一筆放最前面，城市、本月摘要放旁邊 */
 function recPage(){
