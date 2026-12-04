@@ -664,7 +664,7 @@ function dashActCore(a) {
       if (a.on !== false) z.push(zd);
       PropertiesService.getScriptProperties().setProperty('LEDGER_ZERO', JSON.stringify(z));
     } else if (a.act === 'game') {
-      gameSave(a.state || {}, a.hist);
+      res = { rev: gameSave(a.state || {}, a.hist, a.base, a.cid) };
     } else if (a.act === 'game_restore') {
       gameRestoreCore(Number(a.slot));
     } else if (a.act === 'asset_acct') {
@@ -809,8 +809,12 @@ function apiGet(p) {
   try {
     dailyCheckKey(p.k);
     try { ensureSnapTrigger(); } catch (err) { /* ignore */ }
-    if (p.game === 'bak') return apiJson({ ok: true, ver: 'gs-1204b', list: gameBakList() });
-    if (p.game === '1') { const g = gameLoad(); return apiJson({ ok: true, ver: 'gs-1204b', game: { state: g, none: !gameRaw(), hist: prop('GAMEH') || '' } }); } // 城市：只讀城市（很快）
+    if (p.game === 'bak') { let lg = []; try { lg = JSON.parse(prop('GAME_LOG') || '[]').reverse(); } catch (e) { /* ignore */ } return apiJson({ ok: true, ver: 'gs-1204b', list: gameBakList(), log: lg }); }
+    if (p.game === '1') {
+      const g = gameLoad();
+      if (p.rev && Number(p.rev) === (Number(g.rev) || 0)) return apiJson({ ok: true, ver: 'gs-1204b', same: 1, rev: Number(g.rev) || 0 });
+      return apiJson({ ok: true, ver: 'gs-1204b', game: { state: g, none: !gameRaw(), hist: prop('GAMEH') || '' } });
+    } // 城市：只讀城市（很快）
     const snap = p.fresh === '1' ? dashSnapRefresh() : (dashSnapGet() || dashSnapRefresh());
     return apiJson({ ok: true, snap: p.lite === '1' ? liteSnap(snap) : snap });
   } catch (err) { return apiJson({ ok: false, error: String(err && err.message || err) }); }
@@ -828,12 +832,12 @@ function apiPost(e) {
         if (op.id && idMap[op.id]) op.id = idMap[op.id];
         if (String(op.id || '').indexOf('tmp') === 0) return { seq: op.seq, ok: false, error: '事項還沒建立成功' };
         const dk = op.cid && op.seq ? 'op_' + op.cid + '_' + op.seq : '', cc = CacheService.getScriptCache();
-        if (dk) { const was = cc.get(dk); if (was) { const w = JSON.parse(was); if (op.act === 'new' && op.tmp && w.id) idMap[op.tmp] = w.id; return { seq: op.seq, ok: true, id: w.id || '', tmp: op.tmp || '', dup: 1 }; } }
+        if (dk) { const was = cc.get(dk); if (was) { const w = JSON.parse(was); if (op.act === 'new' && op.tmp && w.id) idMap[op.tmp] = w.id; return { seq: op.seq, ok: true, id: w.id || '', tmp: op.tmp || '', rev: w.rev || undefined, dup: 1 }; } }
         const r = dashActCore(op) || {};
-        if (dk) cc.put(dk, JSON.stringify({ id: r.id || '' }), 21600);
+        if (dk) cc.put(dk, JSON.stringify({ id: r.id || '', rev: r.rev || 0 }), 21600);
         if (op.act === 'new' && op.tmp && r.id) idMap[op.tmp] = r.id;
-        return { seq: op.seq, ok: true, id: r.id || '', tmp: op.tmp || '' };
-      } catch (err) { return { seq: op.seq, ok: false, error: String(err && err.message || err) }; }
+        return { seq: op.seq, ok: true, id: r.id || '', tmp: op.tmp || '', rev: r.rev || undefined };
+      } catch (err) { const m = String(err && err.message || err); return { seq: op.seq, ok: false, error: m, conflict: /另一台裝置/.test(m) ? 1 : undefined }; }
     });
     // 寫完馬上回（不再當場整份重算，那要 10～30 秒）：
     // 只存城市 → 把快取裡的城市換掉；其他 → 快取標成「有新資料」，每分鐘的排程在背景重算
@@ -1750,10 +1754,10 @@ function moneyData(dateStr) {
  * 3. 自動備份：每 15 分鐘留一份，最多 10 份；Apps Script 執行 gameBackups() 看清單、gameRestore(編號) 還原
  */
 function gameRaw() {
-  const ps = PropertiesService.getScriptProperties(), n = Number(ps.getProperty('GAME_N') || 0);
-  if (!n) return ps.getProperty('GAME') || '';
+  const all = PropertiesService.getScriptProperties().getProperties(), n = Number(all.GAME_N || 0); // 一次讀全部，不會讀到寫一半的
+  if (!n) return all.GAME || '';
   let s = '';
-  for (let i = 0; i < n; i++) s += ps.getProperty('GAME_' + i) || '';
+  for (let i = 0; i < n; i++) s += all['GAME_' + i] || '';
   return s;
 }
 function gameLoad() { try { return JSON.parse(gameRaw() || '{}'); } catch (e) { return {}; } }
@@ -1785,20 +1789,41 @@ function gameBackup(raw, force) {
   put.GAME_BAKI = JSON.stringify(idx);
   ps.setProperties(put);
 }
-function gameSave(state, hist) {
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
-  try {
-    const raw = gameRaw(); let old = {};
-    try { old = JSON.parse(raw || '{}'); } catch (e) { /* ignore */ }
-    const oldRev = Number(old.rev) || 0, newRev = Number(state.rev) || 0;
-    const ob = Object.keys(old.b || {}).length, nb = Object.keys(state.b || {}).length;
-    if (oldRev && newRev <= oldRev) throw new Error('城市在另一台裝置改過了，這台的舊資料沒有存，已換成最新的城市');
-    if (ob > 3 && nb <= 1) throw new Error('這份城市資料是空的，為了保護你的城市沒有存');
-    // 身價一下掉超過 10%（可能是舊資料蓋過來）→ 先強制備份舊的，之後可以在 App 換回來
-    gameBackup(raw, oldRev && gameNW(old) > gameNW(state) * 1.1);
-    gameWriteRaw(JSON.stringify(state));
-    if (typeof hist === 'string') PropertiesService.getScriptProperties().setProperty('GAMEH', hist.slice(-8500));
-  } finally { lock.releaseLock(); }
+/* 存城市（比對版本，像 Git 一樣）：
+ * App 每次存都帶 base＝「這份城市是從後台第幾版改出來的」
+ * ・base 等於後台現在的版本 → 收下，版本 +1
+ * ・同一台裝置連續存（上一筆還在路上）→ 新的那筆本來就包含上一筆，也收下
+ * ・其他情況＝別台改過了 → 不收（App 會換成最新的，這台的那份留在「這台沒存進後台的版本」）
+ * 每一次存（收下或不收）都記在 GAME_LOG，App 的「城市備份」看得到 */
+function gameSave(state, hist, base, cid) {
+  const raw = gameRaw(); let old = {};
+  try { old = JSON.parse(raw || '{}'); } catch (e) { /* ignore */ }
+  const cur = Number(old.rev) || 0, nb = Object.keys(state.b || {}).length, ob = Object.keys(old.b || {}).length;
+  let meta = {}; try { meta = JSON.parse(prop('GAME_META') || '{}'); } catch (e) { /* ignore */ }
+  const hasBase = base !== undefined && base !== null && base !== '';
+  let ok = true, why = '';
+  if (hasBase) {
+    const b = Number(base) || 0;
+    ok = b === cur || (!!cid && meta.cid === cid && Number(meta.base) === b && Number(meta.rev) === cur);
+    if (!ok) why = '別台改過（這份從第 ' + b + ' 版改的，後台已經第 ' + cur + ' 版）';
+  } else if (cur && (Number(state.rev) || 0) <= cur) { ok = false; why = '舊版 App 的舊資料'; }
+  if (ok && ob > 3 && nb <= 1) { ok = false; why = '空的城市'; }
+  gameLog({ t: Date.now(), cid: cid || '', base: hasBase ? Number(base) : null, cur: cur, ok: ok, nw: gameNW(state), b: nb, why: why });
+  if (!ok) throw new Error(why === '空的城市' ? '這份城市資料是空的，為了保護你的城市沒有存' : '城市在另一台裝置改過了，這台的舊資料沒有存，已換成最新的城市');
+  const rev = cur + 1;
+  state.rev = rev;
+  // 身價一下掉超過 10% → 先強制備份舊的，之後可以在 App 換回來
+  gameBackup(raw, cur && gameNW(old) > gameNW(state) * 1.1);
+  gameWriteRaw(JSON.stringify(state));
+  const put = { GAME_META: JSON.stringify({ rev: rev, cid: cid || '', base: hasBase ? Number(base) : null, t: Date.now() }) };
+  if (typeof hist === 'string') put.GAMEH = hist.slice(-8500);
+  PropertiesService.getScriptProperties().setProperties(put);
+  return rev;
+}
+function gameLog(x) {
+  let l = []; try { l = JSON.parse(prop('GAME_LOG') || '[]'); } catch (e) { /* ignore */ }
+  l.push(x);
+  PropertiesService.getScriptProperties().setProperty('GAME_LOG', JSON.stringify(l.slice(-40)));
 }
 function gameNW(st) { let v = (Number(st.cash) || 0) + (Number(st.land) || 0); const b = st.b || {}; Object.keys(b).forEach(function (k) { v += Number(b[k].inv) || 0; }); return Math.round(v); }
 /* App 用：備份清單（新到舊），含身價 */
@@ -1820,6 +1845,8 @@ function gameRestoreCore(slot) {
   st.rev = (Number(cur.rev) || 0) + 1;
   gameBackup(gameRaw(), true); // 現在的也先留一份，換錯了還能換回來
   gameWriteRaw(JSON.stringify(st));
+  PropertiesService.getScriptProperties().setProperty('GAME_META', JSON.stringify({ rev: st.rev, cid: 'restore', base: null, t: Date.now() }));
+  gameLog({ t: Date.now(), cid: 'restore', base: null, cur: st.rev - 1, ok: true, nw: gameNW(st), b: Object.keys(st.b || {}).length, why: '換回備份' });
   return st;
 }
 /* 看備份清單（執行紀錄會列出：編號、時間、幾棟建築、現金） */
@@ -2608,7 +2635,7 @@ function clearPastDue() {
 
 /* 清掉不再使用的指令碼屬性（舊的日報暫存、滴答清單、AI、對話記憶…），避免越堆越多 */
 function cleanupProps() {
-  const KEEP = ['SNAP_TRIG', 'LINE_TOKEN', 'WEBHOOK_KEY', 'DAILY_KEY', 'LEDGER_ZERO', 'LEDGER_BUDGET', 'EVENTS_CACHE', 'GAME', 'GAMEH', 'GAME_N', 'GAME_BAKI'];
+  const KEEP = ['GAME_META', 'GAME_LOG', 'SNAP_TRIG', 'LINE_TOKEN', 'WEBHOOK_KEY', 'DAILY_KEY', 'LEDGER_ZERO', 'LEDGER_BUDGET', 'EVENTS_CACHE', 'GAME', 'GAMEH', 'GAME_N', 'GAME_BAKI'];
   const store = PropertiesService.getScriptProperties();
   const all = store.getProperties();
   let n = 0;

@@ -759,6 +759,7 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 .sync{font-size:12px;color:#CBD5E1;display:inline-flex;align-items:center;gap:6px;padding:0 6px}
 .sync.warn{color:#FDE68A}
 .setup{max-width:520px;margin:60px auto;padding:0 16px}
+.taboff{position:fixed;inset:0;z-index:200;background:rgba(15,34,64,.55);display:grid;place-items:center;padding:20px}.taboff>div{background:#fff;border-radius:18px;padding:22px;max-width:340px;display:flex;flex-direction:column;gap:10px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}.taboff b{font-size:17px;color:#0F2240}.taboff span{font-size:13.5px;color:#475569;line-height:1.6}.taboff button{height:44px;border:0;border-radius:12px;background:#0F2240;color:#fff;font-size:15px;font-weight:700}
 .cldok{position:fixed;top:calc(env(safe-area-inset-top,0px) + 70px);right:14px;z-index:70;pointer-events:none;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 12px;border-radius:16px;background:rgba(255,255,255,.96);box-shadow:0 10px 30px rgba(15,34,64,.18),0 0 0 1px rgba(15,34,64,.06);opacity:0;transform:translateY(-12px) scale(.96);transition:opacity .25s,transform .3s cubic-bezier(.2,1.4,.4,1)}
 .cldok.on{opacity:1;transform:none}.cldok .ci{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#34D399,#059669);color:#fff;font-size:16px;font-weight:900;box-shadow:0 3px 10px rgba(5,150,105,.35)}
 .cldok.on .ci{animation:cpop .45s cubic-bezier(.2,1.6,.4,1)}@keyframes cpop{0%{transform:scale(.3)}100%{transform:scale(1)}}
@@ -1239,16 +1240,17 @@ function typing(){var e=document.activeElement;return e&&/INPUT|TEXTAREA|SELECT/
 function softRender(){if(PD||DR.on||U.modal||typing()){NEED=true;return;}render();}
 document.addEventListener('focusout',function(){setTimeout(function(){if(NEED&&!PD&&!DR.on&&!U.modal&&!typing()){NEED=false;render();}},400);});
 /* ---------- 寫入後台：先改畫面＋存在這台裝置，再背景批次寫進試算表 ---------- */
-function saveLocal(){lsSet('wa_snap',D);lsSet('wa_outbox',OUT);lsSet('wa_seq',SEQ);}
-var DEV=(function(){var d=lsGet('wa_dev','');if(!d){d=Math.random().toString(36).slice(2,10);lsSet('wa_dev',d);}return d;})();
+function saveLocal(){if(G2.inactive)return;lsSet('wa_snap',D);lsSet('wa_outbox',OUT);lsSet('wa_seq',SEQ);}
+var DEV=(function(){var d=lsGet('wa_dev','');if(!d){d=Math.random().toString(36).slice(2,10);lsSet('wa_dev',d);}return d;})(),TAB=Math.random().toString(36).slice(2,7);
 function send(op,okMsg,undo){
   if(op.act==='game')OUT=OUT.filter(function(o){return o.act!=='game';}); // 城市每次都存整份：只留最新的一筆，不用一筆一筆排隊
-  op.seq=++SEQ;op.cid=DEV;OUT.push(op);saveLocal();
+  if(G2.inactive){toast('這個分頁已停用，請按「在這裡繼續」',true);return;}
+  op.seq=++SEQ;op.cid=DEV+'.'+TAB;OUT.push(op);saveLocal();
   toast(okMsg,false,undo);paintSync();
   clearTimeout(send.tm);send.tm=setTimeout(flush,1500); // 1.5 秒內的修改合成一批
 }
 function flush(){
-  if(SYNC.busy||!OUT.length||!CFG)return;
+  if(SYNC.busy||!OUT.length||!CFG||G2.inactive)return;
   SYNC.busy=true;paintSync();
   var batch=OUT.slice(),ac=window.AbortController?new AbortController():null,tmo=setTimeout(function(){if(ac)ac.abort();},90000);
   fetch(CFG.url+'?api=1',{method:'POST',body:JSON.stringify({k:CFG.k,ops:batch}),keepalive:JSON.stringify(batch).length<60000,signal:ac?ac.signal:undefined}).then(function(r){return r.json();}).then(function(res){
@@ -1260,6 +1262,12 @@ function flush(){
     (res.results||[]).forEach(function(x){done[x.seq]=1;if(!x.ok)bad.push(x.error);
       if(x.tmp&&x.id){OUT.forEach(function(o){if(o.id===x.tmp)o.id=x.id;});D.tracking.forEach(function(t){if(t.id===x.tmp)t.id=x.id;});if(U.sel==='t:'+x.tmp)U.sel='t:'+x.id;}});
     OUT=OUT.filter(function(o){return !done[o.seq];});
+    // 城市存好了：記下後台給的新版本號，還在排隊的那筆改成從這版接著存
+    var conflict=false;
+    (res.results||[]).forEach(function(x){var o=batch.filter(function(b){return b.seq===x.seq;})[0];if(!o||o.act!=='game')return;
+      if(x.ok){var nr=x.rev||(o.state&&o.state.rev)||0,cg=cs();if(nr>(cg.rev||0))cg.rev=nr;OUT.forEach(function(q){if(q.act==='game'){q.base=nr;q.state.rev=nr+1;}});}
+      else if(x.conflict||/另一台裝置/.test(x.error||''))conflict=true;});
+    if(conflict){OUT=OUT.filter(function(o){return o.act!=='game';});G2.synced=false;setTimeout(function(){gameSync(true);},30);}
     if(!OUT.length&&res.light&&!bad.length)G2.synced=true; // 只存城市：後台不重算整份，畫面上的就是最新的
     var chg=!res.light;if(!OUT.length&&res.snap&&!DR.on){keepGame(res.snap);G2.synced=true;chg=snapSig(res.snap)!==snapSig(D);D=res.snap;SYNC.at=Date.now();lsSet('wa_syncat',SYNC.at);}
     saveLocal();if(chg)softRender();else paintSync();
@@ -2139,7 +2147,7 @@ function cRoad(x,y){var s=cs();if(!s.rd)return cRoadDef(x,y);if(G2.rsig!==s.rd){
 function cRoadMat(){var s=cs();if(s.rd!=null)return;var l=[];for(var y=0;y<cSH();y++)for(var x=0;x<cSW();x++)if(cRoadDef(x,y))l.push(x+','+y);s.rd=l.join(';');}
 function cRoadTog(x,y){var s=cs(),k=x+','+y;if(cOcc()[k])return toast('這格有建築，先搬走才能鋪路',true);cRoadMat();var set={};s.rd.split(';').forEach(function(q){if(q)set[q]=1;});if(set[k])delete set[k];else set[k]=1;s.rd=Object.keys(set).join(';');G2.rsig=null;cDirty('🛣️ 道路改好了');render();}
 function cZonePaint(x,y){var s=cs(),k=x+','+y;s.zn=s.zn||{};if(G2.zone==='erase'||s.zn[k]===G2.zone)delete s.zn[k];else s.zn[k]=G2.zone;cDirty('🗺️ 分區改好了');render();}
-function cDirty(msg){clearTimeout(G2.dirtyT);G2.dirtyT=setTimeout(function(){cSave(msg);},1200);}
+function cDirty(msg){G2.dirtyPending=true;clearTimeout(G2.dirtyT);G2.dirtyT=setTimeout(function(){cSave(msg);},1200);}
 /* 直線道路（整排都是路）：車子、公車、路人走這些 */
 function cLines(){var nx=cSW(),ny=cSH(),cols=[],rows=[];for(var x=0;x<nx;x++){var ok=true;for(var y=0;y<ny&&ok;y++)if(!cRoad(x,y))ok=false;if(ok)cols.push(x);}for(var y2=0;y2<ny;y2++){var ok2=true;for(var x2=0;x2<nx&&ok2;x2++)if(!cRoad(x2,y2))ok2=false;if(ok2)rows.push(y2);}return {cols:cols,rows:rows};}
 /* 買地：往右（寬）或往下（長）多 2 排；價錢看擴完的面積 */
@@ -2149,20 +2157,25 @@ function cReady(){if(G2.synced&&!cs()._tmp)return true;
   toast(cs()._tmp?'⚠️ 城市資料沒讀到，先不能改（不然會變空城市），按右上角重新整理':'🔄 正在跟後台對最新的城市，等一兩秒再按',true);gameSync();return false;}
 /* 只跟後台對「城市」（很快，不用等整份資料）：對完就能改 */
 /* 新讀到的整份資料如果城市比手上的舊（讀的途中剛好存了城市），城市留手上這份 */
-function keepGame(ns){try{var a=D&&D.game&&D.game.state,b=ns&&ns.game&&ns.game.state;if(a&&b&&!a._tmp&&(a.rev||0)>(b.rev||0)){ns.game.state=a;if(D.game.hist)ns.game.hist=D.game.hist;}}catch(e){}}
-function gameSync(){
-  if(!CFG||!D||G2.synced||G2.gsBusy)return;
+function keepGame(ns){try{var a=D&&D.game&&D.game.state,b=ns&&ns.game&&ns.game.state;if(a&&b&&!a._tmp&&((a.rev||0)>(b.rev||0)||((a.rev||0)===(b.rev||0)&&G2.dirtyPending))){ns.game.state=a;if(D.game.hist)ns.game.hist=D.game.hist;}}catch(e){}}
+/* 跟後台對城市（很快）：poll=true 時只問「版本有沒有變」，變了才拿整份 */
+function gameSync(force,poll){
+  if(!CFG||!D||G2.gsBusy||G2.inactive)return;if(G2.synced&&!force&&!poll)return;
   if(OUT.some(function(o){return o.act==='game';})){flush();return;}
-  G2.gsBusy=true;
-  fetch(CFG.url+'?page=api&game=1&k='+encodeURIComponent(CFG.k)+'&_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(res){
+  if(poll&&G2.dirtyPending)return;
+  G2.gsBusy=true;var r0=cs().rev||0;
+  fetch(CFG.url+'?page=api&game=1&k='+encodeURIComponent(CFG.k)+(poll&&G2.synced?'&rev='+r0:'')+'&_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(res){
     G2.gsBusy=false;
     if(res.ver)G2.sver=res.ver;
-    if(!res.ok||!res.game||res.game.none||G2.synced)return;
-    if(OUT.some(function(o){return o.act==='game';}))return;
-    var g=D.game=D.game||{},st=res.game.state||{},chg=JSON.stringify(st)!==JSON.stringify(g.state||{});
+    if(!res.ok)return;
+    if(res.same){G2.synced=true;G2.gAt=Date.now();return;}
+    if(!res.game||res.game.none)return;
+    if(OUT.some(function(o){return o.act==='game';})||G2.dirtyPending)return; // 這段時間又改了：先存，下一輪再對
+    var g=D.game=D.game||{},st=res.game.state||{},old=g.state||{},chg=(st.rev||0)!==(old.rev||0)||JSON.stringify(st)!==JSON.stringify(old);
     g.state=st;if(res.game.hist)g.hist=res.game.hist;
-    G2.synced=true;saveLocal();
-    if(U.mode==='money')softRender();
+    var was=G2.synced;G2.synced=true;G2.gAt=Date.now();saveLocal();
+    if(chg&&U.mode==='money')softRender();
+    if(chg&&was&&poll)toast('🔄 城市在另一台改過，已換成最新的');
   }).catch(function(){G2.gsBusy=false;});
 }
 function cSave(msg){
@@ -2171,8 +2184,10 @@ function cSave(msg){
   var h=cHist(),day=D.today.replace(/-/g,'').slice(2);
   if(h.length&&h[h.length-1][0]===day)h[h.length-1][1]=nw;else h.push([day,nw]);
   h=h.slice(-365);D.game.hist=h.map(function(x){return x[0]+':'+Math.round(x[1]);}).join(',');
-  s.rev=(s.rev||0)+1; // 版本號：拿舊資料的裝置存不進去，不會蓋掉新的城市
-  send({act:'game',state:s,hist:D.game.hist},msg||'✓ 存好了');
+  // base＝這份是從後台第幾版改出來的（後台比對版本，別台改過就不會蓋掉）；送出的是這一刻的整份複本
+  var st=JSON.parse(JSON.stringify(s));st.rev=(s.rev||0)+1;
+  G2.dirtyPending=false;
+  send({act:'game',state:st,base:s.rev||0,hist:D.game.hist},msg||'✓ 存好了');
 }
 function cCollect(){var s=cs(),p=cPend();s.cash+=p;s.lastT=Date.now();return p;}
 /* 每次打開城市：把新的記帳天數換成創業資金、月結算 */
@@ -2189,7 +2204,7 @@ function cTick(){
     s.settled=ym;msgs.push('');
   }
   if(G2.fresh){G2.fresh=false;msgs.push('');}
-  if(!s.lay3&&!s._tmp){var pl=cAutoPlan();if(pl&&!pl.fail){G2.undoLay=JSON.stringify({b:JSON.parse(JSON.stringify(s.b)),zn:s.zn||null,rd:s.rd==null?null:s.rd});s.b=pl.b;s.zn={};delete s.rd;G2.rsig=null;s.lay3=1;msgs.unshift('🏛️ 總部擴建成 3×3 莊園，城市重新排好了');}
+  if(!s.lay3&&!s._tmp){var pl=cAutoPlan();if(pl&&!pl.fail){G2.undoLay=cUndoMap(s.b,pl.b,s);s.b=pl.b;s.zn={};delete s.rd;G2.rsig=null;s.lay3=1;msgs.unshift('🏛️ 總部擴建成 3×3 莊園，城市重新排好了');}
     else if(pl&&pl.fail&&!G2.layWarn){G2.layWarn=1;setTimeout(function(){toast('🏛️ 總部想擴建成 3×3，但地不夠，先買地再按 🪄 自動規劃',true);},600);}}
   if(!s.comp1204b){var cAdd=Math.max(3800000,12500000-cNW());s.cash+=cAdd;s.comp1204b=1;msgs.unshift('🎁 補償：今天升級到 1200 多萬沒存到 +'+fm(cAdd));setTimeout(function(){burst(['💵','💰','🎁','✨'],30);},300);}
   if(!s.comp1204){s.cash+=3000000;s.comp1204=1;msgs.unshift('🎁 城市被舊資料蓋掉的補償 +$300 萬');setTimeout(function(){burst(['💵','💰','🎁','✨'],24);},300);}
@@ -2495,21 +2510,28 @@ function cAutoPlan(){var s=cs(),nx=cSW(),ny=cSH(),old=s.rd;delete s.rd;G2.rsig=n
 function cAutoRun(){if(!cReady())return;var s=cs();
   if(!confirm('🪄 自動規劃城市\n\n總部放中間，其他建築平均分散、彼此留空，也留位置給擴建和新店；地標靠近總部。\n道路會換回標準的路。\n\n不喜歡可以馬上按「復原」。確定嗎？'))return;
   var plan=cAutoPlan();if(!plan)return toast('土地太小，沒辦法規劃',true);if(plan.fail)return toast('土地不夠擺下全部（還差 '+plan.fail+' 棟），先買地再規劃',true);
-  var before=JSON.stringify({b:s.b,zn:s.zn||null,rd:s.rd==null?null:s.rd});
+  var before=cUndoMap(s.b,plan.b,s);
   var gain0=cRate();s.b=plan.b;s.zn=plan.zn;s.lay3=1;delete s.rd;G2.rsig=null;G2.undoLay=before;G2.plan=null;var gain1=cRate();
   G2.edit=false;G2.move=null;render();burst(['🪄','🏙️','✨'],20);
   cSave('🪄 城市規劃好了');}
 function saveNow(){if(!OUT.length){var tm=new Date();cloudOk('都已經存好了','雲端是最新的・'+('0'+tm.getHours()).slice(-2)+':'+('0'+tm.getMinutes()).slice(-2));return;}G2.manualSave=true;clearTimeout(send.tm);flush();}
 function cManualSave(){if(!cReady())return;G2.manualSave=true;clearTimeout(G2.dirtyT);cSave('💾 儲存中…');clearTimeout(send.tm);flush();}
 function cBakOpen(){U.modal='cbak';G2.bak='load';render();
-  fetch(CFG.url+'?page=api&game=bak&k='+encodeURIComponent(CFG.k)+'&_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(res){G2.bak=res.list?res.list:'old';if(U.modal==='cbak')render();}).catch(function(){G2.bak=[];if(U.modal==='cbak')render();toast('連不到後台',true);});}
+  fetch(CFG.url+'?page=api&game=bak&k='+encodeURIComponent(CFG.k)+'&_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(res){G2.bak=res.list?res.list:'old';G2.bakLog=res.log||[];if(U.modal==='cbak')render();}).catch(function(){G2.bak=[];if(U.modal==='cbak')render();toast('連不到後台',true);});}
 function cBakUse(slot){var x=(G2.bak||[]).filter(function(b){return b.s===slot;})[0];if(!x)return;
   if(!confirm('換回 '+new Date(x.t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 的城市？\n身價 '+fm(x.nw||0)+'・'+x.b+' 棟\n\n現在的城市會先備份起來'))return;
   OUT=OUT.filter(function(o){return o.act!=='game';});G2.synced=false;U.modal=false;render();
   send({act:'game_restore',slot:slot},'🕘 換回備份中…');}
 function cLostUse(i){if(!cReady())return;var x=lsGet('wa_lost',[])[i];if(!x)return;if(!confirm('換回這台沒存到的版本？身價 '+fm(x.nw)+'\n現在的城市後台會先備份'))return;
   var s=cs(),st=JSON.parse(JSON.stringify(x.state));st.rev=s.rev||0;st.lastT=Date.now();D.game.state=st;var L=lsGet('wa_lost',[]);L.splice(i,1);lsSet('wa_lost',L);U.modal=false;render();cSave('🕘 換回來了');}
-function cAutoUndo(){var s=cs();if(!G2.undoLay)return;var o=JSON.parse(G2.undoLay);s.b=o.b;if(o.zn)s.zn=o.zn;else delete s.zn;if(o.rd!=null)s.rd=o.rd;else delete s.rd;G2.rsig=null;G2.undoLay=null;G2.plan=null;render();cSave('↩️ 換回規劃前的樣子');}
+/* 復原只記「每棟原本在哪」：換回去時等級、升級、擴建都保留（以前是整份舊城市蓋回去，會把之後的升級弄不見） */
+function cUndoMap(oldB,newB,s){var m=[];for(var ok in oldB){var o=oldB[ok];for(var nk in newB)if(newB[nk]===o){m.push([nk,ok,o.w||0,o.d||0]);break;}}
+  return {m:m,zn:s.zn?JSON.parse(JSON.stringify(s.zn)):null,rd:s.rd==null?null:s.rd};}
+function cAutoUndo(){if(!cReady())return;var s=cs(),u=G2.undoLay;if(!u||!u.m)return;
+  var keys=Object.keys(s.b),ok=keys.length===u.m.length&&u.m.every(function(x){return s.b[x[0]];});
+  if(!ok){G2.undoLay=null;render();return toast('規劃之後又蓋了或賣了建築，不能整個換回去（不然會把後來的弄不見）。想換位置請用「編輯城市」搬',true);}
+  var nb={};u.m.forEach(function(x){var b=s.b[x[0]];if(x[2]>1)b.w=x[2];else delete b.w;if(x[3]>1)b.d=x[3];else delete b.d;nb[x[1]]=b;});
+  s.b=nb;if(u.zn)s.zn=u.zn;else delete s.zn;if(u.rd!=null)s.rd=u.rd;else delete s.rd;G2.rsig=null;G2.undoLay=null;G2.plan=null;render();cSave('↩️ 換回規劃前的位置（等級都保留）');}
 function cBuild(k){if(!cReady())return;
   var s=cs(),d=cDef(k),key=U.form.key||cFreePlot(k);if(key&&cOcc()[key])key=cFreePlot(k);if(!key)return toast('沒有空地了，先買地',true);
   if(s.cash<d.c)return toast('現金不夠，還差 '+fm(d.c-s.cash),true);
@@ -2596,6 +2618,7 @@ function cityModal(){
       (L==='load'?'<div class="empty">讀取中…</div>':L==='old'?'<div class="empty">後台還是舊版，先把新的 Code.gs 部署上去才看得到</div>':!L||!L.length?'<div class="empty">還沒有備份</div>':
       '<div class="bakl">'+L.map(function(x){var d=new Date(x.t);return '<div class="bakr"><span><b>'+(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</b><small>'+x.b+' 棟・現金 '+fm(x.cash)+'</small></span><b class="mono">'+(x.nw?fm(x.nw):'')+'</b><button class="go ghostbtn" onclick="cBakUse('+x.s+')">換回這份</button></div>';}).join('')+'</div>')+
       (lsGet('wa_lost',[]).length?'<div class="lbl" style="margin-top:12px;font-weight:700;color:#B45309">這台沒存進後台的版本</div><div class="bakl">'+lsGet('wa_lost',[]).map(function(x,i){var d=new Date(x.t);return '<div class="bakr"><span><b>'+(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</b><small>'+x.b+' 棟・現金 '+fm(x.cash)+'</small></span><b class="mono">'+fm(x.nw)+'</b><button class="go ghostbtn" onclick="cLostUse('+i+')">換回這份</button></div>';}).join('')+'</div>':'')+
+      ((G2.bakLog||[]).length?'<details style="margin-top:12px"><summary class="lbl" style="font-weight:700;cursor:pointer">📜 最近的存檔紀錄（'+G2.bakLog.length+' 筆）</summary><div class="bakl">'+G2.bakLog.map(function(x){var d=new Date(x.t),me=String(x.cid||'').split('.')[0]===DEV;return '<div class="bakr" style="grid-template-columns:auto 1fr auto"><span style="font-size:18px">'+(x.ok?'✅':'⛔')+'</span><span><b>'+(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2)+'</b><small>'+(x.cid==='restore'?'換回備份':me?'這台':'另一台／另一個分頁')+(x.why?'・'+esc(x.why):'')+'</small></span><b class="mono">'+fm(x.nw||0)+'</b></div>';}).join('')+'</div></details>':'')+
       '<div class="lbl" style="margin-top:6px">現在身價 <b>'+fm(cNW())+'</b></div><button class="go ghostbtn" style="width:100%;margin-top:10px" onclick="closeModal()">關閉</button>';}
   else if(U.modal==='land'){var w0=cSW(),h0=cSH(),op=function(dir,nw,nh){var c=cLandCost(nw*nh),u=c*2,lock=s.peak<u&&cNW()<u,max=nw>24||nh>24;
       return '<button class="sit2'+(lock||max?' lock':s.cash<c?' poor':'')+'" '+(lock||max?'disabled':'onclick="cExpand(\''+dir+'\')"')+'><span class="se">'+(dir==='w'?'↘':'↙')+'</span><span class="sn">'+(dir==='w'?'往右下擴（變寬）':'往左下擴（變長）')+'</span><span class="sc2">'+(max?'已經最大':lock?'身價 '+fm(u)+' 解鎖':fm(c))+'</span><span class="sd">'+w0+'×'+h0+' → '+nw+'×'+nh+'</span></button>';};
@@ -3181,12 +3204,17 @@ function boot(){
   if(OUT.length)flush();else load();
 }
 boot();
+setInterval(function(){if(!document.hidden&&D&&U.mode==='money'&&U.msub==='city'&&!busyUI())gameSync(false,true);},20000);
 setInterval(function(){if(!document.hidden&&!busyUI()&&Date.now()-SYNC.at>2*60*1000)load();},30*1000);
 window.addEventListener('focus',function(){if(!busyUI()&&Date.now()-SYNC.at>20*1000)load();});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&D&&!busyUI()&&Date.now()-SYNC.at>20*1000)load();});
 window.addEventListener('pageshow',function(e){if(e.persisted&&D&&!busyUI())load();});
 window.addEventListener('online',function(){SYNC.err='';flush();});
-try{var BC=new BroadcastChannel('wa_tabs');BC.onmessage=function(e){if(e.data==='hi')BC.postMessage('here');else if(e.data==='here'&&!G2.multi){G2.multi=1;toast('⚠️ 工作整理區在另一個分頁／視窗也開著，請關掉其中一個（兩邊同時改城市會互相打架）',true);}};BC.postMessage('hi');}catch(e){}
+/* 同一台電腦開了兩個分頁／視窗：只有最後打開（或按「在這裡繼續」）的那個能寫入，其他的停用，不會互相蓋掉 */
+try{var BC=new BroadcastChannel('wa_tabs');BC.onmessage=function(e){var m=e.data||{};if(m.t==='claim'&&m.id!==TAB&&!G2.inactive){if(OUT.length){clearTimeout(send.tm);}G2.inactive=true;tabOff();}};BC.postMessage({t:'claim',id:TAB});}catch(e){}
+function tabOff(){var o=document.getElementById('taboff');if(o)return;o=document.createElement('div');o.id='taboff';o.className='taboff';
+  o.innerHTML='<div><b>這個分頁已停用</b><span>你在另一個分頁／視窗打開了工作整理區。為了不讓兩邊互相蓋掉資料，只有一個能寫入。</span><button onclick="tabOn()">在這裡繼續</button></div>';document.body.appendChild(o);}
+function tabOn(){try{BC.postMessage({t:'claim',id:TAB});}catch(e){}location.reload();}
 /* 關掉／切走／休眠前：馬上送出還沒存的（keepalive：視窗關了請求也會送完）；回來時當作資料可能舊了，先跟後台對過才自動存城市 */
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){G2.hidAt=Date.now();if(OUT.length){clearTimeout(send.tm);flush();}}else if(G2.hidAt&&Date.now()-G2.hidAt>60*1000){G2.synced=false;}});
 window.addEventListener('pagehide',function(){if(OUT.length){clearTimeout(send.tm);flush();}});
