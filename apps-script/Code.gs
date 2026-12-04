@@ -808,6 +808,7 @@ function apiJson(o) { return ContentService.createTextOutput(JSON.stringify(o)).
 function apiGet(p) {
   try {
     dailyCheckKey(p.k);
+    try { ensureSnapTrigger(); } catch (err) { /* ignore */ }
     if (p.game === 'bak') return apiJson({ ok: true, ver: 'gs-1204b', list: gameBakList() });
     if (p.game === '1') { const g = gameLoad(); return apiJson({ ok: true, ver: 'gs-1204b', game: { state: g, none: !gameRaw(), hist: prop('GAMEH') || '' } }); } // 城市：只讀城市（很快）
     const snap = p.fresh === '1' ? dashSnapRefresh() : (dashSnapGet() || dashSnapRefresh());
@@ -819,7 +820,8 @@ function apiPost(e) {
   try {
     const body = JSON.parse((e.postData && e.postData.contents) || '{}');
     dailyCheckKey(body.k);
-    CacheService.getScriptCache().put('dsnap_w', String(Date.now()), 21600); // 有寫入：排程中的舊快照不要蓋過來
+    const w0 = CacheService.getScriptCache().get('dsnap_w') || '', wNow = String(Date.now());
+    CacheService.getScriptCache().put('dsnap_w', wNow, 21600); // 有寫入：排程中的舊快照不要蓋過來、快照要重算
     const idMap = {};
     const results = arr(body.ops).map(function (op) {
       try {
@@ -833,22 +835,22 @@ function apiPost(e) {
         return { seq: op.seq, ok: true, id: r.id || '', tmp: op.tmp || '' };
       } catch (err) { return { seq: op.seq, ok: false, error: String(err && err.message || err) }; }
     });
-    // 只有存城市：不用整份重算（很慢），把快取裡的城市換掉就好
+    // 寫完馬上回（不再當場整份重算，那要 10～30 秒）：
+    // 只存城市 → 把快取裡的城市換掉；其他 → 快取標成「有新資料」，每分鐘的排程在背景重算
     const ops = arr(body.ops);
-    if (ops.length && ops.every(function (o) { return o.act === 'game' || o.act === 'game_restore'; }) && results.every(function (r) { return r.ok; })) {
+    if (ops.some(function (o) { return o.act === 'game' || o.act === 'game_restore'; })) {
       try { dashSnapPatch(function (s) { const g = s.game = s.game || {}; g.state = gameLoad(); g.none = false; g.hist = prop('GAMEH') || ''; }); } catch (err) { console.warn('快照換城市失敗：' + err); }
-      return apiJson({ ok: true, results: results, snap: null, light: 1, ver: 'gs-1204b' });
     }
-    let snap = null;
-    try { snap = dashSnapRefresh(); } catch (err) { console.warn('寫入後重算快照失敗：' + err); }
-    return apiJson({ ok: true, results: results, snap: snap });
+    if (ops.every(function (o) { return o.act === 'game'; })) { try { const c = CacheService.getScriptCache(); if (c.get('dsnap_bw') === w0) c.put('dsnap_bw', wNow, 21600); } catch (err) { /* ignore */ } }
+    try { ensureSnapTrigger(); } catch (err) { /* ignore */ }
+    return apiJson({ ok: true, results: results, snap: null, light: 1, wt: Number(wNow), ver: 'gs-1204b' });
   } catch (err) { return apiJson({ ok: false, error: String(err && err.message || err) }); }
 }
 
 /* 快速記帳只要記帳的部分（小很多，手機打開比較快） */
 function liteSnap(s) {
   const m = s.money || {};
-  return { lite: 1, today: s.today, now: s.now,
+  return { lite: 1, at: s.at || 0, today: s.today, now: s.now,
     money: { top: m.top, cats: m.cats, list: m.list, dayOut: m.dayOut, rows: arr(m.rows).filter(function (r) { return r[1] === 1; }) },
     asset: { fuel: (s.asset && s.asset.fuel) || [] } };
 }
@@ -882,12 +884,28 @@ function dashSnapPut(snap) {
 /* 改快取裡的快照一小塊（沒有快取就算了，下次讀會整份重算） */
 function dashSnapPatch(fn) { const snap = dashSnapGet(); if (!snap) return; fn(snap); dashSnapPut(snap); }
 function dashSnapRefresh(e) {
-  const c0 = CacheService.getScriptCache(), w0 = c0.get('dsnap_w') || '';
+  const c0 = CacheService.getScriptCache(), w0 = c0.get('dsnap_w') || '', at = Date.now();
   TS.bust();
   const snap = dashData();
-  if (e && (c0.get('dsnap_w') || '') !== w0) return snap;
-  try { dashSnapPut(snap); } catch (err) { console.warn('快照存不進快取：' + err); }
+  snap.at = at; // 這份快照是什麼時候開始算的（App 用來判斷是不是比自己剛寫的舊）
+  if ((c0.get('dsnap_w') || '') !== w0) return snap; // 算的途中又有人寫入：這份不存（下一分鐘會再算）
+  try { dashSnapPut(snap); c0.putAll({ dsnap_bw: w0, dsnap_at: String(at) }, 21600); } catch (err) { console.warn('快照存不進快取：' + err); }
   return snap;
+}
+/* 每分鐘：有新寫入（或快照超過 10 分鐘）才重算，沒事就馬上結束（幾乎不花額度） */
+function dashSnapTick() {
+  const c = CacheService.getScriptCache(), w = c.get('dsnap_w') || '', bw = c.get('dsnap_bw');
+  const n = Number(c.get('dsnap_n') || 0), age = Date.now() - Number(c.get('dsnap_at') || 0);
+  if (n && bw !== null && bw === w && age < 10 * 60000) return;
+  dashSnapRefresh({ tick: 1 });
+}
+/* 第一次用到新版就自己把排程換成每分鐘（不用再手動執行 setupTriggers） */
+function ensureSnapTrigger() {
+  if (prop('SNAP_TRIG') === '2') return;
+  const ts = ScriptApp.getProjectTriggers();
+  ts.forEach(function (t) { if (t.getHandlerFunction() === 'dashSnapRefresh') ScriptApp.deleteTrigger(t); });
+  if (!ts.some(function (t) { return t.getHandlerFunction() === 'dashSnapTick'; })) ScriptApp.newTrigger('dashSnapTick').timeBased().everyMinutes(1).create();
+  PropertiesService.getScriptProperties().setProperty('SNAP_TRIG', '2');
 }
 
 /* ============================== 油資 ============================== */
@@ -2549,7 +2567,8 @@ function setupTriggers() {
   at('fuelViewRefresh', 0, 15);
   at('assetDaily', 15, 40);   // 興櫃、櫃買黃金 15:00 才收，等全部收盤後抓股價＋記一筆資產
   at('assetSnap', 23, 50);    // 每天最後再記一次（今天的記帳也算進去）
-  retry(function () { ScriptApp.newTrigger('dashSnapRefresh').timeBased().everyMinutes(10).create(); }); // App 快照
+  retry(function () { ScriptApp.newTrigger('dashSnapTick').timeBased().everyMinutes(1).create(); }); // App 快照：有寫入才重算
+  PropertiesService.getScriptProperties().setProperty('SNAP_TRIG', '2');
   retry(function () { ScriptApp.newTrigger('onFuelViewEdit').forSpreadsheet(CONFIG.FUEL_SHEET_ID).onEdit().create(); });
   retry(function () { ScriptApp.newTrigger('fuelViewRefresh').forSpreadsheet(CONFIG.FUEL_SHEET_ID).onOpen().create(); });
   cleanupProps();
@@ -2589,7 +2608,7 @@ function clearPastDue() {
 
 /* 清掉不再使用的指令碼屬性（舊的日報暫存、滴答清單、AI、對話記憶…），避免越堆越多 */
 function cleanupProps() {
-  const KEEP = ['LINE_TOKEN', 'WEBHOOK_KEY', 'DAILY_KEY', 'LEDGER_ZERO', 'LEDGER_BUDGET', 'EVENTS_CACHE', 'GAME', 'GAMEH', 'GAME_N', 'GAME_BAKI'];
+  const KEEP = ['SNAP_TRIG', 'LINE_TOKEN', 'WEBHOOK_KEY', 'DAILY_KEY', 'LEDGER_ZERO', 'LEDGER_BUDGET', 'EVENTS_CACHE', 'GAME', 'GAMEH', 'GAME_N', 'GAME_BAKI'];
   const store = PropertiesService.getScriptProperties();
   const all = store.getProperties();
   let n = 0;

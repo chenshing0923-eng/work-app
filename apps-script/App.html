@@ -850,7 +850,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var OUT=lsGet('wa_outbox',[]),SEQ=lsGet('wa_seq',0),SYNC={busy:false,at:lsGet('wa_syncat',0),err:''};
+var OUT=lsGet('wa_outbox',[]),SEQ=lsGet('wa_seq',0),SYNC={busy:false,lb:false,at:lsGet('wa_syncat',0),wt:lsGet('wa_wt',0),err:''};
 var D=null,U={mode:'work',tab:'tree',view:'cust',hideIdle:false,panel:false,fab:false,showQ:false,showOpt:false,q:'',sel:'root',open:{},act:null,form:{},calM:'',modal:false,mopen:{},log:null,mon:{amt:'',note:''},pending:0};
 var WK=['日','一','二','三','四','五','六'];
 var EMO={'早餐':'🍳','午餐':'🍱','晚餐':'🍜','飲料':'🧋','點心':'🍰','水果':'🍎','宵夜':'🌙','聚餐':'🍻','加油':'⛽','停車':'🅿️','公車':'🚌','捷運':'🚇','計程車':'🚕','高鐵':'🚄','日用品':'🧻','網購':'📦','服飾':'👕','3C':'📱','訂閱':'📺','電影':'🎬','遊戲':'🎮','房租':'🏠','剪髮':'💇','抽菸':'🚬','車貸':'🚗','ETC':'🛣️','荷包防衛隊':'🛡️','存錢':'🐷','醫療':'🏥','薪資':'💰','獎金':'🏆','車補':'🚙','油資＋代墊':'⛽','兼職':'💼','廣告費':'📣','PRO360報價':'💼','禮物':'🎁','其他':'✏️'};
@@ -1243,7 +1243,7 @@ function flush(){
   SYNC.busy=true;paintSync();
   var batch=OUT.slice(),ac=window.AbortController?new AbortController():null,tmo=setTimeout(function(){if(ac)ac.abort();},90000);
   fetch(CFG.url+'?api=1',{method:'POST',body:JSON.stringify({k:CFG.k,ops:batch}),keepalive:JSON.stringify(batch).length<60000,signal:ac?ac.signal:undefined}).then(function(r){return r.json();}).then(function(res){
-    clearTimeout(tmo);SYNC.busy=false;if(res.ver)G2.sver=res.ver;
+    clearTimeout(tmo);SYNC.busy=false;if(res.ver)G2.sver=res.ver;if(res.wt&&res.wt>SYNC.wt){SYNC.wt=res.wt;lsSet('wa_wt',SYNC.wt);}
     if(batch.some(function(o){return o.act==='game_restore';})&&res.ok){setTimeout(function(){G2.synced=false;gameSync();toast('🕘 換回來了');},50);}
     if(!res.ok)throw new Error(res.error||'後台沒回應');
     SYNC.err='';
@@ -1263,14 +1263,17 @@ function snapSig(x){try{return JSON.stringify(x,function(k,v){return k==='now'?u
 function load(manual){
   if(!CFG)return;
   if(OUT.length){flush();if(manual)toast('先把 '+OUT.length+' 筆寫進去，寫完會自動更新');return;}
-  SYNC.busy=true;paintSync();
+  if(SYNC.lb&&!manual)return;
+  SYNC.lb=true;paintSync();var wt0=SYNC.wt;
   fetch(CFG.url+'?page=api&k='+encodeURIComponent(CFG.k)+(manual?'&fresh=1':'')+'&_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(res){
-    SYNC.busy=false;
+    SYNC.lb=false;
     if(!res.ok){SYNC.err=res.error||'讀取失敗';paintSync();if(/失效/.test(SYNC.err))openSetup(SYNC.err);return;}
-    SYNC.err='';
-    if(OUT.length||DR.on||U.modal){paintSync();return;}
-    keepGame(res.snap);G2.synced=true;var chg=snapSig(res.snap)!==snapSig(D);D=res.snap;SYNC.at=Date.now();lsSet('wa_syncat',SYNC.at);saveLocal();if(chg)softRender();else{if(D.now){var se=document.getElementById('sync');}paintSync();}if(manual)toast('✓ 已是最新');
-  }).catch(function(){SYNC.busy=false;SYNC.err='連不到後台';paintSync();});
+    SYNC.err='';if(res.snap&&res.snap.ver)G2.sver=res.snap.ver;
+    if(OUT.length||DR.on||U.modal||SYNC.wt>wt0){paintSync();return;}
+    // 後台快照比這台剛寫進去的還舊（背景還在重算）→ 不要拿舊的蓋掉畫面，等一下再讀
+    if(res.snap&&res.snap.at&&SYNC.wt&&res.snap.at<SYNC.wt){if(!G2.synced)gameSync();clearTimeout(load.tm);load.tm=setTimeout(function(){if(!busyUI())load();},40000);paintSync();if(manual)toast('✓ 都存好了，後台還在整理，等一下會自動更新');return;}
+    keepGame(res.snap);G2.synced=true;var chg=snapSig(res.snap)!==snapSig(D);D=res.snap;SYNC.at=Date.now();lsSet('wa_syncat',SYNC.at);saveLocal();if(chg)softRender();else paintSync();if(manual)toast('✓ 已是最新');
+  }).catch(function(){SYNC.lb=false;SYNC.err='連不到後台';paintSync();});
 }
 /* ---------- 右側詳情 ---------- */
 function histHtml(t){
@@ -3073,8 +3076,8 @@ function setMode(m){U.mode=m;if(m==='money')U.msub='rec';U.panel=false;U.modal=f
 function setTab(t){if(t==='today'){t='tree';U.tbar='feed';}U.tab=t;U.panel=false;saveUI();render();window.scrollTo(0,0);}
 function setView(v){U.view=v;saveUI();render();}
 function syncText(){
-  if(OUT.length)return '<span class="sync'+(SYNC.err?' warn':'')+'">'+(SYNC.err?'⚠️ 離線，':'⏳ 寫入中 ')+OUT.length+' 筆</span>';
-  if(SYNC.busy)return '<span class="sync">⟳ 同步中</span>';
+  if(OUT.length)return '<span class="sync'+(SYNC.err?' warn':'')+'">'+(SYNC.err?'⚠️ 離線，先存在這台 ':'✓ 已存・上傳中 ')+OUT.length+' 筆</span>';
+  if(SYNC.busy||SYNC.lb)return '<span class="sync">⟳ 同步中</span>';
   if(SYNC.err)return '<span class="sync warn">⚠️ '+esc(SYNC.err)+'</span>';
   if(D&&D.now)return '<span class="sync">✓ '+esc(String(D.now).slice(11))+'</span>';
   return '';
@@ -3085,7 +3088,7 @@ function header(){
     '<button class="hb" id="rf" onclick="load(true)" title="跟後台同步"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>'+
     '<button class="hb" onclick="openSetup()" title="連線設定">⚙️</button></header>';
 }
-function paintSync(){var e=document.getElementById('sync');if(e)e.innerHTML=syncText();var b=document.getElementById('rf');if(b)b.classList.toggle('spin',SYNC.busy);}
+function paintSync(){var e=document.getElementById('sync');if(e)e.innerHTML=syncText();var b=document.getElementById('rf');if(b)b.classList.toggle('spin',SYNC.busy||SYNC.lb);}
 function toolsHtml(){
   if(U.tab!=='tree')return '';
   return '<div class="tools"><span class="seg"><button class="'+(U.view==='cust'?'on':'')+'" onclick="setView(\'cust\')">🌳 樹狀圖</button><button class="'+(U.view==='time'?'on':'')+'" onclick="setView(\'time\')">依日期</button></span>'+
