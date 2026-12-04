@@ -1255,6 +1255,8 @@ function flush(){
     var chg=!res.light;if(!OUT.length&&res.snap&&!DR.on){keepGame(res.snap);G2.synced=true;chg=snapSig(res.snap)!==snapSig(D);D=res.snap;SYNC.at=Date.now();lsSet('wa_syncat',SYNC.at);}
     saveLocal();if(chg)softRender();else paintSync();
     if(bad.length)toast('有 '+bad.length+' 筆沒寫進去：'+bad[0],true);
+    (res.results||[]).forEach(function(r){if(r.ok)return;var o=batch.filter(function(b){return b.seq===r.seq&&b.act==='game';})[0];
+      if(o&&o.state){var st=o.state,nw=(st.cash||0)+(st.land||0);for(var kk in st.b||{})nw+=st.b[kk].inv||0;var L=lsGet('wa_lost',[]);L.unshift({t:Date.now(),state:st,nw:Math.round(nw),b:Object.keys(st.b||{}).length,cash:Math.round(st.cash||0)});lsSet('wa_lost',L.slice(0,5));}});
     if(bad.some(function(m){return /另一台裝置|保護你的城市/.test(m);})){G2.warn=bad.filter(function(m){return /另一台裝置|保護你的城市/.test(m);})[0];softRender();}
     if(OUT.length)setTimeout(flush,300);
   }).catch(function(e){clearTimeout(tmo);SYNC.busy=false;SYNC.err='連不到後台';paintSync();setTimeout(flush,8000);});
@@ -2178,6 +2180,7 @@ function cTick(){
   if(G2.fresh){G2.fresh=false;msgs.push('');}
   if(!s.lay3&&!s._tmp){var pl=cAutoPlan();if(pl&&!pl.fail){G2.undoLay=JSON.stringify({b:JSON.parse(JSON.stringify(s.b)),zn:s.zn||null,rd:s.rd==null?null:s.rd});s.b=pl.b;s.zn={};delete s.rd;G2.rsig=null;s.lay3=1;msgs.unshift('🏛️ 總部擴建成 3×3 莊園，城市重新排好了');}
     else if(pl&&pl.fail&&!G2.layWarn){G2.layWarn=1;setTimeout(function(){toast('🏛️ 總部想擴建成 3×3，但地不夠，先買地再按 🪄 自動規劃',true);},600);}}
+  if(!s.comp1204b){var add=Math.max(3800000,12500000-cNW());s.cash+=add;s.comp1204b=1;msgs.unshift('🎁 補償：今天升級到 1200 多萬沒存到 +'+fm(add));setTimeout(function(){burst(['💵','💰','🎁','✨'],30);},300);}
   if(!s.comp1204){s.cash+=3000000;s.comp1204=1;msgs.unshift('🎁 城市被舊資料蓋掉的補償 +$300 萬');setTimeout(function(){burst(['💵','💰','🎁','✨'],24);},300);}
   if(msgs.length){cSave(msgs.filter(Boolean)[0]||'✓ 城市更新了');if(msgs[0]){setTimeout(function(){burst(['💵','✨','📈'],12);},120);}}
 }
@@ -2491,6 +2494,8 @@ function cBakUse(slot){var x=(G2.bak||[]).filter(function(b){return b.s===slot;}
   if(!confirm('換回 '+new Date(x.t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 的城市？\n身價 '+fm(x.nw||0)+'・'+x.b+' 棟\n\n現在的城市會先備份起來'))return;
   OUT=OUT.filter(function(o){return o.act!=='game';});G2.synced=false;U.modal=false;render();
   send({act:'game_restore',slot:slot},'🕘 換回備份中…');}
+function cLostUse(i){if(!cReady())return;var x=lsGet('wa_lost',[])[i];if(!x)return;if(!confirm('換回這台沒存到的版本？身價 '+fm(x.nw)+'\n現在的城市後台會先備份'))return;
+  var s=cs(),st=JSON.parse(JSON.stringify(x.state));st.rev=s.rev||0;st.lastT=Date.now();D.game.state=st;var L=lsGet('wa_lost',[]);L.splice(i,1);lsSet('wa_lost',L);U.modal=false;render();cSave('🕘 換回來了');}
 function cAutoUndo(){var s=cs();if(!G2.undoLay)return;var o=JSON.parse(G2.undoLay);s.b=o.b;if(o.zn)s.zn=o.zn;else delete s.zn;if(o.rd!=null)s.rd=o.rd;else delete s.rd;G2.rsig=null;G2.undoLay=null;G2.plan=null;render();cSave('↩️ 換回規劃前的樣子');}
 function cBuild(k){if(!cReady())return;
   var s=cs(),d=cDef(k),key=U.form.key||cFreePlot(k);if(key&&cOcc()[key])key=cFreePlot(k);if(!key)return toast('沒有空地了，先買地',true);
@@ -2577,6 +2582,7 @@ function cityModal(){
     h='<div class="shead"><h2>🕘 城市備份</h2></div><div class="lbl">後台每 15 分鐘自動留一份；身價突然掉很多（被舊資料蓋到）也會先把原本的存起來。點「換回這份」就回到那時候的城市（現在的也會先備份，換錯了還能再換回來）</div>'+
       (L==='load'?'<div class="empty">讀取中…</div>':L==='old'?'<div class="empty">後台還是舊版，先把新的 Code.gs 部署上去才看得到</div>':!L||!L.length?'<div class="empty">還沒有備份</div>':
       '<div class="bakl">'+L.map(function(x){var d=new Date(x.t);return '<div class="bakr"><span><b>'+(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</b><small>'+x.b+' 棟・現金 '+fm(x.cash)+'</small></span><b class="mono">'+(x.nw?fm(x.nw):'')+'</b><button class="go ghostbtn" onclick="cBakUse('+x.s+')">換回這份</button></div>';}).join('')+'</div>')+
+      (lsGet('wa_lost',[]).length?'<div class="lbl" style="margin-top:12px;font-weight:700;color:#B45309">這台沒存進後台的版本</div><div class="bakl">'+lsGet('wa_lost',[]).map(function(x,i){var d=new Date(x.t);return '<div class="bakr"><span><b>'+(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</b><small>'+x.b+' 棟・現金 '+fm(x.cash)+'</small></span><b class="mono">'+fm(x.nw)+'</b><button class="go ghostbtn" onclick="cLostUse('+i+')">換回這份</button></div>';}).join('')+'</div>':'')+
       '<div class="lbl" style="margin-top:6px">現在身價 <b>'+fm(cNW())+'</b></div><button class="go ghostbtn" style="width:100%;margin-top:10px" onclick="closeModal()">關閉</button>';}
   else if(U.modal==='land'){var w0=cSW(),h0=cSH(),op=function(dir,nw,nh){var c=cLandCost(nw*nh),u=c*2,lock=s.peak<u&&cNW()<u,max=nw>24||nh>24;
       return '<button class="sit2'+(lock||max?' lock':s.cash<c?' poor':'')+'" '+(lock||max?'disabled':'onclick="cExpand(\''+dir+'\')"')+'><span class="se">'+(dir==='w'?'↘':'↙')+'</span><span class="sn">'+(dir==='w'?'往右下擴（變寬）':'往左下擴（變長）')+'</span><span class="sc2">'+(max?'已經最大':lock?'身價 '+fm(u)+' 解鎖':fm(c))+'</span><span class="sd">'+w0+'×'+h0+' → '+nw+'×'+nh+'</span></button>';};
