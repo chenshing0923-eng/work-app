@@ -91,7 +91,7 @@ function handleLineEvent(ev) {
   if (/^(說明|幫助|help|功能|指令)$/i.test(text)) return reply(ev, helpText());
   if (/^(錯誤紀錄|錯誤|出錯紀錄|bug)$/i.test(text)) return reply(ev, errText());
   if (/^(清除錯誤|清掉錯誤)$/.test(text)) { PropertiesService.getScriptProperties().deleteProperty('ERR_LOG'); return reply(ev, '🧹 錯誤紀錄清掉了'); }
-  if (/^(版本|後台版本)$/.test(text)) return reply(ev, '🔧 後台第 ' + (prop('CODE_N') || '1') + ' 版（' + (prop('CODE_VER') || '還沒自動更新過') + '）' + (prop('CODE_AT') ? '\n更新時間 ' + prop('CODE_AT') : '') + '\n（從 2026/12/5 自動更新開始算第 1 版）');
+  if (/^(版本|後台版本)$/.test(text)) return reply(ev, '🔧 後台第 ' + (prop('CODE_N') || '1') + ' 版（' + (prop('CODE_VER') || '還沒自動更新過') + '）' + (prop('CODE_AT') ? '\n更新時間 ' + prop('CODE_AT') : '') + '\n（從 2026/12/5 自動更新開始算第 1 版）' + snapDiag());
   if (/^(給我)?(連結|網址|工作整理區|app|打開app|開app)(連結)?$/i.test(text)) return reply(ev, dashHint());
   const card = menuCard(text);
   if (card) return replyMessages(ev, [card]);
@@ -820,7 +820,10 @@ function apiGet(p) {
       if (p.rev && Number(p.rev) === (Number(g.rev) || 0)) return apiJson({ ok: true, ver: 'gs-1204b', same: 1, rev: Number(g.rev) || 0 });
       return apiJson({ ok: true, ver: 'gs-1204b', game: { state: g, none: !gameRaw(), hist: prop('GAMEH') || '' } });
     } // 城市：只讀城市（很快）
-    const snap = p.fresh === '1' ? dashSnapRefresh() : (dashSnapGet() || dashSnapRefresh());
+    // 快取裡的資料「有新寫入還沒算進去」超過 1 分鐘（背景排程沒跑到）→ 當場重算，不讓任何一台看到舊資料
+    let snap = p.fresh === '1' ? null : dashSnapGet();
+    if (snap) { const c = CacheService.getScriptCache(), w = c.get('dsnap_w') || '', bw = c.get('dsnap_bw'); if (w && bw !== w && Date.now() - Number(w) > 60000) snap = null; }
+    if (!snap) snap = dashSnapRefresh();
     return apiJson({ ok: true, snap: p.lite === '1' ? liteSnap(snap) : snap });
   } catch (err) { return apiJson({ ok: false, error: String(err && err.message || err) }); }
 }
@@ -2710,6 +2713,14 @@ function setupTriggers() {
   console.log('✅ 排程設定完成，舊的設定也清乾淨了');
 }
 
+/* 診斷：App 資料快照多久前算的、背景排程在不在 */
+function snapDiag() {
+  try {
+    const c = CacheService.getScriptCache(), at = Number(c.get('dsnap_at') || 0), w = c.get('dsnap_w') || '', bw = c.get('dsnap_bw');
+    const tk = ScriptApp.getProjectTriggers().filter(function (t) { return t.getHandlerFunction() === 'dashSnapTick'; }).length;
+    return '\n📦 資料快照：' + (at ? Math.round((Date.now() - at) / 60000) + ' 分鐘前算的' : '還沒有') + (w && bw !== w ? '（有新資料等著算）' : '') + '\n⏱ 背景排程：' + (tk ? '有在跑' : '⚠️ 沒有');
+  } catch (e) { return ''; }
+}
 function snapDirty() { try { CacheService.getScriptCache().put('dsnap_w', String(Date.now()), 21600); } catch (e) { /* ignore */ } }
 function dailyMorning() { guard('07:30 整理', _dailyMorning); snapDirty(); }
 function _dailyMorning() {

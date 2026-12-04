@@ -777,7 +777,8 @@ body:not(.wide) .toast:not(.show){transform:translate(-50%,calc(100% + 140px))}
 .ctabs{margin-top:10px;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.ctabs::-webkit-scrollbar{display:none}.ctabs button{flex:0 0 auto}.ctabs button.inc.on{background:#ECFDF5;color:#047857}
 .cmore{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;padding:10px;border-radius:14px;background:#F8FAFC;border:1px solid #E2E8F0}.cmore button{border:0;background:#fff;border-radius:10px;padding:8px 12px;font-size:13.5px;box-shadow:0 1px 0 #E2E8F0}
 .gb.on{background:#0F2240;color:#fff}
-.recp.one{display:block;max-width:640px;margin:0 auto}
+html,body{overflow-x:clip}
+.recp.one{display:block;width:100%;min-width:0;max-width:640px;margin:0 auto}.recp.one>*{min-width:0;max-width:100%}.ctabs{max-width:100%;min-width:0}.rq .dates input[type=date]{min-width:0;width:100%}
 .ctabs{display:flex!important;gap:8px}.snav .vw{display:grid!important;grid-template-columns:repeat(3,1fr);gap:4px}.snav .vw button{white-space:nowrap;padding:0 4px}
 .gnav{display:flex;flex-direction:column;gap:4px;margin:14px 0 6px}.gnav .nv{position:relative}.gnav .gi{font-size:18px;width:22px;text-align:center}.gnav .ndot{top:12px;right:auto;left:30px;box-shadow:0 0 0 2px #0F2240}
 .lt-leaf .flag:not(.on),.lt-leaf .ball:not(.me):not(.wait),.lt-leaf .hdl{opacity:0;transition:opacity .15s}
@@ -879,7 +880,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v80',APP_NAME='工作整理區';
+var APPV='v81',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1317,7 +1318,7 @@ function flush(){
   }).catch(function(e){clearTimeout(tmo);SYNC.busy=false;SYNC.err='連不到後台';paintSync();if(G2.manualSave||!flush.warned){cloudOk('還沒存到雲端','先存在這台，會自動重試',1);flush.warned=1;setTimeout(function(){flush.warned=0;},60000);}G2.manualSave=false;setTimeout(flush,8000);});
 }
 function snapSig(x){try{return JSON.stringify(x,function(k,v){return k==='now'?undefined:v;});}catch(e){return Math.random()+'';}}
-function load(manual){
+function load(manual,quiet){
   if(!CFG)return;
   if(OUT.length){flush();if(manual)toast('先把 '+OUT.length+' 筆寫進去，寫完會自動更新');return;}
   if(SYNC.lb&&!manual)return;
@@ -1328,8 +1329,10 @@ function load(manual){
     SYNC.err='';if(res.snap&&res.snap.ver)G2.sver=res.snap.ver;
     if(OUT.length||DR.on||U.modal||SYNC.wt>wt0){paintSync();return;}
     // 後台快照比這台剛寫進去的還舊（背景還在重算）→ 不要拿舊的蓋掉畫面，等一下再讀
-    if(res.snap&&res.snap.at&&SYNC.wt&&res.snap.at<SYNC.wt){if(!G2.synced)gameSync();clearTimeout(load.tm);load.tm=setTimeout(function(){if(!busyUI())load();},40000);paintSync();if(manual)toast('✓ 都存好了，後台還在整理，等一下會自動更新');return;}
-    keepGame(res.snap);G2.synced=true;var chg=snapSig(res.snap)!==snapSig(D);D=res.snap;SYNC.at=Date.now();lsSet('wa_syncat',SYNC.at);saveLocal();if(chg)softRender();else paintSync();if(manual)toast('✓ 已是最新');
+    if(res.snap&&res.snap.at&&SYNC.wt&&res.snap.at<SYNC.wt){if(!G2.synced)gameSync();clearTimeout(load.tm);
+      // 後台整理好的資料比這台剛寫的舊：15 秒後直接叫後台當場重算一份（不等背景排程）
+      if(!manual)load.tm=setTimeout(function(){if(!busyUI())load(true,true);},15000);paintSync();return;}
+    keepGame(res.snap);G2.synced=true;var chg=snapSig(res.snap)!==snapSig(D);D=res.snap;SYNC.at=Date.now();lsSet('wa_syncat',SYNC.at);saveLocal();if(chg)softRender();else paintSync();if(manual&&!quiet)toast('✓ 已是最新');
   }).catch(function(){SYNC.lb=false;SYNC.err='連不到後台';paintSync();});
 }
 /* ---------- 右側詳情 ---------- */
