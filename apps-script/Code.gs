@@ -51,6 +51,7 @@ function doGet(e) {
 
 function doPost(e) {
   if (e && e.parameter && e.parameter.api === '1') return apiPost(e); // App 寫資料
+  if (e && e.parameter && e.parameter.api === 'err') return errPost(e); // App 出錯回報
   const ok = ContentService.createTextOutput('OK');
   try {
     if (((e && e.parameter) || {}).key !== prop('WEBHOOK_KEY')) return ok;
@@ -88,6 +89,9 @@ function handleLineEvent(ev) {
   if (/^(快速記帳|記帳捷徑|記帳連結|動作按鈕)$/.test(text)) return reply(ev, '⚡ 快速記帳（iPhone 動作按鈕用）\n\n' + quickUrl());
   if (/^(工作日誌|記工作|快速記工作|工作捷徑|工作連結|工作日誌連結)$/.test(text)) return reply(ev, '✍️ 快速記工作日誌（iPhone 動作按鈕用）\n打開就直接是「記今天工作」的畫面\n\n' + appUrl('log'));
   if (/^(說明|幫助|help|功能|指令)$/i.test(text)) return reply(ev, helpText());
+  if (/^(錯誤紀錄|錯誤|出錯紀錄|bug)$/i.test(text)) return reply(ev, errText());
+  if (/^(清除錯誤|清掉錯誤)$/.test(text)) { PropertiesService.getScriptProperties().deleteProperty('ERR_LOG'); return reply(ev, '🧹 錯誤紀錄清掉了'); }
+  if (/^(版本|後台版本)$/.test(text)) return reply(ev, '🔧 後台版本 ' + (prop('CODE_VER') || '（還沒自動更新過）') + (prop('CODE_AT') ? '\n更新時間 ' + prop('CODE_AT') : ''));
   if (/^(給我)?(連結|網址|工作整理區|app|打開app|開app)(連結)?$/i.test(text)) return reply(ev, dashHint());
   const card = menuCard(text);
   if (card) return replyMessages(ev, [card]);
@@ -809,6 +813,7 @@ function apiGet(p) {
   try {
     dailyCheckKey(p.k);
     try { ensureSnapTrigger(); } catch (err) { /* ignore */ }
+    if (p.update) return apiJson(autoUpdate(String(p.update)));
     if (p.game === 'bak') { let lg = []; try { lg = JSON.parse(prop('GAME_LOG') || '[]').reverse(); } catch (e) { /* ignore */ } return apiJson({ ok: true, ver: 'gs-1204b', list: gameBakList(), log: lg }); }
     if (p.game === '1') {
       const g = gameLoad();
@@ -910,6 +915,107 @@ function ensureSnapTrigger() {
   ScriptApp.getProjectTriggers().forEach(function (t) { const h = t.getHandlerFunction(); if (h === 'dashSnapRefresh' || h === 'dashSnapTick') ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('dashSnapTick').timeBased().everyMinutes(5).create();
   PropertiesService.getScriptProperties().setProperty('SNAP_TRIG', '3');
+}
+
+/* ============================== 🚀 後台自動更新 ==============================
+ * 程式放在 GitHub（apps-script/Code.gs、App.html、VERSION）。App 每次打開會問後台「你是不是最新版」，
+ * 不是的話後台自己去 GitHub 拿新程式 → 換掉 程式碼.gs 和 App.html → 建新版本 → 把網頁應用程式切到新版本。
+ * 不用再手動貼、手動部署。VERSION＝兩個檔案的指紋，抓到的檔案指紋對不上（GitHub 還沒更新完）就不換。
+ * 需要：script.google.com/home/usersettings 打開「Google Apps Script API」＋ appsscript.json 加上權限（只要做一次）
+ */
+const SELF_BASES = ['https://chenshing0923-eng.github.io/work-app/apps-script/', 'https://raw.githubusercontent.com/chenshing0923-eng/work-app/main/apps-script/'];
+function sha12(t) { return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, t, Utilities.Charset.UTF_8).map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('').slice(0, 12); }
+function autoUpdate(want) {
+  const cur = prop('CODE_VER') || '';
+  if (want && want === cur) return { ok: true, same: 1, ver: cur };
+  const c = CacheService.getScriptCache();
+  if (c.get('upd_busy')) return { ok: true, busy: 1, ver: cur };
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return { ok: true, busy: 1, ver: cur };
+  c.put('upd_busy', '1', 120);
+  try {
+    // 兩個地方都試（GitHub Pages、GitHub 原始檔），抓到「指紋對得上」的那組才用
+    let ver = '', code = '', app = '';
+    SELF_BASES.some(function (base) {
+      try {
+        const get = function (f) { const r = UrlFetchApp.fetch(base + f + '?_=' + Date.now(), { muteHttpExceptions: true }); if (r.getResponseCode() !== 200) throw new Error(f + ' HTTP ' + r.getResponseCode()); return r.getContentText('UTF-8'); };
+        const v = get('VERSION').trim();
+        if (!v || v === cur) { ver = v; return true; }
+        const c1 = get('Code.gs'), a1 = get('App.html');
+        if (sha12(c1 + '\n' + a1) !== v) return false;
+        ver = v; code = c1; app = a1; return true;
+      } catch (e) { console.warn('自動更新抓檔失敗：' + base + ' ' + e); return false; }
+    });
+    if (ver && ver === cur) return { ok: true, same: 1, ver: cur };
+    if (!code) return { ok: true, wait: 1, ver: cur }; // GitHub 還沒全部更新好（或抓不到）就等下次
+    if (code.indexOf('function doGet(') < 0 || code.indexOf('function autoUpdate(') < 0 || app.indexOf('</html>') < 0) throw new Error('新程式看起來不完整，不更新');
+    const id = ScriptApp.getScriptId(), H = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() };
+    const api = function (method, path, body) {
+      const r = UrlFetchApp.fetch('https://script.googleapis.com/v1/projects/' + id + path, { method: method, headers: H, contentType: 'application/json', payload: body ? JSON.stringify(body) : undefined, muteHttpExceptions: true });
+      if (r.getResponseCode() >= 300) throw new Error(method + ' ' + path + ' → ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 300));
+      return JSON.parse(r.getContentText() || '{}');
+    };
+    const files = api('get', '/content').files || [];
+    let hitCode = false, hitApp = false;
+    const out = files.filter(function (f) { return !(f.type === 'HTML' && f.name === 'Quick'); }).map(function (f) {
+      if (f.type === 'SERVER_JS' && /function doGet\(/.test(f.source || '')) { hitCode = true; return { name: f.name, type: f.type, source: code }; }
+      if (f.type === 'HTML' && f.name === 'App') { hitApp = true; return { name: f.name, type: f.type, source: app }; }
+      return { name: f.name, type: f.type, source: f.source };
+    });
+    if (!hitCode) throw new Error('找不到 程式碼.gs');
+    if (!hitApp) out.push({ name: 'App', type: 'HTML', source: app });
+    api('put', '/content', { files: out });
+    const v = api('post', '/versions', { description: 'auto ' + ver }).versionNumber;
+    const dep = (/\/s\/([^/]+)\/exec/.exec(CONFIG.WEBAPP_URL) || [])[1];
+    api('put', '/deployments/' + dep, { deploymentConfig: { scriptId: id, versionNumber: v, manifestFileName: 'appsscript', description: 'auto ' + ver } });
+    PropertiesService.getScriptProperties().setProperties({ CODE_VER: ver, CODE_AT: nowStr() });
+    if (v >= 185) alertMe('自動更新', '版本數已經到 ' + v + '（Google 上限 200），請到 Apps Script「部署 → 管理部署」旁的版本紀錄刪掉舊版本');
+    return { ok: true, updated: 1, ver: ver, v: v };
+  } catch (err) {
+    alertMe('自動更新後台', err);
+    return { ok: false, error: String(err && err.message || err) };
+  } finally { c.remove('upd_busy'); lock.releaseLock(); }
+}
+/* 第一次設定好之後，在 Apps Script 手動執行一次這個，確認自動更新能用 */
+function testAutoUpdate() { PropertiesService.getScriptProperties().deleteProperty('CODE_VER'); console.log(JSON.stringify(autoUpdate(''))); }
+
+/* ============================== 🐞 出錯回報 ==============================
+ * App（手機、平板、電腦）或後台出錯 → 記在 ERR_LOG（最近 30 筆）
+ * 同一種錯 24 小時內只用 LINE 通知一次、一天最多 3 則（LINE 免費推播每月 200 則）
+ * LINE 傳「錯誤紀錄」看最近的、「清除錯誤」清掉
+ */
+function errPost(e) {
+  try {
+    const b = JSON.parse((e.postData && e.postData.contents) || '{}');
+    dailyCheckKey(b.k);
+    arr(b.list).slice(0, 5).forEach(function (x) { errLog({ src: String(x.src || 'App').slice(0, 20), w: String(x.w || '').slice(0, 60), m: String(x.m || '').slice(0, 200), at: String(x.at || '').slice(0, 80), v: String(x.v || '').slice(0, 12), d: String(x.d || '').slice(0, 20) }, false); });
+    return apiJson({ ok: true });
+  } catch (err) { return apiJson({ ok: false }); }
+}
+function errLog(x, fromServer) {
+  x.t = nowStr();
+  let l = []; try { l = JSON.parse(prop('ERR_LOG') || '[]'); } catch (e) { /* ignore */ }
+  const sig = (x.src + x.m).slice(0, 80), last = l[l.length - 1];
+  if (last && (last.src + last.m).slice(0, 80) === sig) { last.n = (last.n || 1) + 1; last.t = x.t; } else l.push(x);
+  let s = JSON.stringify(l.slice(-30));
+  while (s.length > 8500 && l.length > 1) { l.shift(); s = JSON.stringify(l.slice(-30)); }
+  PropertiesService.getScriptProperties().setProperty('ERR_LOG', s);
+  if (fromServer) return; // 後台的錯已經寄信，不另外推 LINE
+  const c = CacheService.getScriptCache(), key = 'errp_' + sha12(sig), day = logDate();
+  if (c.get(key)) return;
+  let cnt = {}; try { cnt = JSON.parse(prop('ERR_PUSH') || '{}'); } catch (e) { /* ignore */ }
+  if (cnt.d !== day) cnt = { d: day, n: 0 };
+  if (cnt.n >= 3) return;
+  cnt.n++; PropertiesService.getScriptProperties().setProperty('ERR_PUSH', JSON.stringify(cnt));
+  c.put(key, '1', 86400);
+  push('🐞 App 出錯了（' + (x.d || x.src) + '）\n' + x.m + (x.at ? '\n位置：' + x.at : '') + (x.w ? '\n當時在：' + x.w : '') + '\n\n我已經記下來了，傳「錯誤紀錄」可以看全部。截這則給 Claude 就能修。');
+}
+function errText() {
+  let l = []; try { l = JSON.parse(prop('ERR_LOG') || '[]'); } catch (e) { /* ignore */ }
+  if (!l.length) return '✅ 最近沒有錯誤紀錄';
+  return '🐞 最近的錯誤（新的在上）\n\n' + l.slice(-10).reverse().map(function (x) {
+    return '・' + x.t + '｜' + (x.d || x.src) + (x.n > 1 ? '（' + x.n + ' 次）' : '') + '\n' + x.m + (x.at ? '\n　' + x.at : '') + (x.w ? '\n　在：' + x.w : '') + (x.v ? '\n　App ' + x.v : '');
+  }).join('\n\n') + '\n\n（截圖給 Claude 就能修；傳「清除錯誤」清掉）';
 }
 
 /* ============================== 油資 ============================== */
@@ -2606,6 +2712,7 @@ function setupTriggers() {
 function snapDirty() { try { CacheService.getScriptCache().put('dsnap_w', String(Date.now()), 21600); } catch (e) { /* ignore */ } }
 function dailyMorning() { guard('07:30 整理', _dailyMorning); snapDirty(); }
 function _dailyMorning() {
+  try { autoUpdate(''); } catch (e) { console.log('autoUpdate: ' + e); }
   CacheService.getScriptCache().remove('fuel_periods'); // 每天重抓一次（新增月分頁才看得到）
   const periods = fuelPeriods();
   try { fuelSyncViewer(periods); } catch (e) { console.log('fuelSyncViewer: ' + e); }
@@ -2636,7 +2743,7 @@ function clearPastDue() {
 
 /* 清掉不再使用的指令碼屬性（舊的日報暫存、滴答清單、AI、對話記憶…），避免越堆越多 */
 function cleanupProps() {
-  const KEEP = ['GAME_META', 'GAME_LOG', 'SNAP_TRIG', 'LINE_TOKEN', 'WEBHOOK_KEY', 'DAILY_KEY', 'LEDGER_ZERO', 'LEDGER_BUDGET', 'EVENTS_CACHE', 'GAME', 'GAMEH', 'GAME_N', 'GAME_BAKI'];
+  const KEEP = ['CODE_VER', 'CODE_AT', 'ERR_LOG', 'ERR_PUSH', 'GAME_META', 'GAME_LOG', 'SNAP_TRIG', 'LINE_TOKEN', 'WEBHOOK_KEY', 'DAILY_KEY', 'LEDGER_ZERO', 'LEDGER_BUDGET', 'EVENTS_CACHE', 'GAME', 'GAMEH', 'GAME_N', 'GAME_BAKI'];
   const store = PropertiesService.getScriptProperties();
   const all = store.getProperties();
   let n = 0;
@@ -2729,6 +2836,7 @@ function guard(label, fn) {
 
 /* 寄一封 Gmail 給自己；同一種錯誤 6 小時內只寄一次 */
 function alertMe(where, err) {
+  try { errLog({ src: '後台', w: where, m: String((err && err.message) || err || '') }, true); } catch (e) { /* ignore */ }
   try {
     const msg = String((err && err.message) || err || '未知錯誤');
     const cache = CacheService.getScriptCache();

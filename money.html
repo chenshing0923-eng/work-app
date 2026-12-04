@@ -69,7 +69,19 @@ body{background:var(--sky),var(--bg);background-attachment:fixed}
 <body>
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast"></div>
-<script>
+<script>var APPV='v79',APP_NAME='快速記帳';
+/* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
+var ERRQ=[],ERRSEEN={},ERRN=0;
+function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
+function reportErr(m,at,src){try{m=String(m||'').slice(0,200);if(!m||/^Script error|ResizeObserver|AbortError|Load failed|Failed to fetch|NetworkError|The operation was aborted/i.test(m))return;
+  var sig=m+'|'+(at||'');if(ERRSEEN[sig]||ERRN>=8)return;ERRSEEN[sig]=1;ERRN++;
+  ERRQ.push({src:src||APP_NAME,m:m,at:String(at||'').slice(0,80),w:(typeof errWhere==='function'?errWhere():''),v:APPV,d:devName()});
+  clearTimeout(reportErr.tm);reportErr.tm=setTimeout(function(){if(!CFG||!ERRQ.length)return;var list=ERRQ.splice(0,5);
+    fetch(CFG.url+'?api=err',{method:'POST',body:JSON.stringify({k:CFG.k,list:list}),keepalive:true}).catch(function(){});},1500);}catch(e){}}
+window.addEventListener('error',function(e){var st=e.error&&e.error.stack?String(e.error.stack).split('\n').slice(0,2).join(' ← '):'';reportErr(e.message,((e.filename||'').split('/').pop()||'')+':'+e.lineno+':'+e.colno+(st?' '+st:''));});
+window.addEventListener('unhandledrejection',function(e){var r=e.reason;reportErr(r&&r.message?r.message:String(r),r&&r.stack?String(r.stack).split('\n')[1]:'');});
+function errWhere(){return '快速記帳';}
+
 var LS=null;try{LS=window.localStorage;}catch(e){}
 function get(k,d){try{var v=LS&&LS.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
 function set(k,v){try{if(LS)LS.setItem(k,JSON.stringify(v));}catch(e){}}

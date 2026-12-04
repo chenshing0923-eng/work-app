@@ -856,6 +856,18 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
+var APPV='v79',APP_NAME='工作整理區';
+/* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
+var ERRQ=[],ERRSEEN={},ERRN=0;
+function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
+function reportErr(m,at,src){try{m=String(m||'').slice(0,200);if(!m||/^Script error|ResizeObserver|AbortError|Load failed|Failed to fetch|NetworkError|The operation was aborted/i.test(m))return;
+  var sig=m+'|'+(at||'');if(ERRSEEN[sig]||ERRN>=8)return;ERRSEEN[sig]=1;ERRN++;
+  ERRQ.push({src:src||APP_NAME,m:m,at:String(at||'').slice(0,80),w:(typeof errWhere==='function'?errWhere():''),v:APPV,d:devName()});
+  clearTimeout(reportErr.tm);reportErr.tm=setTimeout(function(){if(!CFG||!ERRQ.length)return;var list=ERRQ.splice(0,5);
+    fetch(CFG.url+'?api=err',{method:'POST',body:JSON.stringify({k:CFG.k,list:list}),keepalive:true}).catch(function(){});},1500);}catch(e){}}
+window.addEventListener('error',function(e){var st=e.error&&e.error.stack?String(e.error.stack).split('\n').slice(0,2).join(' ← '):'';reportErr(e.message,((e.filename||'').split('/').pop()||'')+':'+e.lineno+':'+e.colno+(st?' '+st:''));});
+window.addEventListener('unhandledrejection',function(e){var r=e.reason;reportErr(r&&r.message?r.message:String(r),r&&r.stack?String(r.stack).split('\n')[1]:'');});
+function errWhere(){try{return U.mode==='money'?'記帳/'+(U.msub||''):'工作/'+(U.tab||'');}catch(e){return '';}}
 var OUT=lsGet('wa_outbox',[]),SEQ=lsGet('wa_seq',0),SYNC={busy:false,lb:false,at:lsGet('wa_syncat',0),wt:lsGet('wa_wt',0),err:''};
 var D=null,U={mode:'work',tab:'tree',view:'cust',hideIdle:false,panel:false,fab:false,showQ:false,showOpt:false,q:'',sel:'root',open:{},act:null,form:{},calM:'',modal:false,mopen:{},log:null,mon:{amt:'',note:''},pending:0};
 var WK=['日','一','二','三','四','五','六'];
@@ -1271,7 +1283,7 @@ function flush(){
     if(!OUT.length&&res.light&&!bad.length)G2.synced=true; // 只存城市：後台不重算整份，畫面上的就是最新的
     var chg=!res.light;if(!OUT.length&&res.snap&&!DR.on){keepGame(res.snap);G2.synced=true;chg=snapSig(res.snap)!==snapSig(D);D=res.snap;SYNC.at=Date.now();lsSet('wa_syncat',SYNC.at);}
     saveLocal();if(chg)softRender();else paintSync();
-    if(bad.length)toast('有 '+bad.length+' 筆沒寫進去：'+bad[0],true);
+    if(bad.length){toast('有 '+bad.length+' 筆沒寫進去：'+bad[0],true);bad.forEach(function(m){if(!/另一台裝置/.test(m))reportErr('寫入失敗：'+m,'',APP_NAME+' 寫入');});}
     if(!bad.length&&!OUT.length){var nG=batch.filter(function(o){return o.act==='game';}).length,nO=batch.length-nG,tm=new Date(),hm=('0'+tm.getHours()).slice(-2)+':'+('0'+tm.getMinutes()).slice(-2);
       cloudOk(G2.manualSave?'已手動儲存到雲端':'已儲存到雲端',(nG?'城市 身價 '+fm(cNW())+(nO?'・':''):'')+(nO?nO+' 筆紀錄':'')+'・'+hm);G2.manualSave=false;}
     (res.results||[]).forEach(function(r){if(r.ok)return;var o=batch.filter(function(b){return b.seq===r.seq&&b.act==='game';})[0];
@@ -3138,7 +3150,9 @@ function toolsHtml(){
 }
 /* 排的處理日過了：不再顯示日期，收進進度歷程（狀態照舊） */
 function normPast(){if(!D||!D.tracking||!D.today)return;D.tracking.forEach(function(t){if(t.due&&t.due<D.today){t.hist=(t.hist||[]);if(!t.hist.some(function(h){return h.t==='排這天處理'&&h.d===t.due;})){t.hist.push({d:t.due,t:'排這天處理',k:'note'});t.hist.sort(function(p,q){return (p.d||'')<(q.d||'')?-1:(p.d||'')>(q.d||'')?1:0;});}t.due='';}});}
-function render(){normPast();
+function render(){try{render0();}catch(e){reportErr(e.message,e.stack?String(e.stack).split('\n').slice(0,2).join(' ← '):'');var a=document.getElementById('app')||document.body;
+  if(!document.getElementById('crash')){var d=document.createElement('div');d.id='crash';d.className='taboff';d.innerHTML='<div><b>畫面出了點問題</b><span>已經自動回報了，你的資料都還在（存在這台）。按下面重新整理就好。</span><button onclick="location.reload()">重新整理</button></div>';document.body.appendChild(d);}}}
+function render0(){normPast();
   if(!D)return;
   var ae=document.activeElement,aid=ae&&ae.id,pos=aid&&ae.selectionStart;
   var y=window.scrollY,tp=document.querySelector('.treepane'),tx=tp?tp.scrollLeft:0;
@@ -3204,6 +3218,12 @@ function boot(){
   if(OUT.length)flush();else load();
 }
 boot();
+/* 🚀 後台自動更新：打開時看 GitHub 上的後台是第幾版，後台不是最新就叫它自己更新（10 分鐘最多問一次） */
+function backendCheck(){if(!CFG||!/github\.io$/.test(location.hostname))return;var last=lsGet('wa_updAt',0);if(Date.now()-last<10*60000)return;lsSet('wa_updAt',Date.now());
+  fetch('apps-script/VERSION?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(v){v=(v||'').trim();if(!v)return;
+    return fetch(CFG.url+'?page=api&update='+encodeURIComponent(v)+'&k='+encodeURIComponent(CFG.k)+'&_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(res){
+      if(res&&res.updated)cloudOk('後台自動更新好了','版本 '+res.ver);if(res&&res.wait)lsSet('wa_updAt',Date.now()-8*60000);});}).catch(function(){});}
+setTimeout(backendCheck,4000);
 setInterval(function(){if(!document.hidden&&D&&U.mode==='money'&&U.msub==='city'&&!busyUI())gameSync(false,true);},20000);
 setInterval(function(){if(!document.hidden&&!busyUI()&&Date.now()-SYNC.at>2*60*1000)load();},30*1000);
 window.addEventListener('focus',function(){if(!busyUI()&&Date.now()-SYNC.at>20*1000)load();});
