@@ -894,7 +894,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v84',APP_NAME='工作整理區';
+var APPV='v85',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -2436,11 +2436,8 @@ function cScenery(K,A,nx,ny,W,H){var P=K.P,FH=K.FH,g='',ssn=G2.ssn,snow=ssn==='w
   var sa=P(-2.2,ny+.2,-22),sb=P(nx+.2,-2.6,-22);g+=K.poly([[-60,sa[1]],sa,sb,[W+60,sb[1]],[W+60,H+60],[-60,H+60]],night?'#1E3A5F':'#4FB3DF');
   for(var i=0;i<5;i++){var a=P(nx+1.2+i*.6,-1.5+i*1.6,-22),b2=P(-1.5+i*1.6,ny+1.2+i*.6,-22);g+=ln(a,b2,'#E0F2FE',1.4,' stroke-dasharray="6 14" opacity=".55"><animate attributeName="stroke-dashoffset" values="0;40" dur="'+(5+i)+'s" repeatCount="indefinite"/>');}
   g+=K.poly([P(-1,ny,-20),P(nx,ny,-20),P(nx+.8,ny+.8,-22),P(-1,ny+.8,-22)],'#EAD9A6')+K.poly([P(nx,-1,-20),P(nx,ny,-20),P(nx+.8,ny+.8,-22),P(nx+.8,-1,-22)],'#E3CF97');
-  g+=cMtDefs(night);
-  for(var x=-1;x<nx;x+=1.6){var r1=(seed(Math.round(x*10),7)%100)/100,r2=(seed(Math.round(x*10),9)%100)/100;
-    g+=cMountain(K,A,snow,night,P(x-1.1,-.95),P(x+.5,-2.55),P(x+.25,-.95),A*(1+r1*1.1),[[.45+r2*.1,1,.5],[.15+r2*.1,.55,.2],[.8,.5+r1*.3,.2]],Math.round(x*10)+50,false);}
-  g+=cMountain(K,A,snow,night,P(-3.4,-.2),P(-.2,-3.4),P(-.25,-.25),A*2.75,[[.47,1,.5],[.2,.33,.16],[.76,.27,.17]],1,true);
-  var wt=P(-.7,-.7,A*1.35),wb=P(-.6,-.35,-6);g+='<rect x="'+(wt[0]-3).toFixed(1)+'" y="'+wt[1].toFixed(1)+'" width="6" height="'+(wb[1]-wt[1]).toFixed(1)+'" rx="2" fill="#BAE6FD"/>'+ln(wt,[wt[0],wb[1]],'#fff',2.5,' stroke-dasharray="4 6"><animate attributeName="stroke-dashoffset" values="20;0" dur=".7s" repeatCount="indefinite"/>')+'<ellipse cx="'+wb[0].toFixed(1)+'" cy="'+wb[1].toFixed(1)+'" rx="'+(A*.4).toFixed(1)+'" ry="'+(A*.13).toFixed(1)+'" fill="#fff" opacity=".8"/>';
+  g+=cMtDefs(night)+cRange(K,A,nx,snow,night,1)+cRange(K,A,nx,snow,night,0);
+  var wt=P(-.5,-1.3,A*.85),wb=P(-.5,-.4,-6);g+='<rect x="'+(wt[0]-3).toFixed(1)+'" y="'+wt[1].toFixed(1)+'" width="6" height="'+(wb[1]-wt[1]).toFixed(1)+'" rx="2" fill="#BAE6FD"/>'+ln(wt,[wt[0],wb[1]],'#fff',2.5,' stroke-dasharray="4 6"><animate attributeName="stroke-dashoffset" values="20;0" dur=".7s" repeatCount="indefinite"/>')+'<ellipse cx="'+wb[0].toFixed(1)+'" cy="'+wb[1].toFixed(1)+'" rx="'+(A*.4).toFixed(1)+'" ry="'+(A*.13).toFixed(1)+'" fill="#fff" opacity=".8"/>';
   g+=K.poly([P(-1,-.4,-6),P(0,-.4,-6),P(0,ny+.8,-6),P(-1,ny+.8,-6)],night?'#2B5C86':'#5BBCE4');
   g+=ln(P(-.5,-.3,-6),P(-.5,ny+.8,-6),'#E0F2FE',1,' stroke-dasharray="3 9" opacity=".7"><animate attributeName="stroke-dashoffset" values="24;0" dur="2s" repeatCount="indefinite"/>');
   g+=K.poly([P(-2.2,-.3,0),P(-1,-.3,0),P(-1,ny+.2,0),P(-2.2,ny+.2,0)],'#AFCB98')+K.poly([P(-2.2,ny+.2,0),P(-1,ny+.2,0),P(-1,ny+.2,-20),P(-2.2,ny+.2,-20)],'#A9BE97');
@@ -2466,6 +2463,38 @@ function cMountain(K,A,snow,night,L,R,F,H,bumps,seed,trees){var N=24,pts=[],g=''
     if(cap.length>1){var low=cap.slice().reverse().map(function(p,ii){return [p[0]+(ii%2?A*.05:-A*.04),p[1]+(p[2]-lim)*.55+(ii%2?A*.16:A*.04)];});g+='<polygon points="'+Q(cap.concat(low))+'" fill="#F8FAFC" opacity=".95"/>';}}
   if(trees)for(var q=2;q<N-1;q+=2){var p3=pts[q],bx2=p3[0]+(F[0]-p3[0])*.8,by2=p3[1]+(F[1]-p3[1])*.8+(rnd(q+7)-.5)*A*.2,sz=A*(.15+rnd(q)*.08),TC=TREEC[G2.ssn||'summer'];
     g+='<path d="M'+bx2.toFixed(1)+' '+(by2-sz*2.2).toFixed(1)+' L'+(bx2+sz).toFixed(1)+' '+by2.toFixed(1)+' L'+(bx2-sz).toFixed(1)+' '+by2.toFixed(1)+'Z" fill="'+(G2.ssn==='spring'||G2.ssn==='autumn'?TC[q%2]:TC[1])+'" opacity=".9"/>';}
+  return g;}
+/* ⛰️ 一整條連在一起的山脈：從左邊往後繞過城市後面一路到右邊
+ * 主峰在左後角，往右慢慢變低、山峰一個接一個（山谷不會掉到地面），後面再一層比較淡的遠山
+ * 每座峰的右邊是背光面（比較暗）、冬天積雪沿著山稜、山腳一排小樹 */
+function cRange(K,A,nx,snow,night,far){var P=K.P,g='',FH=K.FH;
+  var rnd=function(i){var x=Math.sin((i+far*97)*12.9898+4.1)*43758.5453;return x-Math.floor(x);};
+  var back=far?.9:0,path=[[-2.6-back,3.2],[-2.6-back,-1.25-back],[nx+2,-1.25-back]];
+  var L1=path[0][1]-path[1][1],L2=path[2][0]-path[1][0],tot=L1+L2,N=Math.round(tot*5),pts=[];
+  var bumps=far?[[2.2,1.7,2.2],[5.5,2.2,2.4],[9,1.8,2.2],[12.5,2,2.4],[16,1.6,2.2],[19.5,1.9,2.4],[23,1.5,2.2]]:
+    [[1.6,.7,1.3],[3.2,1.35,1.4],[4.6,2.75,2.3],[6.6,1.5,1.3],[8.2,1.85,1.5],[9.9,1.3,1.2],[11.4,1.6,1.4],[13,1.15,1.2],[14.6,1.45,1.4],[16.2,1.05,1.2],[17.8,1.3,1.4],[19.4,.95,1.2],[21,1.15,1.3],[22.6,.9,1.3]];
+  for(var i=0;i<=N;i++){var d=i/N*tot,x,y;if(d<=L1){x=path[0][0];y=path[0][1]-d;}else{x=path[1][0]+(d-L1);y=path[1][1];}
+    var h=0;bumps.forEach(function(u){var t=Math.abs(d-u[0])/u[2];if(t<1)h=Math.max(h,A*u[1]*(1-t*t*(3-2*t)));});
+    var floor=A*(far?.9:.45)*Math.min(1,d/1.4,(tot-d)/1.2);h=Math.max(h,floor)*(.94+rnd(i)*.1);if(i===0)h=0;
+    var b=P(x,y),bf=P(x+(d<=L1?.7:0),y+(d<=L1?0:.7),-8);pts.push({x:b[0],y:b[1]-h,h:h,bx:bf[0],by:bf[1]});}
+  var Q=function(a){return a.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ');};
+  var sil=pts.map(function(p){return [p.x,p.y];}),base=pts.slice().reverse().map(function(p){return [p.bx,p.by];});
+  if(far){g+='<polygon points="'+Q(sil.concat(base))+'" fill="'+(night?'#2A3B4A':'#9DB4B0')+'" opacity="'+(night?.8:.75)+'"/>';
+    if(snow){var c2=[];pts.forEach(function(p,i){if(p.h>A*1.7)c2.push(i);});c2.forEach(function(i){if(i===0||i===N)return;var a=pts[i-1],b2=pts[i],c3=pts[i+1];g+='<polygon points="'+Q([[a.x,a.y],[b2.x,b2.y],[c3.x,c3.y],[c3.x,c3.y+A*.22],[a.x,a.y+A*.18]])+'" fill="#EEF2F7" opacity=".85"/>';});}
+    return g;}
+  g+='<polygon points="'+Q(sil.concat(base))+'" fill="url(#mtL)"/>';
+  // 背光面：每座峰頂往右下到下一個山谷那一段，往下延伸成暗面
+  for(var k=1;k<N;k++){var p=pts[k];if(!(p.h>=pts[k-1].h&&p.h>pts[k+1].h&&p.h>A*.8))continue;
+    var v=k+1;while(v<N&&pts[v+1].h<pts[v].h)v++;var face=[];for(var j=k;j<=v;j++)face.push([pts[j].x,pts[j].y]);
+    var dep=p.h*.95;face.push([pts[v].x,pts[v].y+Math.min(dep,pts[v].h+A*.6)]);face.push([p.x+A*.18,p.y+dep]);
+    g+='<polygon points="'+Q(face)+'" fill="url(#mtR)" opacity=".85"/>';
+    g+='<path d="M'+p.x.toFixed(1)+' '+p.y.toFixed(1)+' Q'+(p.x-A*.08).toFixed(1)+' '+(p.y+dep*.5).toFixed(1)+' '+(p.x+A*.18).toFixed(1)+' '+(p.y+dep).toFixed(1)+'" stroke="rgba(255,255,255,.16)" stroke-width="1.1" fill="none"/>';}
+  // 積雪：沿山稜往下，下緣鋸齒；連續的高處一段一段畫
+  if(snow){var run=[],lim=A*1.45,flush=function(){if(run.length>1){var low=run.slice().reverse().map(function(p,ii){return [p.x+(ii%2?A*.04:-A*.03),p.y+(p.h-lim)*.5+(ii%2?A*.15:A*.05)];});g+='<polygon points="'+Q(run.map(function(p){return [p.x,p.y];}).concat(low))+'" fill="#F8FAFC" opacity=".95"/>';}run=[];};
+    pts.forEach(function(p){if(p.h>lim)run.push(p);else flush();});flush();}
+  // 山腳一排小樹
+  var TC=TREEC[G2.ssn||'summer'];for(var q=3;q<N-2;q+=3){var pp=pts[q],tx=pp.x+(pp.bx-pp.x)*.12,ty=pp.y+pp.h*.82+(rnd(q+3)-.5)*A*.15,sz=A*(.13+rnd(q)*.07);
+    g+='<path d="M'+tx.toFixed(1)+' '+(ty-sz*2.2).toFixed(1)+' L'+(tx+sz).toFixed(1)+' '+ty.toFixed(1)+' L'+(tx-sz).toFixed(1)+' '+ty.toFixed(1)+'Z" fill="'+(G2.ssn==='spring'||G2.ssn==='autumn'?TC[q%2]:TC[1])+'" opacity=".85"/>';}
   return g;}
 function cMtDefs(night){return '<defs><linearGradient id="mtL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+(night?'#5C6B5A':'#8FA382')+'"/><stop offset=".55" stop-color="'+(night?'#3F5A43':'#6E8F5E')+'"/><stop offset="1" stop-color="'+(night?'#2F4A36':'#557A4A')+'"/></linearGradient>'+
   '<linearGradient id="mtR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+(night?'#47554A':'#728566')+'"/><stop offset="1" stop-color="'+(night?'#24392A':'#3F6239')+'"/></linearGradient></defs>';}
