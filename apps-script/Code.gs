@@ -52,6 +52,7 @@ function doGet(e) {
 function doPost(e) {
   if (e && e.parameter && e.parameter.api === '1') return apiPost(e); // App 寫資料
   if (e && e.parameter && e.parameter.api === 'err') return errPost(e); // App 出錯回報
+  if (e && e.parameter && e.parameter.api === 'tr') return trPost(e);   // 週報翻英文（Google 翻譯，免費）
   const ok = ContentService.createTextOutput('OK');
   try {
     if (((e && e.parameter) || {}).key !== prop('WEBHOOK_KEY')) return ok;
@@ -90,6 +91,9 @@ function handleLineEvent(ev) {
   if (/^(工作日誌|記工作|快速記工作|工作捷徑|工作連結|工作日誌連結)$/.test(text)) return reply(ev, '✍️ 快速記工作日誌（iPhone 動作按鈕用）\n打開就直接是「記今天工作」的畫面\n\n' + appUrl('log'));
   if (/^(說明|幫助|help|功能|指令)$/i.test(text)) return reply(ev, helpText());
   if (/^(錯誤紀錄|錯誤|出錯紀錄|bug)$/i.test(text)) return reply(ev, errText());
+  const hm = /^(?:機台)?履歷[：:\s]*(.*)$/.exec(String(ev.message.text || '').trim());
+  if (hm) return reply(ev, machineHistory(hm[1]));
+  if (/^(等太久|等對方|要追的)$/.test(text)) { const w = waitingTooLong(5); return reply(ev, w.length ? '⏳ 等太久（超過 5 天沒動靜）\n\n' + w.map(function (x) { return '・' + x.title + '\n　等 ' + x.days + ' 天（上次 ' + fmt(parseYmd(x.last), 'M/d') + '）' + (x.who ? '\n　找 ' + x.who : ''); }).join('\n\n') : '👍 沒有等太久的事'); }
   if (/^(清除錯誤|清掉錯誤)$/.test(text)) { PropertiesService.getScriptProperties().deleteProperty('ERR_LOG'); return reply(ev, '🧹 錯誤紀錄清掉了'); }
   if (/^(版本|後台版本)$/.test(text)) return reply(ev, '🔧 後台第 ' + (prop('CODE_N') || '1') + ' 版（' + (prop('CODE_VER') || '還沒自動更新過') + '）' + (prop('CODE_AT') ? '\n更新時間 ' + prop('CODE_AT') : '') + '\n（從 2026/12/5 自動更新開始算第 1 版）' + snapDiag());
   if (/^(給我)?(連結|網址|工作整理區|app|打開app|開app)(連結)?$/i.test(text)) return reply(ev, dashHint());
@@ -167,7 +171,7 @@ function dashHint() {
 }
 function helpText() {
   return '🙋 LINE 這邊只負責「看」\n\n' +
-    '可以傳（或按選單）：\n・查人：直接打關鍵字或名字，例「TEPLA 要聯絡誰」「TEPLA 軟體」「美光 A300」「Lanny 是誰」「Jasmine 電話」\n・今天行程／本週行程\n・待辦清單／機台狀況／本週工作\n・今天花費／本月開銷／近7天／本月明細／預算進度\n・週末好去處\n・快速記帳（拿動作按鈕的連結）\n・工作日誌（拿快速記工作的連結）\n・連結（開工作整理區，新增、修改都在那裡）';
+    '可以傳（或按選單）：\n・查人：直接打關鍵字或名字，例「TEPLA 要聯絡誰」「TEPLA 軟體」「美光 A300」「Lanny 是誰」「Jasmine 電話」\n・今天行程／本週行程\n・待辦清單／機台狀況／本週工作\n・今天花費／本月開銷／近7天／本月明細／預算進度\n・週末好去處\n・快速記帳（拿動作按鈕的連結）\n・工作日誌（拿快速記工作的連結）\n・履歷 SN0013（那台機台做過的全部紀錄）\n・等太久（等對方超過 5 天的事）\n・連結（開工作整理區，新增、修改都在那裡）';
 }
 
 
@@ -544,8 +548,16 @@ function dashData() {
     game = gameInfo(m.recList);
   } catch (e) { /* ignore */ }
   if (!game) { try { game = gameInfo(null); game.partial = 1; } catch (e) { game = { err: String(e), state: null }; } }
+  // 工作養城市：近 30 天每天記了幾筆工作、結案幾件（美光幾件）、那天要不要上班（週末、國定假日不算，補班日算）
+  const work = {};
+  try {
+    const since30 = ymd(addDays(t0, -30)), cl = {};
+    TS.rows().forEach(function (r) { if (!r[0] || !/完成/.test(String(r[4] || ''))) return; const dk = anyYmd(r[5]); if (dk && dk >= since30) { const o = cl[dk] = cl[dk] || { c: 0, m: 0 }; o.c++; if (/美光/.test(String(r[2] || ''))) o.m++; } });
+    for (let i = 30; i >= 0; i--) { const d = addDays(t0, -i), k = ymd(d); work[k] = { n: 0, c: (cl[k] || {}).c || 0, m: (cl[k] || {}).m || 0, w: isWorkday(d) ? 1 : 0 }; }
+    logs.forEach(function (l) { if (work[l.d]) work[l.d].n++; });
+  } catch (e) { /* ignore */ }
   return {
-    ver: 'gs-1204b',
+    ver: 'gs-1204b', work: work,
     today: key, now: nowStr(), tracking: tracking, customers: custs.concat(['其他']), cal: [], machines: machines, logs: logs, types: DAILY_TYPES,
     fuel: fuel, fuelReady: !!loc, curDest: curDest, guess: curDest || (isWorkday(t0) ? fuelGuess(t0, destList) : ''),
     dests: destList.map(function (x) { return x.name; }), destKm: destList.reduce(function (o, x) { o[x.name] = x.km; return o; }, {}),
@@ -987,6 +999,20 @@ function testAutoUpdate() { PropertiesService.getScriptProperties().deleteProper
  * 同一種錯 24 小時內只用 LINE 通知一次、一天最多 3 則、一個月最多 20 則（LINE 免費推播每月 200 則）
  * LINE 傳「錯誤紀錄」看最近的、「清除錯誤」清掉
  */
+function trPost(e) {
+  try {
+    const b = JSON.parse((e.postData && e.postData.contents) || '{}');
+    dailyCheckKey(b.k);
+    const lines = String(b.text || '').slice(0, 20000).split('\n');
+    // 一段一段翻（太長會失敗）；專有名詞（型號、SN）保留
+    const out = [], chunk = [];
+    const flush = function () { if (!chunk.length) return; out.push(LanguageApp.translate(chunk.join('\n'), 'zh-TW', 'en')); chunk.length = 0; };
+    let len = 0;
+    lines.forEach(function (l) { if (len + l.length > 3500) { flush(); len = 0; } chunk.push(l); len += l.length + 1; });
+    flush();
+    return apiJson({ ok: true, text: out.join('\n') });
+  } catch (err) { return apiJson({ ok: false, error: String(err && err.message || err) }); }
+}
 function errPost(e) {
   try {
     const b = JSON.parse((e.postData && e.postData.contents) || '{}');
@@ -2544,6 +2570,12 @@ function morningCard() {
   if (!todo.length) rows.push(fx('今天沒有排事項，也沒有急件 👍', { size: 'xs', color: C.gray, margin: 'sm' }));
   const miss = morningMissing();
   if (miss) rows.push(fx('📝 ' + miss, { size: 'xs', color: C.amber }));
+  let waits = []; try { waits = waitingTooLong(5); } catch (e) { console.warn('等太久：' + e); }
+  if (waits.length) {
+    rows.push(fsep());
+    rows.push(fx('⏳ 等太久了，該追一下', { size: 'xs', weight: 'bold', color: C.amber, margin: 'md' }));
+    waits.slice(0, 4).forEach(function (w) { rows.push(fx('・' + w.title + '（等 ' + w.days + ' 天）' + (w.who ? '\n　找 ' + w.who : ''), { size: 'xs', color: C.navy, margin: 'sm' })); });
+  }
   bubbles.push(bubble(C.navy, 'GOOD MORNING', md(t) + ' 早安', places.length > 1 ? '今天會去 ' + places.slice(1).join('、') : '', rows, '#FDE68A'));
 
   // 3. 每日一句英文
@@ -2661,6 +2693,37 @@ function weekendCard() {
   return b ? { type: 'flex', altText: '🎡 週末好去處', contents: b } : { type: 'text', text: '🎡 週末好去處\n\n這週我看過了，沒有特別值得專程去的活動。\n週末就好好休息，或去常去的地方走走也很好 ☺️' };
 }
 
+/* 標成「等對方」、超過 days 天沒有新進度的事項（附上可以找誰：那台機台品牌的原廠聯絡人） */
+function waitingTooLong(days) {
+  const t = today(), out = [];
+  let machines = [], contacts = [];
+  try { machines = machineRows(); } catch (e) { /* ignore */ }
+  try { contacts = contactRows(); } catch (e) { /* ignore */ }
+  listOpenTasks().forEach(function (tk) {
+    if (tk.ball !== '對方') return;
+    let last = '';
+    String(tk.notes || '').split('\n').forEach(function (line) { const m = /^(\d{1,2})\/(\d{1,2})\s/.exec(line.trim()); if (m) { const k = mdYmd(+m[1], +m[2]); if (k > last) last = k; } });
+    if (!last) return;
+    const d = Math.round((t - parseYmd(last)) / 86400000);
+    if (d < days) return;
+    const m = machines.filter(function (x) { return machineLabel(x) === tk.mach; })[0], brand = m ? String(m[1] || '').toUpperCase() : '';
+    const who = brand ? contacts.filter(function (c) { return c.src === 'c' && String(c.brand || '').toUpperCase() === brand && /原廠/.test(c.kind + c.org); }).slice(0, 2).map(function (c) { return c.name + (c.mail ? ' ' + c.mail : c.tel ? ' ' + c.tel : ''); }).join('、') : '';
+    out.push({ title: tk.title, days: d, last: last, who: who });
+  });
+  return out.sort(function (a, b) { return b.days - a.days; });
+}
+/* LINE「履歷 SN0013」：那台機台全部的工作紀錄（新的在上） */
+function machineHistory(q) {
+  q = String(q || '').trim();
+  if (!q) return '要打機台，例如「履歷 SN0013」「履歷 FAD2500 725F」';
+  const words = q.toUpperCase().split(/\s+/).filter(String);
+  const rows = logRows().filter(function (r) { const t = String(r[2] || '').toUpperCase(); return r[2] && words.every(function (w) { return t.indexOf(w) >= 0; }); }).reverse();
+  if (!rows.length) return '🗂️ 找不到「' + q + '」的工作紀錄（機台編號要跟紀錄裡寫的一樣，例如 SN0013、#9、725F）';
+  const parts = rows.filter(function (r) { return String(r[4] || '').trim(); }).length;
+  return '🗂️ ' + q + ' 的履歷（' + rows.length + ' 筆' + (parts ? '・換過零件 ' + parts + ' 次' : '') + '）\n\n' + rows.slice(0, 25).map(function (r) {
+    return fmt(parseYmd(cellYmd(r[0])), 'yyyy/M/d') + (r[1] ? ' [' + r[1] + ']' : '') + (r[7] ? '・' + r[7] : '') + '\n' + r[2] + (r[4] ? '\n　🔩 ' + r[4] : '') + (r[5] && r[5] !== '完成' ? '\n　（' + r[5] + (r[6] ? '：' + r[6] : '') + '）' : '');
+  }).join('\n\n') + (rows.length > 25 ? '\n\n…還有 ' + (rows.length - 25) + ' 筆比較舊的' : '');
+}
 /* 早安卡天氣：台中＋今天油資表上要去的地方 */
 function todayPlaces() {
   const out = ['台中'];

@@ -784,6 +784,14 @@ html,body{overflow-x:clip}
 .lt-leaf .flag:not(.on),.lt-leaf .ball:not(.me):not(.wait),.lt-leaf .hdl{opacity:0;transition:opacity .15s}
 .lt-leaf:hover .flag,.lt-leaf:hover .ball,.lt-leaf:hover .hdl,.lt-leaf.sel .flag,.lt-leaf.sel .ball,.lt-leaf.sel .hdl{opacity:1}
 @media (hover:none){.lt-leaf .flag:not(.on),.lt-leaf .ball:not(.me):not(.wait),.lt-leaf .hdl{display:none}.lt-leaf.sel .flag,.lt-leaf.sel .ball{display:grid}}
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.tro{border:1px solid #E2E8F0;border-radius:12px;padding:8px;text-align:center;background:#F8FAFC;opacity:.75}.tro i{font-style:normal;font-size:24px;filter:grayscale(1)}.tro b{display:block;font-size:12.5px;margin-top:2px}.tro small{display:block;font-size:10.5px;color:#64748B;line-height:1.3;margin-top:2px}
+.tro.ok{opacity:1;background:#FFFBEB;border-color:#FCD34D}.tro.ok i{filter:none}.tbar{display:block;height:4px;border-radius:2px;background:#E2E8F0;margin-top:5px;overflow:hidden}.tbar span{display:block;height:100%;background:#F59E0B}
+.pill.wlong{background:#FEF3C7;color:#B45309;font-weight:700}.bchip .wl{font-style:normal;margin-left:4px;font-size:11px;background:#F59E0B;color:#fff;border-radius:999px;padding:0 6px}
+.mhs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}.mhs span{background:#F8FAFC;border-radius:10px;padding:6px;text-align:center;font-size:11.5px;color:#64748B}.mhs b{display:block;font-size:16px;color:#0F2240}
+.mht{border-left:2px solid #E2E8F0;margin:8px 0 0 6px;padding-left:12px}.mhm{font-size:12px;font-weight:800;color:#0891B2;margin:10px 0 4px}.mhi{display:flex;gap:10px;padding:5px 0;font-size:13.5px;position:relative}.mhi::before{content:'';position:absolute;left:-17px;top:11px;width:8px;height:8px;border-radius:50%;background:#22D3EE}
+.mhd{flex:none;width:38px;color:#64748B;font-size:12px;padding-top:1px}.mhi small{display:block;color:#64748B;font-size:12px;margin-top:2px}
+.modal .in.wide{max-width:720px}.wrt{width:100%;min-height:260px;height:42vh!important;margin-top:8px;font-family:inherit;font-size:13.5px;line-height:1.6;border:1px solid #E2E8F0;border-radius:12px;padding:10px;white-space:pre;overflow:auto}
 .cldok{position:fixed;top:calc(env(safe-area-inset-top,0px) + 70px);right:14px;z-index:70;pointer-events:none;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 12px;border-radius:16px;background:rgba(255,255,255,.96);box-shadow:0 10px 30px rgba(15,34,64,.18),0 0 0 1px rgba(15,34,64,.06);opacity:0;transform:translateY(-12px) scale(.96);transition:opacity .25s,transform .3s cubic-bezier(.2,1.4,.4,1)}
 .cldok.on{opacity:1;transform:none}.cldok .ci{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#34D399,#059669);color:#fff;font-size:16px;font-weight:900;box-shadow:0 3px 10px rgba(5,150,105,.35)}
 .cldok.on .ci{animation:cpop .45s cubic-bezier(.2,1.6,.4,1)}@keyframes cpop{0%{transform:scale(.3)}100%{transform:scale(1)}}
@@ -880,7 +888,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v81',APP_NAME='工作整理區';
+var APPV='v82',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -993,6 +1001,17 @@ function ballBtn(t){var b=t.ball||'';return '<button class="ball'+(b?' '+b:'')+'
 function cycleBall(id){var t=caseById(id);if(!t)return;var o=t.ball||'',n=o===''?'me':o==='me'?'wait':'';setBall(id,n);}
 function setBall(id,n){var t=caseById(id);if(!t)return;var o=t.ball||'';if(o===n)return;t.ball=n;render();
   send({act:'ball',id:id,ball:n},n==='me'?'▶ 換我處理':n==='wait'?'⏳ 等對方':'✓ 取消標記',function(){var t2=caseById(id);if(t2){t2.ball=o;render();}send({act:'ball',id:id,ball:o},'已復原');});}
+/* 等對方：最後一次有進度到今天幾天 */
+function waitDays(t){if(t.ball!=='wait')return 0;var last='';(t.hist||[]).forEach(function(h){if(h.d&&h.d>last)last=h.d;});if(!last)return 0;return Math.round((pd(D.today)-pd(last))/86400000);}
+var WAIT_LIMIT=5;
+/* 🗂️ 機台履歷：這台近 4 個月做過的全部事（依月份），加上還沒結的事 */
+function machHistory(x,sn,mc){var L=D.logs.filter(function(l){return l.t.indexOf(sn)>=0;}).slice().sort(function(a,b){return a.d<b.d?1:-1;});
+  var parts=L.filter(function(l){return (l.parts||'').trim();}).length,last=L[0],byM={},types={};
+  L.forEach(function(l){var m=l.d.slice(0,7);(byM[m]=byM[m]||[]).push(l);if(l.type)types[l.type]=(types[l.type]||0)+1;});
+  var sum='<div class="mhs"><span><b>'+L.length+'</b>次紀錄</span><span><b>'+parts+'</b>次換零件</span><span><b>'+mc.length+'</b>件還沒結</span><span>最後一次<b>'+(last?md(last.d):'—')+'</b></span></div>'+
+    (Object.keys(types).length?'<div class="lbl" style="margin:6px 0 2px">'+Object.keys(types).map(function(k){return esc(k)+' '+types[k];}).join('・')+'</div>':'');
+  var tl=Object.keys(byM).map(function(m){return '<div class="mhm">'+(+m.slice(5))+' 月</div>'+byM[m].map(function(l){return '<div class="mhi"><span class="mhd">'+(+l.d.slice(5,7))+'/'+(+l.d.slice(8))+'</span><div><div>'+esc(l.t.replace(x.label,'').replace(sn,'').trim()||l.t)+(l.st&&l.st!=='完成'?' <span class="pill p-am">'+esc(l.st)+'</span>':'')+'</div>'+(l.parts?'<small>🔩 '+esc(l.parts)+'</small>':'')+(l.next?'<small>→ '+esc(l.next)+'</small>':'')+'</div></div>';}).join('');}).join('');
+  return '<div class="sec"><h3>🗂️ 機台履歷</h3>'+sum+(L.length?'<div class="mht">'+tl+'</div>':'<div class="lbl">近 4 個月沒有這台的工作紀錄</div>')+'<div class="lbl" style="margin-top:8px">更早的紀錄：LINE 傳「履歷 '+esc(sn)+'」</div></div>';}
 function flagBtn(t){return '<button class="flag'+(t.red?' on':'')+'" title="'+(t.red?'取消急件':'標成急件')+'" onclick="event.stopPropagation();setUrgent(\''+t.id+'\','+(!t.red)+')">!</button>';}
 function item(t,withCust,noDate){
   var di=dueInfo(t.due),lh=lastHist(t),txt=t.short||t.title,mach='';
@@ -1009,7 +1028,7 @@ function filterBar(M){
   return '<div class="sum"><span>追蹤中 <b>'+M.cases.length+'</b> 件</span>'+
     '<button class="fchip'+(U.onlyUrg?' on':'')+'" onclick="U.onlyUrg=!U.onlyUrg;render()">🔴 急件 '+urg+'</button>'+
     '<button class="bchip me'+(U.ball==='me'?' on':'')+'" title="只看換我處理" onclick="U.ball=U.ball===\'me\'?\'\':\'me\';render()">'+BALL_IC.me+'<b>'+M.cases.filter(function(t){return t.ball==='me';}).length+'</b></button>'+
-    '<button class="bchip wait'+(U.ball==='wait'?' on':'')+'" title="只看等對方" onclick="U.ball=U.ball===\'wait\'?\'\':\'wait\';render()">'+BALL_IC.wait+'<b>'+M.cases.filter(function(t){return t.ball==='wait';}).length+'</b></button>'+
+    '<button class="bchip wait'+(U.ball==='wait'?' on':'')+'" title="只看等對方" onclick="U.ball=U.ball===\'wait\'?\'\':\'wait\';render()">'+BALL_IC.wait+'<b>'+M.cases.filter(function(t){return t.ball==='wait';}).length+'</b>'+(function(){var n=M.cases.filter(function(t){return waitDays(t)>=WAIT_LIMIT;}).length;return n?'<em class="wl">'+n+' 該追</em>':'';})()+'</button>'+
     '</div>';
 }
 function listByTime(M){
@@ -1101,7 +1120,7 @@ function ltLeaf(t,pid,tm){
   var di=dueInfo(t.due),txt=t.short||t.title,mach='';
   if(t._m){var sn=snKey(t._m);mach=t._mo?baseModel(t._mo)+' #'+snText(t._mo):t._m;var s2=txt.replace(t._m,'').replace(sn||'\u0000','').replace(/^[\s,，、:：-]+/,'').trim();if(s2)txt=s2;}
   return '<div class="lt-leaf'+(t.red?' urg':'')+(U.sel==='t:'+t.id?' sel':'')+'" id="ltl-'+t.id+'" data-pid="'+pid+'" data-drag="'+t.id+'" data-drop="t:'+t.id+'" onclick="pick(\'t:'+t.id+'\')">'+flagBtn(t)+ballBtn(t)+
-    '<div class="tx"><div class="tt">'+esc(txt)+'</div>'+lastLine(t)+'<div class="im">'+machTags(t,tm)+(t.due?'<span class="pill '+di.c+'">📅 '+esc(di.t)+'</span>':'')+'</div></div><span class="hdl" title="按住拖曳">⠿</span></div>';
+    '<div class="tx"><div class="tt">'+esc(txt)+'</div>'+lastLine(t)+'<div class="im">'+(waitDays(t)>=WAIT_LIMIT?'<span class="pill wlong">⏳ 等 '+waitDays(t)+' 天了，該追</span>':'')+machTags(t,tm)+(t.due?'<span class="pill '+di.c+'">📅 '+esc(di.t)+'</span>':'')+'</div></div><span class="hdl" title="按住拖曳">⠿</span></div>';
 }
 /* 一組事項畫成葉子：同一個機種有 2 件以上 → 先長出「機種」節點；底下同一台有 2 件以上再長出「#編號」節點，
  * 只有 1 件的就直接掛、標籤寫編號；只指定機種（不指定哪台）的標「共用」 */
@@ -1400,7 +1419,7 @@ function detail(M){
       '<div class="sec"><div class="kv"><span>原廠</span><span>'+esc(x.brand||'—')+'</span><span>機型</span><span>'+esc(x.model||'—')+'</span><span>S/N</span><span>'+esc(x.sn||'—')+'</span><span>位置</span><span>'+esc(x.loc||'—')+'</span></div></div>'+
       (custSites(x.c).length?siteChips(x.site||'',custSites(x.c),function(v){return 'setMachineSite('+x.i+',\''+jsq(v)+'\')';}):'')+
       '<div class="sec"><h3>追蹤中的事項 <span>'+mc.length+'</span></h3>'+caseList(mc)+'</div>'+
-      '<div class="sec"><h3>最近的工作紀錄</h3>'+logList(logsFor(function(l){return l.t.indexOf(sn)>=0;},10))+'</div>';
+      machHistory(x,sn,mc);
   }
   if(s.indexOf('mo:')===0){
     var pp=s.split(':'),cn=pp[1],mk=pp.slice(2).join(':'),cc=M.custs[cn],mo=cc&&cc.models[mk];
@@ -2084,6 +2103,51 @@ function cs(){
 function cHist(){var g=D.game||{};return String(g.hist||'').split(',').filter(Boolean).map(function(x){var p=x.split(':');return [p[0],+p[1]];});}
 function cHQ(){var s=cs();for(var k in s.b)if(s.b[k].k==='hq')return s.b[k];return {lv:1};}
 function cStreak(){return (D.money&&D.money.streak)||0;}
+/* 💼 工作養城市：上班日記一筆工作日誌 = 半小時收入的訂單、結案一件 = 2 小時，一天最多 4 小時
+ * 週末、國定假日（見紅休）記的不算，補班日算；連續上班日都有記，訂單加成（最多 +60%） */
+function cWorkStreak(){var W=(D&&D.work)||{},ks=Object.keys(W).sort().reverse(),n=0;for(var i=0;i<ks.length;i++){var w=W[ks[i]];if(!w.w)continue;if(w.n>0)n++;else if(ks[i]===D.today)continue;else break;}return n;}
+function cWorkMul(){return 1+Math.min(cWorkStreak(),20)*0.03;}
+function cWorkTick(s,msgs){var W=D.work;if(!W||s._tmp)return;s.wkd=s.wkd||{};s.ach=s.ach||{logs:0,cl:0,mcl:0};
+  if(!s.wkInit){Object.keys(W).forEach(function(k){var w=W[k];s.wkd[k]=[w.n,w.c,w.m];if(w.w){s.ach.logs+=w.n;s.ach.cl+=w.c;s.ach.mcl+=w.m;}});s.wkInit=1;msgs.push('💼 工作養城市開始了：上班日記工作日誌、結案都會接到訂單');return;}
+  var rate=cRate(),amt=0,nl=0,nc=0;
+  Object.keys(W).sort().forEach(function(k){var w=W[k],cr=s.wkd[k]||[0,0,0],dn=Math.max(0,w.n-cr[0]),dc=Math.max(0,w.c-cr[1]),dm=Math.max(0,(w.m||0)-(cr[2]||0));
+    s.wkd[k]=[Math.max(w.n,cr[0]),Math.max(w.c,cr[1]),Math.max(w.m||0,cr[2]||0)];
+    if(!w.w||(!dn&&!dc))return;
+    var paid=cr[3]||0,want=Math.min(4,0.5*dn+2*dc),room=Math.max(0,4-paid),h=Math.min(want,room);s.wkd[k][3]=paid+h;
+    amt+=Math.round(rate*h*cWorkMul());nl+=dn;nc+=dc;s.ach.logs+=dn;s.ach.cl+=dc;s.ach.mcl+=dm;});
+  var old=add(D.today,-40);Object.keys(s.wkd).forEach(function(k){if(k<old)delete s.wkd[k];});
+  if(amt>0){s.cash+=amt;msgs.unshift('📦 接到訂單：'+(nl?'工作日誌 '+nl+' 筆':'')+(nl&&nc?'、':'')+(nc?'結案 '+nc+' 件':'')+' → +'+fm(amt));setTimeout(function(){burst(['📦','💼','💵'],14);},200);}}
+/* 🎆 發薪日慶典：記帳記到「薪資」那天，城市收入 ×2 一整天 */
+function cFest(){var s=cs();return s.fest===D.today;}
+function cFestTick(s,msgs){if(s.fest===D.today)return;var l=(D.money&&D.money.list)||[];if(D.money&&D.money.isToday===false)return;
+  if(l.some(function(e){return e.io==='收入'&&/薪資|薪水/.test(e.item);})){s.fest=D.today;msgs.unshift('🎆 發薪日慶典！今天城市收入 ×2');setTimeout(function(){burst(['🎆','🎉','💰','🏮'],36);},300);}}
+/* 🏆 獎盃：每拿一座，全城收入 +1% */
+var TROPHIES=[
+  ['log10','✍️','勤勉新人','上班日記工作日誌 10 筆',function(s){return [(s.ach||{}).logs||0,10];}],
+  ['log50','📒','工作狂','上班日記工作日誌 50 筆',function(s){return [(s.ach||{}).logs||0,50];}],
+  ['log200','📚','活字典','上班日記工作日誌 200 筆',function(s){return [(s.ach||{}).logs||0,200];}],
+  ['cl5','✅','說到做到','結案 5 件',function(s){return [(s.ach||{}).cl||0,5];}],
+  ['cl20','🛠️','救火隊長','結案 20 件',function(s){return [(s.ach||{}).cl||0,20];}],
+  ['cl50','🏅','結案之王','結案 50 件',function(s){return [(s.ach||{}).cl||0,50];}],
+  ['mcl10','🛡️','美光守護者','美光結案 10 件',function(s){return [(s.ach||{}).mcl||0,10];}],
+  ['ws10','🔥','全勤魂','上班日連續記工作 10 天',function(){return [cWorkStreak(),10];}],
+  ['ms7','🌱','記帳一週','連續記帳 7 天',function(){return [cStreak(),7];}],
+  ['ms30','🌳','記帳一個月','連續記帳 30 天',function(){return [cStreak(),30];}],
+  ['ms100','🏯','記帳百日','連續記帳 100 天',function(){return [cStreak(),100];}],
+  ['nw1','💰','千萬富翁','身價 1,000 萬',function(s){return [Math.max(s.peak||0,cNW()),1e7];}],
+  ['nw2','💎','億萬富翁','身價 1 億',function(s){return [Math.max(s.peak||0,cNW()),1e8];}],
+  ['nw3','👑','十億帝國','身價 10 億',function(s){return [Math.max(s.peak||0,cNW()),1e9];}],
+  ['b15','🏙️','小城市','擁有 15 棟建築',function(s){return [Object.keys(s.b||{}).length,15];}],
+  ['b25','🌆','大都會','擁有 25 棟建築',function(s){return [Object.keys(s.b||{}).length,25];}],
+  ['fest','🎆','發薪日','辦過一次發薪日慶典',function(s){return [s.fest?1:0,1];}]];
+function cTrophyN(){var t=cs().tro||{};return Object.keys(t).length;}
+function cTrophyTick(s,msgs){if(s._tmp)return;s.tro=s.tro||{};var got=[];TROPHIES.forEach(function(t){if(s.tro[t[0]])return;var v=t[4](s);if(v[0]>=v[1]){s.tro[t[0]]=D.today;got.push(t);}});
+  if(got.length){msgs.unshift('🏆 拿到獎盃：'+got.map(function(t){return t[1]+' '+t[2];}).join('、')+'（全城收入 +'+got.length+'%）');setTimeout(function(){burst(['🏆','✨','🎉'],24);},250);}}
+function trophyCard(){var s=cs(),t=s.tro||{},n=Object.keys(t).length;
+  return '<section class="mcard"><h3>🏆 獎盃室<small>'+n+' / '+TROPHIES.length+'・全城 +'+n+'%</small></h3><div class="trg">'+TROPHIES.map(function(x){var v=x[4](s),ok=!!t[x[0]],pc=Math.min(100,Math.round(v[0]/v[1]*100));
+    return '<div class="tro'+(ok?' ok':'')+'" title="'+esc(x[3])+'"><i>'+x[1]+'</i><b>'+esc(x[2])+'</b><small>'+(ok?'✓ '+md(t[x[0]]):esc(x[3]))+'</small>'+(ok?'':'<span class="tbar"><span style="width:'+pc+'%"></span></span>')+'</div>';}).join('')+'</div></section>';}
+function workCard(){var W=(D&&D.work)||{},td=W[D.today]||{},st=cWorkStreak();
+  return '<div class="q'+(td.n?' ok':'')+'"><span class="qi">💼</span><span>'+(td.w===0?'今天放假，工作日誌不算訂單（好好休息）':'今天記了 <b>'+(td.n||0)+'</b> 筆工作'+(td.c?'、結案 <b>'+td.c+'</b> 件':'')+'・記一筆 = 半小時收入的訂單，結案 = 2 小時')+(st?'・連續 '+st+' 個上班日 ×'+cWorkMul().toFixed(2):'')+'</span></div>';}
 function cRecToday(){return !!(D.money&&D.money.recorded);}
 /* 城市有沒有全速：今天記了，或昨天有記（連續天數還在）→ 今天晚上前記都不算斷 */
 function cActive(){return cRecToday()||cStreak()>0;}
@@ -2099,9 +2163,12 @@ function bW(b){return b.w||1;}function bD(b){return b.d||1;}
 function cSizeMul(b){var n=bW(b)*bD(b);return n>=4?1.7:n>=2?1.3:1;}
 /* 哪一格被哪一棟佔著（大樓會佔 2 格或 4 格） */
 function cOcc(){var s=cs(),o={};for(var k in s.b){var b=s.b[k],p=k.split(','),x=+p[0],y=+p[1];for(var i=0;i<bW(b);i++)for(var j=0;j<bD(b);j++)o[(x+i)+','+(y+j)]=k;}return o;}
-function cInc(b){var d=cDef(b.k);if(!d||!d.i)return 0;var v=d.i*Math.pow(1.4,(b.lv||1)-1)*cSizeMul(b);var nw=cNews();if(nw.k===b.k)v*=nw.m;return v;}
-function cBonus(){var s=cs(),m=.05*(cHQ().lv-1);for(var k in s.b){var d=cDef(s.b[k].k);if(d&&d.b)m+=d.b*(cZoneOK(k)?1.2:1);}return m;}
-function cMul(){return (cActive()?cStMul():.5)*(1+cBonus());}
+var RAIN_UP={cafe:1,mart:1,cinema:1,dept:1,diner:1,boutique:1},RAIN_DN={nightmarket:1,cars:1,gym:1};
+function cInc(b){var d=cDef(b.k);if(!d||!d.i)return 0;var v=d.i*Math.pow(1.4,(b.lv||1)-1)*cSizeMul(b);var nw=cNews();if(nw.k===b.k)v*=nw.m;
+  if(G2.wx&&G2.wx.rain){if(RAIN_UP[b.k])v*=1.2;else if(RAIN_DN[b.k])v*=0.85;} // 台中真的在下雨：室內店生意好、夜市車行冷清
+  return v;}
+function cBonus(){var s=cs(),m=.05*(cHQ().lv-1)+0.01*Object.keys(s.tro||{}).length;for(var k in s.b){var d=cDef(s.b[k].k);if(d&&d.b)m+=d.b*(cZoneOK(k)?1.2:1);}return m;}
+function cMul(){return (cActive()?cStMul():.5)*(1+cBonus())*(cFest()?2:1);}
 function cRate(){var s=cs(),t=0,dz=cDis();for(var k in s.b){if(dz&&dz.fire[k])continue;t+=cInc(s.b[k])*cZoneMul(k);}return t*cMul();}
 /* 這棟整塊地都在對的分區 → 收入 +15% */
 function cZoneOK(k){var b=cs().b[k];return !!(b&&ZCAT[b.k]);} // 不看位置了：每間店都拿 +15%、地標 ×1.2
@@ -2251,6 +2318,7 @@ function cTick(){
     else if(pl&&pl.fail&&!G2.layWarn){G2.layWarn=1;setTimeout(function(){toast('🏛️ 總部想擴建成 3×3，但地不夠，先買地再按 🪄 自動規劃',true);},600);}}
   if(!s.comp1204b){var cAdd=Math.max(3800000,12500000-cNW());s.cash+=cAdd;s.comp1204b=1;msgs.unshift('🎁 補償：今天升級到 1200 多萬沒存到 +'+fm(cAdd));setTimeout(function(){burst(['💵','💰','🎁','✨'],30);},300);}
   if(!s.comp1204){s.cash+=3000000;s.comp1204=1;msgs.unshift('🎁 城市被舊資料蓋掉的補償 +$300 萬');setTimeout(function(){burst(['💵','💰','🎁','✨'],24);},300);}
+  cWorkTick(s,msgs);cFestTick(s,msgs);cTrophyTick(s,msgs);
   if(msgs.length){cSave(msgs.filter(Boolean)[0]||'✓ 城市更新了');if(msgs[0]){setTimeout(function(){burst(['💵','✨','📈'],12);},120);}}
 }
 function cOldGs(){var v=G2.sver||(D&&D.ver)||'';return v&&v<'gs-1204b';}
@@ -2274,7 +2342,8 @@ function cityPage(){if(!G2.synced&&!G2.gsBusy)setTimeout(gameSync,0);
     (G2.more?'<div class="cmore"><button onclick="G2.more=false;cAutoRun()">🪄 自動規劃</button><button onclick="G2.more=false;U.modal=\'land\';render()">🗺️ 買地</button><button onclick="G2.more=false;cManualSave()">💾 手動儲存</button><button onclick="G2.more=false;cBakOpen()">🕘 城市備份</button><button onclick="G2.tags=G2.tags===false;try{localStorage.setItem(\'wa_ctag\',G2.tags?\'1\':\'0\');}catch(e){}render()">🏷️ '+(G2.tags===false?'顯示招牌':'隱藏招牌')+'</button></div>':'')+'</section>';
   var boxOK=rec&&s.box!==D.today;
   var st=cStreak(),nextS=st<3?3:st<7?7:st<30?30:0;
-  var quest='<section class="mcard quest"><h3>🎯 今天</h3>'+
+  var quest='<section class="mcard quest"><h3>🎯 今天</h3>'+(cFest()?'<div class="q hot"><span class="qi">🎆</span><span>發薪日慶典中：今天城市收入 <b>×2</b></span></div>':'')+
+    (G2.wx&&G2.wx.rain?'<div class="q"><span class="qi">🌧️</span><span>台中正在下雨：咖啡店、超商、餐廳、服裝、百貨、電影院生意 +20%，夜市、車行、健身房 −15%</span></div>':'')+workCard()+
     '<div class="q'+(rec?' ok':'')+'"><span class="qi">'+(rec?'✅':cActive()?'🕗':'⬜')+'</span><span>'+(rec?'今天記帳了，城市全速運轉':cActive()?'今天還沒記帳，今天結束前記都算（城市照樣全速）':(cDis()?'🔥 '+cDis().names.join('、')+'失火中、城市<b>半速</b>，記一筆帳消防隊就來':'昨天整天沒記帳，城市<b>半速</b>運轉中，記一筆就恢復'))+'</span><b>'+(cActive()?'×'+cStMul():'×0.5')+'</b></div>'+
     '<div class="q'+(boxOK?' hot':s.box===D.today?' ok':'')+'"'+(boxOK?' onclick="cOpenBox()" style="cursor:pointer"':'')+'><span class="qi">📦</span><span>每日補給箱'+(s.box===D.today?'（今天開過了）':rec?'：可以開了！':'：記帳後就能開')+'</span><b>'+(boxOK?'開啟 ›':'')+'</b></div>'+
     '<div class="q'+(st>=7?' ok':'')+'"><span class="qi">🔥</span><span>連續記帳 <b>'+st+'</b> 天'+(nextS?'，再 '+(nextS-st)+' 天收入 ×'+(nextS===3?1.2:nextS===7?1.5:2):'，最高加成 ×2')+'</span></div>'+
@@ -2299,7 +2368,7 @@ function cityPage(){if(!G2.synced&&!G2.gsBusy)setTimeout(gameSync,0);
         (gs?'<small class="upg grow" onclick="event.stopPropagation();cGrow(\''+x.key+'\')">🏗️ 可以擴建成 '+g.n+' 格（'+fm(cGrowCost(x.b))+'），每小時多 +'+fm(cGainGrow(x.key))+' ›</small>':g&&(x.b.lv||1)>=g.lv?'<small class="upg" style="color:#94A3B8">要擴建得先搬到旁邊有空地的地方</small>':g?'<small class="upg" style="color:#94A3B8">Lv.'+g.lv+' 可以擴建成 '+g.n+' 格</small>':'')+'</div>'+
         (max?'<span class="lbl">滿級</span>':'<button class="up2'+(s.cash<c?' poor':'')+'" onclick="cUpgrade(\''+x.key+'\')">升級 '+fm(c)+'</button>')+'</div>';}).join('')+ml+'</section>';
   if(G2.partsOnly)return head+city;
-  return '<div class="cityp"><div class="cpl">'+head+city+'</div><div class="cpr">'+quest+histCard()+biz+'</div></div>';
+  return '<div class="cityp"><div class="cpl">'+head+city+'</div><div class="cpr">'+quest+histCard()+biz+trophyCard()+'</div></div>';
 }
 /* 城市畫面 */
 function citySvg(){
@@ -2947,6 +3016,13 @@ function assetModal(){
       '<div class="row"><span class="lbl" style="flex:none">算到哪一天</span><input type="date" max="'+D.today+'" value="'+esc(F.date)+'" onchange="U.form.date=this.value"></div><div class="lbl">這天記的帳已經算在餘額裡了，從隔天開始加減</div>'+
       '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="closeModal()">取消</button><button class="go" style="flex:2" onclick="saveAcct()">儲存</button></div></div></div>';
   }
+  if(U.modal==='wr'){var F=U.form;
+    return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in wide"><h2>📝 週報</h2><div class="lbl">從工作紀錄和事項自動整理：每台機台寫型號＋SN，[完成]／[進行中]／[卡住]（等料件算進行中，影像校正這種小事不列）。可以直接在框裡改。</div>'+
+      '<div class="row"><span class="seg">'+[[7,'這週'],[30,'近 1 個月'],[60,'近 2 個月']].map(function(x){return '<button class="'+(F.days===x[0]?'on':'')+'" onclick="U.form.days='+x[0]+';U.form.zh=wrBuild('+x[0]+');U.form.en=\'\';render()">'+x[1]+'</button>';}).join('')+'</span></div>'+
+      '<textarea id="wrzh" class="wrt" oninput="U.form.zh=this.value">'+esc(F.zh)+'</textarea>'+
+      '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="wrCopy(\'wrzh\')">📋 複製中文</button><button class="go" style="flex:1" onclick="wrTr()">🌐 翻成英文</button></div>'+
+      (F.en?'<textarea id="wren" class="wrt" oninput="U.form.en=this.value">'+esc(F.en)+'</textarea><div class="row"><button class="go" style="flex:1" onclick="wrCopy(\'wren\')">📋 複製英文</button></div><div class="lbl">英文是 Google 翻譯的，專有名詞和語氣再看一下</div>':'')+
+      '<button class="go ghostbtn" style="width:100%;margin-top:8px" onclick="closeModal()">關閉</button></div></div>';}
   if(U.modal==='sell'){var H=(D.asset||{}).hold||[],p=sellPrev(),gold=p&&/^AU\d{4}$/.test(p.h.c);
     return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in"><h2>💸 賣股票</h2><div class="lbl">損益填你看到的（手續費、稅都已經扣好的），會自動換成現金：入帳＝股數 × 均價 ＋ 損益</div>'+
       '<select onchange="U.form.i=+this.value;render()">'+H.map(function(x,i){return '<option value="'+i+'"'+(i===F.i?' selected':'')+'>'+esc((x.b?x.b+'・':'')+(x.n||x.c)+' '+x.c+'（'+x.q.toLocaleString()+(/^AU\d{4}$/.test(x.c)?' 台錢':' 股')+'，均 '+x.cost+'）')+'</option>';}).join('')+'</select>'+
@@ -3180,10 +3256,29 @@ function header(){
     '<button class="hb" onclick="openSetup()" title="連線設定">⚙️</button></header>';
 }
 function paintSync(){var e=document.getElementById('sync');if(e)e.innerHTML=syncText();var b=document.getElementById('rf');if(b)b.classList.toggle('spin',SYNC.busy||SYNC.lb);}
+/* 📝 週報：近兩個月每台機台做了什麼（完成／進行中／卡住），型號＋SN 都寫上；等料件算進行中、影像校正這種小事不列 */
+function wrBuild(days){var since=add(D.today,-(days||60)),mach={},out=[],cust={};
+  D.machines.forEach(function(m){mach[m.label]=m;});
+  var key=function(c,m){var k=c+'|'+(m||'');if(!cust[k])cust[k]={c:c,m:m,open:[],done:[]};return cust[k];};
+  D.tracking.forEach(function(t){var h=(t.hist||[]).filter(function(x){return x.k!=='new'&&!/排這天處理/.test(x.t);}),last=h[h.length-1];
+    var stuck=/卡關|卡住/.test(t.title+' '+(last?last.t:''))&&!/等料|等零件|等貨|料件/.test(last?last.t:'');
+    key(t.customer||'其他',t.mach).open.push({st:stuck?'卡住':'進行中',t:(t.short||t.title).replace(t.mach||'\u0000','').trim(),p:last?md(last.d)+' '+last.t.replace(/\n→/g,' →').replace(/^(處理|進度)[：:]/,''):''});});
+  D.logs.filter(function(l){return l.d>=since&&l.st==='完成'&&!/影像校正/.test(l.t);}).forEach(function(l){var m='';for(var k in mach){var sk=snKey(k)||k;if(l.t.indexOf(k)>=0||l.t.indexOf(sk)>=0){m=k;break;}}
+    var g=key(l.c||(m&&mach[m].c)||'其他',m),tx=l.t.replace(m||'\u0000','').replace(snKey(m)||'\u0000','').trim();if(!g.done.some(function(x){return x.t===tx;}))g.done.push({d:l.d,t:tx});});
+  var byC={};Object.keys(cust).forEach(function(k){var g=cust[k];if(!g.open.length&&!g.done.length)return;(byC[g.c]=byC[g.c]||[]).push(g);});
+  Object.keys(byC).sort(function(a,b){return a==='其他'?1:b==='其他'?-1:0;}).forEach(function(c){out.push('■ '+c);
+    byC[c].sort(function(a,b){return (a.m?0:1)-(b.m?0:1);}).forEach(function(g){var m=mach[g.m];out.push('  '+(g.m?(m&&m.brand?m.brand+' ':'')+g.m+(m&&m.site?'（'+m.site+'）':''):'其他事項'));
+      g.open.forEach(function(x){out.push('   ['+x.st+'] '+x.t+(x.p?'：'+x.p:''));});
+      g.done.sort(function(a,b){return a.d<b.d?1:-1;}).slice(0,6).forEach(function(x){out.push('   [完成] '+(+x.d.slice(5,7))+'/'+(+x.d.slice(8))+' '+x.t);});});
+    out.push('');});
+  return 'Weekly Report　'+D.today.replace(/-/g,'/')+'\n（近 '+(days||60)+' 天）\n\n'+out.join('\n').trim();}
+function openWr(){U.modal='wr';U.form={days:60,zh:wrBuild(60),en:''};render();}
+function wrTr(){var F=U.form;F.en='翻譯中…';render();fetch(CFG.url+'?api=tr',{method:'POST',body:JSON.stringify({k:CFG.k,text:F.zh})}).then(function(r){return r.json();}).then(function(res){F.en=res.ok?res.text:'翻譯失敗：'+(res.error||'')+'（後台要先自動更新到新版）';if(U.modal==='wr')render();}).catch(function(){F.en='連不到後台，等一下再試';if(U.modal==='wr')render();});}
+function wrCopy(id){var e=document.getElementById(id);if(!e)return;e.select();try{navigator.clipboard.writeText(e.value).then(function(){toast('✓ 複製好了，貼到週報 PPT');});}catch(x){document.execCommand('copy');toast('✓ 複製好了');}}
 function toolsHtml(){
   var cal=U.tab==='cal';
   return '<div class="tools"><span class="seg"><button class="'+(!cal&&U.view==='cust'?'on':'')+'" onclick="U.tab=\'tree\';setView(\'cust\')">🌳 樹狀圖</button><button class="'+(!cal&&U.view==='time'?'on':'')+'" onclick="U.tab=\'tree\';setView(\'time\')">依日期</button><button class="'+(cal?'on':'')+'" onclick="setTab(\'cal\')">📅 日曆</button></span>'+
-    (cal?'':'<button class="tbtn'+(U.showQ||U.q?' on':'')+'" onclick="U.showQ=!U.showQ;if(!U.showQ)U.q=\'\';render();focusLater(\'q\')">🔍</button>')+'</div>';
+    (cal?'':'<button class="tbtn'+(U.showQ||U.q?' on':'')+'" onclick="U.showQ=!U.showQ;if(!U.showQ)U.q=\'\';render();focusLater(\'q\')">🔍</button>')+'<button class="tbtn" onclick="openWr()" title="一鍵生成週報">📝 週報</button></div>';
 }
 /* 排的處理日過了：不再顯示日期，收進進度歷程（狀態照舊） */
 function normPast(){if(!D||!D.tracking||!D.today)return;D.tracking.forEach(function(t){if(t.due&&t.due<D.today){t.hist=(t.hist||[]);if(!t.hist.some(function(h){return h.t==='排這天處理'&&h.d===t.due;})){t.hist.push({d:t.due,t:'排這天處理',k:'note'});t.hist.sort(function(p,q){return (p.d||'')<(q.d||'')?-1:(p.d||'')>(q.d||'')?1:0;});}t.due='';}});}
