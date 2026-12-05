@@ -69,7 +69,7 @@ body{background:var(--sky),var(--bg);background-attachment:fixed}
 <body>
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast"></div>
-<script>var APPV='v85',APP_NAME='快速記帳';
+<script>var APPV='v86',APP_NAME='快速記帳';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
