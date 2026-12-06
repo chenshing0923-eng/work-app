@@ -910,7 +910,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v91',APP_NAME='工作整理區';
+var APPV='v92',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -3689,7 +3689,7 @@ function deskHtml(M){
   var vb=function(v,l){return '<button class="'+(U.view===v?'on':'')+'" onclick="setView(\''+v+'\')">'+l+'</button>';};
   var trow=function(ic,txt,on,warn){return '<button class="trow'+(warn?' warn':'')+'" onclick="'+on+'"><span class="ti2">'+ic+'</span><span>'+txt+'</span></button>';};
   var sb='<nav class="snav'+(mm?' mm':'')+'"><div class="brand"><div class="logo">融</div><div><b>工作整理區</b><small>瀚軒・客服工程</small></div></div>'+
-    '<div class="gnav">'+NAVS.map(function(n){var cnt=n[0]==='tasks'?M.cases.length:n[0]==='today'?lt:0;return '<button class="nv'+(cn===n[0]?' on':'')+'" onclick="go(\''+n[0]+'\')"><span class="gi">'+n[1]+'</span><span>'+n[2]+'</span>'+(cnt?'<span class="nc">'+cnt+'</span>':'')+navDot(n[0])+'</button>';}).join('')+'</div>'+
+    '<div class="gnav">'+NAVS.map(function(n){var cnt=n[0]==='tasks'?M.cases.length:n[0]==='today'?lt:0;return '<button class="nv'+(cn===n[0]?' on':'')+'" onclick="go(\''+n[0]+'\')"><span class="gi">'+n[1]+'</span><span>'+n[2]+'</span>'+(cnt?'<span class="nc">'+cnt+'</span>':'')+navDot(n[0])+'</button>';}).join('')+'<a class="nv" href="'+BOARD_URL+'" target="_blank" rel="noopener" style="text-decoration:none"><span class="gi">🏢</span><span>董事會</span></a>'+'</div>'+
     (mm?(U.msub==='city'?'':moneySide()):
     (cn==='tasks'?'<div class="sbl">檢視方式</div><div class="vw">'+'<button class="'+(tree&&U.view==='cust'?'on':'')+'" onclick="U.tab=\'tree\';setView(\'cust\')">🌳 樹狀</button><button class="'+(tree&&U.view==='time'?'on':'')+'" onclick="U.tab=\'tree\';setView(\'time\')">依日期</button><button class="'+(!tree?'on':'')+'" onclick="setTab(\'cal\')">📅 日曆</button></div>':'')+
     '<div class="sbl">今天</div><div class="tcard"><div class="tdate"><span class="dd">'+d.getDate()+'</span><span><b>'+(d.getMonth()+1)+' 月・星期'+WK[d.getDay()]+'</b><small>'+d.getFullYear()+'</small></span></div>'+
@@ -3722,6 +3722,7 @@ document.addEventListener('keydown',function(e){
 function pick(id){U.sel=id;U.act=null;if(id.indexOf('m:')!==0)U.form={};if(U.tab!=='tree'){U.tab='tree';saveUI();}U.panel=id!=='root';render();var dpp=document.getElementById('dp');if(dpp)dpp.scrollTop=0;var s=document.querySelector('.side');if(s)s.scrollTop=0;}
 function closeSide(){U.panel=false;U.sel='root';U.act=null;render();}
 /* 五個地方：事項｜今天｜記帳｜城市｜分析（手機在底部、電腦在左邊） */
+var BOARD_URL='https://claude.ai/artifact/7p5QTouvUFRZum9guq9dKi';
 var NAVS=[['tasks','📋','事項'],['today','✍️','今天'],['rec','🧾','記帳'],['city','🏙️','城市'],['ana','📊','分析']];
 function curNav(){return U.mode==='money'?(U.msub==='asset'?'ana':(U.msub||'rec')):(U.tab==='day'?'today':'tasks');}
 function go(d){U.panel=false;U.modal=false;U.fab=false;G2.place=null;G2.move=null;G2.more=false;
