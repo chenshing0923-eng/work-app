@@ -916,7 +916,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v93',APP_NAME='工作整理區';
+var APPV='v94',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -3733,7 +3733,7 @@ var BOARD_URL='https://claude.ai/artifact/7p5QTouvUFRZum9guq9dKi';
 /* 🏢 董事會晨報：雲端每天固定時間由黃秘書整理各部門的回報，寫在「融氏集團董事會」試算表；這裡貼出來，有興趣再點去董事會回答／開會 */
 G2.board=lsGet('wa_board',null);
 function boardFetch(){if(!CFG)return;fetch(CFG.url+'?page=api&board=1&k='+encodeURIComponent(CFG.k)+'&_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(res){
-  if(!res||!res.ok)return;var d=res.d||null,old=JSON.stringify(G2.board);G2.board=d;lsSet('wa_board',d);if(JSON.stringify(d)!==old&&D&&!busyUI())render();}).catch(function(){});}
+  if(!res||!res.ok||!('id' in res))return;var d=res.d||null,old=JSON.stringify(G2.board);G2.board=d;lsSet('wa_board',d);if(JSON.stringify(d)!==old&&D&&!busyUI())render();}).catch(function(){});}
 function boardDay(){var b=G2.board;if(!b||!b.date)return '';var m=String(b.date).match(/(\d{4})\D(\d{1,2})\D(\d{1,2})/);return m?m[1]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[3]).slice(-2):'';}
 function boardNew(){var bd=boardDay();return bd&&D&&bd>=D.today&&lsGet('wa_boardSeen','')!==bd;}
 function boardBanner(){var b=G2.board;if(!boardNew())return '';
@@ -3872,7 +3872,7 @@ boot();
 function backendCheck(){if(!CFG||!/github\.io$/.test(location.hostname))return;var last=lsGet('wa_updAt',0);if(Date.now()-last<10*60000)return;lsSet('wa_updAt',Date.now());
   fetch('apps-script/VERSION?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(v){v=(v||'').trim();if(!v)return;
     return fetch(CFG.url+'?page=api&update='+encodeURIComponent(v)+'&k='+encodeURIComponent(CFG.k)+'&_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(res){
-      if(res&&res.updated)cloudOk('後台自動更新好了','版本 '+res.ver);if(res&&res.wait)lsSet('wa_updAt',Date.now()-8*60000);});}).catch(function(){});}
+      if(res&&res.updated){cloudOk('後台自動更新好了','版本 '+res.ver);setTimeout(boardFetch,4000);}if(res&&res.wait)lsSet('wa_updAt',Date.now()-8*60000);});}).catch(function(){});}
 setTimeout(backendCheck,4000);
 setInterval(function(){if(!document.hidden&&D&&U.mode==='money'&&U.msub==='city'&&!busyUI())gameSync(false,true);},20000);
 setInterval(function(){if(!document.hidden&&!busyUI()&&Date.now()-SYNC.at>2*60*1000)load();},30*1000);
