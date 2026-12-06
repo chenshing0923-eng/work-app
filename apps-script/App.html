@@ -773,6 +773,8 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 body.mm .bnav button.on{color:#1F3A2E}body.mm .bnav button.on::before{background:#2F6B4F}
 .ndot{position:absolute;top:3px;right:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:#EF4444;box-shadow:0 0 0 2px #fff}.ndot.g{background:#F59E0B}
 body:not(.wide) #app{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+/* iPhone：頁面比螢幕短時，底下的分頁列會往上跑（iOS 的 bug）→ 讓每一頁至少比螢幕高一點點 */
+#app{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px);box-sizing:border-box}
 body:not(.wide) .fab{bottom:calc(84px + env(safe-area-inset-bottom))}
 body:not(.wide) .toast{bottom:calc(88px + env(safe-area-inset-bottom))}
 body:not(.wide) .toast:not(.show){transform:translate(-50%,calc(100% + 140px))}
@@ -939,7 +941,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v101',APP_NAME='工作整理區';
+var APPV='v102',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
