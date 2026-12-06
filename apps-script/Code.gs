@@ -3024,6 +3024,10 @@ const BOARD_TABS = {
 function boardBook() {
   const id = prop('BOARD_ID');
   if (id) { try { return SpreadsheetApp.openById(id); } catch (e) { /* 被刪了就重開 */ } }
+  try { // 後台設定被清掉時：從工作紀錄試算表的標記找回來，不重開一份
+    const m = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID).getDeveloperMetadata().filter(function (x) { return x.getKey() === 'BOARD_ID'; })[0];
+    if (m) { const b = SpreadsheetApp.openById(m.getValue()); PropertiesService.getScriptProperties().setProperty('BOARD_ID', b.getId()); return b; }
+  } catch (e) { /* 找不到就開新的 */ }
   const book = SpreadsheetApp.create('融氏集團董事會');
   Object.keys(BOARD_TABS).forEach(function (name, i) {
     const sh = i === 0 ? book.getSheets()[0].setName(name) : book.insertSheet(name);
