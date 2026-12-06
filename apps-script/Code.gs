@@ -3053,6 +3053,8 @@ function boardDigest() {
     const book = boardBook(), sh = book.getSheetByName('每日簡報');
     const n = sh ? sh.getLastRow() : 0;
     const r = n > 1 ? sh.getRange(n, 1, 1, 6).getDisplayValues()[0] : null;
-    return { ok: true, id: book.getId(), d: r ? { date: r[0], time: r[1], line: r[2], body: r[3], n: r[4], url: r[5] } : null };
+    const ps = book.getSheetByName('巡查'), pn = ps ? ps.getLastRow() : 0;
+    const pr = pn > 1 ? ps.getRange(pn, 1, 1, 2).getDisplayValues()[0] : null; // 最新一次巡查（各部門回報的原始資料，App 依部門列出）
+    return { ok: true, id: book.getId(), d: r ? { date: r[0], time: r[1], line: r[2], body: r[3], n: r[4], url: r[5] } : null, p: pr ? { date: pr[0], json: pr[1] } : null };
   } catch (err) { return { ok: false, error: String(err && err.message || err) }; }
 }
