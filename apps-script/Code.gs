@@ -826,6 +826,7 @@ function apiGet(p) {
     dailyCheckKey(p.k);
     try { ensureSnapTrigger(); } catch (err) { /* ignore */ }
     if (p.update) return apiJson(autoUpdate(String(p.update)));
+    if (p.board === '1') return apiJson(boardDigest()); // 🏢 董事會：黃秘書的每日整理
     if (p.game === 'bak') { let lg = []; try { lg = JSON.parse(prop('GAME_LOG') || '[]').reverse(); } catch (e) { /* ignore */ } return apiJson({ ok: true, ver: 'gs-1204b', list: gameBakList(), log: lg }); }
     if (p.game === '1') {
       const g = gameLoad();
@@ -3007,3 +3008,42 @@ function arr(x) { return Array.isArray(x) ? x : []; }
 function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
 
 function clip(t) { t = String(t || ''); return t.length > 4900 ? t.slice(0, 4900) + '…' : t; }
+
+
+/* ============================== 🏢 融氏集團董事會（獨立的試算表，不放在記帳裡） ==============================
+ * 第一次用到就自己開一份「融氏集團董事會」試算表，ID 存在後台，也標在工作紀錄試算表的隱藏標記 BOARD_ID（給雲端排程和董事會頁面找）。
+ * 分頁：每日簡報（黃秘書每天固定時間整理）、巡查（各部門回報的原始資料）、情報（新聞）、部門狀態、老闆回答（董事會頁面寫）
+ */
+const BOARD_TABS = {
+  '每日簡報': ['日期', '時間', '黃秘書一句話', '內容', '待處理件數', '董事會網址'],
+  '巡查': ['日期', '資料（JSON，給董事會頁面讀）'],
+  '情報': ['日期', '類別', '標的', '標題', '重點', '來源網址'],
+  '部門狀態': ['代號', '部門', '職責', '個性', '背景', 'KPI', '等級', '已解散', '守則', '停止', '最近記憶', '最近加扣分', '更新時間'],
+  '老闆回答': ['日期', '問題', '回答', '提問部門']
+};
+function boardBook() {
+  const id = prop('BOARD_ID');
+  if (id) { try { return SpreadsheetApp.openById(id); } catch (e) { /* 被刪了就重開 */ } }
+  const book = SpreadsheetApp.create('融氏集團董事會');
+  Object.keys(BOARD_TABS).forEach(function (name, i) {
+    const sh = i === 0 ? book.getSheets()[0].setName(name) : book.insertSheet(name);
+    const h = BOARD_TABS[name];
+    sh.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold').setBackground('#FFF1E6');
+    sh.setFrozenRows(1);
+  });
+  PropertiesService.getScriptProperties().setProperty('BOARD_ID', book.getId());
+  try {
+    const work = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
+    work.getDeveloperMetadata().forEach(function (m) { if (m.getKey() === 'BOARD_ID') m.remove(); });
+    work.addDeveloperMetadata('BOARD_ID', book.getId());
+  } catch (e) { console.warn('BOARD_ID 標記失敗：' + e); }
+  return book;
+}
+function boardDigest() {
+  try {
+    const book = boardBook(), sh = book.getSheetByName('每日簡報');
+    const n = sh ? sh.getLastRow() : 0;
+    const r = n > 1 ? sh.getRange(n, 1, 1, 6).getDisplayValues()[0] : null;
+    return { ok: true, id: book.getId(), d: r ? { date: r[0], time: r[1], line: r[2], body: r[3], n: r[4], url: r[5] } : null };
+  } catch (err) { return { ok: false, error: String(err && err.message || err) }; }
+}

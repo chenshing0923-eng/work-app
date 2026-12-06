@@ -891,6 +891,12 @@ body.mini .kpi .v{font-size:20px}
 .csync{background:#EFF6FF;border:1px solid #BFDBFE;color:#1D4ED8;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:700;margin-bottom:10px}
 .etools{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.etools button,.ztools button{border:1px solid #CBD5E1;background:#fff;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;color:#334155}.etools button.on{background:#0F172A;color:#fff;border-color:#0F172A}
 .ztools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}.ztools button.on{outline:2.5px solid #0F172A;outline-offset:1px}.gbar small{display:block;color:#64748B;font-size:12px;margin-top:2px}
+.bdbn{display:flex;align-items:center;gap:12px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:16px;padding:10px 14px;margin:0 0 12px;cursor:pointer}
+.bdbn:hover{border-color:#EA580C}.bdav{width:34px;height:34px;border-radius:50%;background:#EA580C;color:#fff;font-weight:900;display:grid;place-items:center;flex:none}
+.bdt{flex:1;display:flex;flex-direction:column;min-width:0}.bdt small{font-size:12px;color:#9A3412}.bdt b{font-size:15px;line-height:1.4}
+.bdn{font-size:12px;font-weight:700;background:#EA580C;color:#fff;border-radius:999px;padding:2px 10px;white-space:nowrap}.bdgo{font-size:13px;color:#EA580C;font-weight:700;white-space:nowrap}
+.bdh{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}.bdh small{font-size:12px;color:#64748B}.bdh h2{margin:2px 0 0;font-size:18px}
+.bdl{display:flex;flex-direction:column;gap:6px;margin:6px 0 14px}.bdi{font-size:14.5px;line-height:1.55;background:#F8FAFC;border-radius:10px;padding:8px 12px}.bdi.hd{background:none;padding:6px 2px 0;font-weight:700;font-size:13px;color:#64748B}
 </style>
 </head>
 <body>
@@ -910,7 +916,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v92',APP_NAME='工作整理區';
+var APPV='v93',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -3582,6 +3588,7 @@ function machineFields(F,withCust){
 function modalHtml(){
   if(!U.modal)return '';
   var F=U.form,h='';
+  if(U.modal==='board')return boardModal();
   var cmh=cityModal();if(cmh)return cmh;var amh=assetModal();if(amh)return amh;if(!U.modal)return '';
   if(U.modal==='issue'){
     var ms=F.cust?custMachines(F.cust):[];
@@ -3689,7 +3696,7 @@ function deskHtml(M){
   var vb=function(v,l){return '<button class="'+(U.view===v?'on':'')+'" onclick="setView(\''+v+'\')">'+l+'</button>';};
   var trow=function(ic,txt,on,warn){return '<button class="trow'+(warn?' warn':'')+'" onclick="'+on+'"><span class="ti2">'+ic+'</span><span>'+txt+'</span></button>';};
   var sb='<nav class="snav'+(mm?' mm':'')+'"><div class="brand"><div class="logo">融</div><div><b>工作整理區</b><small>瀚軒・客服工程</small></div></div>'+
-    '<div class="gnav">'+NAVS.map(function(n){var cnt=n[0]==='tasks'?M.cases.length:n[0]==='today'?lt:0;return '<button class="nv'+(cn===n[0]?' on':'')+'" onclick="go(\''+n[0]+'\')"><span class="gi">'+n[1]+'</span><span>'+n[2]+'</span>'+(cnt?'<span class="nc">'+cnt+'</span>':'')+navDot(n[0])+'</button>';}).join('')+'<a class="nv" href="'+BOARD_URL+'" target="_blank" rel="noopener" style="text-decoration:none"><span class="gi">🏢</span><span>董事會</span></a>'+'</div>'+
+    '<div class="gnav">'+NAVS.map(function(n){var cnt=n[0]==='tasks'?M.cases.length:n[0]==='today'?lt:0;return '<button class="nv'+(cn===n[0]?' on':'')+'" onclick="go(\''+n[0]+'\')"><span class="gi">'+n[1]+'</span><span>'+n[2]+'</span>'+(cnt?'<span class="nc">'+cnt+'</span>':'')+navDot(n[0])+'</button>';}).join('')+(G2.board&&boardDay()?'<button class="nv" onclick="U.modal=\'board\';render()"><span class="gi">🏢</span><span>董事會</span>'+(boardNew()&&Number(G2.board.n)?'<span class="nc">'+esc(G2.board.n)+'</span>':'')+'</button>':'<a class="nv" href="'+BOARD_URL+'" target="_blank" rel="noopener" style="text-decoration:none"><span class="gi">🏢</span><span>董事會</span></a>')+'</div>'+
     (mm?(U.msub==='city'?'':moneySide()):
     (cn==='tasks'?'<div class="sbl">檢視方式</div><div class="vw">'+'<button class="'+(tree&&U.view==='cust'?'on':'')+'" onclick="U.tab=\'tree\';setView(\'cust\')">🌳 樹狀</button><button class="'+(tree&&U.view==='time'?'on':'')+'" onclick="U.tab=\'tree\';setView(\'time\')">依日期</button><button class="'+(!tree?'on':'')+'" onclick="setTab(\'cal\')">📅 日曆</button></div>':'')+
     '<div class="sbl">今天</div><div class="tcard"><div class="tdate"><span class="dd">'+d.getDate()+'</span><span><b>'+(d.getMonth()+1)+' 月・星期'+WK[d.getDay()]+'</b><small>'+d.getFullYear()+'</small></span></div>'+
@@ -3705,7 +3712,7 @@ function deskHtml(M){
     (tree?'<label class="sbox">'+IC.search+'<input id="q" placeholder="搜尋公司、機台、問題" value="'+esc(U.q)+'" oninput="U.q=this.value;render()"></label>':'')+
     (mm?(U.msub&&U.msub!=='rec'?'<button class="pbtn gpb" onclick="U.msub=\'rec\';render();focusLater(\'amt\')">🧾 記一筆</button>':''):'<button class="sbtn" onclick="U.log={};setMode(\'work\');setTab(\'today\')">✍️ 記工作</button>'+
     '<button class="pbtn" onclick="openNew()">＋ 新增事項</button>')+'</div></div>';
-  var body=mm?moneyPage():day?todayBar(true):tree?todayLine()+'<div class="treepane">'+(U.view==='cust'?logicTree(M):listByTime(M))+'</div>':calendar();
+  var body=mm?moneyPage():day?boardBanner()+todayBar(true):tree?boardBanner()+todayLine()+'<div class="treepane">'+(U.view==='cust'?logicTree(M):listByTime(M))+'</div>':calendar();
   return '<div class="dk nodp'+(mm?' mm':'')+'">'+sb+'<main class="mn">'+hero+body+'</main>'+(tree&&U.sel&&U.sel!=='root'?'<aside class="dp drawer" id="dp">'+detail(M)+'</aside>':'')+'</div>'+modalHtml();
 }
 var wasWide=WIDE();
@@ -3723,6 +3730,20 @@ function pick(id){U.sel=id;U.act=null;if(id.indexOf('m:')!==0)U.form={};if(U.tab
 function closeSide(){U.panel=false;U.sel='root';U.act=null;render();}
 /* 五個地方：事項｜今天｜記帳｜城市｜分析（手機在底部、電腦在左邊） */
 var BOARD_URL='https://claude.ai/artifact/7p5QTouvUFRZum9guq9dKi';
+/* 🏢 董事會晨報：雲端每天固定時間由黃秘書整理各部門的回報，寫在「融氏集團董事會」試算表；這裡貼出來，有興趣再點去董事會回答／開會 */
+G2.board=lsGet('wa_board',null);
+function boardFetch(){if(!CFG)return;fetch(CFG.url+'?page=api&board=1&k='+encodeURIComponent(CFG.k)+'&_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(res){
+  if(!res||!res.ok)return;var d=res.d||null,old=JSON.stringify(G2.board);G2.board=d;lsSet('wa_board',d);if(JSON.stringify(d)!==old&&D&&!busyUI())render();}).catch(function(){});}
+function boardDay(){var b=G2.board;if(!b||!b.date)return '';var m=String(b.date).match(/(\d{4})\D(\d{1,2})\D(\d{1,2})/);return m?m[1]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[3]).slice(-2):'';}
+function boardNew(){var bd=boardDay();return bd&&D&&bd>=D.today&&lsGet('wa_boardSeen','')!==bd;}
+function boardBanner(){var b=G2.board;if(!boardNew())return '';
+  return '<div class="bdbn" onclick="U.modal=\'board\';render()"><span class="bdav">黃</span><div class="bdt"><small>黃秘書晨報・'+esc(b.time||'')+'</small><b>'+esc(b.line||'各部門今天的回報整理好了')+'</b></div>'+(Number(b.n)?'<span class="bdn">'+esc(b.n)+' 件等你</span>':'')+'<span class="bdgo">看內容 ›</span></div>';}
+function boardModal(){var b=G2.board||{};var L=String(b.body||'').split('\n').filter(function(x){return x.trim();});
+  return '<div class="modal" onclick="if(event.target===this)boardSeen()"><div class="in"><div class="bdh"><span class="bdav">黃</span><div><small>'+esc(b.date||'')+' '+esc(b.time||'')+'・黃秘書晨報</small><h2>'+esc(b.line||'今天的整理')+'</h2></div></div>'+
+    '<div class="bdl">'+(L.length?L.map(function(x){return '<div class="bdi'+(/^[【#]/.test(x)?' hd':'')+'">'+esc(x.replace(/^#+\s*/,''))+'</div>';}).join(''):'<div class="bdi">今天沒有要你處理的事</div>')+'</div>'+
+    '<div class="row" style="gap:8px;display:flex;flex-wrap:wrap"><a class="go" style="text-decoration:none;flex:1;display:flex;align-items:center;justify-content:center" href="'+esc(b.url||BOARD_URL)+'" target="_blank" rel="noopener" onclick="boardSeen(true)">去董事會回答／開會</a><button class="sbtn" onclick="boardSeen()">知道了</button></div></div></div>';}
+function boardSeen(keep){var bd=boardDay();if(bd)lsSet('wa_boardSeen',bd);U.modal=false;if(!keep)render();else setTimeout(render,300);}
+setTimeout(boardFetch,2500);setInterval(function(){if(!document.hidden)boardFetch();},20*60*1000);
 var NAVS=[['tasks','📋','事項'],['today','✍️','今天'],['rec','🧾','記帳'],['city','🏙️','城市'],['ana','📊','分析']];
 function curNav(){return U.mode==='money'?(U.msub==='asset'?'ana':(U.msub||'rec')):(U.tab==='day'?'today':'tasks');}
 function go(d){U.panel=false;U.modal=false;U.fab=false;G2.place=null;G2.move=null;G2.more=false;
@@ -3799,7 +3820,7 @@ function render0(){normPast();
     if(aid){var e1=document.getElementById(aid);if(e1){e1.focus();try{if(pos!=null)e1.setSelectionRange(pos,pos);}catch(x){}}}
     return;
   }
-  var h=header()+'<div class="wrap">';
+  var h=header()+'<div class="wrap">'+boardBanner();
   if(U.tab==='day')h+=todayBar(true);
   else{
     h+='<div class="tabs">'+toolsHtml()+'</div>';
