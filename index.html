@@ -340,8 +340,10 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 .cityp{display:flex;flex-direction:column;gap:14px}
 .cpl,.cpr{display:flex;flex-direction:column;gap:14px;min-width:0}
 .dk .cityp{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
-.dk .cpl{position:sticky;top:14px}.dk .cpl .ccard .cbox{max-height:calc(100vh - 230px)}
-.ctab3{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}.ctab3::-webkit-scrollbar{display:none}.ctab3 button{flex:0 0 auto;border:1px solid #E7DCCB;background:#fff;color:#57534E;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}.ctab3 button.on{background:#0F2240;color:#fff;border-color:#0F2240}
+.dk .cityp{overflow:hidden}.dk .cityp .cpr{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:0 8px 16px 2px;scrollbar-width:thin}
+.dk .cityp .cpl{height:100%;overflow:hidden}.dk .cpl .ccard{height:100%;display:flex;flex-direction:column;box-sizing:border-box}.dk .cpl .ccard .cbox{flex:1 1 auto;min-height:0}
+.dk .cpl .ccard .cstats{flex:0 0 auto}
+.ctab3{display:flex;flex-wrap:wrap;gap:6px;padding:2px}.ctab3::-webkit-scrollbar{display:none}.ctab3 button{flex:0 0 auto;border:1px solid #E7DCCB;background:#fff;color:#57534E;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}.ctab3 button.on{background:#0F2240;color:#fff;border-color:#0F2240}
 @media(max-width:899px){.cityp{display:flex;flex-direction:column}.cityp .cpr{order:2}.cityp .cpl{order:1}}
 
 .chead{display:flex;gap:14px;align-items:center}
@@ -789,7 +791,7 @@ html,body{overflow-x:clip}
 @media (hover:none){.lt-leaf .flag:not(.on),.lt-leaf .ball:not(.me):not(.wait),.lt-leaf .hdl{display:none}.lt-leaf.sel .flag,.lt-leaf.sel .ball{display:grid}}
 .trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
 .tro{border:1px solid #E2E8F0;border-radius:12px;padding:8px;text-align:center;background:#F8FAFC;opacity:.75}.tro i{font-style:normal;font-size:24px;filter:grayscale(1)}.tro b{display:block;font-size:12.5px;margin-top:2px}.tro small{display:block;font-size:10.5px;color:#64748B;line-height:1.3;margin-top:2px}
-.tro.ok{opacity:1;background:#FFFBEB;border-color:#FCD34D}.tro.ok i{filter:none}.tbar{display:block;height:4px;border-radius:2px;background:#E2E8F0;margin-top:5px;overflow:hidden}.tbar span{display:block;height:100%;background:#F59E0B}
+.tro.ok{opacity:1;background:#FFFBEB;border-color:#FCD34D}.tro.ok i{filter:none}.trbar{display:block;height:4px;border-radius:2px;background:#E2E8F0;margin-top:5px;overflow:hidden}.trbar span{display:block;height:100%;background:#F59E0B}
 .pill.wlong{background:#FEF3C7;color:#B45309;font-weight:700}.bchip .wl{font-style:normal;margin-left:4px;font-size:11px;background:#F59E0B;color:#fff;border-radius:999px;padding:0 6px}
 .mhs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}.mhs span{background:#F8FAFC;border-radius:10px;padding:6px;text-align:center;font-size:11.5px;color:#64748B}.mhs b{display:block;font-size:16px;color:#0F2240}
 .mht{border-left:2px solid #E2E8F0;margin:8px 0 0 6px;padding-left:12px}.mhm{font-size:12px;font-weight:800;color:#0891B2;margin:10px 0 4px}.mhi{display:flex;gap:10px;padding:5px 0;font-size:13.5px;position:relative}.mhi::before{content:'';position:absolute;left:-17px;top:11px;width:8px;height:8px;border-radius:50%;background:#22D3EE}
@@ -803,6 +805,8 @@ html,body{overflow-x:clip}
 .unr{display:grid;grid-template-columns:110px 1fr;gap:2px 10px;align-items:center;padding:5px 0;font-size:13.5px}.unr small{grid-column:1/3;color:#64748B;font-size:12px}
 .mlog3>div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #E2E8F0;font-size:13px}.mlog3 small{color:#94A3B8;white-space:nowrap}
 .atl{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.atc{border:1px solid #E2E8F0;border-radius:14px;padding:10px;background:#F8FAFC}.atc.on{background:#ECFDF5;border-color:#A7F3D0}.atc .ati{font-size:26px}.atc b{display:block;font-size:14px;margin:2px 0}.atc small{display:block;font-size:11.5px;color:#64748B;line-height:1.4;margin-bottom:6px}
+.autop{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:10px 12px;margin-bottom:10px}.aut{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed #E2E8F0;cursor:pointer}.aut input{width:20px;height:20px;margin-top:2px;accent-color:#EA580C;flex:0 0 auto}.aut b{display:block;font-size:14px}.aut small{display:block;color:#64748B;font-size:12px;line-height:1.4}
+.autk{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:#57534E;padding:6px 0 4px 30px}.autk button{border:1px solid #E2E8F0;background:#fff;border-radius:999px;padding:4px 10px;font:inherit;cursor:pointer}.autk button.on{background:#0F2240;color:#fff;border-color:#0F2240}
 .mayr h3 small{font-weight:600}.mstat{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 8px}.mstat div{background:#F8FAFC;border-radius:12px;padding:8px}.mstat span{display:block;font-size:11.5px;color:#64748B}.mstat b{font-size:14px}
 .mlog>div{display:grid;grid-template-columns:1fr auto auto;gap:2px 10px;align-items:center;padding:7px 0;border-bottom:1px dashed #E2E8F0;font-size:13.5px}.mlog small{color:#94A3B8;grid-column:1;grid-row:2;font-size:11px}.mlog b{grid-column:2;grid-row:1/3;font-size:13px}.mlog i{grid-column:3;grid-row:1/3;font-style:normal;color:#059669;font-size:13px;font-weight:700}
 .mnext{margin-top:8px;background:#FFF7ED;border:1px solid #FED7AA;color:#7C2D12;border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.5}
@@ -906,7 +910,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v90',APP_NAME='工作整理區';
+var APPV='v91',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -2232,7 +2236,7 @@ function cTrophyTick(s,msgs){if(s._tmp)return;s.tro=s.tro||{};var got=[];TROPHIE
   if(got.length){msgs.unshift('🏆 拿到獎盃：'+got.map(function(t){return t[1]+' '+t[2];}).join('、')+'（全城收入 +'+got.length+'%）');setTimeout(function(){burst(['🏆','✨','🎉'],24);},250);}}
 function trophyCard(){var s=cs(),t=s.tro||{},n=Object.keys(t).length;
   return '<section class="mcard"><h3>🏆 獎盃室<small>'+n+' / '+TROPHIES.length+'・全城 +'+n+'%</small></h3><div class="trg">'+TROPHIES.map(function(x){var v=x[4](s),ok=!!t[x[0]],pc=Math.min(100,Math.round(v[0]/v[1]*100));
-    return '<div class="tro'+(ok?' ok':'')+'" title="'+esc(x[3])+'"><i>'+x[1]+'</i><b>'+esc(x[2])+'</b><small>'+(ok?'✓ '+md(t[x[0]]):esc(x[3]))+'</small>'+(ok?'':'<span class="tbar"><span style="width:'+pc+'%"></span></span>')+'</div>';}).join('')+'</div></section>';}
+    return '<div class="tro'+(ok?' ok':'')+'" title="'+esc(x[3])+'"><i>'+x[1]+'</i><b>'+esc(x[2])+'</b><small>'+(ok?'✓ '+md(t[x[0]]):esc(x[3]))+'</small>'+(ok?'':'<span class="trbar"><span style="width:'+pc+'%"></span></span>')+'</div>';}).join('')+'</div></section>';}
 function workCard(){var W=(D&&D.work)||{},td=W[D.today]||{},st=cWorkStreak();
   return '<div class="q'+(td.n?' ok':'')+'"><span class="qi">💼</span><span>'+(td.w===0?'今天放假，工作日誌不算訂單（好好休息）':'今天記了 <b>'+(td.n||0)+'</b> 筆工作'+(td.c?'、結案 <b>'+td.c+'</b> 件':'')+'・記一筆 = 半小時收入的訂單，結案 = 2 小時')+(st?'・連續 '+st+' 個上班日 ×'+cWorkMul().toFixed(2):'')+'</span></div>';}
 function cRecToday(){return !!(D.money&&D.money.recorded);}
@@ -2405,7 +2409,7 @@ function cTick(){
     else if(pl&&pl.fail&&!G2.layWarn){G2.layWarn=1;setTimeout(function(){toast('🏛️ 總部想擴建成 3×3，但地不夠，先買地再按 🪄 自動規劃',true);},600);}}
   if(!s.comp1204b){var cAdd=Math.max(3800000,12500000-cNW());s.cash+=cAdd;s.comp1204b=1;msgs.unshift('🎁 補償：今天升級到 1200 多萬沒存到 +'+fm(cAdd));setTimeout(function(){burst(['💵','💰','🎁','✨'],30);},300);}
   if(!s.comp1204){s.cash+=3000000;s.comp1204=1;msgs.unshift('🎁 城市被舊資料蓋掉的補償 +$300 萬');setTimeout(function(){burst(['💵','💰','🎁','✨'],24);},300);}
-  cWorkTick(s,msgs);cFestTick(s,msgs);cTrophyTick(s,msgs);cV3Tick(s,msgs);
+  cWorkTick(s,msgs);cFestTick(s,msgs);cTrophyTick(s,msgs);cAutoTick(s,msgs);cV3Tick(s,msgs);
   if(!s._tmp){cMayorDay(s);if(cMayorBuyOn()&&!G2.edit&&!G2.move&&!U.modal&&Date.now()-(G2.mayT||0)>15000){G2.mayT=Date.now();var mr=cMayorInvest();
     if(mr){G2.mrep=mr;msgs.unshift('👩‍💼 黃秘書投資了 '+mr.n+' 項，花 '+fm(mr.spent)+'，每小時多賺 +'+fm(mr.gain));setTimeout(function(){burst(['🏛️','📈','💵'],14);},200);}}}
   if(!s._tmp&&D.today.slice(5)==='09-23'&&s.bdayY!==D.today.slice(0,4)){s.bdayY=D.today.slice(0,4);if(Object.keys(s.b).some(function(k){return s.b[k].k==='bday';}))s.bdayL=cBdayLayers()+1;msgs.unshift('🎂 生日快樂！城市幫你辦派對'+(s.bdayL>1?'，蛋糕塔長到 '+s.bdayL+' 層':''));setTimeout(function(){burst(['🎂','🎉','🎈','🎁'],40);},300);}
@@ -2435,7 +2439,7 @@ function cityPage(){if(!G2.synced&&!G2.gsBusy)setTimeout(gameSync,0);
   cTick();
   var s=cs(),nw=cNW(),h=cHist(),prev=h.length>1?h[h.length-2][1]:null,news=cDis()?{txt:cDis().news}:cNews(),rec=cRecToday();
   var head='<section class="mcard chead"><div class="cav" onclick="openWardrobe()">'+avatarSvg(s.av,118)+'<span class="cavb">換裝</span></div>'+
-    '<div class="cinfo"><div class="lbl">融氏集團・<b style="color:#B45309">'+cTitle(nw)+'</b></div><div class="nw mono" id="nw">'+fm(nw)+'</div>'+
+    '<div class="cinfo"><div class="lbl">融氏集團・<b style="color:#B45309">'+cTitle(nw)+'</b></div>'+(WIDE()?'':'<div class="nw mono" id="nw">'+fm(nw)+'</div>')+
     '<div class="nwd">'+(prev!==null?(nw>=prev?'<span class="upc">▲ '+fm(nw-prev)+'</span>':'<span class="dnc">▼ '+fm(prev-nw)+'</span>')+' 比上次':'')+'　現金 <b>'+fm(s.cash)+'</b></div>'+
     '<div class="cbtns"><button onclick="openWardrobe()">👔 服裝店</button><button onclick="openBarber()">💈 理髮廳</button></div></div>'+
     '<button class="claim" onclick="cClaim()"><span>💰 領取</span><b class="mono" id="pend">'+fm(cPend())+'</b><small>金庫上限 '+cCapH()+' 小時</small></button></section>';
@@ -2447,7 +2451,7 @@ function cityPage(){if(!G2.synced&&!G2.gsBusy)setTimeout(gameSync,0);
       ((G2.tool||'move')==='move'?'點要搬的建築，再點空地':(G2.tool==='road'?'點空地鋪路、點路拆掉（有建築的格子不能鋪）':'選一個分區，再點格子塗上去（再點一次清掉）<div class="ztools">'+Object.keys(ZONES).map(function(z){return '<button class="'+(G2.zone===z?'on':'')+'" style="background:'+ZONES[z].c+'" onclick="G2.zone=\''+z+'\';render()">'+ZONES[z].ic+' '+ZONES[z].n+'</button>';}).join('')+'<button class="'+(G2.zone==='erase'?'on':'')+'" onclick="G2.zone=\'erase\';render()">🧽 清除</button></div><small>店蓋在對的分區收入 +15%</small>')))+
       '<button onclick="G2.move=null;G2.edit=false;G2.tool=\'move\';render()">完成</button></div>':'')+
     (G2.undoLay&&(!G2.undoAt&&(G2.undoAt=Date.now()),Date.now()-G2.undoAt<600000)?'<div class="gbar on">🪄 城市規劃好了，不喜歡可以換回去<button onclick="cAutoUndo()">↩️ 復原</button><button onclick="G2.undoLay=null;render()">滿意</button></div>':'')+
-    '<div class="cbar2"><button class="gb" onclick="U.modal=\'atlas\';render()">🎁 解鎖圖鑑</button><button class="gb" onclick="U.modal=\'mayor\';render()">👩‍💼 黃秘書</button><button class="gb'+(G2.more?' on':'')+'" onclick="G2.more=!G2.more;render()">⋯ 更多</button><span class="gtip">點建築升級・新店靠任務解鎖</span></div>'+
+    '<div class="cbar2"><button class="gb" onclick="U.modal=\'atlas\';render()">🎁 解鎖圖鑑</button><button class="gb'+(G2.more?' on':'')+'" onclick="G2.more=!G2.more;render()">⋯ 更多</button><span class="gtip">點建築升級・新店靠任務解鎖</span></div>'+
     (G2.more?'<div class="cmore"><button onclick="G2.more=false;cManualSave()">💾 手動儲存</button><button onclick="G2.more=false;cBakOpen()">🕘 城市備份</button><button onclick="G2.tags=G2.tags===false;try{localStorage.setItem(\'wa_ctag\',G2.tags?\'1\':\'0\');}catch(e){}render()">🏷️ '+(G2.tags===false?'顯示招牌':'隱藏招牌')+'</button></div>':'')+'</section>';
   var boxOK=rec&&s.box!==D.today;
   var st=cStreak(),nextS=st<3?3:st<7?7:st<30?30:0;
@@ -2662,12 +2666,30 @@ function cFiller(K,x,y,t,st,sk){var P=K.P,FH=K.FH,A=FH/.3,g='',sd=((x*92821)^(y*
   if(t==='container'){g+=tile('#A8A29E');var cc=['#DC2626','#2563EB','#F59E0B','#16A34A','#0F766E'];g+=K.box(x+.1,y+.15,.8,.3,0,FH*.7,cc[sd%5],{})+K.box(x+.1,y+.5,.8,.3,0,FH*.7,cc[(sd+1)%5],{})+(sd%2?K.box(x+.1,y+.15,.8,.3,FH*.7,FH*.7,cc[(sd+2)%5],{}):'');return g;}
   if(t==='garden'){g+=tile('#BFE0A8');var fc=['#F472B6','#FBBF24','#F87171','#A78BFA','#FB923C'];for(var f=0;f<9;f++){var fp=P(x+.15+(f%3)*.35,y+.15+Math.floor(f/3)*.35);g+='<circle cx="'+fp[0].toFixed(1)+'" cy="'+(fp[1]-1).toFixed(1)+'" r="2" fill="'+fc[(sd+f)%5]+'"/>';}return g;}
   return tile('#CFE4C0');}
+/* ---------- ⚙️ 自動化：每一項自己決定開不開，黃秘書照設定幫你做 ---------- */
+var AUTOS=[['claim','💰 自動領收益','金庫滿 1 小時就幫你領，不怕金庫滿了浪費'],['box','📦 自動開補給箱','今天記完帳，補給箱自動打開'],
+  ['up','⬆️ 自動升級店家','挑「回本最快」的店幫你升級，長大了自動重新排位置']];
+function cAuto(){var s=cs();return s.auto||(s.auto={claim:0,box:0,up:0,keep:20,ach:1});}
+function cAutoSet(k,v){var a=cAuto();a[k]=v;G2.autoT=0;render();cDirty('⚙️ 自動化設定好了');}
+function cAutoUp(s,keep){var res=[],res0=s.cash*(keep||0)/100,stop=s.cash-res0;var spent=0;
+  for(var i=0;i<60;i++){var best=null;for(var k in s.b){var b=s.b[k];if(cIsMark(b.k)||(b.lv||1)>=10)continue;var c=b.k==='hq'?cHQCost():cUpCost(b);if(spent+c>stop)continue;var g=cGainUp(k);if(g<=0)continue;if(!best||g/c>best.r)best={k:k,b:b,c:c,r:g/c,g:g};}
+    if(!best)break;spent+=best.c;s.cash-=best.c;best.b.lv=(best.b.lv||1)+1;best.b.inv=(best.b.inv||0)+best.c;res.push(cDef(best.b.k).n+'→Lv.'+best.b.lv);}
+  return {list:res,spent:spent};}
+function cAutoTick(s,msgs){if(s._tmp||!s.v3||G2.edit||G2.move||U.modal)return;if(Date.now()-(G2.autoT||0)<20000)return;G2.autoT=Date.now();var a=cAuto(),did=[];
+  if(a.claim&&cPend()>=cRate()){var p=cCollect();if(p>0)did.push('領了 '+fm(p));}
+  if(a.box&&cRecToday()&&s.box!==D.today){setTimeout(function(){try{cOpenBox();}catch(e){}},600);}
+  if(a.up){var r=cAutoUp(s,a.keep);if(r.list.length){did.push('升級 '+r.list.length+' 次（'+fm(r.spent)+'）');cMayorLog(s,'⬆️','自動升級：'+r.list.slice(0,8).join('、')+(r.list.length>8?'…等 '+r.list.length+' 次':'')+'，花 '+fm(r.spent));}}
+  if(did.length)msgs.unshift('👩‍💼 黃秘書：'+did.join('、'));}
+function autoPanel(){var a=cAuto();return '<div class="autop"><div class="lbl" style="font-weight:800;margin-bottom:6px">⚙️ 自動化（要不要開你決定）</div>'+AUTOS.map(function(x){var on=!!a[x[0]];
+    return '<label class="aut"><input type="checkbox" '+(on?'checked':'')+' onchange="cAutoSet(\''+x[0]+'\',this.checked?1:0)"><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span></label>'+
+      (x[0]==='up'&&on?'<div class="autk">保留現金：'+[0,20,50,80].map(function(v){return '<button class="'+((a.keep||0)===v?'on':'')+'" onclick="cAutoSet(\'keep\','+v+')">'+(v?v+'%':'不保留')+'</button>';}).join('')+'</div>':'');}).join('')+
+  '<div class="lbl" style="margin-top:4px">獎盃、任務送的新店、店長大重新排位置、城市升級擴大土地，這些黃秘書一直都會自動做，不用開。</div><button class="go ghostbtn" style="margin-top:8px" onclick="U.modal=\'mayor\';render()">👩‍💼 黃秘書辦公室（全部紀錄、重新規劃）</button></div>';}
 /* ---------- 👩‍💼 黃秘書報告（v3）＋ 🎁 解鎖圖鑑 ---------- */
 function cNextUnl(n){var s=cs(),own={};for(var k in s.b)own[s.b[k].k]=1;return CST.concat(CMK).filter(function(d){return !own[d.k]&&!(s.got||{})[d.k]&&!d.lim&&UNL[d.k];}).map(function(d){var u=cUnl(d);return {d:d,u:u,p:Math.min(1,u.cur/u.need)};}).sort(function(a,b){return b.p-a.p;}).slice(0,n||3);}
 function stageBar(){var i=cStageI(),cur=CSTAGE[i],nx=CSTAGE[i+1],p=cDev();return '<div class="stg"><div class="stgh"><b>'+cur.ic+' '+cur.n+'</b><small>第 '+(i+1)+' / '+CSTAGE.length+' 階・發展分 '+p+'</small></div><div class="stgd">'+cur.d+'</div>'+
   (nx?'<div class="nbar"><i style="width:'+Math.round((p-cur.p)/(nx.p-cur.p)*100)+'%;background:#F59E0B"></i></div><div class="lbl">再 '+(nx.p-p)+' 分升級成「'+nx.ic+' '+nx.n+'」：'+nx.d+'</div>':'<div class="lbl">已經是最高等級的城市了 👑</div>')+'</div>';}
 function mayorCard(){var s=cs(),L=(s.mlog3||[]).slice(-5).reverse(),nu=cNextUnl(3);
-  return '<section class="mcard mayr"><h3>👩‍💼 黃秘書報告<small>黃秘書・城市規劃</small></h3>'+stageBar()+
+  return '<section class="mcard mayr"><h3>👩‍💼 黃秘書報告<small>黃秘書・城市規劃</small></h3>'+autoPanel()+stageBar()+
     '<div class="lbl" style="font-weight:800;margin:10px 0 4px">🎯 下一個獎勵</div>'+(nu.length?nu.map(function(x){return '<div class="unr"><span>'+x.d.ic+' '+esc(x.d.n)+'</span><div class="nbar"><i style="width:'+Math.round(x.p*100)+'%;background:#10B981"></i></div><small>'+esc(x.u.txt)+'</small></div>';}).join(''):'<div class="lbl">全部都解鎖了！</div>')+
     (L.length?'<div class="lbl" style="font-weight:800;margin:10px 0 2px">📝 黃秘書做了什麼</div><div class="mlog3">'+L.map(function(a){var d=new Date(a.t);return '<div><span>'+a.ic+' '+esc(a.n)+'</span><small>'+(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</small></div>';}).join('')+'</div>':'')+
     '<div class="cbar2" style="margin-top:8px"><button class="gb" onclick="U.modal=\'atlas\';render()">🎁 解鎖圖鑑</button><button class="gb" onclick="U.modal=\'mayor\';render()">👩‍💼 黃秘書辦公室</button></div></section>';}
@@ -3668,7 +3690,7 @@ function deskHtml(M){
   var trow=function(ic,txt,on,warn){return '<button class="trow'+(warn?' warn':'')+'" onclick="'+on+'"><span class="ti2">'+ic+'</span><span>'+txt+'</span></button>';};
   var sb='<nav class="snav'+(mm?' mm':'')+'"><div class="brand"><div class="logo">融</div><div><b>工作整理區</b><small>瀚軒・客服工程</small></div></div>'+
     '<div class="gnav">'+NAVS.map(function(n){var cnt=n[0]==='tasks'?M.cases.length:n[0]==='today'?lt:0;return '<button class="nv'+(cn===n[0]?' on':'')+'" onclick="go(\''+n[0]+'\')"><span class="gi">'+n[1]+'</span><span>'+n[2]+'</span>'+(cnt?'<span class="nc">'+cnt+'</span>':'')+navDot(n[0])+'</button>';}).join('')+'</div>'+
-    (mm?moneySide():
+    (mm?(U.msub==='city'?'':moneySide()):
     (cn==='tasks'?'<div class="sbl">檢視方式</div><div class="vw">'+'<button class="'+(tree&&U.view==='cust'?'on':'')+'" onclick="U.tab=\'tree\';setView(\'cust\')">🌳 樹狀</button><button class="'+(tree&&U.view==='time'?'on':'')+'" onclick="U.tab=\'tree\';setView(\'time\')">依日期</button><button class="'+(!tree?'on':'')+'" onclick="setTab(\'cal\')">📅 日曆</button></div>':'')+
     '<div class="sbl">今天</div><div class="tcard"><div class="tdate"><span class="dd">'+d.getDate()+'</span><span><b>'+(d.getMonth()+1)+' 月・星期'+WK[d.getDay()]+'</b><small>'+d.getFullYear()+'</small></span></div>'+
       trow('📍',D.curDest?esc(D.curDest):'還沒填今天去哪',"setTab('today')",!D.curDest)+
@@ -3751,7 +3773,9 @@ function toolsHtml(){
 }
 /* 排的處理日過了：不再顯示日期，收進進度歷程（狀態照舊） */
 function normPast(){if(!D||!D.tracking||!D.today)return;D.tracking.forEach(function(t){if(t.due&&t.due<D.today){t.hist=(t.hist||[]);if(!t.hist.some(function(h){return h.t==='排這天處理'&&h.d===t.due;})){t.hist.push({d:t.due,t:'排這天處理',k:'note'});t.hist.sort(function(p,q){return (p.d||'')<(q.d||'')?-1:(p.d||'')>(q.d||'')?1:0;});}t.due='';}});}
-function render(){try{render0();}catch(e){reportErr(e.message,e.stack?String(e.stack).split('\n').slice(0,2).join(' ← '):'');var a=document.getElementById('app')||document.body;
+function fitCity(){var c=document.querySelector('.dk .cityp');if(!c)return;var t=c.getBoundingClientRect().top+(window.scrollY||0);c.style.height=Math.max(420,window.innerHeight-t-18)+'px';}
+window.addEventListener('resize',function(){fitCity();});
+function render(){var sp=document.querySelector('.cpr'),st=sp?sp.scrollTop:0,ct=G2.ctab;try{render0();fitCity();var np=document.querySelector('.cpr');if(np&&sp&&G2.ctabPrev===ct)np.scrollTop=st;G2.ctabPrev=ct;}catch(e){reportErr(e.message,e.stack?String(e.stack).split('\n').slice(0,2).join(' ← '):'');var a=document.getElementById('app')||document.body;
   if(!document.getElementById('crash')){var d=document.createElement('div');d.id='crash';d.className='taboff';d.innerHTML='<div><b>畫面出了點問題</b><span>已經自動回報了，你的資料都還在（存在這台）。按下面重新整理就好。</span><button onclick="location.reload()">重新整理</button></div>';document.body.appendChild(d);}}}
 function render0(){normPast();
   if(!D)return;
