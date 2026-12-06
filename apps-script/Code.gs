@@ -3019,14 +3019,19 @@ const BOARD_TABS = {
   '巡查': ['日期', '資料（JSON，給董事會頁面讀）'],
   '情報': ['日期', '類別', '標的', '標題', '重點', '來源網址'],
   '部門狀態': ['代號', '部門', '職責', '個性', '背景', 'KPI', '等級', '已解散', '守則', '停止', '最近記憶', '最近加扣分', '更新時間'],
-  '老闆回答': ['日期', '問題', '回答', '提問部門']
+  '老闆回答': ['日期', '問題', '回答', '提問部門'],
+  '改系統清單': ['日期', '部門', '計畫', '內容', '第一步', '狀態', '備註']
 };
+function boardEnsure(book) { // 之後新加的分頁：舊的董事會試算表也補上
+  Object.keys(BOARD_TABS).forEach(function (name) { if (book.getSheetByName(name)) return; const sh = book.insertSheet(name), h = BOARD_TABS[name]; sh.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold').setBackground('#FFF1E6'); sh.setFrozenRows(1); });
+  return book;
+}
 function boardBook() {
   const id = prop('BOARD_ID');
-  if (id) { try { return SpreadsheetApp.openById(id); } catch (e) { /* 被刪了就重開 */ } }
+  if (id) { try { return boardEnsure(SpreadsheetApp.openById(id)); } catch (e) { /* 被刪了就重開 */ } }
   try { // 後台設定被清掉時：從工作紀錄試算表的標記找回來，不重開一份
     const m = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID).getDeveloperMetadata().filter(function (x) { return x.getKey() === 'BOARD_ID'; })[0];
-    if (m) { const b = SpreadsheetApp.openById(m.getValue()); PropertiesService.getScriptProperties().setProperty('BOARD_ID', b.getId()); return b; }
+    if (m) { const b = SpreadsheetApp.openById(m.getValue()); PropertiesService.getScriptProperties().setProperty('BOARD_ID', b.getId()); return boardEnsure(b); }
   } catch (e) { /* 找不到就開新的 */ }
   const book = SpreadsheetApp.create('融氏集團董事會');
   Object.keys(BOARD_TABS).forEach(function (name, i) {
