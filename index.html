@@ -765,7 +765,7 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 .sync.warn{color:#FDE68A}
 .setup{max-width:520px;margin:60px auto;padding:0 16px}
 .taboff{position:fixed;inset:0;z-index:200;background:rgba(15,34,64,.55);display:grid;place-items:center;padding:20px}.taboff>div{background:#fff;border-radius:18px;padding:22px;max-width:340px;display:flex;flex-direction:column;gap:10px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}.taboff b{font-size:17px;color:#0F2240}.taboff span{font-size:13.5px;color:#475569;line-height:1.6}.taboff button{height:44px;border:0;border-radius:12px;background:#0F2240;color:#fff;font-size:15px;font-weight:700}
-.bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(255,255,255,.96);border-top:1px solid #E5E7EB;padding:6px 4px calc(6px + env(safe-area-inset-bottom));backdrop-filter:saturate(1.4) blur(8px);-webkit-backdrop-filter:saturate(1.4) blur(8px)}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(6,1fr);background:rgba(255,255,255,.96);border-top:1px solid #E5E7EB;padding:6px 4px calc(6px + env(safe-area-inset-bottom));backdrop-filter:saturate(1.4) blur(8px);-webkit-backdrop-filter:saturate(1.4) blur(8px)}
 .bnav button{position:relative;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;color:#64748B;font-size:11.5px;font-weight:600;border-radius:12px}
 .bnav button i{font-style:normal;font-size:21px;line-height:1.1;filter:grayscale(.6);opacity:.75}
 .bnav button.on{color:#0F2240}.bnav button.on i{filter:none;opacity:1;transform:translateY(-1px)}
@@ -897,6 +897,18 @@ body.mini .kpi .v{font-size:20px}
 .bdn{font-size:12px;font-weight:700;background:#EA580C;color:#fff;border-radius:999px;padding:2px 10px;white-space:nowrap}.bdgo{font-size:13px;color:#EA580C;font-weight:700;white-space:nowrap}
 .bdh{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}.bdh small{font-size:12px;color:#64748B}.bdh h2{margin:2px 0 0;font-size:18px}
 .bdl{display:flex;flex-direction:column;gap:6px;margin:6px 0 14px}.bdi{font-size:14.5px;line-height:1.55;background:#F8FAFC;border-radius:10px;padding:8px 12px}.bdi.hd{background:none;padding:6px 2px 0;font-weight:700;font-size:13px;color:#64748B}
+.bdp{display:flex;flex-direction:column;gap:14px;max-width:980px}
+.bdp-card{background:linear-gradient(135deg,#FFF7EF,#FFEBDC);border:1px solid #FBD3B4;border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.bdp-h{display:flex;gap:14px;align-items:flex-start}.bdav.big{width:52px;height:52px;font-size:22px;box-shadow:0 4px 12px rgba(234,88,12,.3)}
+.bdp-h .bdt b{font-size:19px;line-height:1.4;color:#3B2A20}.bdp-h .bdt small{color:#9A3412}.bdp-sub{font-size:13.5px;color:#7A6455;margin-top:2px}
+.bdp-act{display:flex;gap:8px;flex-wrap:wrap}.bdp-act a{text-decoration:none;display:flex;align-items:center;justify-content:center}.bdp-act .go{flex:1 1 220px}
+.bdp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.bdp-sec{background:#FFFDFA;border:1px solid #EFE2D3;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 10px rgba(120,72,30,.05)}
+.bdp-st{font-weight:800;font-size:15px;display:flex;align-items:center;gap:8px;color:#3B2A20}.bdp-st span{font-size:12px;font-weight:700;background:#F5EADF;color:#8A7464;border-radius:999px;padding:1px 9px}
+.bdp-sec.tr{border-top:4px solid #E8590C}.bdp-sec.tm{border-top:4px solid #D97706}.bdp-sec.ti{border-top:4px solid #0E9F8E}.bdp-sec.tq{border-top:4px solid #8B5CF6}.bdp-sec.tn{border-top:4px solid #C9B8A6}.bdp-sec{text-align:left;align-items:stretch}
+.bdp-act .go{background:#E8590C;border-color:#E8590C;color:#fff}
+.bdp-it{background:#FBF6F0;border-radius:12px;padding:9px 12px;font-size:14.5px;line-height:1.5;display:flex;flex-direction:column}.bdp-it b{font-size:12.5px;color:#9A3412}
+.bdp-empty{background:#FFFDFA;border:1px dashed #E5D3C0;border-radius:18px;padding:22px;text-align:center;color:#8A7464;font-size:15px}
 </style>
 </head>
 <body>
@@ -916,7 +928,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v98',APP_NAME='工作整理區';
+var APPV='v99',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -3688,7 +3700,7 @@ function moneySide(){
     '<div class="sbl">今天</div><div class="tcard"><button class="trow" onclick="U.msub=\'rec\';render();focusLater(\'amt\')"><span class="ti2">🧾</span><span>今天 '+money(mo.dayOut)+'・'+((mo.list||[]).length)+' 筆</span></button><button class="trow" onclick="U.msub=\'ana\';render()"><span class="ti2">📊</span><span>本月 '+money(mo.monthOut)+'・看分析</span></button></div>';
 }
 function deskHtml(M){
-  var t=D.today,d=pd(t),mm=U.mode==='money',tree=!mm&&U.tab==='tree',day=!mm&&U.tab==='day',mo=D.money||{},cn=curNav();
+  var t=D.today,d=pd(t),mm=U.mode==='money',tree=!mm&&U.tab==='tree',day=!mm&&U.tab==='day',brd=!mm&&U.tab==='board',mo=D.money||{},cn=curNav();
   var urg=M.cases.filter(function(c){return c.red;}).length,td=M.cases.filter(function(c){return c.due===t;}).length;
   var lt=D.logs.filter(function(l){return l.d===t;}).length,hr=new Date().getHours();
   var greet=(hr<5?'夜深了':hr<11?'早安':hr<14?'午安':hr<18?'下午好':'晚安')+'，融';
@@ -3696,7 +3708,7 @@ function deskHtml(M){
   var vb=function(v,l){return '<button class="'+(U.view===v?'on':'')+'" onclick="setView(\''+v+'\')">'+l+'</button>';};
   var trow=function(ic,txt,on,warn){return '<button class="trow'+(warn?' warn':'')+'" onclick="'+on+'"><span class="ti2">'+ic+'</span><span>'+txt+'</span></button>';};
   var sb='<nav class="snav'+(mm?' mm':'')+'"><div class="brand"><div class="logo">融</div><div><b>工作整理區</b><small>瀚軒・客服工程</small></div></div>'+
-    '<div class="gnav">'+NAVS.map(function(n){var cnt=n[0]==='tasks'?M.cases.length:n[0]==='today'?lt:0;return '<button class="nv'+(cn===n[0]?' on':'')+'" onclick="go(\''+n[0]+'\')"><span class="gi">'+n[1]+'</span><span>'+n[2]+'</span>'+(cnt?'<span class="nc">'+cnt+'</span>':'')+navDot(n[0])+'</button>';}).join('')+'<button class="nv" onclick="U.modal=\'board\';render()"><span class="gi">🏢</span><span>董事會</span>'+(boardNew()&&Number(G2.board.n)?'<span class="nc">'+esc(G2.board.n)+'</span>':'')+'</button>'+'</div>'+
+    '<div class="gnav">'+NAVS.map(function(n){var cnt=n[0]==='tasks'?M.cases.length:n[0]==='today'?lt:n[0]==='board'&&boardNew()?Number(G2.board.n)||0:0;return '<button class="nv'+(cn===n[0]?' on':'')+'" onclick="go(\''+n[0]+'\')"><span class="gi">'+n[1]+'</span><span>'+n[2]+'</span>'+(cnt?'<span class="nc">'+cnt+'</span>':'')+navDot(n[0])+'</button>';}).join('')+'</div>'+
     (mm?(U.msub==='city'?'':moneySide()):
     (cn==='tasks'?'<div class="sbl">檢視方式</div><div class="vw">'+'<button class="'+(tree&&U.view==='cust'?'on':'')+'" onclick="U.tab=\'tree\';setView(\'cust\')">🌳 樹狀</button><button class="'+(tree&&U.view==='time'?'on':'')+'" onclick="U.tab=\'tree\';setView(\'time\')">依日期</button><button class="'+(!tree?'on':'')+'" onclick="setTab(\'cal\')">📅 日曆</button></div>':'')+
     '<div class="sbl">今天</div><div class="tcard"><div class="tdate"><span class="dd">'+d.getDate()+'</span><span><b>'+(d.getMonth()+1)+' 月・星期'+WK[d.getDay()]+'</b><small>'+d.getFullYear()+'</small></span></div>'+
@@ -3706,13 +3718,13 @@ function deskHtml(M){
       (urg?trow('🔴','急件 '+urg+' 件',"U.onlyUrg=true;setTab('tree')"):'')+'</div>')+
     '<div class="sbfoot"><span id="sync" onclick="saveNow()" style="cursor:pointer" title="按一下：馬上存到雲端＋同步">'+syncText()+'</span><button class="sbb" onclick="openSetup()" title="連線設定">'+IC.gear+'</button></div>'+
     '<div class="keys"><kbd>N</kbd> '+(mm?'記一筆':'新增事項')+'　<kbd>/</kbd> 搜尋　<kbd>Esc</kbd> 關閉</div></nav>';
-  var head=day?(lt?'今天記了 <em>'+lt+'</em> 筆工作':'今天做了什麼？'):mm?(U.msub==='city'?'融氏集團・<em>'+fm(cNW())+'</em>':U.msub==='ana'?'錢花在哪裡':mo.recorded?(mo.zero?'今天沒花錢，<em>讚</em>':'今天花了 <em>'+money(mo.dayOut)+'</em>'):'今天記帳了嗎？')+'':tree?(td?'今天排了 <em>'+td+'</em> 件事':'今天沒有排事項')+(urg?'・<em class="r">'+urg+'</em> 件急件':'')
+  var head=brd?'黃秘書的<em>晨報</em>':day?(lt?'今天記了 <em>'+lt+'</em> 筆工作':'今天做了什麼？'):mm?(U.msub==='city'?'融氏集團・<em>'+fm(cNW())+'</em>':U.msub==='ana'?'錢花在哪裡':mo.recorded?(mo.zero?'今天沒花錢，<em>讚</em>':'今天花了 <em>'+money(mo.dayOut)+'</em>'):'今天記帳了嗎？')+'':tree?(td?'今天排了 <em>'+td+'</em> 件事':'今天沒有排事項')+(urg?'・<em class="r">'+urg+'</em> 件急件':'')
     :'行程月曆';
   var hero='<div class="hero"><div class="ht"><div class="greet">'+greet+'・'+esc(mdw(t))+'</div><h1>'+head+'</h1></div><div class="ha">'+
     (tree?'<label class="sbox">'+IC.search+'<input id="q" placeholder="搜尋公司、機台、問題" value="'+esc(U.q)+'" oninput="U.q=this.value;render()"></label>':'')+
     (mm?(U.msub&&U.msub!=='rec'?'<button class="pbtn gpb" onclick="U.msub=\'rec\';render();focusLater(\'amt\')">🧾 記一筆</button>':''):'<button class="sbtn" onclick="U.log={};setMode(\'work\');setTab(\'today\')">✍️ 記工作</button>'+
     '<button class="pbtn" onclick="openNew()">＋ 新增事項</button>')+'</div></div>';
-  var body=mm?moneyPage():day?boardBanner()+todayBar(true):tree?boardBanner()+todayLine()+'<div class="treepane">'+(U.view==='cust'?logicTree(M):listByTime(M))+'</div>':calendar();
+  var body=mm?moneyPage():brd?boardPage():day?boardBanner()+todayBar(true):tree?boardBanner()+todayLine()+'<div class="treepane">'+(U.view==='cust'?logicTree(M):listByTime(M))+'</div>':calendar();
   return '<div class="dk nodp'+(mm?' mm':'')+'">'+sb+'<main class="mn">'+hero+body+'</main>'+(tree&&U.sel&&U.sel!=='root'?'<aside class="dp drawer" id="dp">'+detail(M)+'</aside>':'')+'</div>'+modalHtml();
 }
 var wasWide=WIDE();
@@ -3737,7 +3749,7 @@ function boardFetch(){if(!CFG)return;fetch(CFG.url+'?page=api&board=1&k='+encode
 function boardDay(){var b=G2.board;if(!b||!b.date)return '';var m=String(b.date).match(/(\d{4})\D(\d{1,2})\D(\d{1,2})/);return m?m[1]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[3]).slice(-2):'';}
 function boardNew(){var bd=boardDay();return bd&&D&&bd>=D.today&&lsGet('wa_boardSeen','')!==bd;}
 function boardBanner(){var b=G2.board;if(!boardNew())return '';
-  return '<div class="bdbn" onclick="U.modal=\'board\';render()"><span class="bdav">黃</span><div class="bdt"><small>黃秘書晨報・'+esc(b.time||'')+'</small><b>'+esc(b.line||'各部門今天的回報整理好了')+'</b></div>'+(Number(b.n)?'<span class="bdn">'+esc(b.n)+' 件等你</span>':'')+'<span class="bdgo">看內容 ›</span></div>';}
+  return '<div class="bdbn" onclick="go(\'board\')"><span class="bdav">黃</span><div class="bdt"><small>黃秘書晨報・'+esc(b.time||'')+'</small><b>'+esc(b.line||'各部門今天的回報整理好了')+'</b></div>'+(Number(b.n)?'<span class="bdn">'+esc(b.n)+' 件等你</span>':'')+'<span class="bdgo">看內容 ›</span></div>';}
 function boardModal(){var b=G2.board||{};if(!G2.board||!boardDay()){boardFetch();
   return '<div class="modal" onclick="if(event.target===this)boardSeen()"><div class="in"><div class="bdh"><span class="bdav">黃</span><div><small>黃秘書晨報</small><h2>第一份晨報還沒出來</h2></div></div>'+
     '<div class="bdl"><div class="bdi">每天早上 7:52，黃秘書會叫各部門看完你的紀錄，整理好貼在這裡。</div><div class="bdi">'+(G2.boardId?'✅ 董事會試算表已經建好了':'⏳ 董事會試算表建立中（打開 App 後約 1 分鐘）')+'</div></div>'+
@@ -3746,16 +3758,26 @@ function boardModal(){var b=G2.board||{};if(!G2.board||!boardDay()){boardFetch()
   return '<div class="modal" onclick="if(event.target===this)boardSeen()"><div class="in"><div class="bdh"><span class="bdav">黃</span><div><small>'+esc(b.date||'')+' '+esc(b.time||'')+'・黃秘書晨報</small><h2>'+esc(b.line||'今天的整理')+'</h2></div></div>'+
     '<div class="bdl">'+(L.length?L.map(function(x){return '<div class="bdi'+(/^[【#]/.test(x)?' hd':'')+'">'+esc(x.replace(/^#+\s*/,''))+'</div>';}).join(''):'<div class="bdi">今天沒有要你處理的事</div>')+'</div>'+
     '<div class="row" style="gap:8px;display:flex;flex-wrap:wrap"><a class="go" style="text-decoration:none;flex:1;display:flex;align-items:center;justify-content:center" href="'+esc(b.url||BOARD_URL)+'" target="_blank" rel="noopener" onclick="boardSeen(true)">去董事會回答／開會</a><button class="sbtn" onclick="boardSeen()">知道了</button></div></div></div>';}
+function boardPage(){var b=G2.board,has=b&&boardDay(),today=has&&boardDay()>=D.today;
+  var head='<div class="bdp-h"><span class="bdav big">黃</span><div class="bdt"><small>'+(has?esc(b.date)+' '+esc(b.time||'')+'・'+(today?'今天的晨報':'上一份晨報'):'黃秘書晨報')+'</small><b>'+esc(has?(b.line||'各部門的回報整理好了'):'第一份晨報還沒出來')+'</b>'+
+    '<span class="bdp-sub">'+(has?(Number(b.n)?'有 '+esc(b.n)+' 件可以看看，有興趣的再去董事會回答或開會':'今天沒有要你處理的事'):'每天早上 7:52，黃秘書會叫各部門看完你的紀錄，整理好放在這裡')+'</span></div></div>'+
+    '<div class="bdp-act"><a class="go" href="'+esc((has&&b.url)||BOARD_URL)+'" target="_blank" rel="noopener">去董事會回答／開會 ›</a>'+(G2.boardId?'<a class="sbtn" href="https://docs.google.com/spreadsheets/d/'+esc(G2.boardId)+'" target="_blank" rel="noopener">📄 董事會試算表</a>':'')+'</div>';
+  var secs=[],cur=null;String(has?b.body||'':'').split('\n').forEach(function(x){x=x.trim();if(!x)return;var m=/^【(.+?)】/.exec(x);if(m){cur={t:m[1],items:[]};secs.push(cur);}else{if(!cur){cur={t:'內容',items:[]};secs.push(cur);}cur.items.push(x);}});
+  var tone=function(t){return /風險|⚠/.test(t)?'r':/會議|📅/.test(t)?'m':/提案|💡/.test(t)?'i':/問|❓/.test(t)?'q':'n';};
+  var body=secs.length?'<div class="bdp-grid">'+secs.map(function(sc){var k=tone(sc.t);return '<div class="bdp-sec t'+k+'"><div class="bdp-st">'+esc(sc.t)+'<span>'+sc.items.length+'</span></div>'+sc.items.map(function(it){var m=/^([^：:]{1,14})[：:](.*)$/.exec(it);return '<div class="bdp-it">'+(m?'<b>'+esc(m[1])+'</b><span>'+esc(m[2])+'</span>':'<span>'+esc(it)+'</span>')+'</div>';}).join('')+'</div>';}).join('')+'</div>':
+    (has?'<div class="bdp-empty">今天各部門都沒有要報的事 ☕</div>':'<div class="bdp-empty">'+(G2.boardId?'✅ 董事會試算表已經建好，明天早上就有第一份晨報':'⏳ 董事會試算表建立中（打開 App 後約 1 分鐘）')+'</div>');
+  return '<div class="bdp">'+'<div class="bdp-card">'+head+'</div>'+body+'</div>';}
 function boardSeen(keep){var bd=boardDay();if(bd)lsSet('wa_boardSeen',bd);U.modal=false;if(!keep)render();else setTimeout(render,300);}
 setTimeout(boardFetch,2500);setInterval(function(){if(!document.hidden)boardFetch();},20*60*1000);
-var NAVS=[['tasks','📋','事項'],['today','✍️','今天'],['rec','🧾','記帳'],['city','🏙️','城市'],['ana','📊','分析']];
-function curNav(){return U.mode==='money'?(U.msub==='asset'?'ana':(U.msub||'rec')):(U.tab==='day'?'today':'tasks');}
+var NAVS=[['tasks','📋','事項'],['today','✍️','今天'],['rec','🧾','記帳'],['city','🏙️','城市'],['ana','📊','分析'],['board','🏢','董事會']];
+function curNav(){return U.mode==='money'?(U.msub==='asset'?'ana':(U.msub||'rec')):(U.tab==='day'?'today':U.tab==='board'?'board':'tasks');}
 function go(d){U.panel=false;U.modal=false;U.fab=false;G2.place=null;G2.move=null;G2.more=false;
   if(d==='tasks'){U.mode='work';if(U.tab!=='cal')U.tab='tree';}
   else if(d==='today'){U.mode='work';U.tab='day';if(!U.tbar)U.tbar='feed';}
+  else if(d==='board'){U.mode='work';U.tab='board';var bd=boardDay();if(bd)lsSet('wa_boardSeen',bd);boardFetch();}
   else{U.mode='money';U.msub=d;}
   saveUI();render();window.scrollTo(0,0);}
-function navDot(d){if(!D)return '';if(d==='today'&&needDest())return '<i class="ndot"></i>';if(d==='rec'&&D.money&&!D.money.recorded)return '<i class="ndot"></i>';if(d==='city'&&cPend&&cs().box!==D.today&&D.money&&D.money.recorded)return '<i class="ndot g"></i>';return '';}
+function navDot(d){if(!D)return '';if(d==='board'&&boardNew())return '<i class="ndot"></i>';if(d==='today'&&needDest())return '<i class="ndot"></i>';if(d==='rec'&&D.money&&!D.money.recorded)return '<i class="ndot"></i>';if(d==='city'&&cPend&&cs().box!==D.today&&D.money&&D.money.recorded)return '<i class="ndot g"></i>';return '';}
 function bottomNav(){var c=curNav();return '<nav class="bnav">'+NAVS.map(function(n){return '<button class="'+(c===n[0]?'on':'')+'" onclick="go(\''+n[0]+'\')"><i>'+n[1]+'</i><span>'+n[2]+'</span>'+navDot(n[0])+'</button>';}).join('')+'</nav>';}
 function setMode(m){go(m==='money'?'rec':'tasks');}
 function setTab(t){if(t==='today'){go('today');return;}U.mode='work';U.tab=t;U.panel=false;saveUI();render();window.scrollTo(0,0);}
@@ -3824,8 +3846,9 @@ function render0(){normPast();
     if(aid){var e1=document.getElementById(aid);if(e1){e1.focus();try{if(pos!=null)e1.setSelectionRange(pos,pos);}catch(x){}}}
     return;
   }
-  var h=header()+'<div class="wrap">'+boardBanner();
-  if(U.tab==='day')h+=todayBar(true);
+  var h=header()+'<div class="wrap">'+(U.tab==='board'?'':boardBanner());
+  if(U.tab==='board')h+=boardPage();
+  else if(U.tab==='day')h+=todayBar(true);
   else{
     h+='<div class="tabs">'+toolsHtml()+'</div>';
     if(U.tab==='tree'){
@@ -3834,7 +3857,7 @@ function render0(){normPast();
     }
     else h+=calendar();
   }
-  h+='</div>'+(U.panel&&U.tab==='tree'?'<div class="scrim" onclick="closeSide()"></div><aside class="side">'+detail(M)+'</aside>':'')+fabHtml()+modalHtml()+bottomNav();
+  h+='</div>'+(U.panel&&U.tab==='tree'?'<div class="scrim" onclick="closeSide()"></div><aside class="side">'+detail(M)+'</aside>':'')+(U.tab==='board'?'':fabHtml())+modalHtml()+bottomNav();
   document.getElementById('app').innerHTML=h;
   window.scrollTo(0,y);
   tp=document.querySelector('.treepane');if(tp)tp.scrollLeft=tx;
