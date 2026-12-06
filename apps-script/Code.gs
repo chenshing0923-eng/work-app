@@ -826,7 +826,7 @@ function apiGet(p) {
     dailyCheckKey(p.k);
     try { ensureSnapTrigger(); } catch (err) { /* ignore */ }
     if (p.update) return apiJson(autoUpdate(String(p.update)));
-    if (p.board === '1') return apiJson(boardDigest()); // 🏢 董事會：黃秘書的每日整理
+    if (p.board === '1') return apiJson(boardDigest()); // 🏢 董事會：靈兒的每日整理
     if (p.game === 'bak') { let lg = []; try { lg = JSON.parse(prop('GAME_LOG') || '[]').reverse(); } catch (e) { /* ignore */ } return apiJson({ ok: true, ver: 'gs-1204b', list: gameBakList(), log: lg }); }
     if (p.game === '1') {
       const g = gameLoad();
@@ -3012,10 +3012,10 @@ function clip(t) { t = String(t || ''); return t.length > 4900 ? t.slice(0, 4900
 
 /* ============================== 🏢 融氏集團董事會（獨立的試算表，不放在記帳裡） ==============================
  * 第一次用到就自己開一份「融氏集團董事會」試算表，ID 存在後台，也標在工作紀錄試算表的隱藏標記 BOARD_ID（給雲端排程和董事會頁面找）。
- * 分頁：每日簡報（黃秘書每天固定時間整理）、巡查（各部門回報的原始資料）、情報（新聞）、部門狀態、老闆回答（董事會頁面寫）
+ * 分頁：每日簡報（靈兒每天固定時間整理）、巡查（各部門回報的原始資料）、情報（新聞）、部門狀態、老闆回答（董事會頁面寫）
  */
 const BOARD_TABS = {
-  '每日簡報': ['日期', '時間', '黃秘書一句話', '內容', '待處理件數', '董事會網址'],
+  '每日簡報': ['日期', '時間', '靈兒一句話', '內容', '待處理件數', '董事會網址'],
   '巡查': ['日期', '資料（JSON，給董事會頁面讀）'],
   '情報': ['日期', '類別', '標的', '標題', '重點', '來源網址'],
   '部門狀態': ['代號', '部門', '職責', '個性', '背景', 'KPI', '等級', '已解散', '守則', '停止', '最近記憶', '最近加扣分', '更新時間'],
