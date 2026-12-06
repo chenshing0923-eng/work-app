@@ -2819,7 +2819,7 @@ function clearPastDue() {
 
 /* 清掉不再使用的指令碼屬性（舊的日報暫存、滴答清單、AI、對話記憶…），避免越堆越多 */
 function cleanupProps() {
-  const KEEP = ['CODE_N', 'CODE_VER', 'CODE_AT', 'ERR_LOG', 'ERR_PUSH', 'GAME_META', 'GAME_LOG', 'SNAP_TRIG', 'LINE_TOKEN', 'WEBHOOK_KEY', 'DAILY_KEY', 'LEDGER_ZERO', 'LEDGER_BUDGET', 'EVENTS_CACHE', 'GAME', 'GAMEH', 'GAME_N', 'GAME_BAKI'];
+  const KEEP = ['CODE_N', 'CODE_VER', 'CODE_AT', 'ERR_LOG', 'ERR_PUSH', 'GAME_META', 'GAME_LOG', 'SNAP_TRIG', 'LINE_TOKEN', 'WEBHOOK_KEY', 'DAILY_KEY', 'LEDGER_ZERO', 'LEDGER_BUDGET', 'EVENTS_CACHE', 'GAME', 'GAMEH', 'GAME_N', 'GAME_BAKI', 'BOARD_ID'];
   const store = PropertiesService.getScriptProperties();
   const all = store.getProperties();
   let n = 0;
