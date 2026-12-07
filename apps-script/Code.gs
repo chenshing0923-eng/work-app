@@ -693,6 +693,13 @@ function dashActCore(a) {
     } else if (a.act === 'stock_sell') {
       stockSell(a);
       assetSnap();
+    } else if (a.act === 'stock_buy') {
+      res = stockBuy(a);
+      if (!a.only) { try { stockRefresh(); } catch (e) { /* 抓不到股價也沒關係 */ } }
+      assetSnap();
+    } else if (a.act === 'stock_buy_del') {
+      stockBuyDel(a.row);
+      assetSnap();
     } else if (a.act === 'stock_sell_del') {
       stockSellDel(a.row);
       assetSnap();
@@ -1418,6 +1425,49 @@ function stockSell(a) {
   if (left > 0) hs.getRange(h.row, 3).setValue(left); else hs.deleteRow(h.row);
   return { inn: inn };
 }
+/* 買股票紀錄：扣款（含手續費）從現金扣掉；持股加上去、均價重算（均價含手續費）
+ * 「只扣現金」＝持股已經自己加好了，這筆只用來扣現金，不再加股數 */
+function buySheet() { return assetSheet('資產-買股', ['日期', '券商', '代號', '名稱', '股數', '成交價', '手續費', '扣款', '只扣現金']); }
+function buyRows() {
+  const sh = buySheet(), n = sh.getLastRow();
+  const v = n > 1 ? sh.getRange(2, 1, n - 1, 9).getValues() : [];
+  return v.map(function (r, i) { return { row: i + 2, d: cellYmd(r[0]), b: brokerName(r[1]), c: stockCode(r[2]), n: String(r[3] || ''), q: Number(r[4]) || 0, price: Number(r[5]) || 0, fee: Number(r[6]) || 0, amt: Number(r[7]) || 0, only: String(r[8] || '') === '是' }; })
+    .filter(function (x) { return x.d && x.c; });
+}
+function stockBuy(a) {
+  const c = stockCode(a.c), b = brokerName(a.b), q = Number(a.q) || 0, price = Number(a.price) || 0, fee = Math.round(Number(a.fee) || 0);
+  const amt = Math.round(Number(a.amt) || (q * price + fee)), only = !!a.only, d = String(a.date || logDate()).slice(0, 10);
+  if (!c || !(q > 0) || !(amt > 0)) throw new Error('要填代號、股數和扣款金額');
+  const hold = assetHold(), h = hold.filter(function (x) { return x.c === c && x.b === b; })[0];
+  if (!only) {
+    const hs = holdSheet();
+    if (h) {
+      const nq = Math.round((h.q + q) * 10000) / 10000, nc = Math.round((h.q * h.cost + amt) / nq * 100) / 100;
+      hs.getRange(h.row, 3, 1, 2).setValues([[nq, nc]]);
+    } else {
+      const r = hs.getLastRow() + 1;
+      hs.getRange(r, 1).setNumberFormat('@'); hs.getRange(r, 8).setNumberFormat('@');
+      hs.getRange(r, 1, 1, 9).setValues([[c, '', q, Math.round(amt / q * 100) / 100, price || '', price || '', new Date(), '', b]]);
+    }
+  } else if (!h) throw new Error('持股裡找不到 ' + c + (b ? '（' + b + '）' : '') + '，取消「只扣現金」再存');
+  const sh = buySheet();
+  sh.appendRow([parseYmd(d), b, c, h ? h.n : '', q, price, fee, amt, only ? '是' : '']);
+  sh.getRange(sh.getLastRow(), 3).setNumberFormat('@').setValue(c);
+  return { amt: amt };
+}
+/* 刪掉一筆買股（記錯了）：股數扣回、均價還原、現金加回 */
+function stockBuyDel(row) {
+  const x = buyRows().filter(function (s) { return s.row === Number(row); })[0];
+  if (!x) throw new Error('找不到這筆買股紀錄');
+  if (!x.only) {
+    const h = assetHold().filter(function (y) { return y.c === x.c && y.b === x.b; })[0], hs = holdSheet();
+    if (h) {
+      const nq = Math.round((h.q - x.q) * 10000) / 10000;
+      if (nq > 0) hs.getRange(h.row, 3, 1, 2).setValues([[nq, Math.round((h.q * h.cost - x.amt) / nq * 100) / 100]]); else hs.deleteRow(h.row);
+    }
+  }
+  buySheet().deleteRow(x.row);
+}
 /* 刪掉一筆賣股（記錯了）：股數加回持股 */
 function stockSellDel(row) {
   const x = sellRows().filter(function (s) { return s.row === Number(row); })[0];
@@ -1683,13 +1733,18 @@ function assetInfo() {
   const sells = (function () { try { return sellRows(); } catch (e) { return []; } })(), yr = logDate().slice(0, 4);
   sells.forEach(function (x) { if (start && x.d > start) sellIn += x.inn; if (x.d.slice(0, 4) === yr) plYear += x.pl; });
   cash += sellIn;
+  // 買股票：扣款（含手續費）從現金扣掉
+  let buyOut = 0;
+  const buys = (function () { try { return buyRows(); } catch (e) { return []; } })();
+  buys.forEach(function (x) { if (start && x.d > start) buyOut += x.amt; });
+  cash -= buyOut;
   const stock = hold.reduce(function (a, h) { return a + h.q * (h.p || h.cost); }, 0);
   const sh = histSheet(), n = sh.getLastRow();
   const hist = (n > 1 ? sh.getRange(Math.max(2, n - 399), 1, Math.min(n - 1, 400), 5).getValues() : [])
     .filter(function (r) { return r[0]; }).map(function (r) { return [cellYmd(r[0]), Number(r[4]) || 0, Number(r[1]) || 0, Number(r[3]) || 0, Number(r[2]) || 0]; });
   return { start: start, accts: ac.list, hold: hold, cash: Math.round(cash), save: save, saveSum: saveSum, stock: Math.round(stock),
     total: Math.round(cash + saveSum + stock), inSum: inSum, outSum: outSum, ownFuel: ownFuel, adv: adv, hist: hist, fuel: fuelSummary(),
-    sellIn: sellIn, plYear: plYear, sells: sells.slice(-30).reverse() };
+    sellIn: sellIn, plYear: plYear, sells: sells.slice(-30).reverse(), buyOut: buyOut, buys: buys.slice(-30).reverse() };
 }
 /* 某一期油資表裡，起算日之後「本人」加了多少油 */
 function fuelOwnSince(p, start) {
