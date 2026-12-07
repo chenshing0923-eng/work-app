@@ -923,6 +923,7 @@ body.mini .kpi .v{font-size:20px}
 .bdp-it{background:#FBF6F0;border-radius:12px;padding:9px 12px;font-size:14.5px;line-height:1.5;display:flex;flex-direction:column}.bdp-it b{font-size:12.5px;color:#9A3412}
 .bdp-empty{background:#FFFDFA;border:1px dashed #E5D3C0;border-radius:18px;padding:22px;text-align:center;color:#8A7464;font-size:15px}
 .stkbtn{gap:6px}.stkbtn .go{white-space:nowrap;padding-left:6px;padding-right:6px;min-width:0;font-size:14px}
+.bpick{background:linear-gradient(135deg,#FFF7EF,#FFEFE2);border:1px solid #FBD3B4;border-radius:20px;padding:12px 14px}.bdmore{background:none;border:1px dashed #E5D3C0;border-radius:14px;padding:12px 16px;color:#8A7464;font-weight:800;font-size:14px;text-align:left;cursor:pointer}
 </style>
 </head>
 <body>
@@ -942,7 +943,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v103',APP_NAME='工作整理區';
+var APPV='v104',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -3826,9 +3827,9 @@ var BSEV=['緊急','重要','留意','參考'],BSEVC={'緊急':'#C0392B','重要
 function bpParse(){var p=G2.bpat;if(!p||!p.json)return null;try{var j=JSON.parse(p.json);var m=String(p.date||'').match(/(\d{4})\D(\d{1,2})\D(\d{1,2})/);j._day=m?m[1]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[3]).slice(-2):'';return j;}catch(e){return null;}}
 function bpItems(j){var out=[],sv=function(v,d){v=String(v||'');for(var i=0;i<BSEV.length;i++)if(v.indexOf(BSEV[i])>=0)return BSEV[i];return d;};
   Object.keys(j.res||{}).forEach(function(k){var r=j.res[k]||{};
-    if(r.meet&&r.meet.topic)out.push({k:k,ty:'m',t:r.meet.topic,why:r.meet.why||'',sev:sv(r.meet.sev,'重要')});
-    (r.risks||[]).forEach(function(x){out.push({k:k,ty:'r',t:x.t,why:(x.why||'')+(x.when?'｜⏰ '+x.when:''),sev:sv(x.sev,x.lv==='警告'?'重要':'留意')});});
-    (r.ideas||[]).forEach(function(x){out.push({k:k,ty:'i',t:x.t+(x.pitch?'：'+x.pitch:''),why:x.first?'第一步：'+x.first:'',sev:sv(x.sev,'參考'),sys:/改系統/.test(x.type||'')});});});
+    if(r.meet&&r.meet.topic)out.push({id:k+'|m|'+r.meet.topic,k:k,ty:'m',t:r.meet.topic,why:r.meet.why||'',sev:sv(r.meet.sev,'重要')});
+    (r.risks||[]).forEach(function(x){out.push({id:k+'|r|'+x.t,k:k,ty:'r',t:x.t,why:(x.why||'')+(x.when?'｜⏰ '+x.when:''),sev:sv(x.sev,x.lv==='警告'?'重要':'留意')});});
+    (r.ideas||[]).forEach(function(x){out.push({id:k+'|i|'+x.t,k:k,ty:'i',t:x.t+(x.pitch?'：'+x.pitch:''),why:x.first?'第一步：'+x.first:'',sev:sv(x.sev,'參考'),sys:/改系統/.test(x.type||'')});});});
   (j.asks||[]).forEach(function(g){(g.ks||[]).slice(0,1).forEach(function(k){out.push({k:k,ks:g.ks,ty:'q',t:g.q,why:g.why||'',sev:''});});});
   return out;}
 var BTY={m:['📅','會議申請'],r:['⚠','風險'],i:['💡','提案'],q:['❓','想問你']};
@@ -3845,7 +3846,12 @@ function boardPage(){var j=bpParse();if(!j||!j.res)return boardPageText();
   var body;
   if(f){var A=L.filter(function(x){return x.k===f||(x.ks&&x.ks.indexOf(f)>=0);}).sort(function(a,c){return rank(a)-rank(c);}),r=(j.res||{})[f]||{},z=BDEPTS.filter(function(y){return y[0]===f;})[0];
     body='<div class="bdf"><div class="bdf-h"><span class="bdd-a" style="background:'+z[3]+'">'+z[2]+'</span><div><b>'+z[1]+'</b><small>'+esc(r.head||'今天沒有特別要報的')+'</small></div></div>'+(A.length?'<div class="bpl">'+A.map(bpCard).join('')+'</div>':'<div class="bdp-empty">'+z[1]+'今天沒有提出東西</div>')+'</div>';}
-  else body=['m','r','i','q'].map(function(t){var A=L.filter(function(x){return x.ty===t;}).sort(function(a,c){return rank(a)-rank(c);});if(!A.length)return '';return '<div class="bdg"><div class="bdg-h">'+BTY[t][0]+' '+BTY[t][1]+'<span>'+A.length+'</span></div><div class="bpl">'+A.map(bpCard).join('')+'</div></div>';}).join('')||'<div class="bdp-empty">今天各部門都沒有要報的事 ☕</div>';
+  else{var P=(Array.isArray(j.picks)&&j.picks.length?j.picks.filter(function(id){return L.some(function(x){return x.id===id;});}):[]);
+    if(!P.length){var per={},srt=L.filter(function(x){return x.ty!=='q';}).sort(function(a,c){return rank(a)-rank(c)-(a.ty==='m'?.5:0)+(c.ty==='m'?.5:0);});srt.forEach(function(x){if(P.length>=5&&x.sev!=='緊急')return;if(x.sev==='參考')return;if((per[x.k]||0)>=2&&x.sev!=='緊急')return;per[x.k]=(per[x.k]||0)+1;P.push(x.id);});}
+    var top=L.filter(function(x){return x.id&&P.indexOf(x.id)>=0;}).sort(function(a,c){return rank(a)-rank(c);}),Q=L.filter(function(x){return x.ty==='q';}).sort(function(a,c){return (c.ks||[]).length-(a.ks||[]).length;}),q3=Q.slice(0,3),rest=L.filter(function(x){return x.ty!=='q'&&P.indexOf(x.id)<0;}).concat(Q.slice(3));
+    body='<div class="bdg bpick"><div class="bdg-h">⭐ 靈兒精選・今天要你看的<span>'+top.length+'</span></div>'+(top.length?'<div class="bpl">'+top.map(bpCard).join('')+'</div>':'<div class="bdp-empty">今天沒有一定要你看的事 ☕</div>')+'</div>'+
+      (q3.length?'<div class="bdg"><div class="bdg-h">❓ 最想問你的<span>'+q3.length+'</span></div><div class="bpl">'+q3.map(bpCard).join('')+'</div></div>':'')+
+      (rest.length?'<button class="bdmore" onclick="G2.bdMore=!G2.bdMore;render()">'+(G2.bdMore?'▾ 收起其他回報':'▸ 其他 '+rest.length+' 件（部門自己會追，想看再點）')+'</button>'+(G2.bdMore?['m','r','i','q'].map(function(t){var A=rest.filter(function(x){return x.ty===t;}).sort(function(a,c){return rank(a)-rank(c);});if(!A.length)return '';return '<div class="bdg"><div class="bdg-h">'+BTY[t][0]+' '+BTY[t][1]+'<span>'+A.length+'</span></div><div class="bpl">'+A.map(bpCard).join('')+'</div></div>';}).join(''):''):'');}
   return '<div class="bdp">'+head+strip+legend+body+'</div>';}
 function boardSeen(keep){var bd=boardDay();if(bd)lsSet('wa_boardSeen',bd);U.modal=false;if(!keep)render();else setTimeout(render,300);}
 setTimeout(boardFetch,2500);setInterval(function(){if(!document.hidden)boardFetch();},20*60*1000);
