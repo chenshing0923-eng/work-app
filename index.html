@@ -934,6 +934,7 @@ body.mini .kpi .v{font-size:20px}
 .stkbtn{gap:6px}.stkbtn .go{white-space:nowrap;padding-left:6px;padding-right:6px;min-width:0;font-size:14px}
 .bpick{background:linear-gradient(135deg,#FFF7EF,#FFEFE2);border:1px solid #FBD3B4;border-radius:20px;padding:12px 14px}.bdmore{background:none;border:1px dashed #E5D3C0;border-radius:14px;padding:12px 16px;color:#8A7464;font-weight:800;font-size:14px;text-align:left;cursor:pointer}
 
+.newb{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.5px;color:#fff;background:linear-gradient(135deg,#F97316,#EF4444);border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:2px;box-shadow:0 2px 6px rgba(239,68,68,.3)}
 /* ===== ⭐ 總覽（v105）：打開第一眼，只放今天要處理的 ===== */
 .ov{display:flex;flex-direction:column;gap:12px;padding-bottom:110px}.ovg{display:flex;flex-direction:column;gap:12px}.ovg:empty{display:none}
 .dk .ov{padding-bottom:30px;max-width:1100px}.dk .ovg{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;align-items:start}.dk .ovq{max-width:520px}
@@ -975,7 +976,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v107',APP_NAME='工作整理區';
+var APPV='v108',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1127,16 +1128,21 @@ function filterBar(M){
 function mailOf(t){var h=t.hist||[],m=null;for(var i=0;i<h.length;i++){var x=String(h[i].t||'');if(x.indexOf('📧')===0){var p=x.replace(/^📧\s*/,'').split('｜');m={from:p[0]||'',subj:p.slice(1).join('｜'),d:h[i].d||''};break;}}
   if(!m)return null;var s=h.filter(function(x){return !x.d&&x.k==='note'&&String(x.t).indexOf('📧')<0;})[0];m.sum=s?String(s.t):'';
   m.fresh=!h.some(function(x){return x.k==='progress'||x.k==='work';})&&t.ball!=='wait';return m;}
+/* 🆕 信件祕書自動加的事項：還沒點開看過就標 NEW（每台裝置各自記） */
+var SEEN=lsGet('wa_seen',{})||{};
+function isNew(t){if(SEEN[t.id])return false;var m=mailOf(t);return !!(m&&m.fresh);}
+function newB(t){return isNew(t)?'<span class="newb">NEW</span>':'';}
+function markSeen(id){if(SEEN[id])return;SEEN[id]=1;var keep={};(D&&D.tracking||[]).forEach(function(t){if(SEEN[t.id])keep[t.id]=1;});SEEN=keep;lsSet('wa_seen',SEEN);}
 function ovSub(t){var mo=mailOf(t),lh=lastHist(t),bits=[];if(t.customer)bits.push('<b>'+esc(t.customer)+'</b>');
   if(lh&&String(lh.t).indexOf('📧')!==0)bits.push(esc(String(lh.t).replace(/^(進度|處理)[：:]\s*/,'').split('\n')[0]));else if(mo)bits.push(esc(mo.sum||mo.subj));
   return bits.join('・');}
 function ovRow(t,kind){var di=dueInfo(t.due),wd=waitDays(t),mo=mailOf(t),ch='';
   if(kind==='wait')ch='<span class="ch w">等 '+wd+' 天</span>';else if(t.due)ch='<span class="ch'+(di.k==='today'?' t':t.red?' r':'')+'">'+esc(di.t)+'</span>';
   var dot=t.red?'r':kind==='wait'?'w':t.ball==='me'?'me':mo?'m':'';
-  return '<div class="ovr" onclick="pick(\'t:'+t.id+'\')"><span class="dot '+dot+'"></span><div class="tx"><div class="tt">'+(mo?'<span class="mtag">📧</span>':'')+esc(t.short||shortOf(t.title))+'</div><div class="ovsb">'+ovSub(t)+'</div></div>'+ch+
+  return '<div class="ovr" onclick="pick(\'t:'+t.id+'\')"><span class="dot '+dot+'"></span><div class="tx"><div class="tt">'+newB(t)+(mo?'<span class="mtag">📧</span>':'')+esc(t.short||shortOf(t.title))+'</div><div class="ovsb">'+ovSub(t)+'</div></div>'+ch+
     (kind==='wait'?'<button class="qa" onclick="event.stopPropagation();ovNudge(\''+t.id+'\')">💬 催了</button>':'')+'</div>';}
 function ovMail(t){var m=mailOf(t);
-  return '<div class="ovm"><div class="tp" onclick="pick(\'t:'+t.id+'\')"><span class="dot '+(t.red?'r':'m')+'" style="width:8px;height:8px;border-radius:50%;background:'+(t.red?'var(--red)':'#0891B2')+'"></span><span class="tt">'+esc(t.short||shortOf(t.title))+'</span>'+(t.due?'<span class="pill '+(t.red?'p-red':'p-cy')+'">'+esc(dueInfo(t.due).t)+'</span>':'')+'</div>'+
+  return '<div class="ovm"><div class="tp" onclick="pick(\'t:'+t.id+'\')"><span class="dot '+(t.red?'r':'m')+'" style="width:8px;height:8px;border-radius:50%;background:'+(t.red?'var(--red)':'#0891B2')+'"></span><span class="tt">'+newB(t)+esc(t.short||shortOf(t.title))+'</span>'+(t.due?'<span class="pill '+(t.red?'p-red':'p-cy')+'">'+esc(dueInfo(t.due).t)+'</span>':'')+'</div>'+
     '<div class="fr">'+esc(m.from)+(m.subj?'｜'+esc(m.subj):'')+'</div>'+(m.sum?'<div class="sm">'+esc(m.sum)+'</div>':'')+
     '<div class="ovb"><button class="ok" onclick="ovMailDone(\''+t.id+'\')">✓ 處理好了</button><button class="wt" onclick="ovMailWait(\''+t.id+'\')">⏳ 等對方回</button><button onclick="pick(\'t:'+t.id+'\')">更多</button></div></div>';}
 function ovSec(cls,ic,title,sub,list,fn,lim){if(!list.length)return '';var k='ov:'+cls,all=U.open[k],shown=all?list:list.slice(0,lim||5);
@@ -1154,7 +1160,7 @@ function overview(){var T=D.tracking,seen={},take=function(f){return T.filter(fu
   h+=todayLine();
   var mail=take(function(t){var m=mailOf(t);return m&&m.fresh;}),urg=take(function(t){return t.red;}),tdy=take(function(t){return t.due&&t.due<=D.today;}),
       tmr=take(function(t){return t.due===add(D.today,1);}),me=take(function(t){return t.ball==='me';}),wt=take(function(t){return waitDays(t)>=WAIT_LIMIT;}).sort(function(a,b){return waitDays(b)-waitDays(a);});
-  h+='<div class="ovg">'+ovSec('mail','📬','信件新進的事','回完按一下就好',mail,ovMail,4)+
+  var nn=mail.filter(isNew).length;h+='<div class="ovg">'+ovSec('mail','📬','信件新進的事',nn?nn+' 件新的・回完按一下就好':'回完按一下就好',mail,ovMail,4)+
      ovSec('urg','🔴','急件','',urg,function(t){return ovRow(t,'');})+
      ovSec('tdy','📅','今天排的','',tdy,function(t){return ovRow(t,'');})+
      ovSec('','🗓️','明天排的','',tmr,function(t){return ovRow(t,'');},3)+
@@ -1258,7 +1264,7 @@ function ltLeaf(t,pid,tm){
   var di=dueInfo(t.due),txt=t.short||t.title,mach='';
   if(t._m){var sn=snKey(t._m);mach=t._mo?baseModel(t._mo)+' #'+snText(t._mo):t._m;var s2=txt.replace(t._m,'').replace(sn||'\u0000','').replace(/^[\s,，、:：-]+/,'').trim();if(s2)txt=s2;}
   return '<div class="lt-leaf'+(t.red?' urg':'')+(U.sel==='t:'+t.id?' sel':'')+'" id="ltl-'+t.id+'" data-pid="'+pid+'" data-drag="'+t.id+'" data-drop="t:'+t.id+'" onclick="pick(\'t:'+t.id+'\')">'+flagBtn(t)+ballBtn(t)+
-    '<div class="tx"><div class="tt">'+esc(txt)+'</div>'+lastLine(t)+'<div class="im">'+(waitDays(t)>=WAIT_LIMIT?'<span class="pill wlong">⏳ 等 '+waitDays(t)+' 天了，該追</span>':'')+machTags(t,tm)+(t.due?'<span class="pill '+di.c+'">📅 '+esc(di.t)+'</span>':'')+'</div></div><span class="hdl" title="按住拖曳">⠿</span></div>';
+    '<div class="tx"><div class="tt">'+newB(t)+esc(txt)+'</div>'+lastLine(t)+'<div class="im">'+(waitDays(t)>=WAIT_LIMIT?'<span class="pill wlong">⏳ 等 '+waitDays(t)+' 天了，該追</span>':'')+machTags(t,tm)+(t.due?'<span class="pill '+di.c+'">📅 '+esc(di.t)+'</span>':'')+'</div></div><span class="hdl" title="按住拖曳">⠿</span></div>';
 }
 /* 一組事項畫成葉子：同一個機種有 2 件以上 → 先長出「機種」節點；底下同一台有 2 件以上再長出「#編號」節點，
  * 只有 1 件的就直接掛、標籤寫編號；只指定機種（不指定哪台）的標「共用」 */
@@ -3881,7 +3887,7 @@ document.addEventListener('keydown',function(e){
 });
 
 /* ---------- 畫面 ---------- */
-function pick(id){U.sel=id;U.act=null;if(id.indexOf('m:')!==0)U.form={};if(U.tab!=='tree'){U.tab='tree';saveUI();}U.panel=id!=='root';render();var dpp=document.getElementById('dp');if(dpp)dpp.scrollTop=0;var s=document.querySelector('.side');if(s)s.scrollTop=0;}
+function pick(id){if(id.indexOf('t:')===0)markSeen(id.slice(2));U.sel=id;U.act=null;if(id.indexOf('m:')!==0)U.form={};if(U.tab!=='tree'){U.tab='tree';saveUI();}U.panel=id!=='root';render();var dpp=document.getElementById('dp');if(dpp)dpp.scrollTop=0;var s=document.querySelector('.side');if(s)s.scrollTop=0;}
 function closeSide(){U.panel=false;U.sel='root';U.act=null;render();}
 /* 五個地方：事項｜今天｜記帳｜城市｜分析（手機在底部、電腦在左邊） */
 var BOARD_URL='https://claude.ai/artifact/7p5QTouvUFRZum9guq9dKi';

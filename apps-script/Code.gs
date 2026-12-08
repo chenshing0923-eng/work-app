@@ -58,8 +58,9 @@ function doPost(e) {
   if (e && e.parameter && e.parameter.api === 'err') return errPost(e); // App 出錯回報
   if (e && e.parameter && e.parameter.api === 'tr') return trPost(e);   // 週報翻英文（Google 翻譯，免費）
   if (e && e.parameter && e.parameter.api === 'mail') { // 公司信箱 AI 祕書（Make → Gemini → 這裡；程式在 Apps Script 的 信件.gs，不放 GitHub）
-    if (typeof mailPost !== 'function') return apiJson({ ok: false, error: '還沒加 信件.gs' });
-    const r = mailPost(e);
+    // 金鑰 MAIL_KEY 放在 Apps Script 的 信件.gs（不放 GitHub）；處理程式在下面的 mailHandle（會跟著自動更新）
+    if (typeof MAIL_KEY === 'undefined' && typeof mailPost !== 'function') return apiJson({ ok: false, error: '還沒加 信件.gs' });
+    const r = typeof MAIL_KEY !== 'undefined' ? mailHandle(e) : mailPost(e);
     snapDirty(); // 新增的事項馬上算進 App 的資料快照（不然要等快照過期才看得到）
     return r;
   }
@@ -835,6 +836,107 @@ function dashActCore(a) {
   } finally { lock.releaseLock(); }
   TS.bust();
   return res;
+}
+
+/* ============================== 📧 公司信箱 AI 祕書 ==============================
+ * Make 每 2 小時：收件匣 → Gemini 整理成 JSON → 這裡建事項（含客戶、機種／機台、廠區）＋推 LINE
+ * Make 寄件備份：Rowan 回了信 → 這裡找到那件事項，寫一行「已回信」＋改成等對方
+ */
+function mailHandle(e) {
+  try {
+    if (String(((e && e.parameter) || {}).key || '') !== String(MAIL_KEY)) return apiJson({ ok: false });
+    const raw = String((e.postData && e.postData.contents) || '').trim();
+    const cache = CacheService.getScriptCache();
+    const sig = 'mail_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, raw, Utilities.Charset.UTF_8));
+    if (cache.get(sig)) return apiJson({ ok: true, dup: true });
+    cache.put(sig, '1', 21600);
+    if (/^SENT\n/.test(raw)) return apiJson(mailSentApply(raw.slice(5)));
+
+    const b = JSON.parse(raw.replace(/^```(?:json)?\s*/, '').replace(/\s*```$/, ''));
+    const made = [], ms = mailMachines();
+    arr(b.tasks).slice(0, 10).forEach(function (t) {
+      let title = String(t.title || '').trim().replace(/^🔴\s*/, '');
+      if (!title) return;
+      const cust = t.customer ? normCustomer(t.customer) : '';
+      if (cust && title.indexOf('[') !== 0) title = '[' + cust + '] ' + title;
+      if (title.length > 24) title = title.slice(0, 23) + '…';
+      if (t.urgent) title = '🔴 ' + title;
+      const due = /^\d{4}-\d{2}-\d{2}$/.test(String(t.due || '')) ? String(t.due) : '';
+      const notes = fmt(new Date(), 'M/d') + ' 📧 ' + String(t.from || '').slice(0, 40) + '｜' + String(t.subject || '').slice(0, 60) +
+        (t.summary ? '\n' + String(t.summary).slice(0, 200) : '');
+      const where = mailWhere(ms, cust, t.model, t.sn);
+      TS.insert({ title: title, due: due, notes: notes, mach: where.mach, site: where.site });
+      made.push(title + (where.label ? '（' + where.label + '）' : ''));
+    });
+    const text = String(b.line_text || '').trim();
+    if (text && (b.notify || made.length)) {
+      push(text + (made.length ? '\n\n📌 已加到工作整理區 ' + made.length + ' 件：\n' + made.map(function (x) { return '・' + x; }).join('\n') : ''));
+    }
+    return apiJson({ ok: true, tasks: made.length });
+  } catch (err) {
+    alertMe('信件祕書', err);
+    return apiJson({ ok: false, error: String(err && err.message || err) });
+  }
+}
+/* 機台清單（客戶、機種、序號、廠區） */
+function mailMachines() {
+  try {
+    const sh = machineSheet();
+    if (!sh || sh.getLastRow() < 2) return [];
+    return sh.getRange(2, 1, sh.getLastRow() - 1, 9).getDisplayValues().filter(function (r) { return r[0] || r[3]; })
+      .map(function (r) { return { c: normCustomer(r[0]), label: machineLabel(r), model: String(r[2] || ''), base: String(r[2] || '').replace(/（.*?）|\(.*?\)/g, '').replace(/\s+/g, ''), sn: String(r[3] || ''), site: String(r[8] || '') }; });
+  } catch (e) { return []; }
+}
+/* 信裡的機種／序號 → 掛到哪台（對不到就只掛機種） */
+function mailWhere(ms, cust, model, sn) {
+  const n = function (x) { return String(x || '').toUpperCase().replace(/[\s\-_#]/g, ''); };
+  const mine = ms.filter(function (m) { return !cust || m.c === cust; });
+  const S = n(sn), M = n(model);
+  if (S.length >= 4) {
+    const hit = mine.filter(function (m) { const k = n(m.sn); return k.length >= 4 && (k.indexOf(S) >= 0 || S.indexOf(k) >= 0); });
+    if (hit.length === 1) return { mach: hit[0].label, site: hit[0].site, label: hit[0].label };
+  }
+  if (M.length >= 2) {
+    const hit = mine.filter(function (m) { const k = n(m.base); return k && (k === M || k.indexOf(M) === 0 || M.indexOf(k) === 0); });
+    if (hit.length === 1) return { mach: hit[0].label, site: hit[0].site, label: hit[0].label };
+    if (hit.length) {
+      const sites = hit.map(function (m) { return m.site; }).filter(function (x, i, a) { return a.indexOf(x) === i; });
+      return { mach: '機種:' + hit[0].base, site: sites.length === 1 ? sites[0] : '', label: hit[0].base };
+    }
+    if (cust) return { mach: '機種:' + String(model).replace(/\s+/g, ''), site: '', label: String(model).trim() };
+  }
+  return { mach: '', site: '', label: '' };
+}
+/* 寄件備份：每行「收件人\t主旨\t日期\t開頭幾個字」→ 找主旨對得上的信件事項 */
+function mailSubjKey(s) {
+  let x = String(s || '').trim();
+  for (let i = 0; i < 4; i++) x = x.replace(/^\s*(re|fw|fwd|aw|sv|回覆|回复|答覆|轉寄|转发|轉送)\s*[:：]\s*/i, '');
+  return x.replace(/\s+/g, ' ').toLowerCase().slice(0, 40);
+}
+function mailSentApply(body) {
+  const lines = body.split('\n').map(function (l) { return l.split('\t'); }).filter(function (p) { return p.length >= 2 && p[1].trim(); });
+  const open = TS.listOpen().filter(function (t) { return t.notes.indexOf('📧') >= 0; });
+  const keys = open.map(function (t) {
+    const m = /📧[^｜\n]*｜([^\n]*)/.exec(t.notes); return m ? mailSubjKey(m[1]) : '';
+  });
+  const dmd = fmt(new Date(), 'M/d'), done = {}, hits = [];
+  lines.forEach(function (p) {
+    const k = mailSubjKey(p[1]);
+    if (k.length < 4) return;
+    open.forEach(function (t, i) {
+      const tk = keys[i];
+      if (!tk || done[t.id] || !(tk === k || (tk.length >= 8 && k.indexOf(tk) >= 0) || (k.length >= 8 && tk.indexOf(k) >= 0))) return;
+      done[t.id] = 1;
+      const tip = String(p[3] || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      if (t.notes.indexOf(dmd + ' 進度：已回信') >= 0) return; // 今天記過了
+      caseNote(t.id, t.title, dmd + ' 進度：已回信' + (tip ? '：' + tip : ''));
+      const row = findTaskRow(t.id);
+      if (row) taskSheet().getRange(row, 10).setValue('對方');
+      hits.push(shortTitle(t.title));
+    });
+  });
+  TS.bust();
+  return { ok: true, sent: lines.length, matched: hits.length, tasks: hits };
 }
 
 function apiJson(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
