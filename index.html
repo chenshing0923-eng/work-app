@@ -6,7 +6,7 @@
 <title>工作整理區</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <meta name="theme-color" content="#0F2240">
 <meta name="color-scheme" content="light only">
 <meta name="supported-color-schemes" content="light">
@@ -924,6 +924,28 @@ body.mini .kpi .v{font-size:20px}
 .bdp-empty{background:#FFFDFA;border:1px dashed #E5D3C0;border-radius:18px;padding:22px;text-align:center;color:#8A7464;font-size:15px}
 .stkbtn{gap:6px}.stkbtn .go{white-space:nowrap;padding-left:6px;padding-right:6px;min-width:0;font-size:14px}
 .bpick{background:linear-gradient(135deg,#FFF7EF,#FFEFE2);border:1px solid #FBD3B4;border-radius:20px;padding:12px 14px}.bdmore{background:none;border:1px dashed #E5D3C0;border-radius:14px;padding:12px 16px;color:#8A7464;font-weight:800;font-size:14px;text-align:left;cursor:pointer}
+
+/* ===== ⭐ 總覽（v105）：打開第一眼，只放今天要處理的 ===== */
+.ov{display:flex;flex-direction:column;gap:12px;padding-bottom:110px}
+.ovq{position:relative}.ovq input{width:100%;height:46px;border:1px solid var(--line);border-radius:14px;padding:0 40px 0 42px;background:#fff;font-size:16px}.ovq input:focus{outline:2px solid var(--cyan);border-color:var(--cyan)}
+.ovq .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#94A3B8;display:flex}.ovq .cl{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:20px;color:#94A3B8;width:34px;height:34px}
+.ovs{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ovh{display:flex;align-items:center;gap:8px;padding:11px 14px 9px;font-weight:800;font-size:15px}.ovh small{font-size:12px;color:var(--muted);font-weight:600}.ovh .n{margin-left:auto;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;background:#F1F5F9;color:#475569}
+.ovs.mail{border-color:#BAE6FD}.ovs.mail .ovh{background:linear-gradient(90deg,#ECFEFF,#fff)}.ovs.mail .ovh .n{background:#0891B2;color:#fff}
+.ovs.urg .ovh .n{background:var(--red);color:#fff}.ovs.wt .ovh .n{background:#F59E0B;color:#fff}
+.ovr{display:flex;gap:10px;align-items:center;padding:10px 12px 10px 14px;border-top:1px solid var(--line2);cursor:pointer}.ovr:active{background:#F8FAFC}
+.ovr .tx{flex:1;min-width:0}.ovr .tt{font-size:15px;font-weight:700;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ovr .ovsb{font-size:12.5px;color:var(--muted);line-height:1.4;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ovr .ovsb b{color:var(--cyanT);font-weight:700}
+.ovr .dot{width:8px;height:8px;border-radius:50%;flex:none;background:#CBD5E1}.ovr .dot.r{background:var(--red)}.ovr .dot.m{background:#0891B2}.ovr .dot.w{background:#F59E0B}.ovr .dot.me{background:#2563EB}
+.ovr .ch{flex:none;font-size:12px;font-weight:800;border-radius:999px;padding:3px 9px;background:#F1F5F9;color:#475569;white-space:nowrap}.ovr .ch.r{background:var(--redL);color:var(--red)}.ovr .ch.t{background:var(--navy);color:#fff}.ovr .ch.w{background:#FEF3C7;color:#92400E}
+.ovm{padding:11px 14px 12px;border-top:1px solid var(--line2)}.ovm .tp{display:flex;gap:8px;align-items:center;cursor:pointer}.ovm .tt{font-size:15px;font-weight:800;flex:1;min-width:0}.ovm .fr{font-size:12.5px;color:#0E7490;font-weight:700;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ovm .sm{font-size:14px;line-height:1.5;color:#334155;margin-top:4px;background:#F8FAFC;border-radius:10px;padding:7px 10px}
+.ovb{display:flex;gap:6px;margin-top:8px}.ovb button{flex:1;height:38px;border-radius:11px;border:1px solid var(--line);background:#fff;font-weight:800;font-size:13.5px;color:#334155}.ovb button.ok{background:#16A34A;border-color:#16A34A;color:#fff}.ovb button.wt{background:#FFFBEB;border-color:#FCD34D;color:#92400E}
+.ovr .qa{flex:none;border:1px solid #FCD34D;background:#FFFBEB;color:#92400E;font-weight:800;font-size:12.5px;border-radius:10px;height:32px;padding:0 10px}
+.ovmore{display:block;width:100%;border:0;border-top:1px solid var(--line2);background:#fff;color:var(--cyanT);font-weight:800;font-size:13.5px;padding:10px}
+.ovall{display:flex;align-items:center;gap:10px;background:#fff;border:1px dashed #CBD5E1;border-radius:16px;padding:12px 14px;font-size:14px;color:#475569;cursor:pointer;width:100%;text-align:left}.ovall b{margin-left:auto;color:var(--cyanT)}
+.ovok{background:#F0FDF4;border:1px solid #BBF7D0;color:#166534;border-radius:16px;padding:14px;font-weight:700;font-size:14.5px;text-align:center}
+.mtag{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:800;color:#0E7490;background:#ECFEFF;border:1px solid #A5F3FC;border-radius:999px;padding:1px 7px;vertical-align:1px;margin-right:4px}
 </style>
 </head>
 <body>
@@ -943,7 +965,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v104',APP_NAME='工作整理區';
+var APPV='v105',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -961,6 +983,7 @@ var WK=['日','一','二','三','四','五','六'];
 var EMO={'早餐':'🍳','午餐':'🍱','晚餐':'🍜','飲料':'🧋','點心':'🍰','水果':'🍎','宵夜':'🌙','聚餐':'🍻','加油':'⛽','停車':'🅿️','公車':'🚌','捷運':'🚇','計程車':'🚕','高鐵':'🚄','日用品':'🧻','網購':'📦','服飾':'👕','3C':'📱','訂閱':'📺','電影':'🎬','遊戲':'🎮','房租':'🏠','剪髮':'💇','抽菸':'🚬','車貸':'🚗','ETC':'🛣️','荷包防衛隊':'🛡️','存錢':'🐷','醫療':'🏥','薪資':'💰','獎金':'🏆','車補':'🚙','油資＋代墊':'⛽','兼職':'💼','廣告費':'📣','PRO360報價':'💼','禮物':'🎁','其他':'✏️'};
 try{var sv=JSON.parse(localStorage.getItem('dash_ui')||'{}');['tab','view','hideIdle'].forEach(function(k){if(sv[k]!==undefined)U[k]=sv[k];});U.mode='work';}catch(e){}
 if(U.tab==='today')U.tab='tree';
+if(!lsGet('wa_ov1',0)){U.view='home';lsSet('wa_ov1',1);}
 function saveUI(){try{localStorage.setItem('dash_ui',JSON.stringify({tab:U.tab,view:U.view,hideIdle:U.hideIdle,mode:U.mode}));}catch(e){}}
 if(MODE==='mini')document.body.classList.add('mini');
 
@@ -1089,6 +1112,53 @@ function filterBar(M){
     '<button class="bchip wait'+(U.ball==='wait'?' on':'')+'" title="只看等對方" onclick="U.ball=U.ball===\'wait\'?\'\':\'wait\';render()">'+BALL_IC.wait+'<b>'+M.cases.filter(function(t){return t.ball==='wait';}).length+'</b>'+(function(){var n=M.cases.filter(function(t){return waitDays(t)>=WAIT_LIMIT;}).length;return n?'<em class="wl">'+n+' 該追</em>':'';})()+'</button>'+
     '</div>';
 }
+/* ---------- ⭐ 總覽：打開第一眼只看今天要動的事（信件新進→急件→今天→換我→等太久），每件只出現一次 ---------- */
+/* 從信件來的事項：備註第一行「M/d 📧 寄件人｜主旨」，下一行是摘要 */
+function mailOf(t){var h=t.hist||[],m=null;for(var i=0;i<h.length;i++){var x=String(h[i].t||'');if(x.indexOf('📧')===0){var p=x.replace(/^📧\s*/,'').split('｜');m={from:p[0]||'',subj:p.slice(1).join('｜'),d:h[i].d||''};break;}}
+  if(!m)return null;var s=h.filter(function(x){return !x.d&&x.k==='note'&&String(x.t).indexOf('📧')<0;})[0];m.sum=s?String(s.t):'';
+  m.fresh=!h.some(function(x){return x.k==='progress'||x.k==='work';})&&t.ball!=='wait';return m;}
+function ovSub(t){var mo=mailOf(t),lh=lastHist(t),bits=[];if(t.customer)bits.push('<b>'+esc(t.customer)+'</b>');
+  if(lh&&String(lh.t).indexOf('📧')!==0)bits.push(esc(String(lh.t).replace(/^(進度|處理)[：:]\s*/,'').split('\n')[0]));else if(mo)bits.push(esc(mo.sum||mo.subj));
+  return bits.join('・');}
+function ovRow(t,kind){var di=dueInfo(t.due),wd=waitDays(t),mo=mailOf(t),ch='';
+  if(kind==='wait')ch='<span class="ch w">等 '+wd+' 天</span>';else if(t.due)ch='<span class="ch'+(di.k==='today'?' t':t.red?' r':'')+'">'+esc(di.t)+'</span>';
+  var dot=t.red?'r':kind==='wait'?'w':t.ball==='me'?'me':mo?'m':'';
+  return '<div class="ovr" onclick="pick(\'t:'+t.id+'\')"><span class="dot '+dot+'"></span><div class="tx"><div class="tt">'+(mo?'<span class="mtag">📧</span>':'')+esc(t.short||shortOf(t.title))+'</div><div class="ovsb">'+ovSub(t)+'</div></div>'+ch+
+    (kind==='wait'?'<button class="qa" onclick="event.stopPropagation();ovNudge(\''+t.id+'\')">💬 催了</button>':'')+'</div>';}
+function ovMail(t){var m=mailOf(t);
+  return '<div class="ovm"><div class="tp" onclick="pick(\'t:'+t.id+'\')"><span class="dot '+(t.red?'r':'m')+'" style="width:8px;height:8px;border-radius:50%;background:'+(t.red?'var(--red)':'#0891B2')+'"></span><span class="tt">'+esc(t.short||shortOf(t.title))+'</span>'+(t.due?'<span class="pill '+(t.red?'p-red':'p-cy')+'">'+esc(dueInfo(t.due).t)+'</span>':'')+'</div>'+
+    '<div class="fr">'+esc(m.from)+(m.subj?'｜'+esc(m.subj):'')+'</div>'+(m.sum?'<div class="sm">'+esc(m.sum)+'</div>':'')+
+    '<div class="ovb"><button class="ok" onclick="ovMailDone(\''+t.id+'\')">✓ 處理好了</button><button class="wt" onclick="ovMailWait(\''+t.id+'\')">⏳ 等對方回</button><button onclick="pick(\'t:'+t.id+'\')">更多</button></div></div>';}
+function ovSec(cls,ic,title,sub,list,fn,lim){if(!list.length)return '';var k='ov:'+cls,all=U.open[k],shown=all?list:list.slice(0,lim||5);
+  return '<section class="ovs '+cls+'"><div class="ovh">'+ic+' '+title+(sub?' <small>'+sub+'</small>':'')+'<span class="n">'+list.length+'</span></div>'+shown.map(fn).join('')+
+    (list.length>shown.length?'<button class="ovmore" onclick="U.open[\''+k+'\']=true;render()">再看 '+(list.length-shown.length)+' 件 ▾</button>':'')+'</section>';}
+function ovSearch(q){q=q.toLowerCase();var hit=D.tracking.filter(function(t){return [t.title,t.customer,t.mach,t.site].concat((t.hist||[]).map(function(h){return h.t;})).join(' ').toLowerCase().indexOf(q)>=0;});
+  var logs=D.logs.filter(function(l){return (l.t+' '+(l.c||'')).toLowerCase().indexOf(q)>=0;}).slice(-6).reverse();
+  return (hit.length?ovSec('','🔍','事項','',hit,function(t){return ovRow(t,'');},30):'')+
+    (logs.length?'<section class="ovs"><div class="ovh">🗂️ 工作紀錄 <small>近 4 個月</small><span class="n">'+logs.length+'</span></div>'+logs.map(function(l){return '<div class="ovr" style="cursor:default"><span class="dot"></span><div class="tx"><div class="tt" style="white-space:normal;font-weight:600">'+esc(l.t)+'</div><div class="ovsb">'+esc(md(l.d))+(l.c?'・<b>'+esc(l.c)+'</b>':'')+(l.st&&l.st!=='完成'?'・'+esc(l.st):'')+'</div></div></div>';}).join('')+'</section>':'')+
+    (!hit.length&&!logs.length?'<div class="ovok" style="background:#F8FAFC;border-color:var(--line);color:#475569">找不到「'+esc(q)+'」，換個關鍵字（公司、機台編號、問題）</div>':'');}
+function overview(){var T=D.tracking,seen={},take=function(f){return T.filter(function(t){if(seen[t.id]||!f(t))return false;seen[t.id]=1;return true;});};
+  var q=String(U.q||'').trim();
+  var h='<div class="ov"><div class="ovq"><span class="ic">'+IC.search+'</span><input id="q" type="search" enterkeyhint="search" placeholder="搜尋：公司、機台、問題、紀錄" value="'+esc(U.q||'')+'" oninput="U.q=this.value;render()">'+(q?'<button class="cl" onclick="U.q=\'\';render()">×</button>':'')+'</div>';
+  if(q)return h+ovSearch(q)+'</div>';
+  h+=todayLine();
+  var mail=take(function(t){var m=mailOf(t);return m&&m.fresh;}),urg=take(function(t){return t.red;}),tdy=take(function(t){return t.due&&t.due<=D.today;}),
+      tmr=take(function(t){return t.due===add(D.today,1);}),me=take(function(t){return t.ball==='me';}),wt=take(function(t){return waitDays(t)>=WAIT_LIMIT;}).sort(function(a,b){return waitDays(b)-waitDays(a);});
+  h+=ovSec('mail','📬','信件新進的事','回完按一下就好',mail,ovMail,4)+
+     ovSec('urg','🔴','急件','',urg,function(t){return ovRow(t,'');})+
+     ovSec('tdy','📅','今天排的','',tdy,function(t){return ovRow(t,'');})+
+     ovSec('','🗓️','明天排的','',tmr,function(t){return ovRow(t,'');},3)+
+     ovSec('me','▶','換我處理','',me,function(t){return ovRow(t,'');})+
+     ovSec('wt','⏳','等太久，該追了','超過 '+WAIT_LIMIT+' 天沒動靜',wt,function(t){return ovRow(t,'wait');});
+  var shown=Object.keys(seen).length,rest=T.length-shown;
+  if(!shown)h+='<div class="ovok">👍 今天沒有急的事，也沒有該追的</div>';
+  h+='<button class="ovall" onclick="setView(\'cust\')">🌳 其他 '+rest+' 件在樹狀圖（依公司、廠區、機台）<b>看全部 ›</b></button>';
+  return h+'</div>';}
+/* 信件事項：處理好了＝結案；回了等對方＝寫一行進度＋標成等對方（之後超過 5 天會出現在「等太久」） */
+function ovMailDone(id){var t=caseById(id);if(!t)return;U.form={note:'已處理（信件）'};doAct(id,'done');}
+function ovMailWait(id){var t=caseById(id);if(!t)return;U.form={note:'已回信，等對方回覆'};doAct(id,'progress');setBall(id,'wait');}
+/* 等太久：催過了→記一行進度，等的天數從今天重算 */
+function ovNudge(id){var t=caseById(id);if(!t)return;U.form={note:'再次詢問進度'};doAct(id,'progress');}
 function listByTime(M){
   var t=D.today,list=[];
   M.order.forEach(function(n){list=list.concat(M.custs[n].show);});
@@ -3902,8 +3972,8 @@ function wrTr(){var F=U.form;F.en='翻譯中…';render();fetch(CFG.url+'?api=tr
 function wrCopy(id){var e=document.getElementById(id);if(!e)return;e.select();try{navigator.clipboard.writeText(e.value).then(function(){toast('✓ 複製好了，貼到週報 PPT');});}catch(x){document.execCommand('copy');toast('✓ 複製好了');}}
 function toolsHtml(){
   var cal=U.tab==='cal';
-  return '<div class="tools"><span class="seg"><button class="'+(!cal&&U.view==='cust'?'on':'')+'" onclick="U.tab=\'tree\';setView(\'cust\')">🌳 樹狀圖</button><button class="'+(!cal&&U.view==='time'?'on':'')+'" onclick="U.tab=\'tree\';setView(\'time\')">依日期</button><button class="'+(cal?'on':'')+'" onclick="setTab(\'cal\')">📅 日曆</button></span>'+
-    (cal?'':'<button class="tbtn'+(U.showQ||U.q?' on':'')+'" onclick="U.showQ=!U.showQ;if(!U.showQ)U.q=\'\';render();focusLater(\'q\')">🔍</button>')+'<button class="tbtn" onclick="openWr()" title="一鍵生成週報">📝 週報</button></div>';
+  return '<div class="tools"><span class="seg"><button class="'+(!cal&&U.view==='home'?'on':'')+'" onclick="U.tab=\'tree\';setView(\'home\')">⭐ 總覽</button><button class="'+(!cal&&U.view==='cust'?'on':'')+'" onclick="U.tab=\'tree\';setView(\'cust\')">🌳 樹狀圖</button><button class="'+(!cal&&U.view==='time'?'on':'')+'" onclick="U.tab=\'tree\';setView(\'time\')">依日期</button><button class="'+(cal?'on':'')+'" onclick="setTab(\'cal\')">📅 日曆</button></span>'+
+    (cal||U.view==='home'?'':'<button class="tbtn'+(U.showQ||U.q?' on':'')+'" onclick="U.showQ=!U.showQ;if(!U.showQ)U.q=\'\';render();focusLater(\'q\')">🔍</button>')+(U.view==='home'&&!cal?'':'<button class="tbtn" onclick="openWr()" title="一鍵生成週報">📝 週報</button>')+'</div>';
 }
 /* 排的處理日過了：不再顯示日期，收進進度歷程（狀態照舊） */
 function normPast(){if(!D||!D.tracking||!D.today)return;D.tracking.forEach(function(t){if(t.due&&t.due<D.today){t.hist=(t.hist||[]);if(!t.hist.some(function(h){return h.t==='排這天處理'&&h.d===t.due;})){t.hist.push({d:t.due,t:'排這天處理',k:'note'});t.hist.sort(function(p,q){return (p.d||'')<(q.d||'')?-1:(p.d||'')>(q.d||'')?1:0;});}t.due='';}});}
@@ -3938,8 +4008,8 @@ function render0(){normPast();
   else{
     h+='<div class="tabs">'+toolsHtml()+'</div>';
     if(U.tab==='tree'){
-      if(U.showQ||U.q)h+='<input class="search" style="width:100%" id="q" placeholder="🔍 搜尋公司、機台、問題" value="'+esc(U.q)+'" oninput="U.q=this.value;render()">';
-      h+=todayLine()+'<div class="treepane">'+(U.view==='cust'?logicTree(M):listByTime(M))+'</div>';
+      if(U.view!=='home'&&(U.showQ||U.q))h+='<input class="search" style="width:100%" id="q" placeholder="🔍 搜尋公司、機台、問題" value="'+esc(U.q)+'" oninput="U.q=this.value;render()">';
+      h+=U.view==='home'?overview():todayLine()+'<div class="treepane">'+(U.view==='cust'?logicTree(M):listByTime(M))+'</div>';
     }
     else h+=calendar();
   }
