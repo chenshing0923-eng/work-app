@@ -105,6 +105,7 @@ function handleLineEvent(ev) {
   if (hm) return reply(ev, machineHistory(hm[1]));
   if (/^(等太久|等對方|要追的)$/.test(text)) { const w = waitingTooLong(5); return reply(ev, w.length ? '⏳ 等太久（超過 5 天沒動靜）\n\n' + w.map(function (x) { return '・' + x.title + '\n　等 ' + x.days + ' 天（上次 ' + fmt(parseYmd(x.last), 'M/d') + '）' + (x.who ? '\n　找 ' + x.who : ''); }).join('\n\n') : '👍 沒有等太久的事'); }
   if (/^(清除錯誤|清掉錯誤)$/.test(text)) { PropertiesService.getScriptProperties().deleteProperty('ERR_LOG'); return reply(ev, '🧹 錯誤紀錄清掉了'); }
+  if (/^(額度|推播額度|推播)$/.test(text)) return reply(ev, quotaText());
   if (/^(版本|後台版本)$/.test(text)) return reply(ev, '🔧 後台第 ' + (prop('CODE_N') || '1') + ' 版（' + (prop('CODE_VER') || '還沒自動更新過') + '）' + (prop('CODE_AT') ? '\n更新時間 ' + prop('CODE_AT') : '') + '\n（從 2026/12/5 自動更新開始算第 1 版）' + snapDiag());
   if (/^(給我)?(連結|網址|工作整理區|app|打開app|開app)(連結)?$/i.test(text)) return reply(ev, dashHint());
   const card = menuCard(text);
@@ -2934,6 +2935,26 @@ function reply(ev, text) {
     console.warn('reply 失敗，改用 push：' + res.getContentText());
     push(t, ev.source && ev.source.userId);
   }
+}
+
+/* LINE 這個月推播用了幾則（官方數字；回覆不算額度） */
+function lineQuota() {
+  const get = function (path) {
+    const r = UrlFetchApp.fetch('https://api.line.me/v2/bot/message/' + path, { headers: { Authorization: 'Bearer ' + prop('LINE_TOKEN') }, muteHttpExceptions: true });
+    return r.getResponseCode() === 200 ? JSON.parse(r.getContentText()) : null;
+  };
+  const q = get('quota'), c = get('quota/consumption');
+  return { limit: q && q.type === 'limited' ? q.value : 0, used: c ? c.totalUsage : -1 };
+}
+function quotaText() {
+  const x = lineQuota();
+  if (x.used < 0) return '查不到 LINE 額度（稍後再試）';
+  const t = today(), y = t.getFullYear(), m = t.getMonth(), days = new Date(y, m + 1, 0).getDate(), d = t.getDate();
+  let left = 0; for (let i = d; i <= days; i++) { const dd = new Date(y, m, i); left += 1 + (isWorkday(dd) ? 2 : 0) + (dd.getDay() === 4 ? 1 : 0); } // 晚安卡＋（上班日）早安卡、股票卡＋週四週末卡
+  const lim = x.limit || 200, free = lim - x.used - left;
+  return '📮 LINE 推播額度（' + (m + 1) + ' 月）\n已用 ' + x.used + ' / ' + lim + ' 則\n' +
+    '固定卡片到月底還要約 ' + left + ' 則\n' + (free >= 0 ? '信件通知等還能用約 ' + free + ' 則' : '⚠️ 照這樣會超過 ' + (-free) + ' 則') +
+    '\n\n（回覆訊息不算額度，傳「額度」隨時查）';
 }
 
 function push(text, to) {
