@@ -43,6 +43,10 @@ const CONFIG = {
 function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.page === 'api') return apiGet(p);      // App 讀資料（JSON）
+  if (p.api === 'upd') { // 叫後台去 GitHub 拿最新版（不用金鑰：只會換成 GitHub 上公開的那版，已經是最新就什麼都不做）
+    const r = autoUpdate('');
+    return apiJson({ ok: r.ok, updated: r.updated || 0, same: r.same || 0, wait: r.wait || 0, busy: r.busy || 0, ver: r.ver || '', v: r.v || 0 });
+  }
   if (p.page === 'app') return appPage(p);     // App（還沒放 GitHub 時用這個開）
   if (p.page === 'quick') return quickPage(p); // 快速記帳
   if (p.page === 'dash' || p.page === 'daily' || p.page === 'money') return appPage(p); // 舊連結 → App
