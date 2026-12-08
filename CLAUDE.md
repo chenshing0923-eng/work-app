@@ -38,6 +38,11 @@
     Make 問 Gemini 前先 GET `?api=mailctx&key=` 拿重點；Gemini 回 `contacts` → `contactLearn` 累積。
   - 信件庫：試算表「信件庫」分頁；Make 情境 7361638 改成「整批讀舊信」（on-demand，輸入 folder／since／before／max）→ POST `ARCH\n…`。
     注意：Make 免費傳輸量每月約 500MB，一週信約 50MB（含附件），盡量用 Outlook 匯出的 CSV 代替。
+- Gemini JSON 另有 `items`（每封信 level high/mid/low）→ `mailCard` 推 LINE Flex 卡片（🔴／🟡／⚪ 三段；測試期連 ⚪ 也推，`mailQuotaLow` 額度快不夠時只推 🔴）。
+  tasks 的 `reply`／`reply_zh` 存進備註「✏️ …」「💬 中譯：…」（換行存成 ` ⏎ `）→ App 信件卡片顯示「建議回覆＋📋 複製」（融在電腦 Outlook 回信）。
+- 等太久的事項：App「✉️ 催問信」照寄件人＋主旨寫好中／英文（`nudgeText`，不用 AI），複製後按「寄了」。
+- 晚安卡第一張是「明天要做的事」（`tomorrowBubble`：急件、明天排的、信件未處理、換我、等太久）；融習慣睡前看明天，早安卡只留天氣＋英文＋一行數字。
+- `?api=quota` 回 LINE 推播用量（只有數字）。
 - App：信件事項還沒點開過就標 NEW（`isNew`，localStorage `wa_seen`，每台裝置各自記）。
 - Make 免費方案每月 1000 次操作、最多 2 個情境（現在 2 個都用了）。
 
