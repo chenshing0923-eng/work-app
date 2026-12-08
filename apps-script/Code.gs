@@ -53,6 +53,7 @@ function doPost(e) {
   if (e && e.parameter && e.parameter.api === '1') return apiPost(e); // App 寫資料
   if (e && e.parameter && e.parameter.api === 'err') return errPost(e); // App 出錯回報
   if (e && e.parameter && e.parameter.api === 'tr') return trPost(e);   // 週報翻英文（Google 翻譯，免費）
+  if (e && e.parameter && e.parameter.api === 'mail') return typeof mailPost === 'function' ? mailPost(e) : apiJson({ ok: false, error: '還沒加 信件.gs' }); // 公司信箱 AI 祕書（Make → Gemini → 這裡；程式在 Apps Script 的 信件.gs，不放 GitHub）
   const ok = ContentService.createTextOutput('OK');
   try {
     if (((e && e.parameter) || {}).key !== prop('WEBHOOK_KEY')) return ok;
