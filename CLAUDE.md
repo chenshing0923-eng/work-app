@@ -8,6 +8,10 @@
 - `apps-script/Code.gs`、`apps-script/App.html`：Google Apps Script 後台（資料在 Google 試算表，ID 在 `CONFIG`）
 - LINE 官方帳號「專屬祕書」由後台推播／回覆
 
+## 發版
+- 改了 App（index.html 等前端）：`sw.js` 的 `CACHE = 'work-app-vN'` 和 `index.html` 的 `APPV='vN'` 都要 +1（兩個要一樣）。
+- 改了 `apps-script/Code.gs` 或 `App.html`：重算 `apps-script/VERSION`（見下）。
+
 ## 後台自動更新（改 Code.gs 或 App.html 一定要做）
 - 後台會從 GitHub 拿 `apps-script/Code.gs`、`App.html` 自動換新並部署（`autoUpdate`）。
 - **每次改這兩個檔案，都要重算 `apps-script/VERSION`**：
@@ -30,3 +34,13 @@
 - repo 是公開的：不要放任何金鑰、密碼、token。
 - LINE 免費推播每月 200 則（早安卡、晚安卡、股票卡、錯誤通知、信件整理共用）。加新的定時推播前先算總量。
 - Apps Script 免費帳號：觸發器每天總共約 90 分鐘執行時間；版本數上限 200（`autoUpdate` 在 185 時會提醒）。
+
+## 融的偏好（一直有效）
+- 畫面：淺色、溫暖、科技感、精緻；不要深色底、不要可愛 Q 版。以 iPhone 操作為主。
+- 文字：短句、重點先講，細節收起來點開才看，不要一整面字。
+- 不要彈出視窗：功能在 App 裡做成一整頁。按了要有明顯回饋（toast），處理過的卡片留在原位。
+- 不用付費 AI 或 API（Claude 訂閱可以；信件祕書用的 Gemini 是他自己儲值的）。
+- 錢要算對：買股票從現金扣款，含手續費。
+- 油資表要填任何東西之前先問他。
+- 董事會「改系統清單」：採納的提案只排進清單，等融說「做董事會的改系統清單」才動手。
+- 董事會頁面是 Claude artifact（不在這個 repo），要改先讀最新版。
