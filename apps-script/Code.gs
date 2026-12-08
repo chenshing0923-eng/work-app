@@ -47,6 +47,7 @@ function doGet(e) {
     if (typeof MAIL_KEY === 'undefined' || String(p.key || '') !== String(MAIL_KEY)) return ContentService.createTextOutput('');
     return ContentService.createTextOutput(contactBrief());
   }
+  if (p.api === 'quota') { const q = lineQuota(); return apiJson({ used: q.used, limit: q.limit }); } // 只給用量數字
   if (p.api === 'upd') { // 叫後台去 GitHub 拿最新版（不用金鑰：只會換成 GitHub 上公開的那版，已經是最新就什麼都不做）
     const r = autoUpdate('');
     return apiJson({ ok: r.ok, updated: r.updated || 0, same: r.same || 0, wait: r.wait || 0, busy: r.busy || 0, ver: r.ver || '', v: r.v || 0 });
@@ -858,7 +859,7 @@ function mailHandle(e) {
     if (/^ARCH\n/.test(raw)) return apiJson(mailArchive(raw.slice(5)));
 
     const b = JSON.parse(raw.replace(/^```(?:json)?\s*/, '').replace(/\s*```$/, ''));
-    const made = [], ms = mailMachines();
+    const made = [], ms = mailMachines(), madeBy = {};
     arr(b.tasks).slice(0, 10).forEach(function (t) {
       let title = String(t.title || '').trim().replace(/^🔴\s*/, '');
       if (!title) return;
@@ -867,18 +868,25 @@ function mailHandle(e) {
       if (title.length > 24) title = title.slice(0, 23) + '…';
       if (t.urgent) title = '🔴 ' + title;
       const due = /^\d{4}-\d{2}-\d{2}$/.test(String(t.due || '')) ? String(t.due) : '';
+      const one = function (x) { return String(x || '').replace(/\r/g, '').trim().replace(/\n/g, ' ⏎ '); };
       const notes = fmt(new Date(), 'M/d') + ' 📧 ' + String(t.from || '').slice(0, 40) + '｜' + String(t.subject || '').slice(0, 60) +
-        (t.summary ? '\n' + String(t.summary).slice(0, 200) : '');
+        (t.summary ? '\n' + String(t.summary).slice(0, 200) : '') +
+        (t.reply ? '\n✏️ ' + one(t.reply).slice(0, 900) : '') + (t.reply_zh ? '\n💬 中譯：' + one(t.reply_zh).replace(/^（?中譯[:：]\s*/, '').replace(/）$/, '').slice(0, 200) : '');
       const where = mailWhere(ms, cust, t.model, t.sn);
       TS.insert({ title: title, due: due, notes: notes, mach: where.mach, site: where.site });
       made.push(title + (where.label ? '（' + where.label + '）' : ''));
+      madeBy[String(t.subject || '').trim()] = where.label || '已加';
     });
     // Rowan 自己寄出的信（Outlook 規則副本給自己）→ 對到事項記「已回信」
     if (arr(b.sent).length) try { mailSentApply(arr(b.sent).map(function (x) { return [x.to || '', x.subject || '', '', x.gist || ''].join('\t'); }).join('\n')); } catch (e2) { console.warn(e2); }
     // 聯絡人記憶：AI 看完這批信對寄件人的判斷
     if (arr(b.contacts).length) try { contactLearn(arr(b.contacts)); } catch (e3) { console.warn(e3); }
     const text = String(b.line_text || '').trim();
-    if (text && (b.notify || made.length)) {
+    const card = arr(b.items).length ? mailCard(arr(b.items), madeBy, made.length) : null;
+    // 測試期：有別人寄來的信就推卡片（連 ⚪ 也推，讓融看判斷準不準）；卡片失敗才退回純文字
+    let sentCard = false;
+    if (card) { const r = lineApi('push', { to: CONFIG.OWNER_USER_ID, messages: [card] }); sentCard = r.getResponseCode() === 200; if (!sentCard) console.warn('信件卡片失敗：' + r.getContentText()); }
+    if (!sentCard && text && (b.notify || made.length)) {
       push(text + (made.length ? '\n\n📌 已加到工作整理區 ' + made.length + ' 件：\n' + made.map(function (x) { return '・' + x; }).join('\n') : ''));
     }
     return apiJson({ ok: true, tasks: made.length });
@@ -886,6 +894,42 @@ function mailHandle(e) {
     alertMe('信件祕書', err);
     return apiJson({ ok: false, error: String(err && err.message || err) });
   }
+}
+/* 📬 新信卡片：重要／要處理／不用處理分三段（LINE Flex） */
+function mailCard(items, madeBy, nMade) {
+  const lv = function (x) { const l = String(x.level || '').toLowerCase(); return /high|高|🔴/.test(l) ? 'high' : /low|低|⚪/.test(l) ? 'low' : 'mid'; };
+  const g = { high: [], mid: [], low: [] };
+  items.slice(0, 20).forEach(function (x) { g[lv(x)].push(x); });
+  const rows = [];
+  const sec = function (list, color, label, bg) {
+    if (!list.length) return;
+    if (rows.length) rows.push(fsep());
+    rows.push(fbox('horizontal', [fx(label, { size: 'xs', weight: 'bold', color: color, flex: 0 }), fx(String(list.length), { size: 'xs', color: color, align: 'end' })], { margin: rows.length ? 'lg' : 'none' }));
+    list.slice(0, 6).forEach(function (x) {
+      const tag = madeBy[String(x.subject || '').trim()];
+      const parts = [
+        fbox('horizontal', [fx(String(x.from || '').slice(0, 30), { size: 'xs', weight: 'bold', color: C.navy, flex: 1, wrap: false }), fx(String(x.cat || ''), { size: 'xxs', color: C.light, flex: 0, wrap: false })], { spacing: 'sm' }),
+        fx(String(x.summary || x.subject || '').slice(0, 80), { size: 'sm', color: '#334155', margin: 'xs' }),
+      ];
+      if (tag) parts.push(fx('📌 已加到工作整理區' + (tag !== '已加' ? '・' + tag : '') + (x.reply ? '・✏️ 有建議回覆' : ''), { size: 'xxs', color: '#0E7490', margin: 'xs' }));
+      rows.push(fbox('vertical', parts, { backgroundColor: bg, cornerRadius: '10px', paddingAll: '10px', margin: 'sm' }));
+    });
+    if (list.length > 6) rows.push(fx('…還有 ' + (list.length - 6) + ' 封', { size: 'xxs', color: C.gray, margin: 'sm' }));
+  };
+  sec(g.high, C.red, '🔴 重要，先處理', '#FEF2F2');
+  sec(g.mid, C.amber, '🟡 要處理，不急', '#FFFBEB');
+  if (g.low.length) {
+    if (rows.length) rows.push(fsep());
+    rows.push(fx('⚪ 不用處理 ' + g.low.length + ' 封', { size: 'xs', weight: 'bold', color: C.light, margin: rows.length ? 'lg' : 'none' }));
+    g.low.slice(0, 5).forEach(function (x) { rows.push(fx('・' + String(x.from || '').replace(/[（(].*$/, '').slice(0, 16) + '｜' + String(x.summary || x.subject || '').slice(0, 30), { size: 'xxs', color: C.gray, margin: 'xs', wrap: false })); });
+    if (g.low.length > 5) rows.push(fx('…另有 ' + (g.low.length - 5) + ' 封通知／廣告', { size: 'xxs', color: C.light, margin: 'xs' }));
+  }
+  const n = g.high.length + g.mid.length + g.low.length;
+  const head = (g.high.length ? '🔴 ' + g.high.length + '  ' : '') + (g.mid.length ? '🟡 ' + g.mid.length + '  ' : '') + (g.low.length ? '⚪ ' + g.low.length : '');
+  const b = bubble(g.high.length ? '#991B1B' : '#0E7490', 'NEW MAIL', '📬 新信 ' + n + ' 封', head.trim(), rows, g.high.length ? '#FECACA' : '#A5F3FC');
+  b.size = 'mega';
+  b.footer = fbox('vertical', [{ type: 'button', style: 'primary', height: 'sm', color: C.navy, action: { type: 'uri', label: nMade ? '打開看（建議回覆在這）' : '打開工作整理區', uri: appUrl() } }], { paddingAll: '10px' });
+  return { type: 'flex', altText: '📬 新信 ' + n + ' 封' + (g.high.length ? '（' + g.high.length + ' 封重要）' : ''), contents: b };
 }
 /* 📚 信件庫：每封信一列（之後拿來建聯絡人檔案）。Make 送來：每封一行，欄位用 \t 分開 */
 const MAIL_ARCH_HEAD = ['資料夾', 'UID', '日期', '寄件人', '寄件信箱', '收件人', '副本', '主旨', '附件', '內容'];
@@ -2796,27 +2840,15 @@ function morningCard() {
     const rainy = wx.some(function (w) { return w.rain >= 50; });
     rows.push(fx(rainy ? '☂️ 記得帶傘，車上放一把' : main.hi >= 30 ? '🥵 很熱，多喝水' : main.lo <= 15 ? '🧥 有點冷，帶件外套' : '👍 適合出門', { size: 'xs', color: rainy ? C.blue : C.gray, margin: 'sm' }));
   } else rows.push(fempty('天氣暫時讀不到'));
-  rows.push(fsep());
-  let todo = [];
+  // 事項清單昨晚的晚安卡已經列過（融習慣睡前看明天），早上只留一行數字，點了開總覽
   try {
-    const k = ymd(t);
-    todo = listOpenTasks().filter(function (tk) { return taskDue(tk) === k || /^\s*🔴/.test(tk.title); })
-      .sort(function (a, b) { return (/^\s*🔴/.test(a.title) ? 0 : 1) - (/^\s*🔴/.test(b.title) ? 0 : 1); });
-  } catch (e) { /* ignore */ }
-  todo.slice(0, 4).forEach(function (tk) {
-    const urg = /^\s*🔴/.test(tk.title);
-    rows.push(fbox('horizontal', [fx(urg ? '急件' : '今天', { size: 'xs', color: urg ? C.red : C.cyan, weight: 'bold', flex: 0, wrap: false }), fx(tk.title.replace(/^\s*🔴\s*/, ''), { size: 'xs', color: C.navy })], { spacing: 'md', margin: 'sm' }));
-  });
-  if (todo.length > 4) rows.push(fx('…還有 ' + (todo.length - 4) + ' 件，到工作整理區看', { size: 'xxs', color: C.gray, margin: 'sm' }));
-  if (!todo.length) rows.push(fx('今天沒有排事項，也沒有急件 👍', { size: 'xs', color: C.gray, margin: 'sm' }));
-  const miss = morningMissing();
-  if (miss) rows.push(fx('📝 ' + miss, { size: 'xs', color: C.amber }));
-  let waits = []; try { waits = waitingTooLong(5); } catch (e) { console.warn('等太久：' + e); }
-  if (waits.length) {
+    const k = ymd(t), open = listOpenTasks();
+    const nd = open.filter(function (tk) { return taskDue(tk) === k; }).length, nu = open.filter(function (tk) { return /^\s*🔴/.test(tk.title); }).length;
     rows.push(fsep());
-    rows.push(fx('⏳ 等太久了，該追一下', { size: 'xs', weight: 'bold', color: C.amber, margin: 'md' }));
-    waits.slice(0, 4).forEach(function (w) { rows.push(fx('・' + w.title + '（等 ' + w.days + ' 天）' + (w.who ? '\n　找 ' + w.who : ''), { size: 'xs', color: C.navy, margin: 'sm' })); });
-  }
+    const line = fx((nd || nu ? '📋 今天排了 ' + nd + ' 件' + (nu ? '・🔴 急件 ' + nu + ' 件' : '') : '📋 今天沒有排事項') + '　打開總覽 ›', { size: 'xs', color: C.navy, weight: 'bold', margin: 'md' });
+    line.action = { type: 'uri', label: '打開總覽', uri: appUrl() };
+    rows.push(line);
+  } catch (e) { /* ignore */ }
   bubbles.push(bubble(C.navy, 'GOOD MORNING', md(t) + ' 早安', places.length > 1 ? '今天會去 ' + places.slice(1).join('、') : '', rows, '#FDE68A'));
 
   // 3. 每日一句英文
@@ -2882,12 +2914,50 @@ function eveningCard() {
   }
   const m = moneyData(key);
   rows.push(check(m.recorded, '記帳', m.recorded ? (m.zero ? '今天沒花錢 👍' : '今天 $' + m.dayOut.toLocaleString() + '・🔥 ' + m.streak + ' 天') : (m.streak ? '還沒記，別斷了 ' + m.streak + ' 天' : '今天還沒記'), quickUrl(), C.green));
+  const miss = morningMissing();
+  if (miss) rows.push(fx('📝 之前的：' + miss, { size: 'xxs', color: C.amber, margin: 'md' }));
   rows.push(fsep());
   rows.push(fx('💌 ' + careLine(), { size: 'xs', color: '#475569', margin: 'md' }));
   const bubbles = [bubble('#312E81', 'GOOD EVENING', md(t) + ' 收尾', '', rows, '#C7D2FE')];
+  try { bubbles.unshift(tomorrowBubble()); } catch (e) { console.warn('明天卡：' + e); }
   const nb = newsBubble();
   if (nb) bubbles.push(nb);
-  return { type: 'flex', altText: '🌙 ' + md(t) + ' 晚安：今天收尾＋台灣要聞', contents: { type: 'carousel', contents: bubbles } };
+  return { type: 'flex', altText: '🌙 ' + md(t) + ' 晚安：明天要做的事＋今天收尾', contents: { type: 'carousel', contents: bubbles } };
+}
+
+/* 🗓️ 明天要做的事（晚安卡第一張）：急件、明天排的、換我、等太久（催問信在 App）、還沒處理的新信 */
+function tomorrowBubble() {
+  const t = today();
+  let nx = addDays(t, 1); for (let i = 0; i < 7 && !isWorkday(nx); i++) nx = addDays(nx, 1);
+  const k = ymd(nx), open = listOpenTasks(), seen = {};
+  const take = function (f) { return open.filter(function (tk) { if (seen[tk.id] || !f(tk)) return false; seen[tk.id] = 1; return true; }); };
+  const urg = take(function (tk) { return /^\s*🔴/.test(tk.title); });
+  const due = take(function (tk) { const d = taskDue(tk); return d && d <= k; });
+  const mail = take(function (tk) { return tk.notes.indexOf('📧') >= 0 && tk.ball !== '對方' && !/(^|\n)\d{1,2}\/\d{1,2}\s*(進度|處理)/.test(tk.notes); });
+  const me = take(function (tk) { return tk.ball === '我'; });
+  let waits = []; try { waits = waitingTooLong(5); } catch (e) { /* ignore */ }
+  const rows = [];
+  const wx = (function () { try { const off = Math.round((nx - t) / 86400000); return off <= 2 ? weatherFor(['台中'], off)[0] : null; } catch (e) { return null; } })();
+  if (wx) rows.push(fx(wx.icon + ' ' + wx.lo + '–' + wx.hi + '°・降雨 ' + wx.rain + '%' + (wx.rain >= 50 ? '・帶傘' : ''), { size: 'xs', color: C.gray }));
+  const sec = function (label, color, list, max) {
+    if (!list.length) return;
+    rows.push(fbox('horizontal', [fx(label, { size: 'xs', weight: 'bold', color: color }), fx(String(list.length), { size: 'xs', color: color, align: 'end', flex: 0 })], { margin: 'lg' }));
+    list.slice(0, max).forEach(function (tk) { rows.push(fx('・' + String(tk.title || '').replace(/^\s*🔴\s*/, '') + (tk.mach ? '　' + tk.mach : ''), { size: 'xs', color: C.navy, margin: 'xs', wrap: true })); });
+    if (list.length > max) rows.push(fx('　…還有 ' + (list.length - max) + ' 件', { size: 'xxs', color: C.gray }));
+  };
+  sec('🔴 急件', C.red, urg, 4);
+  sec('📅 ' + md(nx).replace(/\(.\)/, '') + ' 排的', C.cyan, due, 5);
+  sec('📬 信件還沒處理', '#0E7490', mail, 3);
+  sec('▶ 換我處理', C.navy, me, 3);
+  if (waits.length) {
+    rows.push(fbox('horizontal', [fx('⏳ 等太久，催問信寫好了', { size: 'xs', weight: 'bold', color: C.amber }), fx(String(waits.length), { size: 'xs', color: C.amber, align: 'end', flex: 0 })], { margin: 'lg' }));
+    waits.slice(0, 3).forEach(function (w) { rows.push(fx('・' + w.title.replace(/^\s*🔴\s*/, '') + '（' + w.days + ' 天）', { size: 'xs', color: C.navy, margin: 'xs' })); });
+  }
+  if (rows.length <= 1) rows.push(fx('明天沒有排事項，也沒有該追的 👍', { size: 'sm', color: C.green, margin: 'lg' }));
+  const b = bubble('#0F766E', 'TOMORROW', (ymd(nx) === ymd(addDays(t, 1)) ? '明天 ' : '下個上班日 ') + md(nx), '先看一眼，安心睡 🌙', rows, '#99F6E4');
+  b.size = 'mega';
+  b.footer = fbox('vertical', [{ type: 'button', style: 'primary', height: 'sm', color: '#0F766E', action: { type: 'uri', label: '打開總覽（催問信、建議回覆）', uri: appUrl() } }], { paddingAll: '10px' });
+  return b;
 }
 
 function eveningBrief() { guard('20:30 晚間卡', function () { pushMessages([eveningCard()]); }); }

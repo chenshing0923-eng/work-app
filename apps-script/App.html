@@ -951,6 +951,11 @@ body.mini .kpi .v{font-size:20px}
 .ovr .ch{flex:none;font-size:12px;font-weight:800;border-radius:999px;padding:3px 9px;background:#F1F5F9;color:#475569;white-space:nowrap}.ovr .ch.r{background:var(--redL);color:var(--red)}.ovr .ch.t{background:var(--navy);color:#fff}.ovr .ch.w{background:#FEF3C7;color:#92400E}
 .ovm{padding:11px 14px 12px;border-top:1px solid var(--line2)}.ovm .tp{display:flex;gap:8px;align-items:center;cursor:pointer}.ovm .tt{font-size:15px;font-weight:800;flex:1;min-width:0}.ovm .fr{font-size:12.5px;color:#0E7490;font-weight:700;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ovm .sm{font-size:14px;line-height:1.5;color:#334155;margin-top:4px;background:#F8FAFC;border-radius:10px;padding:7px 10px}
+.rpl{margin-top:8px;border:1px solid #BAE6FD;background:linear-gradient(180deg,#F0F9FF,#fff);border-radius:12px;padding:8px 10px 10px}.rpl.ndg{border-color:#FCD34D;background:linear-gradient(180deg,#FFFBEB,#fff);margin:0 14px 10px}.rpl.dt{margin:10px 0}.rpl,.rpl button{box-sizing:border-box}.rpl .lgs button{width:auto!important;min-width:0!important;flex:none!important}
+.rpl .rh{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#0E7490}.rpl.ndg .rh{color:#92400E}.rpl .rh small{font-weight:600;color:#94A3B8;font-size:11.5px;flex:1}
+.rpl .ovb button.cp{background:#D97706;border-color:#D97706;color:#fff}.rpl .rh>button{height:30px;padding:0 12px;border-radius:9px;border:0;background:#0891B2;color:#fff;font-weight:800;font-size:13px}.rpl.ndg .rh>button{background:#D97706}
+.rpl .lgs{display:flex;border:1px solid #FCD34D;border-radius:8px;overflow:hidden}.rpl .lgs button{height:26px;padding:0 8px;border:0;background:#fff;font-size:12px;font-weight:700;color:#92400E}.rpl .lgs button.on{background:#FDE68A}
+.rpl .rb{white-space:pre-wrap;font-size:13.5px;line-height:1.55;color:#1E293B;margin-top:6px;user-select:text;-webkit-user-select:text}.rpl .rz{font-size:12px;color:#64748B;margin-top:4px}
 .ovb{display:flex;gap:6px;margin-top:8px}.ovb button{flex:1;height:38px;border-radius:11px;border:1px solid var(--line);background:#fff;font-weight:800;font-size:13.5px;color:#334155}.ovb button.ok{background:#16A34A;border-color:#16A34A;color:#fff}.ovb button.wt{background:#FFFBEB;border-color:#FCD34D;color:#92400E}
 .ovr .qa{flex:none;border:1px solid #FCD34D;background:#FFFBEB;color:#92400E;font-weight:800;font-size:12.5px;border-radius:10px;height:32px;padding:0 10px}
 .ovmore{display:block;width:100%;border:0;border-top:1px solid var(--line2);background:#fff;color:var(--cyanT);font-weight:800;font-size:13.5px;padding:10px}
@@ -976,7 +981,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v108',APP_NAME='工作整理區';
+var APPV='v109',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1125,8 +1130,10 @@ function filterBar(M){
 }
 /* ---------- ⭐ 總覽：打開第一眼只看今天要動的事（信件新進→急件→今天→換我→等太久），每件只出現一次 ---------- */
 /* 從信件來的事項：備註第一行「M/d 📧 寄件人｜主旨」，下一行是摘要 */
+var RPL=/^(✏️|💬 中譯)/;
 function mailOf(t){var h=t.hist||[],m=null;for(var i=0;i<h.length;i++){var x=String(h[i].t||'');if(x.indexOf('📧')===0){var p=x.replace(/^📧\s*/,'').split('｜');m={from:p[0]||'',subj:p.slice(1).join('｜'),d:h[i].d||''};break;}}
-  if(!m)return null;var s=h.filter(function(x){return !x.d&&x.k==='note'&&String(x.t).indexOf('📧')<0;})[0];m.sum=s?String(s.t):'';
+  if(!m)return null;var s=h.filter(function(x){return !x.d&&x.k==='note'&&String(x.t).indexOf('📧')<0&&!RPL.test(x.t);})[0];m.sum=s?String(s.t):'';
+  h.forEach(function(x){var v=String(x.t||'');if(v.indexOf('✏️')===0)m.reply=v.replace(/^✏️\s*/,'').split(' ⏎ ').join('\n');else if(v.indexOf('💬 中譯')===0)m.zh=v.replace(/^💬\s*/,'');});
   m.fresh=!h.some(function(x){return x.k==='progress'||x.k==='work';})&&t.ball!=='wait';return m;}
 /* 🆕 信件祕書自動加的事項：還沒點開看過就標 NEW（每台裝置各自記） */
 var SEEN=lsGet('wa_seen',{})||{};
@@ -1140,10 +1147,10 @@ function ovRow(t,kind){var di=dueInfo(t.due),wd=waitDays(t),mo=mailOf(t),ch='';
   if(kind==='wait')ch='<span class="ch w">等 '+wd+' 天</span>';else if(t.due)ch='<span class="ch'+(di.k==='today'?' t':t.red?' r':'')+'">'+esc(di.t)+'</span>';
   var dot=t.red?'r':kind==='wait'?'w':t.ball==='me'?'me':mo?'m':'';
   return '<div class="ovr" onclick="pick(\'t:'+t.id+'\')"><span class="dot '+dot+'"></span><div class="tx"><div class="tt">'+newB(t)+(mo?'<span class="mtag">📧</span>':'')+esc(t.short||shortOf(t.title))+'</div><div class="ovsb">'+ovSub(t)+'</div></div>'+ch+
-    (kind==='wait'?'<button class="qa" onclick="event.stopPropagation();ovNudge(\''+t.id+'\')">💬 催了</button>':'')+'</div>';}
+    (kind==='wait'?'<button class="qa" onclick="event.stopPropagation();ndTog(\''+t.id+'\')">✉️ 催問信</button>':'')+'</div>'+(kind==='wait'&&U.open['nd:'+t.id]?nudgeBox(t):'');}
 function ovMail(t){var m=mailOf(t);
   return '<div class="ovm"><div class="tp" onclick="pick(\'t:'+t.id+'\')"><span class="dot '+(t.red?'r':'m')+'" style="width:8px;height:8px;border-radius:50%;background:'+(t.red?'var(--red)':'#0891B2')+'"></span><span class="tt">'+newB(t)+esc(t.short||shortOf(t.title))+'</span>'+(t.due?'<span class="pill '+(t.red?'p-red':'p-cy')+'">'+esc(dueInfo(t.due).t)+'</span>':'')+'</div>'+
-    '<div class="fr">'+esc(m.from)+(m.subj?'｜'+esc(m.subj):'')+'</div>'+(m.sum?'<div class="sm">'+esc(m.sum)+'</div>':'')+
+    '<div class="fr">'+esc(m.from)+(m.subj?'｜'+esc(m.subj):'')+'</div>'+(m.sum?'<div class="sm">'+esc(m.sum)+'</div>':'')+replyBox(t)+
     '<div class="ovb"><button class="ok" onclick="ovMailDone(\''+t.id+'\')">✓ 處理好了</button><button class="wt" onclick="ovMailWait(\''+t.id+'\')">⏳ 等對方回</button><button onclick="pick(\'t:'+t.id+'\')">更多</button></div></div>';}
 function ovSec(cls,ic,title,sub,list,fn,lim){if(!list.length)return '';var k='ov:'+cls,all=U.open[k],shown=all?list:list.slice(0,lim||5);
   return '<section class="ovs '+cls+'"><div class="ovh">'+ic+' '+title+(sub?' <small>'+sub+'</small>':'')+'<span class="n">'+list.length+'</span></div>'+shown.map(fn).join('')+
@@ -1173,6 +1180,23 @@ function overview(){var T=D.tracking,seen={},take=function(f){return T.filter(fu
 /* 信件事項：處理好了＝結案；回了等對方＝寫一行進度＋標成等對方（之後超過 5 天會出現在「等太久」） */
 function ovMailDone(id){var t=caseById(id);if(!t)return;U.form={note:'已處理（信件）'};doAct(id,'done');}
 function ovMailWait(id){var t=caseById(id);if(!t)return;U.form={note:'已回信，等對方回覆'};doAct(id,'progress');setBall(id,'wait');}
+/* ✏️ 建議回覆（信件祕書寫的）：電腦上按📋直接貼進 Outlook */
+function replyBox(t,inDetail){var m=mailOf(t);if(!m||!m.reply)return '';
+  return '<div class="rpl'+(inDetail?' dt':'')+'"><div class="rh">✏️ 建議回覆<small>【】裡的自己補</small><button onclick="event.stopPropagation();copyTxt(mailOf(caseById(\''+t.id+'\')).reply,\'✓ 複製好了，到 Outlook 貼上\')">📋 複製</button></div><div class="rb">'+esc(m.reply)+'</div>'+(m.zh?'<div class="rz">'+esc(m.zh)+'</div>':'')+'</div>';}
+function copyTxt(v,msg){var ok=function(){toast(msg||'✓ 複製好了');};
+  try{navigator.clipboard.writeText(v).then(ok,function(){fb();});}catch(e){fb();}
+  function fb(){var a=document.createElement('textarea');a.value=v;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok();}catch(e){toast('複製不了，請長按文字自己選',1);}a.remove();}}
+/* ✉️ 等太久的催問信：照信件的寄件人＋主旨寫好，中文／英文都有 */
+function ndTog(id){U.open['nd:'+id]=!U.open['nd:'+id];render();}
+function nudgeText(t,lang){var m=mailOf(t)||{},who=String(m.from||'').replace(/[（(].*$/,'').trim(),subj=String(m.subj||'').replace(/^\s*(re|fw|fwd)\s*[:：]\s*/i,'')||String(t.short||shortOf(t.title)).replace(/催|追|等待?|詢問|問一下/g,'').replace(/\s+/g,' ').trim(),
+    h=(t.hist||[]).filter(function(x){return x.d;}),last=h.length?h[h.length-1].d:'',dd=last?md(last).replace(/\(.*\)/,''):'';
+  if(lang==='en'){var en=who&&!/[\u4e00-\u9fff]/.test(who)?who.split(/\s+/)[0]:'';
+    return (en?'Hi '+en+',':'Hello,')+'\n\nI\'m following up on "'+subj+'"'+(last?' (last update '+last.slice(5).replace('-','/')+')':'')+'.\nCould you please share the current status and the expected timeline?\n\nThank you!';}
+  return (who?who+' 您好：':'您好：')+'\n\n想跟您確認「'+subj+'」目前的進度'+(dd?'（上次聯絡是 '+dd+'）':'')+'。\n方便的話，再麻煩告知預計的時間，謝謝！';}
+function nudgeLang(t){var m=mailOf(t)||{},w=String(m.from||'')+String(m.subj||'');return /[\u4e00-\u9fff]/.test(w)||!m.from?'zh':'en';}
+function nudgeBox(t){var k='ndl:'+t.id,lang=U.open[k]||nudgeLang(t),v=nudgeText(t,lang),wd=waitDays(t);
+  return '<div class="rpl ndg" onclick="event.stopPropagation()"><div class="rh">✉️ 催問信寫好了<small>'+(wd?'等 '+wd+' 天了・':'')+'複製去 Outlook 寄</small><span class="lgs"><button class="'+(lang==='zh'?'on':'')+'" onclick="U.open[\''+k+'\']=\'zh\';render()">中</button><button class="'+(lang==='en'?'on':'')+'" onclick="U.open[\''+k+'\']=\'en\';render()">EN</button></span></div><div class="rb">'+esc(v)+'</div>'+
+    '<div class="ovb"><button class="cp" onclick="copyTxt(nudgeText(caseById(\''+t.id+'\'),\''+lang+'\'),\'✓ 複製好了，寄出後按「寄了」\')">📋 複製</button><button class="wt" onclick="ovNudge(\''+t.id+'\');U.open[\'nd:'+t.id+'\']=false">✓ 寄了</button></div></div>';}
 /* 等太久：催過了→記一行進度，等的天數從今天重算 */
 function ovNudge(id){var t=caseById(id);if(!t)return;U.form={note:'再次詢問進度'};doAct(id,'progress');}
 function listByTime(M){
@@ -1508,7 +1532,7 @@ function load(manual,quiet){
 }
 /* ---------- 右側詳情 ---------- */
 function histHtml(t){
-  var h=workHist(t).map(function(x){return '<div class="ti k-'+x.k+'"><span class="d">'+(x.d?esc(md(x.d)):'')+'</span>'+esc(x.t)+'</div>';}).join('');
+  var h=workHist(t).filter(function(x){return !RPL.test(String(x.t));}).map(function(x){return '<div class="ti k-'+x.k+'"><span class="d">'+(x.d?esc(md(x.d)):'')+'</span>'+esc(x.t)+'</div>';}).join('');
   return h?'<div class="tl">'+h+'</div>':'<div class="empty">還沒有進度紀錄</div>';
 }
 function dateChips(obj,key,withNone){
@@ -1558,7 +1582,7 @@ function detail(M){
     return '<div class="dh"><span class="ic">📌</span><div style="flex:1">'+(U.ttl&&U.ttl.id===x.id?'<div class="ttle"><textarea id="ttlIn" rows="2" oninput="U.ttl.v=this.value">'+esc(U.ttl.v)+'</textarea><div class="row"><button class="go ghostbtn" style="flex:1" onclick="U.ttl=null;render()">取消</button><button class="go" style="flex:2" onclick="saveTitle(\''+x.id+'\')">儲存標題</button></div></div>':'<h2 class="ttlh" onclick="editTitle(\''+x.id+'\')" title="點一下改標題">'+esc(x.short||x.title)+' <span class="pen">✏️</span></h2>')+'<div class="sub">'+(x.customer?'<span class="pill p-cy">'+esc(x.customer)+'</span>':'')+(x._m?'<span class="pill p-gray">⚙️ '+esc(x._m)+'</span>':'')+'<span class="pill '+di.c+'">📅 '+esc(di.t)+'</span>'+(x.age?'追蹤第 '+x.age+' 天':'')+'</div></div>'+close+'</div>'+
       '<div class="row" style="margin-bottom:10px"><button class="go '+(x.red?'red':'ghostbtn')+'" style="flex:1" onclick="setUrgent(\''+x.id+'\','+(!x.red)+')">'+(x.red?'🔴 急件（點一下取消）':'標成 🔴 急件')+'</button><button class="go ghostbtn" style="flex:1" onclick="openMerge(\''+x.id+'\')">🔗 跟別件合併</button></div>'+
       '<div class="bseg"><button class="me'+(x.ball==='me'?' on':'')+'" title="換我處理" onclick="setBall(\''+x.id+'\','+(x.ball==='me'?'\'\'':'\'me\'')+')">'+BALL_IC.me+'</button><button class="wait'+(x.ball==='wait'?' on':'')+'" title="等對方" onclick="setBall(\''+x.id+'\','+(x.ball==='wait'?'\'\'':'\'wait\'')+')">'+BALL_IC.wait+'</button></div>'+
-      caseActs(x)+caseMach(x)+(custSites(x.customer).length?siteChips(caseSite(x),custSites(x.customer),function(v){return 'setCaseSite(\''+x.id+'\',\''+jsq(v)+'\')';},!x.site&&x._mo&&x._mo.site?'（跟著機台）':''):'')+'<div class="sec"><h3>進度歷程</h3>'+histHtml(x)+'</div>'+
+      caseActs(x)+replyBox(x,1)+(x.ball==='wait'?nudgeBox(x):'')+caseMach(x)+(custSites(x.customer).length?siteChips(caseSite(x),custSites(x.customer),function(v){return 'setCaseSite(\''+x.id+'\',\''+jsq(v)+'\')';},!x.site&&x._mo&&x._mo.site?'（跟著機台）':''):'')+'<div class="sec"><h3>進度歷程</h3>'+histHtml(x)+'</div>'+
       '<button class="delbtn" onclick="delCase(\''+x.id+'\')">🗑 刪除這件（重複／不用做了）</button>';
   }
   if(s.indexOf('m:')===0&&(x=D.machines[+s.slice(2)])){
