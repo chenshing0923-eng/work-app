@@ -29,8 +29,13 @@
 - Make（情境「公司信箱 AI 祕書」）每天 9～23 點每 2 小時讀公司信箱（IMAP）→ Gemini 整理成 JSON →
   POST 到後台 `?api=mail&key=…`。
 - `Code.gs` 的 `doPost` 裡 `api === 'mail'` 那段**一定要保留**。
-- 處理程式 `mailPost` 在 Apps Script 的「信件.gs」，**不放 GitHub**（裡面有 Make 用的金鑰，這個 repo 是公開的）。
-  它會：需要 Rowan 處理的信 → `TS.insert` 建事項；有 🔴／🟡 才推 LINE。
+- 「信件.gs」（Apps Script，**不放 GitHub**）只需要留 `const MAIL_KEY`；處理程式是 `Code.gs` 的 `mailHandle`（會自動更新）。
+  `doPost` 有 MAIL_KEY 就走 `mailHandle`，沒有才退回舊的 `mailPost`。
+  - 收件匣：Gemini 的 JSON 有 customer／model／sn → `mailWhere` 對機台清單 → 事項直接掛到機台（K 欄）＋廠區（I 欄）。
+  - 寄件備份：Make 情境 7361638（上班日 11／14／17／21 點）POST `SENT\n收件人\t主旨\t日期\t開頭`
+    → `mailSentApply` 用主旨對信件事項 → 寫「M/d 進度：已回信：…」＋球改「對方」。
+- App：信件事項還沒點開過就標 NEW（`isNew`，localStorage `wa_seen`，每台裝置各自記）。
+- Make 免費方案每月 1000 次操作、最多 2 個情境（現在 2 個都用了）。
 
 ## 限制
 - repo 是公開的：不要放任何金鑰、密碼、token。
