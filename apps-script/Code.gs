@@ -885,6 +885,9 @@ function mailHandle(e) {
     const card = arr(b.items).length ? mailCard(arr(b.items), madeBy, made.length) : null;
     // 測試期：有別人寄來的信就推卡片（連 ⚪ 也推，讓融看判斷準不準）；卡片失敗才退回純文字
     let sentCard = false;
+    // 保險：月額度只剩固定卡片要用的量時，⚪／🟡 的信不推（還是會進 App），只推 🔴
+    const hasHigh = arr(b.items).some(function (x) { return /high|高/.test(String(x.level || '')); });
+    if (card && !hasHigh && mailQuotaLow()) { console.log('額度快用完，這批信不推'); return apiJson({ ok: true, tasks: made.length, quiet: 1 }); }
     if (card) { const r = lineApi('push', { to: CONFIG.OWNER_USER_ID, messages: [card] }); sentCard = r.getResponseCode() === 200; if (!sentCard) console.warn('信件卡片失敗：' + r.getContentText()); }
     if (!sentCard && text && (b.notify || made.length)) {
       push(text + (made.length ? '\n\n📌 已加到工作整理區 ' + made.length + ' 件：\n' + made.map(function (x) { return '・' + x; }).join('\n') : ''));
@@ -894,6 +897,15 @@ function mailHandle(e) {
     alertMe('信件祕書', err);
     return apiJson({ ok: false, error: String(err && err.message || err) });
   }
+}
+function mailQuotaLow() {
+  try {
+    const c = CacheService.getScriptCache(); let u = c.get('lq_used');
+    if (u === null) { const q = lineQuota(); if (q.used < 0) return false; u = String(q.used); c.put('lq_used', u, 3600); c.put('lq_lim', String(q.limit || 200), 3600); }
+    const t = today(), y = t.getFullYear(), m = t.getMonth(), days = new Date(y, m + 1, 0).getDate();
+    let left = 0; for (let i = t.getDate(); i <= days; i++) { const dd = new Date(y, m, i); left += 1 + (isWorkday(dd) ? 2 : 0) + (dd.getDay() === 4 ? 1 : 0); }
+    return Number(u) + left + 10 >= Number(c.get('lq_lim') || 200);
+  } catch (e) { return false; }
 }
 /* 📬 新信卡片：重要／要處理／不用處理分三段（LINE Flex） */
 function mailCard(items, madeBy, nMade) {
