@@ -43,6 +43,10 @@ const CONFIG = {
 function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.page === 'api') return apiGet(p);      // App 讀資料（JSON）
+  if (p.api === 'mailctx') { // 信件祕書：給 Gemini 的聯絡人記憶（要金鑰）
+    if (typeof MAIL_KEY === 'undefined' || String(p.key || '') !== String(MAIL_KEY)) return ContentService.createTextOutput('');
+    return ContentService.createTextOutput(contactBrief());
+  }
   if (p.api === 'upd') { // 叫後台去 GitHub 拿最新版（不用金鑰：只會換成 GitHub 上公開的那版，已經是最新就什麼都不做）
     const r = autoUpdate('');
     return apiJson({ ok: r.ok, updated: r.updated || 0, same: r.same || 0, wait: r.wait || 0, busy: r.busy || 0, ver: r.ver || '', v: r.v || 0 });
@@ -851,6 +855,7 @@ function mailHandle(e) {
     if (cache.get(sig)) return apiJson({ ok: true, dup: true });
     cache.put(sig, '1', 21600);
     if (/^SENT\n/.test(raw)) return apiJson(mailSentApply(raw.slice(5)));
+    if (/^ARCH\n/.test(raw)) return apiJson(mailArchive(raw.slice(5)));
 
     const b = JSON.parse(raw.replace(/^```(?:json)?\s*/, '').replace(/\s*```$/, ''));
     const made = [], ms = mailMachines();
@@ -868,6 +873,10 @@ function mailHandle(e) {
       TS.insert({ title: title, due: due, notes: notes, mach: where.mach, site: where.site });
       made.push(title + (where.label ? '（' + where.label + '）' : ''));
     });
+    // Rowan 自己寄出的信（Outlook 規則副本給自己）→ 對到事項記「已回信」
+    if (arr(b.sent).length) try { mailSentApply(arr(b.sent).map(function (x) { return [x.to || '', x.subject || '', '', x.gist || ''].join('\t'); }).join('\n')); } catch (e2) { console.warn(e2); }
+    // 聯絡人記憶：AI 看完這批信對寄件人的判斷
+    if (arr(b.contacts).length) try { contactLearn(arr(b.contacts)); } catch (e3) { console.warn(e3); }
     const text = String(b.line_text || '').trim();
     if (text && (b.notify || made.length)) {
       push(text + (made.length ? '\n\n📌 已加到工作整理區 ' + made.length + ' 件：\n' + made.map(function (x) { return '・' + x; }).join('\n') : ''));
@@ -878,6 +887,69 @@ function mailHandle(e) {
     return apiJson({ ok: false, error: String(err && err.message || err) });
   }
 }
+/* 📚 信件庫：每封信一列（之後拿來建聯絡人檔案）。Make 送來：每封一行，欄位用 \t 分開 */
+const MAIL_ARCH_HEAD = ['資料夾', 'UID', '日期', '寄件人', '寄件信箱', '收件人', '副本', '主旨', '附件', '內容'];
+function mailArchSheet() {
+  const ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
+  let sh = ss.getSheetByName('信件庫');
+  if (!sh) { sh = ss.insertSheet('信件庫'); sh.appendRow(MAIL_ARCH_HEAD); sh.setFrozenRows(1); }
+  return sh;
+}
+function mailArchive(body) {
+  const sh = mailArchSheet(), n = sh.getLastRow();
+  const have = {};
+  if (n > 1) sh.getRange(2, 1, n - 1, 2).getValues().forEach(function (r) { have[r[0] + '#' + r[1]] = 1; });
+  const rows = [];
+  body.split('\n').forEach(function (l) {
+    const p = l.split('\t');
+    if (p.length < 10 || !p[1]) return;
+    const k = p[0] + '#' + p[1];
+    if (have[k]) return; have[k] = 1;
+    rows.push(p.slice(0, 10).map(function (x, i) { x = String(x || '').trim(); return i === 9 ? x.slice(0, 1500) : x.slice(0, 300); }));
+  });
+  if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, 10).setNumberFormat('@').setValues(rows);
+  return { ok: true, got: body.split('\n').length, added: rows.length, total: sh.getLastRow() - 1 };
+}
+/* 👥 聯絡人記憶：信箱｜名字｜公司｜職位｜常談的事｜常問的問題｜相關機台｜來信數｜最近一次｜備註 */
+const CONTACT_HEAD = ['信箱', '名字', '公司', '職位', '常談的事', '常問的問題', '相關機台', '來信數', '最近一次', '備註'];
+function contactSheet() {
+  const ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
+  let sh = ss.getSheetByName('聯絡人記憶');
+  if (!sh) { sh = ss.insertSheet('聯絡人記憶'); sh.appendRow(CONTACT_HEAD); sh.setFrozenRows(1); }
+  return sh;
+}
+function contactLearn(list) {
+  const sh = contactSheet(), n = sh.getLastRow();
+  const vals = n > 1 ? sh.getRange(2, 1, n - 1, 10).getValues() : [];
+  const at = {}; vals.forEach(function (r, i) { at[String(r[0]).toLowerCase()] = i; });
+  const today = fmt(new Date(), 'yyyy-MM-dd');
+  const merge = function (old, add, max) {
+    const a = String(old || '').split('、').concat(String(add || '').split(/[、,，]/)).map(function (x) { return x.trim(); }).filter(Boolean);
+    return a.filter(function (x, i) { return a.indexOf(x) === i; }).slice(-max).join('、');
+  };
+  list.forEach(function (c) {
+    const em = String(c.email || '').toLowerCase().trim();
+    if (!/@/.test(em) || /rowan_yu@/.test(em)) return;
+    let i = at[em];
+    if (i === undefined) { vals.push([em, '', '', '', '', '', '', 0, '', '']); i = vals.length - 1; at[em] = i; }
+    const r = vals[i];
+    if (c.name && !r[1]) r[1] = c.name;
+    if (c.company && !r[2]) r[2] = normCustomer(c.company) || c.company;
+    if (c.role && !r[3]) r[3] = c.role;
+    r[4] = merge(r[4], c.topics, 8); r[5] = merge(r[5], c.asks, 6); r[6] = merge(r[6], c.machines, 8);
+    r[7] = (Number(r[7]) || 0) + 1; r[8] = today;
+  });
+  if (vals.length) sh.getRange(2, 1, vals.length, 10).setValues(vals);
+}
+/* 給 Gemini 看的聯絡人重點（Make 在問 Gemini 之前先抓這個）：?api=mailctx&key=… */
+function contactBrief() {
+  const sh = contactSheet(), n = sh.getLastRow();
+  if (n < 2) return '';
+  return sh.getRange(2, 1, n - 1, 7).getValues().filter(function (r) { return r[0] && (r[2] || r[3]); })
+    .map(function (r) { return r[0] + '｜' + r[1] + '｜' + r[2] + (r[3] ? '・' + r[3] : '') + (r[4] ? '｜常談：' + String(r[4]).slice(0, 60) : '') + (r[6] ? '｜機台：' + String(r[6]).slice(0, 40) : ''); })
+    .join('\n').slice(0, 12000);
+}
+
 /* 機台清單（客戶、機種、序號、廠區） */
 function mailMachines() {
   try {
