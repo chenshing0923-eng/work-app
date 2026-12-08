@@ -32,8 +32,12 @@
 - 「信件.gs」（Apps Script，**不放 GitHub**）只需要留 `const MAIL_KEY`；處理程式是 `Code.gs` 的 `mailHandle`（會自動更新）。
   `doPost` 有 MAIL_KEY 就走 `mailHandle`，沒有才退回舊的 `mailPost`。
   - 收件匣：Gemini 的 JSON 有 customer／model／sn → `mailWhere` 對機台清單 → 事項直接掛到機台（K 欄）＋廠區（I 欄）。
-  - 寄件備份：Make 情境 7361638（上班日 11／14／17／21 點）POST `SENT\n收件人\t主旨\t日期\t開頭`
-    → `mailSentApply` 用主旨對信件事項 → 寫「M/d 進度：已回信：…」＋球改「對方」。
+  - Rowan 用**電腦版 Outlook（POP）**回信，寄出的信**不會**在伺服器的寄件備份。做法：Outlook 規則「寄出都副本給自己」
+    → 副本進收件匣 → Gemini 放進 `sent` 陣列（不推 LINE、不建事項）→ `mailSentApply` 用主旨對信件事項，寫「已回信」＋球改「對方」。
+  - 聯絡人記憶：試算表「聯絡人記憶」分頁（信箱｜名字｜公司｜職位｜常談的事｜常問的問題｜相關機台｜來信數｜最近一次｜備註）。
+    Make 問 Gemini 前先 GET `?api=mailctx&key=` 拿重點；Gemini 回 `contacts` → `contactLearn` 累積。
+  - 信件庫：試算表「信件庫」分頁；Make 情境 7361638 改成「整批讀舊信」（on-demand，輸入 folder／since／before／max）→ POST `ARCH\n…`。
+    注意：Make 免費傳輸量每月約 500MB，一週信約 50MB（含附件），盡量用 Outlook 匯出的 CSV 代替。
 - App：信件事項還沒點開過就標 NEW（`isNew`，localStorage `wa_seen`，每台裝置各自記）。
 - Make 免費方案每月 1000 次操作、最多 2 個情境（現在 2 個都用了）。
 
