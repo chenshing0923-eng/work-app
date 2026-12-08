@@ -20,7 +20,9 @@
   python3 -c "import hashlib;c=open('apps-script/Code.gs',encoding='utf-8').read();a=open('apps-script/App.html',encoding='utf-8').read();print(hashlib.sha256((c+'\n'+a).encode()).hexdigest()[:12])" > apps-script/VERSION
   ```
 - 直接推到 `main`（GitHub Pages 從 main 發布）。App 打開時（每 10 分鐘最多一次）會叫後台更新；
-  急的話請使用者在 Apps Script 執行 `testAutoUpdate`，或在 LINE 傳「版本」確認版本號。
+  **Claude 自己觸發更新**：推完、GitHub Pages 的 `apps-script/VERSION` 變新之後，`curl -sL "<WEBAPP_URL>?api=upd"`（不用金鑰；`updated:1`＝換好了，`same:1`＝已是最新，`wait:1`＝GitHub 還沒更新完，等一下再叫）。
+  WEBAPP_URL 在 `Code.gs` 的 `CONFIG`。連線環境「work-app」允許 script.google.com／script.googleusercontent.com／github.io。
+  不用再請使用者執行 `testAutoUpdate`（只有這條路壞掉時才請他）。
 - 自動更新只會換掉含 `doGet` 的那個 .gs 和 `App.html`，**其他 .gs 檔（例如 信件.gs、選單圖片.gs）會保留**。
 
 ## 公司信箱 AI 祕書（2026/12/8 上線）
