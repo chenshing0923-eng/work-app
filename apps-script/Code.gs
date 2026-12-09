@@ -45,6 +45,7 @@ function doGet(e) {
   if (p.page === 'api') return apiGet(p);      // App 讀資料（JSON）
   if (p.api === 'mailctx') { // 信件祕書：給 Gemini 的聯絡人記憶（要金鑰）
     if (typeof MAIL_KEY === 'undefined' || String(p.key || '') !== String(MAIL_KEY)) return ContentService.createTextOutput('');
+    if (p.fmt === 'json') return apiJson({ ctx: contactBrief() || '（還沒有）' }); // Make 用 JSON 拿，保證是文字
     return ContentService.createTextOutput(contactBrief());
   }
   if (p.api === 'quota') { const q = lineQuota(); return apiJson({ used: q.used, limit: q.limit }); } // 只給用量數字
