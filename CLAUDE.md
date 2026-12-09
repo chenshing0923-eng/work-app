@@ -36,7 +36,10 @@
     → 副本進收件匣 → Gemini 放進 `sent` 陣列（不推 LINE、不建事項）→ `mailSentApply` 用主旨對信件事項，寫「已回信」＋球改「對方」。
   - 聯絡人記憶：試算表「聯絡人記憶」分頁（信箱｜名字｜公司｜職位｜常談的事｜常問的問題｜相關機台｜來信數｜最近一次｜備註）。
     Make 問 Gemini 前先 GET `?api=mailctx&key=` 拿重點；Gemini 回 `contacts` → `contactLearn` 累積。
-  - 信件庫：試算表「信件庫」分頁；Make 情境 7361638 改成「整批讀舊信」（on-demand，輸入 folder／since／before／max）→ POST `ARCH\n…`。
+  - Make 情境 7361638 現在是「補跑信件祕書」（on-demand，輸入 folder／since／before／max／after）：主情境失敗、信被跳過時，用日期把那幾天的信重跑一次（同一套 Gemini 規則）。
+    （試算表「信件庫」分頁＋`ARCH\n…` 路由還在，只是現在沒有情境在送。）
+  - ⚠️ Make HTTP 模組 GET 且 followRedirect:true 時一定要有 `followAllRedirects: false`，不然執行時報「Validation failed for 1 parameter」。
+    mailctx 用 `&fmt=json` ＋ parseResponse，Gemini 用 `{{5.data.ctx}}`；Gemini 3.6+ 不要設 temperature。
     注意：Make 免費傳輸量每月約 500MB，一週信約 50MB（含附件），盡量用 Outlook 匯出的 CSV 代替。
 - Gemini JSON 另有 `items`（每封信 level high/mid/low）→ `mailCard` 推 LINE Flex 卡片（🔴／🟡／⚪ 三段；測試期連 ⚪ 也推，`mailQuotaLow` 額度快不夠時只推 🔴）。
   tasks 的 `reply`／`reply_zh` 存進備註「✏️ …」「💬 中譯：…」（換行存成 ` ⏎ `）→ App 信件卡片顯示「建議回覆＋📋 複製」（融在電腦 Outlook 回信）。
