@@ -697,7 +697,7 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 .ti:before{content:'';position:absolute;left:-19px;top:5px;width:12px;height:12px;border-radius:50%;background:#CBD5E1;border:2px solid #fff}
 .ti.k-new:before{background:#94A3B8}.ti.k-work:before{background:#0EA5E9}.ti.k-progress:before{background:#10B981}.ti.k-wait:before{background:#F59E0B}.ti.k-move:before{background:#8B5CF6}
 .ti .d{font-size:12px;font-weight:700;color:var(--muted);margin-right:6px}
-.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.acts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 .ab{height:54px;border-radius:10px;border:1px solid var(--line);background:#F8FAFC;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .ab i{font-style:normal;font-size:18px;line-height:1}
 .ab:hover{border-color:var(--cyan)}
@@ -959,6 +959,7 @@ body.mini .kpi .v{font-size:20px}
 .ovb{display:flex;gap:6px;margin-top:8px}.ovb button{flex:1;height:38px;border-radius:11px;border:1px solid var(--line);background:#fff;font-weight:800;font-size:13.5px;color:#334155}.ovb button.ok{background:#16A34A;border-color:#16A34A;color:#fff}.ovb button.wt{background:#FFFBEB;border-color:#FCD34D;color:#92400E}
 .ovr .qa{flex:none;border:1px solid #FCD34D;background:#FFFBEB;color:#92400E;font-weight:800;font-size:12.5px;border-radius:10px;height:32px;padding:0 10px}
 .ovmore{display:block;width:100%;border:0;border-top:1px solid var(--line2);background:#fff;color:var(--cyanT);font-weight:800;font-size:13.5px;padding:10px}
+.go.park{background:#7C3AED}.ovs.pkd .ovh .n{background:#7C3AED;color:#fff}.ovm.pk{border-left:3px solid #C4B5FD}.pkall{margin-bottom:10px}.pkban{background:#F5F3FF;border:1px solid #DDD6FE;color:#5B21B6;border-radius:14px;padding:10px 12px;font-weight:700;font-size:13.5px;margin-bottom:10px}
 .ovall{display:flex;align-items:center;gap:10px;background:#fff;border:1px dashed #CBD5E1;border-radius:16px;padding:12px 14px;font-size:14px;color:#475569;cursor:pointer;width:100%;text-align:left}.ovall b{margin-left:auto;color:var(--cyanT)}
 .ovok{background:#F0FDF4;border:1px solid #BBF7D0;color:#166534;border-radius:16px;padding:14px;font-weight:700;font-size:14.5px;text-align:center}
 .mtag{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:800;color:#0E7490;background:#ECFEFF;border:1px solid #A5F3FC;border-radius:999px;padding:1px 7px;vertical-align:1px;margin-right:4px}
@@ -981,7 +982,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v109',APP_NAME='工作整理區';
+var APPV='v110',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1029,7 +1030,28 @@ function cloudOk(title,sub,err){var e=document.getElementById('cldok');if(!e){e=
   clearTimeout(cloudOk.tm);cloudOk.tm=setTimeout(function(){e.classList.remove('on');},err?4000:2500);}
 function toast(msg,err,undo){var t=document.getElementById('toast'),b=document.getElementById('tbtn');document.getElementById('tmsg').textContent=msg;undoFn=undo||null;b.style.display=undo?'':'none';t.className='toast show'+(err?' err':'');clearTimeout(toast.tm);toast.tm=setTimeout(function(){t.className='toast'+(err?' err':'');},undo?6000:(err?5000:2600));}
 document.getElementById('tbtn').onclick=function(){if(undoFn){var f=undoFn;undoFn=null;f();document.getElementById('toast').className='toast';}};
-function caseById(id){return D.tracking.filter(function(t){return t.id===id;})[0];}
+function caseById(id){var f=function(t){return t.id===id;};return D.tracking.filter(f)[0]||(D.parked||[]).filter(f)[0];}
+/* 💤 擱置：交給客戶審、要等很久、不一定有下文，但不想結案。不出現在清單和提醒；到回顧日或客戶來信會自己回來 */
+var PARK_OPT=[[30,'1 個月'],[60,'2 個月'],[90,'3 個月']];
+function parkBox(t){var F=U.form;return '<div class="form"><div class="lbl">多久後回頭看一下？（客戶先來信會自動回來）</div><div class="chips">'+PARK_OPT.map(function(o){return '<button type="button" class="chip'+((F.days||45)===o[0]?' on':'')+'" onclick="U.form.days='+o[0]+';render()">'+o[1]+'</button>';}).join('')+'</div>'+
+  '<input id="fNote" placeholder="在等什麼（選填）例：客戶內部審核" value="'+esc(F.note||'')+'" oninput="U.form.note=this.value"><button class="go park" onclick="doPark(\''+t.id+'\')">💤 擱置</button></div>';}
+function doPark(id,days){var t=caseById(id);if(!t)return;days=days||U.form.days||45;var note=U.form.note||'';U.act=null;U.form={};
+  var back=add(D.today,days);D.tracking=D.tracking.filter(function(x){return x.id!==id;});D.parked=(D.parked||[]).filter(function(x){return x.id!==id;});
+  t.ball='park';t.due=back;t.red=false;t.hist=(t.hist||[]).concat([{d:D.today,t:'💤 擱置，'+md(back)+' 回顧'+(note?'（'+note+'）':''),k:'note'}]);D.parked.push(t);
+  U.sel='root';U.panel=false;render();send({act:'park',id:id,days:days,note:note},'💤 擱置到 '+md(back)+'，客戶來信會自動回來');}
+function doWake(id){var t=caseById(id);if(!t)return;D.parked=(D.parked||[]).filter(function(x){return x.id!==id;});t.ball='me';t.due='';
+  t.hist=(t.hist||[]).concat([{d:D.today,t:'▶ 從擱置拿回來',k:'note'}]);D.tracking.push(t);render();send({act:'wake',id:id},'▶ 拿回來了，換你處理');}
+function parkDone(id){var t=caseById(id);if(!t)return;var name=(t.short||t.title).slice(0,14);D.parked=(D.parked||[]).filter(function(x){return x.id!==id;});
+  D.logs.push({row:0,d:D.today,c:t.customer,t:(t.short||t.title)+'：擱置後結案',st:'完成',type:'其他'});if(U.sel==='t:'+id)U.sel='root';render();closeStamp(name);send({act:'done',id:id,note:'擱置後結案'},'✓ 「'+name+'」結案了');}
+function parkDays(t){var h=(t.hist||[]).filter(function(x){return /^💤/.test(String(x.t));}).pop();return h&&h.d?Math.round((pd(D.today)-pd(h.d))/86400000):0;}
+function parkRow(t,due){return '<div class="ovm pk"><div class="tp" onclick="pick(\'t:'+t.id+'\')"><span class="tt">💤 '+esc(t.short||shortOf(t.title))+'</span><span class="pill p-gray">'+(due?'擱置 '+parkDays(t)+' 天':md(t.due)+' 回顧')+'</span></div>'+
+  (t.customer?'<div class="fr">'+esc(t.customer)+(t.mach?'・'+esc(t.mach):'')+'</div>':'')+
+  '<div class="ovb">'+(due?'<button class="wt" onclick="doWake(\''+t.id+'\')">▶ 問一下</button><button onclick="doPark(\''+t.id+'\',30)">再擱 1 個月</button><button class="ok" onclick="parkDone(\''+t.id+'\')">✓ 結案</button>':
+   '<button class="wt" onclick="doWake(\''+t.id+'\')">▶ 拿回來</button><button class="ok" onclick="parkDone(\''+t.id+'\')">✓ 結案</button>')+'</div></div>';}
+function parkSecs(){var P=(D.parked||[]),due=P.filter(function(t){return t.due&&t.due<=D.today;}),rest=P.filter(function(t){return due.indexOf(t)<0;});
+  var h=due.length?ovSec('pkd','💤','擱置到期','問一下還是結案？',due,function(t){return parkRow(t,1);},5):'';
+  if(rest.length)h+='<button class="ovall pkall" onclick="U.open.pk=!U.open.pk;render()">💤 擱置中 '+rest.length+' 件（等客戶，不用管）<b>'+(U.open.pk?'收起來 ▴':'看一下 ▾')+'</b></button>'+(U.open.pk?'<section class="ovs" style="margin-bottom:10px">'+rest.map(function(t){return parkRow(t,0);}).join('')+'</section>':'');
+  return h;}
 /* 進度歷程只留「做了什麼」：改標題、合併、移到別家、急件、廠區、改期、刪除這些操作不算 */
 var OPRE=/^(改標題|合併|移到|標成急件|取消急件|廠區\s*→|刪除|改期|改成不排日期|從儀表板建立|建立事項)|已合併/;
 function workHist(t){return (t.hist||[]).filter(function(h){return h.k!=='new'&&h.k!=='move'&&!OPRE.test(String(h.t));});}
@@ -1155,7 +1177,7 @@ function ovMail(t){var m=mailOf(t);
 function ovSec(cls,ic,title,sub,list,fn,lim){if(!list.length)return '';var k='ov:'+cls,all=U.open[k],shown=all?list:list.slice(0,lim||5);
   return '<section class="ovs '+cls+'"><div class="ovh">'+ic+' '+title+(sub?' <small>'+sub+'</small>':'')+'<span class="n">'+list.length+'</span></div>'+shown.map(fn).join('')+
     (list.length>shown.length?'<button class="ovmore" onclick="U.open[\''+k+'\']=true;render()">再看 '+(list.length-shown.length)+' 件 ▾</button>':'')+'</section>';}
-function ovSearch(q){q=q.toLowerCase();var hit=D.tracking.filter(function(t){return [t.title,t.customer,t.mach,t.site].concat((t.hist||[]).map(function(h){return h.t;})).join(' ').toLowerCase().indexOf(q)>=0;});
+function ovSearch(q){q=q.toLowerCase();var hit=D.tracking.concat(D.parked||[]).filter(function(t){return [t.title,t.customer,t.mach,t.site].concat((t.hist||[]).map(function(h){return h.t;})).join(' ').toLowerCase().indexOf(q)>=0;});
   var logs=D.logs.filter(function(l){return (l.t+' '+(l.c||'')).toLowerCase().indexOf(q)>=0;}).slice(-6).reverse();
   return (hit.length?ovSec('','🔍','事項','',hit,function(t){return ovRow(t,'');},30):'')+
     (logs.length?'<section class="ovs"><div class="ovh">🗂️ 工作紀錄 <small>近 4 個月</small><span class="n">'+logs.length+'</span></div>'+logs.map(function(l){return '<div class="ovr" style="cursor:default"><span class="dot"></span><div class="tx"><div class="tt" style="white-space:normal;font-weight:600">'+esc(l.t)+'</div><div class="ovsb">'+esc(md(l.d))+(l.c?'・<b>'+esc(l.c)+'</b>':'')+(l.st&&l.st!=='完成'?'・'+esc(l.st):'')+'</div></div></div>';}).join('')+'</section>':'')+
@@ -1173,6 +1195,7 @@ function overview(){var T=D.tracking,seen={},take=function(f){return T.filter(fu
      ovSec('','🗓️','明天排的','',tmr,function(t){return ovRow(t,'');},3)+
      ovSec('me','▶','換我處理','',me,function(t){return ovRow(t,'');})+
      ovSec('wt','⏳','等太久，該追了','超過 '+WAIT_LIMIT+' 天沒動靜',wt,function(t){return ovRow(t,'wait');})+'</div>';
+  h+=parkSecs();
   var shown=Object.keys(seen).length,rest=T.length-shown;
   if(!shown)h+='<div class="ovok">👍 今天沒有急的事，也沒有該追的</div>';
   h+='<button class="ovall" onclick="setView(\'cust\')">🌳 其他 '+rest+' 件在樹狀圖（依公司、廠區、機台）<b>看全部 ›</b></button>';
@@ -1552,10 +1575,11 @@ function caseActs(t){
     '<button class="go" onclick="doAct(\''+t.id+'\',\'work\')">記下今天的處理</button></div>';
   if(a==='progress')f='<div class="form"><textarea id="fNote" placeholder="有什麼進度？例：原廠已出貨，預計週四到" oninput="U.form.note=this.value">'+esc(F.note||'')+'</textarea><div class="lbl">下次排哪天（選填）</div>'+dateChips(F,'due')+'<button class="go" onclick="doAct(\''+t.id+'\',\'progress\')">記下進度</button></div>';
   if(a==='move')f='<div class="form"><div class="lbl">排哪天去處理？（也可以在「依日期」直接拖到那一天）</div>'+dateChips(F,'due')+'<input placeholder="原因（選填）例：客戶延後" value="'+esc(F.note||'')+'" oninput="U.form.note=this.value"><button class="go" onclick="doAct(\''+t.id+'\',\'move\')">排這天</button></div>';
+  if(a==='park')f=parkBox(t);
   if(a==='done')f='<div class="form"><input id="fNote" placeholder="結果（選填）例：更換針頭後測試 OK" value="'+esc(F.note||'')+'" oninput="U.form.note=this.value"><button class="go ok" onclick="doAct(\''+t.id+'\',\'done\')">確定結案</button></div>';
-  return '<div class="acts">'+b('work','✍️','今天處理')+b('progress','💬','寫進度')+b('move','📅','排日期')+b('done','✓','結案','done')+'</div>'+f;
+  return '<div class="acts">'+b('work','✍️','今天處理')+b('progress','💬','寫進度')+b('move','📅','排日期')+b('park','💤','擱置')+b('done','✓','結案','done')+'</div>'+f;
 }
-function setAct(id,k){if(U.act&&U.act.id===id&&U.act.k===k){U.act=null;}else{U.act={id:id,k:k};U.form=k==='work'?{status:'進行中',type:''}:{};}render();setTimeout(function(){var e=document.getElementById('fNote');if(e)e.focus();},30);}
+function setAct(id,k){if(U.act&&U.act.id===id&&U.act.k===k){U.act=null;}else{U.act={id:id,k:k};U.form=k==='work'?{status:'進行中',type:''}:k==='park'?{days:60}:{};}render();setTimeout(function(){var e=document.getElementById('fNote');if(e)e.focus();},30);}
 function doAct(id,k){
   var F=U.form,a={act:k,id:id,note:F.note||'',due:F.due||'',content:F.content||'',type:F.type||'',status:F.status||'',next:F.next||''};
   if(k==='progress'&&!a.note.trim())return toast('要寫一下進度',true);
@@ -1582,7 +1606,7 @@ function detail(M){
     return '<div class="dh"><span class="ic">📌</span><div style="flex:1">'+(U.ttl&&U.ttl.id===x.id?'<div class="ttle"><textarea id="ttlIn" rows="2" oninput="U.ttl.v=this.value">'+esc(U.ttl.v)+'</textarea><div class="row"><button class="go ghostbtn" style="flex:1" onclick="U.ttl=null;render()">取消</button><button class="go" style="flex:2" onclick="saveTitle(\''+x.id+'\')">儲存標題</button></div></div>':'<h2 class="ttlh" onclick="editTitle(\''+x.id+'\')" title="點一下改標題">'+esc(x.short||x.title)+' <span class="pen">✏️</span></h2>')+'<div class="sub">'+(x.customer?'<span class="pill p-cy">'+esc(x.customer)+'</span>':'')+(x._m?'<span class="pill p-gray">⚙️ '+esc(x._m)+'</span>':'')+'<span class="pill '+di.c+'">📅 '+esc(di.t)+'</span>'+(x.age?'追蹤第 '+x.age+' 天':'')+'</div></div>'+close+'</div>'+
       '<div class="row" style="margin-bottom:10px"><button class="go '+(x.red?'red':'ghostbtn')+'" style="flex:1" onclick="setUrgent(\''+x.id+'\','+(!x.red)+')">'+(x.red?'🔴 急件（點一下取消）':'標成 🔴 急件')+'</button><button class="go ghostbtn" style="flex:1" onclick="openMerge(\''+x.id+'\')">🔗 跟別件合併</button></div>'+
       '<div class="bseg"><button class="me'+(x.ball==='me'?' on':'')+'" title="換我處理" onclick="setBall(\''+x.id+'\','+(x.ball==='me'?'\'\'':'\'me\'')+')">'+BALL_IC.me+'</button><button class="wait'+(x.ball==='wait'?' on':'')+'" title="等對方" onclick="setBall(\''+x.id+'\','+(x.ball==='wait'?'\'\'':'\'wait\'')+')">'+BALL_IC.wait+'</button></div>'+
-      caseActs(x)+replyBox(x,1)+(x.ball==='wait'?nudgeBox(x):'')+caseMach(x)+(custSites(x.customer).length?siteChips(caseSite(x),custSites(x.customer),function(v){return 'setCaseSite(\''+x.id+'\',\''+jsq(v)+'\')';},!x.site&&x._mo&&x._mo.site?'（跟著機台）':''):'')+'<div class="sec"><h3>進度歷程</h3>'+histHtml(x)+'</div>'+
+      (x.ball==='park'?'<div class="pkban">💤 擱置中（'+esc(md(x.due))+' 回顧）・客戶來信會自動回來<div class="ovb"><button class="wt" onclick="doWake(\''+x.id+'\')">▶ 拿回來</button><button class="ok" onclick="parkDone(\''+x.id+'\')">✓ 結案</button></div></div>':caseActs(x))+replyBox(x,1)+(x.ball==='wait'?nudgeBox(x):'')+caseMach(x)+(custSites(x.customer).length?siteChips(caseSite(x),custSites(x.customer),function(v){return 'setCaseSite(\''+x.id+'\',\''+jsq(v)+'\')';},!x.site&&x._mo&&x._mo.site?'（跟著機台）':''):'')+'<div class="sec"><h3>進度歷程</h3>'+histHtml(x)+'</div>'+
       '<button class="delbtn" onclick="delCase(\''+x.id+'\')">🗑 刪除這件（重複／不用做了）</button>';
   }
   if(s.indexOf('m:')===0&&(x=D.machines[+s.slice(2)])){

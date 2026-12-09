@@ -288,7 +288,30 @@ const TS = {
     if (p.status === 'needsAction') { sh.getRange(row, 5).setValue('進行中'); sh.getRange(row, 6).setValue(''); }
   },
 };
-function listOpenTasks() { return TS.listOpen(); }
+/* 💤 擱置（J 欄＝擱置）：沒結案，但不在清單、提醒、等太久裡；B 欄＝回顧日。到回顧日或客戶來信會自動回來 */
+function listOpenTasks() { return TS.listOpen().filter(function (tk) { return tk.ball !== '擱置'; }); }
+function listParked() { return TS.listOpen().filter(function (tk) { return tk.ball === '擱置'; }); }
+function bigrams(t) { t = String(t || '').replace(/[\s\[\]［］（）()｜|:：,，、。.\-_0-9🔴📧]/g, '').toLowerCase(); const o = {}; for (let i = 0; i < t.length - 1; i++) o[t.slice(i, i + 2)] = 1; return o; }
+function textSim(a, b) { const A = bigrams(a), B = bigrams(b), ka = Object.keys(A), kb = Object.keys(B); if (!ka.length || !kb.length) return 0; let c = 0; ka.forEach(function (k) { if (B[k]) c++; }); return c / Math.min(ka.length, kb.length); }
+/* 新信對到擱置中的事項：同客戶＋主旨／標題夠像，或同一台機台 */
+function parkedMatch(cust, text, mach) {
+  let best = null, bs = 0;
+  listParked().forEach(function (tk) {
+    const c = normCustomer(titleCustomer(tk.title));
+    if (cust && c && c !== cust) return;
+    const subj = String(tk.notes || '').split('\n').filter(function (l) { return l.indexOf('📧') >= 0; }).join(' ');
+    let sc = Math.max(textSim(text, shortTitle(tk.title)), textSim(text, subj) * 0.9);
+    if (mach && tk.mach && mach === tk.mach && !/^機種:/.test(mach)) sc += 0.3;
+    if (sc > bs) { bs = sc; best = tk; }
+  });
+  return bs >= 0.45 ? best : null;
+}
+function wakeTask(id, title, why) {
+  TS.bust();
+  const row = findTaskRow(id); if (!row) return;
+  const sh = taskSheet(); sh.getRange(row, 10).setValue('我'); sh.getRange(row, 2).setValue('');
+  caseNote(id, title, fmt(new Date(), 'M/d') + ' ▶ 從擱置拿回來' + (why ? '：' + why : ''));
+}
 function taskDue(tk) { return tk.due ? String(tk.due).slice(0, 10) : ''; }
 function shortTitle(title) { return String(title || '').replace(/^\s*(?:🔴\s*)?(?:[\[［][^\]］]*[\]］]\s*)?/, ''); }
 function titleCustomer(title) { return ((/^\s*(?:🔴\s*)?[\[［]([^\]］]+)[\]］]/.exec(title || '') || [])[1]) || ''; }
@@ -543,20 +566,22 @@ function dashData() {
   // 追蹤中的事項
   const created = {};
   TS.rows().forEach(function (r) { if (r[0]) created[String(r[0])] = r[6]; });
-  const tracking = listOpenTasks().map(function (tk) {
+  const toCase = function (tk, keepDue) {
     let due = taskDue(tk);
     const c = created[tk.id];
     const since2 = c ? parseYmd(anyYmd(c)) : null;
-    if (due && due < key) { // 排的處理日過了：不顯示日期，記在進度歷程（狀態不動）
+    if (due && due < key && !keepDue) { // 排的處理日過了：不顯示日期，記在進度歷程（狀態不動）
       tk = Object.assign({}, tk, { notes: String(tk.notes || '') + '\n' + fmt(parseYmd(due), 'M/d') + ' ' + PAST_NOTE });
       due = '';
     }
     return {
       id: tk.id, title: tk.title, due: due, customer: titleCustomer(tk.title), short: shortTitle(tk.title), red: /^🔴/.test(tk.title), site: tk.site || '', mach: tk.mach || '', ball: tk.ball === '我' ? 'me' : tk.ball === '對方' ? 'wait' : '',
       age: since2 ? Math.max(0, Math.round((t0 - since2) / 86400000)) + 1 : 0,
-      hist: caseHistory(tk, c, (linked[tk.id] || []).reverse()),
+      hist: caseHistory(tk, c, (linked[tk.id] || []).slice().reverse()),
     };
-  }).sort(function (a, b) { return (a.due || '9999') < (b.due || '9999') ? -1 : 1; });
+  };
+  const tracking = listOpenTasks().map(function (tk) { return toCase(tk); }).sort(function (a, b) { return (a.due || '9999') < (b.due || '9999') ? -1 : 1; });
+  const parked = listParked().map(function (tk) { const x = toCase(tk, true); x.ball = 'park'; return x; }).sort(function (a, b) { return (a.due || '9999') < (b.due || '9999') ? -1 : 1; });
   // 記帳（今天＋本月摘要）
   let money = null, game = null;
   try {
@@ -576,7 +601,7 @@ function dashData() {
   } catch (e) { /* ignore */ }
   return {
     ver: 'gs-1204b', work: work,
-    today: key, now: nowStr(), tracking: tracking, customers: custs.concat(['其他']), cal: [], machines: machines, logs: logs, types: DAILY_TYPES,
+    today: key, now: nowStr(), tracking: tracking, parked: parked, customers: custs.concat(['其他']), cal: [], machines: machines, logs: logs, types: DAILY_TYPES,
     fuel: fuel, fuelReady: !!loc, curDest: curDest, guess: curDest || (isWorkday(t0) ? fuelGuess(t0, destList) : ''),
     dests: destList.map(function (x) { return x.name; }), destKm: destList.reduce(function (o, x) { o[x.name] = x.km; return o; }, {}),
     gas: gas, payers: Object.keys(FUEL_PAYER_COL), advance: advanceInfo(key), money: money, game: game,
@@ -739,7 +764,7 @@ function dashActCore(a) {
       res = { id: c.id };
     } else {
       const id = String(a.id || '');
-      const tk = listOpenTasks().filter(function (x) { return x.id === id; })[0];
+      const tk = TS.listOpen().filter(function (x) { return x.id === id; })[0];
       if (!tk) throw new Error('找不到這件事（可能已經結案了），重新整理看看');
       const title = tk.title;
       if (a.act === 'done') {
@@ -761,7 +786,7 @@ function dashActCore(a) {
         caseNote(id, title, dmd + (due ? ' 改期 → ' + fmt(parseYmd(due), 'M/d') : ' 改成不排日期') + (note ? '（' + note + '）' : ''));
       } else if (a.act === 'merge') {
         // 兩件重複的合成一件：進度搬過去、工作紀錄改連過去、被併的那件刪掉
-        const into = listOpenTasks().filter(function (x) { return x.id === String(a.into || ''); })[0];
+        const into = TS.listOpen().filter(function (x) { return x.id === String(a.into || ''); })[0];
         if (!into || into.id === id) throw new Error('要合併過去的那件找不到，重新整理看看');
         const moved = String(tk.notes || '').split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return l && !/^(日報|儀表板|待追蹤|LINE|AI)$/.test(l); });
         syncTaskRow({ id: into.id, title: into.title }, { note: [dmd + ' 合併：' + shortTitle(title)].concat(moved).join('\n') });
@@ -781,6 +806,15 @@ function dashActCore(a) {
         // 事項掛哪台機台：K 欄（不寫進度歷程）
         const row = findTaskRow(id);
         if (row) taskSheet().getRange(row, 11).setValue(String(a.mach || ''));
+      } else if (a.act === 'park') {
+        // 💤 擱置：球交出去、很久才會有下文，但不想結案 → 回顧日寫進 B 欄
+        const days = Math.max(7, Math.min(365, Number(a.days) || 45)), back = ymd(addDays(today(), days));
+        const row = findTaskRow(id);
+        if (row) { taskSheet().getRange(row, 10).setValue('擱置'); taskSheet().getRange(row, 2).setValue(back); }
+        TS.bust();
+        caseNote(id, title, dmd + ' 💤 擱置，' + fmt(parseYmd(back), 'M/d') + ' 回顧' + (note ? '（' + note + '）' : ''));
+      } else if (a.act === 'wake') {
+        wakeTask(id, title, note);
       } else if (a.act === 'ball') {
         // 球在誰手上：換我處理＝我、等對方＝對方（只是標記，不寫進度）
         const row = findTaskRow(id);
@@ -874,6 +908,14 @@ function mailHandle(e) {
         (t.summary ? '\n' + String(t.summary).slice(0, 200) : '') +
         (t.reply ? '\n✏️ ' + one(t.reply).slice(0, 900) : '') + (t.reply_zh ? '\n💬 中譯：' + one(t.reply_zh).replace(/^（?中譯[:：]\s*/, '').replace(/）$/, '').slice(0, 200) : '');
       const where = mailWhere(ms, cust, t.model, t.sn);
+      const pk = parkedMatch(cust, String(t.subject || '') + ' ' + title, where.mach);
+      if (pk) {
+        syncTaskRow({ id: pk.id, title: pk.title }, { note: notes });
+        wakeTask(pk.id, pk.title, '客戶來信了');
+        made.push('💤→▶ ' + shortTitle(pk.title) + '（擱置的事有下文了）');
+        madeBy[String(t.subject || '').trim()] = '擱置的事回來了';
+        return;
+      }
       TS.insert({ title: title, due: due, notes: notes, mach: where.mach, site: where.site });
       made.push(title + (where.label ? '（' + where.label + '）' : ''));
       madeBy[String(t.subject || '').trim()] = where.label || '已加';
@@ -2949,6 +2991,7 @@ function tomorrowBubble() {
   const mail = take(function (tk) { return tk.notes.indexOf('📧') >= 0 && tk.ball !== '對方' && !/(^|\n)\d{1,2}\/\d{1,2}\s*(進度|處理)/.test(tk.notes); });
   const me = take(function (tk) { return tk.ball === '我'; });
   let waits = []; try { waits = waitingTooLong(5); } catch (e) { /* ignore */ }
+  let back = []; try { back = listParked().filter(function (tk) { const d = taskDue(tk); return d && d <= k; }); } catch (e) { /* ignore */ }
   const rows = [];
   const wx = (function () { try { const off = Math.round((nx - t) / 86400000); return off <= 2 ? weatherFor(['台中'], off)[0] : null; } catch (e) { return null; } })();
   if (wx) rows.push(fx(wx.icon + ' ' + wx.lo + '–' + wx.hi + '°・降雨 ' + wx.rain + '%' + (wx.rain >= 50 ? '・帶傘' : ''), { size: 'xs', color: C.gray }));
@@ -2965,6 +3008,10 @@ function tomorrowBubble() {
   if (waits.length) {
     rows.push(fbox('horizontal', [fx('⏳ 等太久，催問信寫好了', { size: 'xs', weight: 'bold', color: C.amber }), fx(String(waits.length), { size: 'xs', color: C.amber, align: 'end', flex: 0 })], { margin: 'lg' }));
     waits.slice(0, 3).forEach(function (w) { rows.push(fx('・' + w.title.replace(/^\s*🔴\s*/, '') + '（' + w.days + ' 天）', { size: 'xs', color: C.navy, margin: 'xs' })); });
+  }
+  if (back.length) {
+    rows.push(fbox('horizontal', [fx('💤 擱置到期：問一下還是結案？', { size: 'xs', weight: 'bold', color: '#6D28D9' }), fx(String(back.length), { size: 'xs', color: '#6D28D9', align: 'end', flex: 0 })], { margin: 'lg' }));
+    back.slice(0, 3).forEach(function (tk) { rows.push(fx('・' + String(tk.title || '').replace(/^\s*🔴\s*/, ''), { size: 'xs', color: C.navy, margin: 'xs' })); });
   }
   if (rows.length <= 1) rows.push(fx('明天沒有排事項，也沒有該追的 👍', { size: 'sm', color: C.green, margin: 'lg' }));
   const b = bubble('#0F766E', 'TOMORROW', (ymd(nx) === ymd(addDays(t, 1)) ? '明天 ' : '下個上班日 ') + md(nx), '先看一眼，安心睡 🌙', rows, '#99F6E4');
