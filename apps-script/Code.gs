@@ -3222,6 +3222,8 @@ function testWeekend() { pushMessages([weekendCard()]); }
 
 /* ============================== LINE 傳訊＋通知 ============================== */
 function lineApi(path, payload) {
+  // 保險：同一組 carousel 的卡片大小要一樣（LINE 不准混），一律用最大那張的尺寸
+  try { (payload.messages || []).forEach(function (m) { const c = m && m.contents; if (c && c.type === 'carousel' && c.contents) { const sz = c.contents.some(function (b) { return b.size === 'mega' || !b.size; }) ? 'mega' : c.contents[0].size; c.contents.forEach(function (b) { b.size = sz; }); } }); } catch (e) { /* ignore */ }
   return UrlFetchApp.fetch('https://api.line.me/v2/bot/message/' + path, {
     method: 'post',
     contentType: 'application/json',
