@@ -100,6 +100,7 @@ function quickUrl(d) {
 
 /* ============================== LINE：只看不改 ============================== */
 function handleLineEvent(ev) {
+  if (ev.type === 'postback') { if (alreadySeen(ev.webhookEventId)) return; if (CONFIG.OWNER_USER_ID && (ev.source && ev.source.userId) !== CONFIG.OWNER_USER_ID) return; return lineDoPostback(ev); }
   if (ev.type !== 'message' || alreadySeen(ev.webhookEventId)) return;
   if (CONFIG.OWNER_USER_ID && (ev.source && ev.source.userId) !== CONFIG.OWNER_USER_ID) return;
   const text = ev.message.type === 'text' ? String(ev.message.text || '').replace(/[\s，。！!？?]/g, '') : '';
@@ -117,11 +118,93 @@ function handleLineEvent(ev) {
   if (/^(給我)?(連結|網址|工作整理區|app|打開app|開app)(連結)?$/i.test(text)) return reply(ev, dashHint());
   const card = menuCard(text);
   if (card) return replyMessages(ev, [card]);
+  // 🗣️ 講一句話就辦好：記住…／記帳「午餐 120」／「菱生 Z軸換好了」（對到事項，按一下確認才寫）
+  const raw0 = String(ev.message.text || '').trim();
+  const mem = /^(?:記住|記得|幫我記住)[：:\s]*(.+)$/.exec(raw0);
+  if (mem) { aboutAdd(mem[1]); return reply(ev, '🧠 記住了：' + mem[1].slice(0, 80) + '\n（信件祕書、董事會之後都會參考。傳「關於我」看全部）'); }
+  if (/^(關於我|我的記憶|你記得什麼)$/.test(text)) return reply(ev, aboutText());
+  if (lineMoney(ev, raw0)) return;
+  if (lineWork(ev, raw0)) return;
   const who = contactLookup(String(ev.message.text || ''));
   if (who) return reply(ev, who);
   if (/是誰|誰|電話|聯絡|分機|手機|信箱|email|mail/i.test(text)) return reply(ev, '📇 找不到「' + String(ev.message.text || '').trim() + '」\n聯絡人和公司同事表裡都沒有，換個關鍵字（公司、品牌、名字的一部分）試試');
   reply(ev, '🤔 看不懂這句\n\n可以這樣用：\n・查人：「TEPLA 要聯絡誰」「Lanny 是誰」「Jasmine 電話」\n・看圖表：下面選單，或傳「待辦清單」「本月開銷」\n・要開工作整理區：傳「連結」\n・全部功能：傳「說明」');
 }
+/* ============================== 🗣️ LINE 講一句話就辦好 ==============================
+ * 記帳：「午餐 120」「加油1000」→ 直接記，附「↩️ 刪掉」
+ * 工作：「菱生 Z軸換好了」→ 找最像的事項 → 按鈕確認（結案／記進度／換一件／新增），按了才寫
+ */
+function qr(items) { return { items: items.slice(0, 13).map(function (x) { return { type: 'action', action: { type: 'postback', label: x[0].slice(0, 20), data: x[1], displayText: x[2] || x[0] } }; }) }; }
+function lineMoney(ev, raw) {
+  const m = /^([^\d$＄]{1,12}?)\s*[$＄]?\s*(\d{1,6})\s*(?:元|塊)?$/.exec(raw);
+  if (!m || CUSTOMER_ALIASES[normCustomer(m[1])]) return false;
+  const item = m[1].replace(/^(記帳|花了|買)\s*/, '').trim();
+  if (!item || /^(第|共|約)$/.test(item)) return false;
+  const r = ledgerAdd([{ date: logDate(), io: /薪|收入|獎金|入帳/.test(item) ? '收入' : '支出', cat: /薪|收入|獎金|入帳/.test(item) ? '收入' : '', item: item, amount: m[2], src: 'LINE' }]);
+  if (!r.length) return false;
+  try { moneyUnzero(logDate()); } catch (e) { /* ignore */ }
+  replyMessages(ev, [{ type: 'text', text: '✓ 記帳：' + r[0].item + ' $' + r[0].amount.toLocaleString() + '（' + r[0].cat + '）', quickReply: qr([['↩️ 記錯了，刪掉', 'mu|' + r[0].row, '刪掉剛剛那筆']]) }]);
+  return true;
+}
+function lineWork(ev, raw) {
+  let cust = normCustomer(raw), byMach = null;
+  if (!CUSTOMER_ALIASES[cust]) { // 沒講客戶，但講了機台（A300、SN0013、FAD2500）也算
+    const toks = (raw.match(/[A-Za-z]+[\w+-]*\d[\w+-]*/g) || []).map(function (x) { return x.toLowerCase(); });
+    if (!toks.length) return false;
+    byMach = TS.listOpen().filter(function (tk) { const h = (tk.title + ' ' + (tk.mach || '')).toLowerCase(); return toks.some(function (x) { return h.indexOf(x) >= 0; }); });
+    if (!byMach.length) return false;
+    cust = normCustomer(titleCustomer(byMach[0].title));
+    if (!CUSTOMER_ALIASES[cust]) return false;
+  }
+  if (raw.length < 4) return false;
+  const body = raw.replace(new RegExp(CUSTOMER_ALIASES[cust].join('|'), 'ig'), '').trim();
+  const list = (byMach || TS.listOpen()).filter(function (tk) { return normCustomer(titleCustomer(tk.title)) === cust; })
+    .map(function (tk) { return { tk: tk, s: textSim(body, shortTitle(tk.title) + ' ' + (tk.mach || '')) }; })
+    .sort(function (a, b) { return b.s - a.s; });
+  const tok = Utilities.getUuid().slice(0, 8);
+  CacheService.getScriptCache().put('lw_' + tok, JSON.stringify({ text: raw, cust: cust, ids: list.slice(0, 5).map(function (x) { return x.tk.id; }), i: 0 }), 21600);
+  replyMessages(ev, [lineWorkMsg(tok, list.length ? list[0].tk : null, raw, list.length > 1)]);
+  return true;
+}
+function lineWorkMsg(tok, tk, raw, more) {
+  const done = /好了|搞定|完成|解決|ok|OK|結案|修好|換好/.test(raw);
+  if (!tk) return { type: 'text', text: '📝 「' + raw + '」\n找不到這間客戶未結的事項', quickReply: qr([['＋ 新增成事項', 'lw|' + tok + '|new'], ['✍️ 記成今天工作', 'lw|' + tok + '|log'], ['✗ 不用', 'lw|' + tok + '|no']]) };
+  const b = done ? [['✓ 結案', 'lw|' + tok + '|done'], ['💬 只記進度', 'lw|' + tok + '|prog']] : [['💬 記進度', 'lw|' + tok + '|prog'], ['✓ 結案', 'lw|' + tok + '|done']];
+  if (more) b.push(['↪ 不是這件', 'lw|' + tok + '|next']);
+  b.push(['＋ 新增成事項', 'lw|' + tok + '|new'], ['✗ 不用', 'lw|' + tok + '|no']);
+  return { type: 'text', text: '📌 對到：' + tk.title + (tk.ball === '擱置' ? '（擱置中）' : '') + '\n要把「' + raw + '」' + (done ? '記下並結案？' : '記成進度？'), quickReply: qr(b) };
+}
+function lineDoPostback(ev) {
+  const d = String((ev.postback && ev.postback.data) || ''), p = d.split('|');
+  if (p[0] === 'mu') { ledgerClear([Number(p[1])]); return reply(ev, '↩️ 刪掉了'); }
+  if (p[0] !== 'lw') return;
+  const c = CacheService.getScriptCache(), k = 'lw_' + p[1], v = JSON.parse(c.get(k) || 'null');
+  if (!v) return reply(ev, '這個按鈕過期了，再傳一次就好');
+  const id = v.ids[v.i], tk = id ? TS.listOpen().filter(function (x) { return x.id === id; })[0] : null;
+  if (p[2] === 'no') { c.remove(k); return reply(ev, '好，不記'); }
+  if (p[2] === 'next') { v.i++; c.put(k, JSON.stringify(v), 21600); const nx = v.ids[v.i] ? TS.listOpen().filter(function (x) { return x.id === v.ids[v.i]; })[0] : null; return replyMessages(ev, [lineWorkMsg(p[1], nx, v.text, v.i < v.ids.length - 1)]); }
+  c.remove(k);
+  try {
+    if (p[2] === 'new') { const r = dashActCore({ act: 'new', title: v.text.replace(new RegExp(CUSTOMER_ALIASES[v.cust].join('|'), 'ig'), '').trim() || v.text, customer: v.cust, note: 'LINE' }); snapDirty(); return reply(ev, '＋ 新增好了：[' + v.cust + '] ' + v.text + (r && r.id ? '' : '')); }
+    if (p[2] === 'log') { addLogRow([logDate(), v.cust, normalizeNo(v.text), '', '', '完成', '', '其他', 'LINE']); snapDirty(); return reply(ev, '✍️ 記進今天的工作紀錄了'); }
+    if (!tk) return reply(ev, '那件事找不到了（可能已經結案），再傳一次看看');
+    if (tk.ball === '擱置') wakeTask(tk.id, tk.title, '');
+    if (p[2] === 'done') { dashActCore({ act: 'done', id: tk.id, note: v.text }); snapDirty(); return reply(ev, '✓ 結案了：' + shortTitle(tk.title) + '\n（也記進今天的工作紀錄）'); }
+    if (p[2] === 'prog') { dashActCore({ act: 'progress', id: tk.id, note: v.text }); snapDirty(); return reply(ev, '💬 記好進度：' + shortTitle(tk.title)); }
+  } catch (e) { return reply(ev, '⚠️ 沒記到：' + (e && e.message || e)); }
+}
+
+/* ============================== 🧠 關於我：記住融的偏好、習慣、在意的事（信件祕書、董事會都讀） ============================== */
+function aboutSheet() {
+  const ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
+  let sh = ss.getSheetByName('關於我');
+  if (!sh) { sh = ss.insertSheet('關於我'); sh.appendRow(['日期', '記住的事', '來源']); sh.setFrozenRows(1); sh.setColumnWidth(2, 520); }
+  return sh;
+}
+function aboutAdd(text, src) { aboutSheet().appendRow([fmt(new Date(), 'yyyy-MM-dd'), String(text).trim().slice(0, 300), src || 'LINE']); }
+function aboutList() { const sh = aboutSheet(), n = sh.getLastRow(); return n > 1 ? sh.getRange(2, 1, n - 1, 2).getDisplayValues().filter(function (r) { return String(r[1]).trim(); }) : []; }
+function aboutText() { const L = aboutList(); return L.length ? '🧠 我記得的你（' + L.length + ' 條）\n\n' + L.slice(-30).map(function (r) { return '・' + r[1]; }).join('\n') + '\n\n要我多記什麼，傳「記住：…」；要刪就到試算表「關於我」分頁刪那一列' : '🧠 還沒有記住什麼\n傳「記住：我週報要先中文再英文」這樣就好'; }
+
 /* ============================== 📇 查聯絡人：傳關鍵字就列出人和電話 ==============================
  * 資料來源：瀚軒-工作紀錄的「聯絡人」（客戶、原廠、對應業務）和「公司同事」（公司名冊）
  * 例：「TEPLA 要聯絡誰」「TEPLA 軟體」「美光 A300」「財會」「Jasmine 電話」「SEC 主管」
@@ -188,8 +271,8 @@ function dashHint() {
   return '📊 工作整理區\n' + appUrl();
 }
 function helpText() {
-  return '🙋 LINE 這邊只負責「看」\n\n' +
-    '可以傳（或按選單）：\n・查人：直接打關鍵字或名字，例「TEPLA 要聯絡誰」「TEPLA 軟體」「美光 A300」「Lanny 是誰」「Jasmine 電話」\n・今天行程／本週行程\n・待辦清單／機台狀況／本週工作\n・今天花費／本月開銷／近7天／本月明細／預算進度\n・週末好去處\n・快速記帳（拿動作按鈕的連結）\n・工作日誌（拿快速記工作的連結）\n・履歷 SN0013（那台機台做過的全部紀錄）\n・等太久（等對方超過 5 天的事）\n・連結（開工作整理區，新增、修改都在那裡）';
+  return '🗣️ 講一句話就辦好\n・記帳：「午餐 120」「加油 1000」（記錯按「刪掉」）\n・工作：「菱生 Z軸換好了」「力成 SEC 回覆了」→ 我找到那件事，你按「結案」或「記進度」才寫\n・記住：「記住：週報先中文再英文」→ 信件祕書、董事會都會照做；傳「關於我」看全部\n\n' +
+    '也可以查（或按選單）：\n・查人：直接打關鍵字或名字，例「TEPLA 要聯絡誰」「TEPLA 軟體」「美光 A300」「Lanny 是誰」「Jasmine 電話」\n・今天行程／本週行程\n・待辦清單／機台狀況／本週工作\n・今天花費／本月開銷／近7天／本月明細／預算進度\n・週末好去處\n・快速記帳（拿動作按鈕的連結）\n・工作日誌（拿快速記工作的連結）\n・履歷 SN0013（那台機台做過的全部紀錄）\n・等太久（等對方超過 5 天的事）\n・連結（開工作整理區，新增、修改都在那裡）';
 }
 
 
@@ -1043,8 +1126,9 @@ function contactLearn(list) {
 /* 給 Gemini 看的聯絡人重點（Make 在問 Gemini 之前先抓這個）：?api=mailctx&key=… */
 function contactBrief() {
   const sh = contactSheet(), n = sh.getLastRow();
-  if (n < 2) return '';
-  return sh.getRange(2, 1, n - 1, 7).getValues().filter(function (r) { return r[0] && (r[2] || r[3]); })
+  let me = ''; try { const L = aboutList(); if (L.length) me = '【關於 Rowan（他要你記得的事，寫建議回覆時照做）】\n' + L.slice(-30).map(function (r) { return '・' + r[1]; }).join('\n') + '\n\n【聯絡人】\n'; } catch (e) { /* ignore */ }
+  if (n < 2) return me;
+  return me + sh.getRange(2, 1, n - 1, 7).getValues().filter(function (r) { return r[0] && (r[2] || r[3]); })
     .map(function (r) { return r[0] + '｜' + r[1] + '｜' + r[2] + (r[3] ? '・' + r[3] : '') + (r[4] ? '｜常談：' + String(r[4]).slice(0, 60) : '') + (r[6] ? '｜機台：' + String(r[6]).slice(0, 40) : ''); })
     .join('\n').slice(0, 12000);
 }
@@ -3013,10 +3097,23 @@ function tomorrowBubble() {
     rows.push(fbox('horizontal', [fx('💤 擱置到期：問一下還是結案？', { size: 'xs', weight: 'bold', color: '#6D28D9' }), fx(String(back.length), { size: 'xs', color: '#6D28D9', align: 'end', flex: 0 })], { margin: 'lg' }));
     back.slice(0, 3).forEach(function (tk) { rows.push(fx('・' + String(tk.title || '').replace(/^\s*🔴\s*/, ''), { size: 'xs', color: C.navy, margin: 'xs' })); });
   }
+  // 🧾 報帳前（每月 12 號起）：油資發票還差多少、代墊多少，一起報
+  try {
+    const dd = t.getDate(), f = fuelSummary().filter(function (x) { return x.now; })[0];
+    if (f && dd >= 12 && dd <= 25 && (f.short > 0 || f.adv > 0)) {
+      rows.push(fbox('horizontal', [fx('🧾 報帳前' + (dd >= 20 ? '（這週要報）' : ''), { size: 'xs', weight: 'bold', color: '#B45309' })], { margin: 'lg' }));
+      if (f.short > 0) rows.push(fx('・油資可報 $' + f.can.toLocaleString() + '，發票只有 $' + f.inv.toLocaleString() + '，還差 $' + f.short.toLocaleString() + ' 的加油發票', { size: 'xs', color: C.navy, margin: 'xs' }));
+      if (f.adv > 0) rows.push(fx('・代墊 $' + f.adv.toLocaleString() + ' 記得一起報', { size: 'xs', color: C.navy, margin: 'xs' }));
+    }
+  } catch (e) { /* ignore */ }
+  // 📝 週五：週報已經整理好（App 打開直接是週報）
+  const isFri = t.getDay() === 5;
   if (rows.length <= 1) rows.push(fx('明天沒有排事項，也沒有該追的 👍', { size: 'sm', color: C.green, margin: 'lg' }));
   const b = bubble('#0F766E', 'TOMORROW', (ymd(nx) === ymd(addDays(t, 1)) ? '明天 ' : '下個上班日 ') + md(nx), '先看一眼，安心睡 🌙', rows, '#99F6E4');
   b.size = 'mega';
-  b.footer = fbox('vertical', [{ type: 'button', style: 'primary', height: 'sm', color: '#0F766E', action: { type: 'uri', label: '打開總覽（催問信、建議回覆）', uri: appUrl() } }], { paddingAll: '10px' });
+  const btns = [{ type: 'button', style: 'primary', height: 'sm', color: '#0F766E', action: { type: 'uri', label: '打開「待你按」', uri: appUrl() } }];
+  if (isFri) btns.push({ type: 'button', style: 'secondary', height: 'sm', margin: 'sm', action: { type: 'uri', label: '📝 週報整理好了，去複製', uri: appUrl('wr') } });
+  b.footer = fbox('vertical', btns, { paddingAll: '10px' });
   return b;
 }
 
