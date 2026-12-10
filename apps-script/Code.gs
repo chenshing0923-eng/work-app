@@ -3321,13 +3321,24 @@ function testWeekend() { pushMessages([weekendCard()]); }
 function lineApi(path, payload) {
   // 保險：同一組 carousel 的卡片大小要一樣（LINE 不准混），一律用最大那張的尺寸
   try { (payload.messages || []).forEach(function (m) { const c = m && m.contents; if (c && c.type === 'carousel' && c.contents) { const sz = c.contents.some(function (b) { return b.size === 'mega' || !b.size; }) ? 'mega' : c.contents[0].size; c.contents.forEach(function (b) { b.size = sz; }); } }); } catch (e) { /* ignore */ }
-  return UrlFetchApp.fetch('https://api.line.me/v2/bot/message/' + path, {
-    method: 'post',
-    contentType: 'application/json',
-    headers: { Authorization: 'Bearer ' + prop('LINE_TOKEN') },
-    payload: JSON.stringify(payload),
-    muteHttpExceptions: true,
-  });
+  // 🧚 每則訊息都以「靈兒」的頭像和名字出現（LINE sender）；萬一 LINE 不收，就拿掉再送一次
+  const LING = { name: '靈兒', iconUrl: 'https://chenshing0923-eng.github.io/work-app/ling-face.png' };
+  (payload.messages || []).forEach(function (m) { if (m && !m.sender) m.sender = LING; });
+  const send = function () {
+    return UrlFetchApp.fetch('https://api.line.me/v2/bot/message/' + path, {
+      method: 'post',
+      contentType: 'application/json',
+      headers: { Authorization: 'Bearer ' + prop('LINE_TOKEN') },
+      payload: JSON.stringify(payload),
+      muteHttpExceptions: true,
+    });
+  };
+  let res = send();
+  if (res.getResponseCode() === 400 && /sender|iconUrl/i.test(res.getContentText())) {
+    (payload.messages || []).forEach(function (m) { if (m && m.sender === LING) delete m.sender; });
+    res = send();
+  }
+  return res;
 }
 
 /* 用 reply（不佔免費推播額度），失敗才改用 push */

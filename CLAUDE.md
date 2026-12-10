@@ -54,6 +54,7 @@
 - 🧠 關於我：試算表「關於我」分頁；LINE「記住：…」新增、「關於我」查看；`contactBrief`（mailctx）會帶給 Gemini。
 - 晚安卡：報帳前（12～25 號）列油資發票缺口＋代墊（`fuelSummary`）；週五多一顆「週報整理好了」按鈕（`appUrl('wr')` → App 開週報）。
 - LINE carousel 卡片大小要一樣：`lineApi` 會自動統一（之前混 mega/kilo 會整張被擋）。
+- 🧚 靈兒頭像：`ling.svg`（原稿）、`ling.jpg`、`ling-face.jpg/png`。App 首頁最上面「靈兒說」（`lingSay`：頭像＋一句話）；LINE 每則訊息由 `lineApi` 加 `sender`（名字靈兒＋頭像），LINE 不收時自動拿掉重送。
 - `?api=quota` 回 LINE 推播用量（只有數字）。
 - App：信件事項還沒點開過就標 NEW（`isNew`，localStorage `wa_seen`，每台裝置各自記）。
 - Make 免費方案每月 1000 次操作、最多 2 個情境（現在 2 個都用了）。

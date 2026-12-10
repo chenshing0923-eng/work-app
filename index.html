@@ -938,6 +938,7 @@ body.mini .kpi .v{font-size:20px}
 /* ===== ⭐ 總覽（v105）：打開第一眼，只放今天要處理的 ===== */
 .ov{display:flex;flex-direction:column;gap:12px;padding-bottom:110px}.ovg{display:flex;flex-direction:column;gap:12px}.ovg:empty{display:none}
 .dk .ov{padding-bottom:30px;max-width:1100px}.dk .ovg{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;align-items:start}.dk .ovq{max-width:520px}
+.ling{display:flex;align-items:flex-start;gap:10px;margin:12px 0 4px}.ling img{width:60px;height:60px;border-radius:50%;object-fit:cover;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px #E8D3A0,0 3px 10px rgba(180,140,90,.25);background:#FBE6EA}.ling .lb{position:relative;background:#fff;border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:8px 12px;font-size:14.5px;line-height:1.55;color:#3a3340}.ling .lb small{display:block;font-size:11px;color:#B9863A;letter-spacing:.1em;margin-bottom:1px}
 .ovq{position:relative}.ovq input{width:100%;height:46px;border:1px solid var(--line);border-radius:14px;padding:0 40px 0 42px;background:#fff;font-size:16px}.ovq input:focus{outline:2px solid var(--cyan);border-color:var(--cyan)}
 .ovq .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#94A3B8;display:flex}.ovq .cl{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:20px;color:#94A3B8;width:34px;height:34px}
 .ovs{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
@@ -982,7 +983,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v111',APP_NAME='工作整理區';
+var APPV='v112',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1192,10 +1193,11 @@ function overview(){var T=D.tracking,seen={},take=function(f){return T.filter(fu
   take(function(t){return looksDone(t);}).forEach(function(t){A.push(aprDone(t));});
   take(function(t){return waitDays(t)>=WAIT_LIMIT;}).sort(function(a,b){return waitDays(b)-waitDays(a);}).forEach(function(t){A.push(aprNudge(t));});
   (D.parked||[]).filter(function(t){return t.due&&t.due<=D.today;}).forEach(function(t){A.push(aprPark(t));});
+  var td=take(function(t){return t.red||(t.due&&t.due<=D.today)||t.ball==='me';}).sort(function(a,b){return (b.red?1:0)-(a.red?1:0)||((a.due||'9')<(b.due||'9')?-1:1);});
+  h+=lingSay(A.length,td);
   h+='<section class="ovs apr"><div class="ovh">👆 待你按'+(A.length?' <small>都準備好了，按一下就完成</small><span class="n">'+A.length+'</span>':'')+'</div>'+
     (A.length?A.join(''):'<div class="aok">✓ 沒有要你決定的事</div>')+'</section>';
   // ② 今天要做：急件＋今天排的＋換我處理，一條清單
-  var td=take(function(t){return t.red||(t.due&&t.due<=D.today)||t.ball==='me';}).sort(function(a,b){return (b.red?1:0)-(a.red?1:0)||((a.due||'9')<(b.due||'9')?-1:1);});
   h+='<section class="ovs tdo"><div class="ovh">📋 今天要做<span class="n">'+td.length+'</span></div>'+(td.length?td.map(function(t){return ovRow(t,'');}).join(''):'<div class="aok">今天沒有排事項 ☕</div>')+'</section>';
   var tm=take(function(t){return t.due===add(D.today,1);});
   if(tm.length)h+='<div class="tmr" onclick="U.open.tm=!U.open.tm;render()">🗓️ 明天 '+tm.length+' 件：'+tm.slice(0,3).map(function(t){return esc(t.short||shortOf(t.title));}).join('、')+(tm.length>3?'…':'')+'</div>'+(U.open.tm?'<section class="ovs">'+tm.map(function(t){return ovRow(t,'');}).join('')+'</section>':'');
@@ -1206,6 +1208,16 @@ function overview(){var T=D.tracking,seen={},take=function(f){return T.filter(fu
   var rest=T.length-Object.keys(seen).length;
   h+='<button class="ovall" onclick="setView(\'cust\')">🌳 全部事項'+(rest?'（其他 '+rest+' 件）':'')+'<b>樹狀圖 ›</b></button>';
   return h+'</div>';}
+/* ---------- 🧚 靈兒：頭像＋一句話，像秘書當面跟你講 ---------- */
+var LING_IMG='https://chenshing0923-eng.github.io/work-app/ling-face.jpg';
+function lingSay(na,td){var hr=new Date().getHours(),hi=hr<5?'這麼晚還在忙':hr<11?'早安':hr<14?'午安':hr<18?'下午好':'晚上好';
+  var red=td.filter(function(t){return t.red;}),first=red[0]||td[0],nm=function(t){return '「'+esc(t.short||shortOf(t.title))+'」';},a,b='';
+  if(na)a='有 '+na+' 件我都準備好了，你按一下就好。';
+  else if(td.length)a='沒有要你決定的事，今天 '+td.length+' 件要做。';
+  else a='今天沒有排事項，難得清閒，喝杯茶吧 ☕';
+  if(first)b=(red.length?'最急的是':'可以先從')+nm(first)+(red.length?'，先處理它。':'開始。');
+  else if(hr>=18)b='辛苦了，早點休息。';
+  return '<div class="ling"><img src="'+LING_IMG+'" alt="靈兒" onerror="this.style.visibility=\'hidden\'"><div class="lb"><small>靈兒</small>融，'+hi+'。'+a+(b?'<br>'+b:'')+'</div></div>';}
 /* ---------- 👆 待你按：每張卡一句話＋最多三顆鈕 ---------- */
 function aprCard(ic,title,sub,btns,id){return '<div class="aprc"><div class="at"'+(id?' onclick="pick(\'t:'+id+'\')"':'')+'><span class="ai">'+ic+'</span><div class="ax"><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div></div><div class="ovb">'+btns.map(function(b){return '<button class="'+(b[2]||'')+'" onclick="'+b[1]+'">'+b[0]+'</button>';}).join('')+'</div></div>';}
 function aprMail(t){var m=mailOf(t),id=t.id;
