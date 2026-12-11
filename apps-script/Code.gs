@@ -150,6 +150,7 @@ function lineMoney(ev, raw) {
   const r = ledgerAdd([{ date: logDate(), io: /薪|收入|獎金|入帳/.test(item) ? '收入' : '支出', cat: /薪|收入|獎金|入帳/.test(item) ? '收入' : '', item: item, amount: m[2], src: 'LINE' }]);
   if (!r.length) return false;
   try { moneyUnzero(logDate()); } catch (e) { /* ignore */ }
+  moneyWrote();
   replyMessages(ev, [{ type: 'text', text: '✓ 記帳：' + r[0].item + ' $' + r[0].amount.toLocaleString() + '（' + r[0].cat + '）', quickReply: qr([['↩️ 記錯了，刪掉', 'mu|' + r[0].row, '刪掉剛剛那筆']]) }]);
   return true;
 }
@@ -183,13 +184,13 @@ function lineWorkMsg(tok, tk, raw, more) {
 }
 function lineDoPostback(ev) {
   const d = String((ev.postback && ev.postback.data) || ''), p = d.split('|');
-  if (p[0] === 'mu') { ledgerClear([Number(p[1])]); return reply(ev, '↩️ 刪掉了'); }
+  if (p[0] === 'mu') { ledgerClear([Number(p[1])]); moneyWrote(); return reply(ev, '↩️ 刪掉了'); }
   if (p[0] === 'mq') { // 🌙 晚安卡補記：mq|項目|金額|日期，或 mq|ok
     if (p[1] === 'ok') return reply(ev, '好，今天的帳收好了 🌙 晚安');
     const r = ledgerAdd([{ date: p[3] || logDate(), io: '支出', cat: '飲食', item: p[1], amount: p[2], src: 'LINE' }]);
     if (!r.length) return reply(ev, '沒記到，再試一次');
     try { moneyUnzero(p[3] || logDate()); } catch (e) { /* ignore */ }
-    try { snapDirty(); } catch (e) { /* ignore */ }
+    moneyWrote();
     return replyMessages(ev, [{ type: 'text', text: '✓ 補記：' + r[0].item + ' $' + r[0].amount.toLocaleString(), quickReply: qr([['↩️ 記錯了，刪掉', 'mu|' + r[0].row, '刪掉剛剛那筆']]) }]);
   }
   if (p[0] !== 'lw') return;
@@ -1232,7 +1233,7 @@ function apiGet(p) {
     } // 城市：只讀城市（很快）
     // 快取裡的資料「有新寫入還沒算進去」超過 1 分鐘（背景排程沒跑到）→ 當場重算，不讓任何一台看到舊資料
     let snap = p.fresh === '1' ? null : dashSnapGet();
-    if (snap) { const c = CacheService.getScriptCache(), w = c.get('dsnap_w') || '', bw = c.get('dsnap_bw'); if (w && bw !== w && Date.now() - Number(w) > 60000) snap = null; }
+    if (snap) { const c = CacheService.getScriptCache(), w = c.get('dsnap_w') || '', bw = c.get('dsnap_bw'); if (w && bw !== w && c.get('dsnap_mw') !== w && Date.now() - Number(w) > 60000) snap = null; }
     if (!snap) snap = dashSnapRefresh();
     return apiJson({ ok: true, snap: p.lite === '1' ? liteSnap(snap) : snap });
   } catch (err) { return apiJson({ ok: false, error: String(err && err.message || err) }); }
@@ -1263,16 +1264,22 @@ function apiPost(e) {
     if (ops.some(function (o) { return o.act === 'game' || o.act === 'game_restore'; })) {
       try { dashSnapPatch(function (s) { const g = s.game = s.game || {}; g.state = gameLoad(); g.none = false; g.hist = prop('GAMEH') || ''; }); } catch (err) { console.warn('快照換城市失敗：' + err); }
     }
+    if (ops.some(function (o) { return MONEY_ACTS[o.act]; })) {
+      snapMoneyNow();
+      if (ops.every(function (o) { return MONEY_ACTS[o.act] || o.act === 'game'; })) moneyMarkFresh(w0, wNow);
+    }
     if (ops.every(function (o) { return o.act === 'game'; })) { try { const c = CacheService.getScriptCache(); if (c.get('dsnap_bw') === w0) c.put('dsnap_bw', wNow, 21600); } catch (err) { /* ignore */ } }
     try { ensureSnapTrigger(); ensureEveTrigger(); } catch (err) { /* ignore */ }
-    return apiJson({ ok: true, results: results, snap: null, light: 1, wt: Number(wNow), ver: 'gs-1204b' });
+    let snapOut = null; // 快速記帳頁（lite）：記完直接帶回最新的今天花費，不用再讀一次
+    if (body.lite && ops.some(function (o) { return MONEY_ACTS[o.act]; })) { try { const sn = dashSnapGet(); if (sn) snapOut = liteSnap(sn); } catch (err) { /* ignore */ } }
+    return apiJson({ ok: true, results: results, snap: snapOut, light: 1, wt: Number(wNow), ver: 'gs-1204b' });
   } catch (err) { return apiJson({ ok: false, error: String(err && err.message || err) }); }
 }
 
 /* 快速記帳只要記帳的部分（小很多，手機打開比較快） */
 function liteSnap(s) {
   const m = s.money || {};
-  return { lite: 1, at: s.at || 0, today: s.today, now: s.now,
+  return { lite: 1, at: s.at || 0, mat: s.mat || 0, today: s.today, now: s.now,
     money: { top: m.top, cats: m.cats, list: m.list, dayOut: m.dayOut, rows: arr(m.rows).filter(function (r) { return r[1] === 1; }) },
     asset: { fuel: (s.asset && s.asset.fuel) || [] } };
 }
@@ -3302,6 +3309,33 @@ function snapDiag() {
     const tk = ScriptApp.getProjectTriggers().filter(function (t) { return t.getHandlerFunction() === 'dashSnapTick'; }).length;
     return '\n📦 資料快照：' + (at ? Math.round((Date.now() - at) / 60000) + ' 分鐘前算的' : '還沒有') + (w && bw !== w ? '（有新資料等著算）' : '') + '\n⏱ 背景排程：' + (tk ? '有在跑' : '⚠️ 沒有');
   } catch (e) { return ''; }
+}
+/* 💰 記帳一寫完：只重算「記帳」那塊、直接換進快取（1～2 秒），App／快速記帳／Scriptable 馬上讀得到；其他部分照舊由 5 分鐘排程在背景整份重算 */
+const MONEY_ACTS = { money: 1, moneydel: 1, zero: 1, budget: 1 };
+function snapMoneyNow() {
+  try {
+    const m = moneyData(logDate());
+    dashSnapPatch(function (s) {
+      s.money = { dayOut: m.dayOut, monthOut: m.monthOut, catSum: m.catSum, streak: m.streak, budget: m.budget, top: m.top, cats: m.cats, list: m.list, week: m.week, recorded: m.recorded, zero: m.zero, rows: m.rows };
+      s.now = nowStr();
+      s.mat = Date.now(); // 記帳這塊是什麼時候換新的（App 用來判斷：自己剛記的帳已經算進去了）
+    });
+  } catch (e) { console.warn('記帳快照更新失敗：' + e); }
+}
+/* w0：寫入前的 dsnap_w。之前快取是新的（或之後只有記帳寫入）→ 標成「記帳已是最新」，讀的時候不用整份重算 */
+function moneyMarkFresh(w0, wNow) {
+  try {
+    const c = CacheService.getScriptCache();
+    if (c.get('dsnap_bw') === w0 || c.get('dsnap_mw') === w0) c.put('dsnap_mw', wNow, 21600);
+  } catch (e) { /* ignore */ }
+}
+function moneyWrote() {
+  try {
+    const c = CacheService.getScriptCache(), w0 = c.get('dsnap_w') || '', wNow = String(Date.now());
+    c.put('dsnap_w', wNow, 21600);
+    snapMoneyNow();
+    moneyMarkFresh(w0, wNow);
+  } catch (e) { /* ignore */ }
 }
 function snapDirty() { try { CacheService.getScriptCache().put('dsnap_w', String(Date.now()), 21600); } catch (e) { /* ignore */ } }
 function dailyMorning() { guard('07:30 整理', _dailyMorning); snapDirty(); }

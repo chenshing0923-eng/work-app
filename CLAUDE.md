@@ -63,6 +63,7 @@
 - 晚安卡：報帳前（12～25 號）列油資發票缺口＋代墊（`fuelSummary`）；週五多一顆「週報整理好了」按鈕（`appUrl('wr')` → App 開週報）。
 - LINE carousel 卡片大小要一樣：`lineApi` 會自動統一（之前混 mega/kilo 會整張被擋）。
 - 🧚 靈兒頭像：`ling.svg`（原稿）、`ling.jpg`、`ling-face.jpg/png`。App 首頁最上面「靈兒說」（`lingSay`：頭像＋一句話）；LINE 每則訊息由 `lineApi` 加 `sender`（名字靈兒＋頭像），LINE 不收時自動拿掉重送。
+- 💰 記帳同步（v121）：記帳寫入（App／快速記帳 money.html／LINE）後 `snapMoneyNow()` 只重算記帳那塊換進快取（`s.mat`），`dsnap_mw` 標「只有記帳寫入、已換好」→ 讀的時候不整份重算；其他部分照舊 5 分鐘排程。LINE 記帳要呼叫 `moneyWrote()`。App 端 `SYNC.wtn`＝最後一次非記帳寫入時間。Scriptable 小工具的更新頻率是 iOS 決定的（約 15 分鐘以上），後台改不了。
 - `?api=quota` 回 LINE 推播用量（只有數字）。
 - App：信件事項還沒點開過就標 NEW（`isNew`，localStorage `wa_seen`，每台裝置各自記）。
 - Make 免費方案每月 1000 次操作、最多 2 個情境（現在 2 個都用了）。

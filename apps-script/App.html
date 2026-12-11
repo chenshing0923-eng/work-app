@@ -1049,7 +1049,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v120',APP_NAME='工作整理區';
+var APPV='v121',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1061,7 +1061,8 @@ function reportErr(m,at,src){try{m=String(m||'').slice(0,200);if(!m||/^Script er
 window.addEventListener('error',function(e){var st=e.error&&e.error.stack?String(e.error.stack).split('\n').slice(0,2).join(' ← '):'';reportErr(e.message,((e.filename||'').split('/').pop()||'')+':'+e.lineno+':'+e.colno+(st?' '+st:''));});
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;reportErr(r&&r.message?r.message:String(r),r&&r.stack?String(r.stack).split('\n')[1]:'');});
 function errWhere(){try{return U.mode==='money'?'記帳/'+(U.msub||''):'工作/'+(U.tab||'');}catch(e){return '';}}
-var OUT=lsGet('wa_outbox',[]),SEQ=lsGet('wa_seq',0),SYNC={busy:false,lb:false,at:lsGet('wa_syncat',0),wt:lsGet('wa_wt',0),err:''};
+var OUT=lsGet('wa_outbox',[]),SEQ=lsGet('wa_seq',0),SYNC={busy:false,lb:false,at:lsGet('wa_syncat',0),wt:lsGet('wa_wt',0),wtn:lsGet('wa_wtn',0),err:''};
+var MONEY_ACT={money:1,moneydel:1,zero:1,budget:1,game:1}; // 這些寫入後台會馬上換進快照（不用等整份重算）
 var D=null,U={mode:'work',tab:'tree',view:'cust',hideIdle:false,panel:false,fab:false,showQ:false,showOpt:false,q:'',sel:'root',open:{},act:null,form:{},calM:'',modal:false,mopen:{},log:null,mon:{amt:'',note:''},pending:0};
 var WK=['日','一','二','三','四','五','六'];
 var EMO={'早餐':'🍳','午餐':'🍱','晚餐':'🍜','飲料':'🧋','點心':'🍰','水果':'🍎','宵夜':'🌙','聚餐':'🍻','加油':'⛽','停車':'🅿️','公車':'🚌','捷運':'🚇','計程車':'🚕','高鐵':'🚄','日用品':'🧻','網購':'📦','服飾':'👕','3C':'📱','訂閱':'📺','電影':'🎬','遊戲':'🎮','房租':'🏠','剪髮':'💇','抽菸':'🚬','車貸':'🚗','ETC':'🛣️','荷包防衛隊':'🛡️','存錢':'🐷','醫療':'🏥','薪資':'💰','獎金':'🏆','車補':'🚙','油資＋代墊':'⛽','兼職':'💼','廣告費':'📣','PRO360報價':'💼','禮物':'🎁','其他':'✏️'};
@@ -1713,7 +1714,7 @@ function flush(){
   SYNC.busy=true;paintSync();
   var batch=OUT.slice(),ac=window.AbortController?new AbortController():null,tmo=setTimeout(function(){if(ac)ac.abort();},90000);
   fetch(CFG.url+'?api=1',{method:'POST',body:JSON.stringify({k:CFG.k,ops:batch}),keepalive:JSON.stringify(batch).length<60000,signal:ac?ac.signal:undefined}).then(function(r){return r.json();}).then(function(res){
-    clearTimeout(tmo);SYNC.busy=false;if(res.ver)G2.sver=res.ver;if(res.wt&&res.wt>SYNC.wt){SYNC.wt=res.wt;lsSet('wa_wt',SYNC.wt);}
+    clearTimeout(tmo);SYNC.busy=false;if(res.ver)G2.sver=res.ver;if(res.wt&&res.wt>SYNC.wt){SYNC.wt=res.wt;lsSet('wa_wt',SYNC.wt);}if(res.wt&&batch.some(function(o){return !MONEY_ACT[o.act];})&&res.wt>SYNC.wtn){SYNC.wtn=res.wt;lsSet('wa_wtn',SYNC.wtn);}
     if(batch.some(function(o){return o.act==='game_restore';})&&res.ok){setTimeout(function(){G2.synced=false;gameSync();toast('🕘 換回來了');},50);}
     if(!res.ok)throw new Error(res.error||'後台沒回應');
     SYNC.err='';
@@ -1751,7 +1752,7 @@ function load(manual,quiet){
     SYNC.err='';if(res.snap&&res.snap.ver)G2.sver=res.snap.ver;
     if(OUT.length||DR.on||U.modal||SYNC.wt>wt0){paintSync();return;}
     // 後台快照比這台剛寫進去的還舊（背景還在重算）→ 不要拿舊的蓋掉畫面，等一下再讀
-    if(res.snap&&res.snap.at&&SYNC.wt&&res.snap.at<SYNC.wt){if(!G2.synced)gameSync();clearTimeout(load.tm);
+    if(res.snap&&res.snap.at&&((SYNC.wtn&&res.snap.at<SYNC.wtn)||(SYNC.wt&&res.snap.at<SYNC.wt&&!((res.snap.mat||0)>=SYNC.wt)))){if(!G2.synced)gameSync();clearTimeout(load.tm);
       // 後台整理好的資料比這台剛寫的舊：15 秒後直接叫後台當場重算一份（不等背景排程）
       if(!manual)load.tm=setTimeout(function(){if(!busyUI())load(true,true);},15000);paintSync();return;}
     keepGame(res.snap);G2.synced=true;var chg=snapSig(res.snap)!==snapSig(D);D=res.snap;SYNC.at=Date.now();lsSet('wa_syncat',SYNC.at);saveLocal();if(chg)softRender();else paintSync();if(manual&&!quiet)toast('✓ 已是最新');

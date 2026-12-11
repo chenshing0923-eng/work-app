@@ -164,7 +164,7 @@ function rec(cat,item,defAmt,defNote,label){
   MINE.list.push(x);set('go_today',MINE);F.amt='';F.note='';render();
   toast('✓ '+(EMO[item]||'')+' '+(label||item)+' '+money(amt));
   var op={act:'money',cat:cat,item:item,amount:amt,note:note,date:dt,seq:id};
-  fetch(CFG.url+'?api=1',{method:'POST',body:JSON.stringify({k:CFG.k,ops:[op]}),keepalive:true}).then(function(r){return r.json();}).then(function(res){
+  fetch(CFG.url+'?api=1',{method:'POST',body:JSON.stringify({k:CFG.k,ops:[op],lite:1}),keepalive:true}).then(function(r){return r.json();}).then(function(res){
     var ok=res&&res.ok&&(res.results||[]).every(function(r){return r.ok;});
     if(!ok)throw new Error((res&&(res.error||(res.results&&res.results[0]&&res.results[0].error)))||'沒寫進去');
     x.ok=true;x.wt=res.wt||0;if(res.snap){SNAP=res.snap;set('wa_snap',SNAP);MINE.list=MINE.list.filter(function(y){return !y.ok;});}
@@ -178,7 +178,7 @@ function rec(cat,item,defAmt,defNote,label){
 render();
 setTimeout(function(){var e=document.getElementById('amt');if(e&&CFG)e.focus();},250);
 // 背景抓一次最新資料（常用項目、今天花費），不擋畫面
-if(CFG)fetch(CFG.url+'?page=api&lite=1&k='+encodeURIComponent(CFG.k)).then(function(r){return r.json();}).then(function(res){if(res&&res.ok&&res.snap){SNAP=res.snap;set(res.snap.lite?'go_snap':'wa_snap',SNAP);if(SNAP.at)MINE.list=MINE.list.filter(function(y){return !(y.ok&&y.wt&&SNAP.at>=y.wt);});set('go_today',MINE);if(!F.amt&&!F.note)render();}}).catch(function(){});
+if(CFG)fetch(CFG.url+'?page=api&lite=1&k='+encodeURIComponent(CFG.k)).then(function(r){return r.json();}).then(function(res){if(res&&res.ok&&res.snap){SNAP=res.snap;set(res.snap.lite?'go_snap':'wa_snap',SNAP);if(SNAP.at)MINE.list=MINE.list.filter(function(y){return !(y.ok&&y.wt&&Math.max(SNAP.at||0,SNAP.mat||0)>=y.wt);});set('go_today',MINE);if(!F.amt&&!F.note)render();}}).catch(function(){});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
 </body>
