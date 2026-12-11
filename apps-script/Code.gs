@@ -1206,7 +1206,7 @@ function apiJson(o) { return ContentService.createTextOutput(JSON.stringify(o)).
 function apiGet(p) {
   try {
     dailyCheckKey(p.k);
-    try { ensureSnapTrigger(); } catch (err) { /* ignore */ }
+    try { ensureSnapTrigger(); ensureEveTrigger(); } catch (err) { /* ignore */ }
     if (p.update) return apiJson(autoUpdate(String(p.update)));
     if (p.board === '1') return apiJson(boardDigest()); // 🏢 董事會：靈兒的每日整理
     if (p.game === 'bak') { let lg = []; try { lg = JSON.parse(prop('GAME_LOG') || '[]').reverse(); } catch (e) { /* ignore */ } return apiJson({ ok: true, ver: 'gs-1204b', list: gameBakList(), log: lg }); }
@@ -1249,7 +1249,7 @@ function apiPost(e) {
       try { dashSnapPatch(function (s) { const g = s.game = s.game || {}; g.state = gameLoad(); g.none = false; g.hist = prop('GAMEH') || ''; }); } catch (err) { console.warn('快照換城市失敗：' + err); }
     }
     if (ops.every(function (o) { return o.act === 'game'; })) { try { const c = CacheService.getScriptCache(); if (c.get('dsnap_bw') === w0) c.put('dsnap_bw', wNow, 21600); } catch (err) { /* ignore */ } }
-    try { ensureSnapTrigger(); } catch (err) { /* ignore */ }
+    try { ensureSnapTrigger(); ensureEveTrigger(); } catch (err) { /* ignore */ }
     return apiJson({ ok: true, results: results, snap: null, light: 1, wt: Number(wNow), ver: 'gs-1204b' });
   } catch (err) { return apiJson({ ok: false, error: String(err && err.message || err) }); }
 }
@@ -1313,6 +1313,13 @@ function ensureSnapTrigger() {
   ScriptApp.getProjectTriggers().forEach(function (t) { const h = t.getHandlerFunction(); if (h === 'dashSnapRefresh' || h === 'dashSnapTick') ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('dashSnapTick').timeBased().everyMinutes(5).create();
   PropertiesService.getScriptProperties().setProperty('SNAP_TRIG', '3');
+}
+/* 晚安卡改到 23:30（融 23:30 以後才睡）：第一次用到新版就自己換排程 */
+function ensureEveTrigger() {
+  if (prop('EVE_AT') === '2330') return;
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'eveningBrief') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('eveningBrief').timeBased().everyDays(1).atHour(23).nearMinute(30).create();
+  PropertiesService.getScriptProperties().setProperty('EVE_AT', '2330');
 }
 
 /* ============================== 🚀 後台自動更新 ==============================
@@ -2881,7 +2888,7 @@ function setupRichMenu() {
   console.log('圖文選單完成 ✅ 今日／記帳／工作 三頁');
 }
 
-/* ============================== 推播：08:00 早安卡、20:30 晚安卡、週四週末好去處 ============================== */
+/* ============================== 推播：08:00 早安卡、23:30 晚安卡、週四週末好去處 ============================== */
 const PLACES = { // 天氣用的座標（約略位置，不對可以改）
   '台中': [24.1477, 120.6736], '美光': [24.31, 120.71], '菱生': [24.21, 120.70], '矽品': [24.21, 120.69],
   '力成': [24.90, 121.04], 'GIS': [24.70, 120.88],
@@ -3028,7 +3035,7 @@ function newsBubble(sub) {
   return bubble('#7F1D1D', 'TAIWAN NEWS', '今日台灣要聞', sub || '點標題看全文', nrows, '#FECACA');
 }
 
-/* ---------- 20:30 晚間卡：今天收尾（該記的有沒有記）＋台灣要聞 ---------- */
+/* ---------- 23:30 晚安卡：今天收尾（該記的有沒有記）＋台灣要聞 ---------- */
 function careLine() {
   const t = today();
   try {
@@ -3124,7 +3131,7 @@ function tomorrowBubble() {
   return b;
 }
 
-function eveningBrief() { guard('20:30 晚間卡', function () { pushMessages([eveningCard()]); }); }
+function eveningBrief() { guard('23:30 晚安卡', function () { pushMessages([eveningCard()]); }); }
 
 function weekendPicks() {
   const wk = ymd(mondayOf(today()));
@@ -3238,12 +3245,13 @@ function setupTriggers() {
   at('dailyMorning', 7, 30);  // 整理油資表（假日 🌴、新月份預填）＋清垃圾，不傳訊息
   at('morningBrief', 8, 0);   // 早安卡（上班日）
   at('weekendBrief', 12, 30); // 週末好去處（只有週四會傳）
-  at('eveningBrief', 20, 30); // 晚安卡
+  at('eveningBrief', 23, 30); // 晚安卡（融 23:30 以後睡）
   at('fuelViewRefresh', 0, 15);
   at('assetDaily', 15, 40);   // 興櫃、櫃買黃金 15:00 才收，等全部收盤後抓股價＋記一筆資產
   at('assetSnap', 23, 50);    // 每天最後再記一次（今天的記帳也算進去）
   retry(function () { ScriptApp.newTrigger('dashSnapTick').timeBased().everyMinutes(5).create(); }); // App 快照：有寫入才重算
   PropertiesService.getScriptProperties().setProperty('SNAP_TRIG', '3');
+  PropertiesService.getScriptProperties().setProperty('EVE_AT', '2330');
   retry(function () { ScriptApp.newTrigger('onFuelViewEdit').forSpreadsheet(CONFIG.FUEL_SHEET_ID).onEdit().create(); });
   retry(function () { ScriptApp.newTrigger('fuelViewRefresh').forSpreadsheet(CONFIG.FUEL_SHEET_ID).onOpen().create(); });
   cleanupProps();
