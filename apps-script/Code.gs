@@ -184,6 +184,14 @@ function lineWorkMsg(tok, tk, raw, more) {
 function lineDoPostback(ev) {
   const d = String((ev.postback && ev.postback.data) || ''), p = d.split('|');
   if (p[0] === 'mu') { ledgerClear([Number(p[1])]); return reply(ev, '↩️ 刪掉了'); }
+  if (p[0] === 'mq') { // 🌙 晚安卡補記：mq|項目|金額|日期，或 mq|ok
+    if (p[1] === 'ok') return reply(ev, '好，今天的帳收好了 🌙 晚安');
+    const r = ledgerAdd([{ date: p[3] || logDate(), io: '支出', cat: '飲食', item: p[1], amount: p[2], src: 'LINE' }]);
+    if (!r.length) return reply(ev, '沒記到，再試一次');
+    try { moneyUnzero(p[3] || logDate()); } catch (e) { /* ignore */ }
+    try { snapDirty(); } catch (e) { /* ignore */ }
+    return replyMessages(ev, [{ type: 'text', text: '✓ 補記：' + r[0].item + ' $' + r[0].amount.toLocaleString(), quickReply: qr([['↩️ 記錯了，刪掉', 'mu|' + r[0].row, '刪掉剛剛那筆']]) }]);
+  }
   if (p[0] !== 'lw') return;
   const c = CacheService.getScriptCache(), k = 'lw_' + p[1], v = JSON.parse(c.get(k) || 'null');
   if (!v) return reply(ev, '這個按鈕過期了，再傳一次就好');
@@ -3067,6 +3075,9 @@ function eveningCard() {
   }
   const m = moneyData(key);
   rows.push(check(m.recorded, '記帳', m.recorded ? (m.zero ? '今天沒花錢 👍' : '今天 $' + m.dayOut.toLocaleString() + '・🔥 ' + m.streak + ' 天') : (m.streak ? '還沒記，別斷了 ' + m.streak + ' 天' : '今天還沒記'), quickUrl(), C.green));
+  const ml = mealsOf(m);
+  rows.push(fx('🍽️ ' + ['早餐', '午餐', '晚餐'].map(function (k) { return k + (ml.got[k] ? ' ✓' : ' ○'); }).join('　') + (ml.other ? '　其他 ' + ml.other + ' 筆' : ''), { size: 'xs', color: '#475569', margin: 'md', wrap: true }));
+  if (ml.miss.length) rows.push(fx('有吃的話，按下面的按鈕補記；買了東西忘記記，直接打「宵夜 80」', { size: 'xxs', color: C.amber, margin: 'sm', wrap: true }));
   const miss = morningMissing();
   if (miss) rows.push(fx('📝 之前的：' + miss, { size: 'xxs', color: C.amber, margin: 'md' }));
   rows.push(fsep());
@@ -3075,7 +3086,25 @@ function eveningCard() {
   try { bubbles.unshift(tomorrowBubble()); } catch (e) { console.warn('明天卡：' + e); }
   const nb = newsBubble();
   if (nb) bubbles.push(nb);
-  return { type: 'flex', altText: '🌙 ' + md(t) + ' 晚安：明天要做的事＋今天收尾', contents: { type: 'carousel', contents: bubbles } };
+  const msg = { type: 'flex', altText: '🌙 ' + md(t) + ' 晚安：明天要做的事＋今天收尾', contents: { type: 'carousel', contents: bubbles } };
+  const qi = [];
+  ml.miss.forEach(function (k) { ml.amt(k).forEach(function (a) { qi.push([k + ' $' + a, 'mq|' + k + '|' + a + '|' + key, '補記 ' + k + ' $' + a]); }); });
+  if (qi.length) { qi.push(['今天就這樣 ✓', 'mq|ok', '今天就這樣']); msg.quickReply = qr(qi); }
+  return msg;
+}
+/* 🍽️ 今天三餐記了哪些（早餐、晚餐沒記才問；午餐常常沒吃，不問）＋常吃的金額（近 45 天中位數、偏高一點的） */
+function mealsOf(m) {
+  const got = {}; let other = 0;
+  (m.list || []).forEach(function (e) { if (e.io === '收入') return; if (/^(早餐|午餐|晚餐)$/.test(e.item)) got[e.item] = 1; else other++; });
+  const miss = ['早餐', '晚餐'].filter(function (k) { return !got[k]; });
+  const since = ymd(addDays(new Date(), -45));
+  const amt = function (k) {
+    const v = (m.rows || []).filter(function (r) { return r[3] === k && r[0] >= since && !r[1]; }).map(function (r) { return r[4]; }).sort(function (a, b) { return a - b; });
+    if (!v.length) return k === '早餐' ? [65, 100] : [120, 150];
+    const q = function (p) { return Math.round(v[Math.min(v.length - 1, Math.floor(v.length * p))] / 5) * 5; };
+    const a = q(0.5), b = q(0.8); return b > a ? [a, b] : [a];
+  };
+  return { got: got, other: other, miss: miss, amt: amt };
 }
 
 /* 🗓️ 明天要做的事（晚安卡第一張）：急件、明天排的、換我、等太久（催問信在 App）、還沒處理的新信 */
