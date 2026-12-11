@@ -1,6 +1,6 @@
 // 融的小秘書・記帳小工具（Scriptable）
 // 背景主題和 App／快速記帳用同一份 theme.js → 每天換地方、依時間換早晨／白天／傍晚／晚上，三邊同步。
-// 第一次在 Scriptable 裡按 ▶ 執行：貼上後台網址和金鑰（存在 iPhone 鑰匙圈，不會放到網路上）。
+// 第一次在 Scriptable 裡按 ▶ 執行：貼上 App ⚙️ 連線設定裡那整條連結（存在 iPhone 鑰匙圈，不會放到網路上）。
 // 之後在主畫面加 Scriptable 小工具（中或小），Script 選這支。點小工具會打開快速記帳。
 const BASE = 'https://chenshing0923-eng.github.io/work-app/';
 const KC = 'wa_widget_cfg';
@@ -9,19 +9,31 @@ const dir = fm.joinPath(fm.documentsDirectory(), 'wa_widget');
 if (!fm.fileExists(dir)) fm.createDirectory(dir);
 const P = n => fm.joinPath(dir, n);
 
+function parseLink(v) {
+  // 支援兩種：…/exec?page=dash&k=…（App 連線設定那條）或 github.io/work-app/#u=…&k=…
+  v = String(v || '').trim();
+  let m = v.match(/[#&]u=([^&]+)/), k = v.match(/[?&#]k=([^&#]+)/);
+  if (m && k) return { url: decodeURIComponent(m[1]), k: decodeURIComponent(k[1]) };
+  const base = v.split(/[?#]/)[0];
+  if (/^https:\/\/script\.google(usercontent)?\.com\//.test(base) && k) return { url: base, k: decodeURIComponent(k[1]) };
+  return null;
+}
+async function askCfg(msg) {
+  const a = new Alert();
+  a.title = '連線設定';
+  a.message = (msg ? msg + '\n\n' : '') + '打開 App 右上角 ⚙️，把框框裡那整條連結複製，貼到下面（同一條，不用分開）';
+  a.addTextField('https://script.google.com/macros/s/…/exec?page=dash&k=…');
+  a.addAction('存起來'); a.addCancelAction('取消');
+  if (await a.present() === -1) return null;
+  const c = parseLink(a.textFieldValue(0));
+  if (!c) return askCfg('這條看起來不對，要整條連結（裡面有 k=）');
+  Keychain.set(KC, JSON.stringify(c));
+  return c;
+}
 async function getCfg() {
   if (Keychain.contains(KC)) return JSON.parse(Keychain.get(KC));
   if (config.runsInWidget) return null;
-  const a = new Alert();
-  a.title = '第一次設定';
-  a.message = '貼上 App「⚙️ 連線設定」裡的後台網址和金鑰';
-  a.addTextField('後台網址 https://script.google.com/…/exec');
-  a.addSecureTextField('金鑰');
-  a.addAction('存起來'); a.addCancelAction('取消');
-  if (await a.present() === -1) return null;
-  const c = { url: a.textFieldValue(0).trim(), k: a.textFieldValue(1).trim() };
-  Keychain.set(KC, JSON.stringify(c));
-  return c;
+  return askCfg();
 }
 async function getTheme() {
   let src = null;
@@ -34,6 +46,7 @@ async function getSnap(c) {
   try {
     const r = await new Request(c.url + '?page=api&lite=1&k=' + encodeURIComponent(c.k)).loadJSON();
     if (r && r.ok && r.snap) { fm.writeString(P('snap.json'), JSON.stringify(r.snap)); return r.snap; }
+    if (!config.runsInWidget) { const n = await askCfg('連不上後台（連結可能貼錯），再貼一次'); if (n) return getSnap(n); }
   } catch (e) {}
   return fm.fileExists(P('snap.json')) ? JSON.parse(fm.readString(P('snap.json'))) : null;
 }
