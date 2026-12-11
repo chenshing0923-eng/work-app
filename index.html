@@ -1310,6 +1310,13 @@ body.themed.night .sbx{background:rgba(255,255,255,.94)}
 .nhome.dsk .lhero{min-height:0}
 @media (max-width:1180px){.nstats{grid-template-columns:1fr 1fr}.nstats .sbx.w{grid-column:1/-1}}
 body:not(.wide) .nstats{grid-template-columns:1fr;gap:10px;margin:10px 0}body:not(.wide) .sbx{padding:12px 14px}
+/* v131：工作卡片＝廠商小標籤在前、等幾天／日期在右 */
+.wkr1{display:flex;align-items:flex-start;gap:10px}.wkr1t{flex:1;min-width:0}
+.wcu{flex:none;margin-top:2px;padding:3px 9px;border-radius:7px;font-size:13px;font-weight:800;letter-spacing:.02em;color:hsl(var(--h),45%,30%);background:hsl(var(--h),55%,92%);border:1px solid hsl(var(--h),40%,80%);white-space:nowrap}
+.wkrs{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-top:2px}
+.wkc .wkrs i.wkr{font-style:normal!important;font-size:13.5px!important;font-weight:800!important;padding:3px 10px!important;border-radius:999px!important;white-space:nowrap!important;background:#EEF2F6!important;color:#4A5662!important}
+.wkc .wkrs i.wkr.w{background:#FFF1DC!important;color:#B4600F!important}.wkc .wkrs i.wkr.r{background:#FFE8E8!important;color:#D93A3A!important}.wkc .wkrs i.wkr.t{background:#E3EEFC!important;color:#2563C9!important}.wkc .wkrs i.wkr.d{background:#fff!important;color:#2A3440!important;border:1px solid #D5DCE4!important}.wkc .wkrs i.wkr{border:1px solid transparent!important}
+.wkg+.wkg{margin-top:0}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -1330,7 +1337,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v130',APP_NAME='工作整理區';
+var APPV='v131',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1590,19 +1597,20 @@ function lingJudge(t,col){var wd=waitDays(t),id=idleDays(t),od=t.due&&t.due<D.to
   return {lv:0};}
 function wkCard(t,col){var WD=WIDE(),m=mailOf(t),wd=waitDays(t),di=dueInfo(t.due),id=t.id,b=[],acts=[];
   if(t.red)b.push('<i class="wb r">急</i>');if(isNew(t))b.push('<i class="wb n">NEW</i>');if(m&&m.fresh)b.push('<i class="wb m">📧 新信</i>');
-  if(looksDone(t))b.push('<i class="wb ok">好像做完了</i>');if(col==='wait'&&wd)b.push('<i class="wb'+(wd>=WAIT_LIMIT?' w':'')+'">等 '+wd+' 天</i>');
-  if(t.due)b.push('<i class="wb'+(di.k==='today'?' t':t.due<D.today?' r':'')+'">'+esc(di.t)+'</i>');if(col==='park')b.push('<i class="wb">💤 擱置 '+parkDays(t)+' 天</i>');
+  if(looksDone(t))b.push('<i class="wb ok">好像做完了</i>');var rt=[];if(col==='wait'&&wd)rt.push('<i class="wkr'+(wd>=10?' r':wd>=WAIT_LIMIT?' w':'')+'">等 '+wd+' 天</i>');
+  if(t.due)rt.push('<i class="wkr'+(t.due<D.today?' r':di.k==='today'?' t':' d')+'">'+(t.due<D.today?'逾期 ':'')+esc(di.t)+'</i>');if(col==='park'||col==='park0')rt.push('<i class="wkr">💤 '+parkDays(t)+' 天</i>');
   if(m&&m.fresh){if(WD&&m.reply)acts.push(['📋 複製回覆',"copyTxt(mailOf(caseById('"+id+"')).reply,'✓ 複製好了，到 Outlook 貼上寄出')",'i']);acts.push(['✓ 回了','ovMailWait(\''+id+'\')','g2'],['✓ 不用回','ovMailDone(\''+id+'\')','g']);}
   else if(looksDone(t))acts.push(['✓ 結案','U.form={note:\'\'};doAct(\''+id+'\',\'done\')','g'],['還沒','notDone(\''+id+'\')','']);
   else if(col==='wait'&&wd>=WAIT_LIMIT){if(WD)acts.push(['📋 催問信',"copyTxt(nudgeText(caseById('"+id+"'),nudgeLang(caseById('"+id+"'))),'✓ 複製好了，寄出後按「寄了」')",'i'],['✓ 寄了','ovNudge(\''+id+'\')','g2']);acts.push(['💤 擱置','doPark(\''+id+'\',60)','']);}
   else if(col==='park')acts.push(['▶ 問一下','doWake(\''+id+'\')',''],['再擱 1 個月','doPark(\''+id+'\',30)',''],['✓ 結案','parkDone(\''+id+'\')','g']);
   var J=lingJudge(t,col);
-  return '<div class="wkc lv'+J.lv+'"><div class="wkt" onclick="pick(\'t:'+id+'\')"><b>'+esc(t.short||shortOf(t.title))+'</b>'+(t.mach&&t.mach!=='-'?'<small>⚙ '+esc(String(t.mach).replace(/^機種:/,''))+'</small>':'')+
+  var cu=t.customer||'其他';
+  return '<div class="wkc lv'+J.lv+'"><div class="wkt" onclick="pick(\'t:'+id+'\')"><div class="wkr1"><span class="wcu" style="--h:'+hue(cu)+'">'+esc(cu)+'</span><div class="wkr1t"><b>'+esc(t.short||shortOf(t.title))+'</b>'+(t.mach&&t.mach!=='-'?'<small>⚙ '+esc(String(t.mach).replace(/^機種:/,''))+'</small>':'')+'</div>'+(rt.length?'<span class="wkrs">'+rt.join('')+'</span>':'')+'</div>'+
     '<div class="wks">'+esc(String((lastHist(t)||{}).t||(m?m.sum||m.subj:'')||'').replace(/^(進度|處理)[：:]\s*/,'').split('\n')[0])+'</div>'+(b.length?'<div class="wkb">'+b.join('')+'</div>':'')+(J.say?'<div class="wkl">🧚 '+J.say+'</div>':'')+'</div>'+
     (acts.length?'<div class="wka">'+acts.map(function(a){return '<button class="'+a[2]+'" onclick="'+a[1]+'">'+a[0]+'</button>';}).join('')+'</div>':'')+'</div>';}
 function wkGroups(list,col){var g={},order=[];list.forEach(function(t){var c=t.customer||'其他';if(!g[c]){g[c]=[];order.push(c);}g[c].push(t);});
   if(!order.length)return '<div class="wke">'+(col==='me'?'✓ 沒有換你的事':'沒有在等的事')+'</div>';
-  return order.map(function(c){return '<div class="wkg" style="--h:'+hue(c)+'"><div class="wkgh"><span class="wcd"></span>'+esc(c)+'<em>'+g[c].length+'</em></div>'+g[c].map(function(t){return wkCard(t,col);}).join('')+'</div>';}).join('');}
+  return order.map(function(c){return '<div class="wkg" style="--h:'+hue(c)+'">'+g[c].map(function(t){return wkCard(t,col);}).join('')+'</div>';}).join('');}
 function workPage(){var q=String(U.q||'').trim(),WD=WIDE(),K=wkData(),cf=U.cf||'';
   var srch='<div class="ovq"><span class="ic">'+IC.search+'</span><input id="q" type="search" enterkeyhint="search" placeholder="搜尋：公司、機台、問題、紀錄" value="'+esc(U.q||'')+'" oninput="U.q=this.value;render()">'+(q?'<button class="cl" onclick="U.q=\'\';render()">×</button>':'')+'</div>';
   if(q||U.ws==='q')return '<div class="ov wkp"><button class="wback" onclick="U.ws=\'\';U.q=\'\';render()">‹ 工作</button>'+srch+(q?ovSearch(q):'')+'</div>';
