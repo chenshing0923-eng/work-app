@@ -1323,6 +1323,8 @@ body.themed.night .wkbox{background:rgba(255,255,255,.16);border-color:rgba(255,
 .wkbh{display:flex;align-items:center;gap:8px;padding:0 4px 8px}.wkbh .wcu{font-size:15px;padding:4px 12px;margin:0}.wkbh em{font-style:normal;font-size:13px;font-weight:800;color:#fff;opacity:.9;text-shadow:0 1px 3px rgba(0,0,0,.35)}
 body.themed:not(.night) .wkbh em{color:#2A3440;text-shadow:none}
 .wkbox .wkr1 .wcu{display:none}.wkbox .wkc{margin-bottom:8px!important}
+/* v133：側欄記帳格的按鍵（本月生活花費、股票今日；台股習慣漲紅跌綠） */
+.ctile.m .ckm svg{color:#1F9461!important;stroke:#1F9461!important}.ckm small.v{color:#1F2D24!important;font-weight:800}.ckm small.su{color:#D93A3A!important;font-weight:800}.ckm small.sd{color:#1F9461!important;font-weight:800}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -1343,7 +1345,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v132',APP_NAME='工作整理區';
+var APPV='v133',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -4574,7 +4576,7 @@ var IC2={pin:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 1
  brief:'<svg viewBox="0 0 24 24"><rect x="3.5" y="7" width="17" height="12.5" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/></svg>',wallet:'<svg viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v4"/><rect x="4" y="8" width="16" height="11" rx="2"/><circle cx="16" cy="13.5" r="1"/></svg>',
  city:'<svg viewBox="0 0 24 24"><path d="M4 20V9l5-3v14M9 20V4l6 3v13M15 20v-8l5 2v6M3 20h18"/></svg>',home:'<svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>',
  doc:'<svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20H7z"/><path d="M14 3.5V8h4M10 12h5M10 15.5h5"/></svg>',fuel:'<svg viewBox="0 0 24 24"><path d="M5 20V5.5A1.5 1.5 0 0 1 6.5 4h6A1.5 1.5 0 0 1 14 5.5V20M4 20h11M5 10h9M14 9l3 2v6.5a1.5 1.5 0 0 0 3 0V8l-2-2"/></svg>',rcpt:'<svg viewBox="0 0 24 24"><path d="M6 3.5h12V21l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3L6 21z"/><path d="M9 8h6M9 11.5h6"/></svg>',
- board:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 15v-3M12 15V9M16 15v-5"/></svg>',chart:'<svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5H12z"/><path d="M15 3.8A8.5 8.5 0 0 1 20.2 9H15z"/></svg>'};
+ board:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 15v-3M12 15V9M16 15v-5"/></svg>',trend:'<svg viewBox="0 0 24 24"><path d="M3.5 17.5 9 12l4 4 7.5-8.5"/><path d="M15 7.5h5.5V13"/></svg>',chart:'<svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5H12z"/><path d="M15 3.8A8.5 8.5 0 0 1 20.2 9H15z"/></svg>'};
 /* 分類格子：工作（藍）／記帳（綠）／城市（紫）；標題只是標題，進去用專屬按鈕；desk＝側欄版（多週報・報帳） */
 function catTiles(desk){var cn=curNav(),K=wkData(),wd=isWorkday(),mo=D.money||{},L=todaySpend(),N=desk?6:4;
   var red=K.me.filter(function(t){return lingJudge(t,'me').lv===2;}).length,late=K.wait.filter(function(t){return waitDays(t)>=WAIT_LIMIT;}).length;
@@ -4595,7 +4597,11 @@ function catTiles(desk){var cn=curNav(),K=wkData(),wd=isWorkday(),mo=D.money||{}
       kb('bpm1','m',IC2.rcpt,'代墊報帳',b1?'✓ 這個月報了':inM?'這個月還沒報':'',b1?'g':'a','bpmGo(1)',inM,'✓ 這個月代墊報好了')+'</div>';}
   w+='</div></div>';
   var m='<div class="ctile m'+(cn==='rec'?' on':'')+'"><div class="cth"><span class="cib">'+IC2.wallet+'</span>記帳<em>'+money(mo.dayOut||0)+'</em></div><div class="ctb">'+gob('進入記帳頁',"go('rec');focusLater('amt')")+
-    (L.length?L.slice(0,N).map(function(e){return row('g',esc(e.item||e.cat||'花費'),money(e.amount),"go('rec')");}).join('')+(L.length>N?'<div class="cmore">還有 '+(L.length-N)+' 筆</div>':''):'')+'</div></div>';
+    (L.length?L.slice(0,N).map(function(e){return row('g',esc(e.item||e.cat||'花費'),money(e.amount),"go('rec')");}).join('')+(L.length>N?'<div class="cmore">還有 '+(L.length-N)+' 筆</div>':''):'')+(desk?(function(){
+      var S=monStats(),A=D.asset||{},hold=A.hold||[],dp=hold.reduce(function(x,h){return x+(h.p&&h.y?h.q*(h.p-h.y):0);},0);
+      var mb=function(ic,t,sub,cl,on){return '<div class="ckb"><button class="ckm" onclick="event.stopPropagation();'+on+'">'+ic+'<span><b>'+t+'</b><small class="'+cl+'">'+sub+'</small></span><i>›</i></button></div>';};
+      return '<div class="csep"></div><div class="ckbs">'+mb(IC2.chart,'本月生活花費',money(S.vtot)+'・不含固定','v',"U.anaV='spend';go('ana')")+
+        mb(IC2.trend,'股票今日',hold.length?(dp>0?'▲ ':dp<0?'▼ ':'')+money(Math.abs(Math.round(dp))):'沒有持股',dp>0?'su':dp<0?'sd':'m',"U.anaV='asset';go('ana')")+'</div>';})():'')+'</div></div>';
   var c='<div class="ctile c'+(cn==='city'?' on':'')+'"><div class="cth" onclick="go(\'city\')"><span class="cib">'+IC2.city+'</span>城市'+navBadge('city','cbg')+'<i class="cgi">›</i></div></div>';
   return {w:w,m:m,c:c};}
 /* 📊 首頁數據：工作（件數、本週結案、近 7 天、各客戶）＋記帳（本月總花費另一格；花在哪＝不含固定） */
