@@ -1022,7 +1022,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v114',APP_NAME='工作整理區';
+var APPV='v115',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1893,6 +1893,11 @@ function saveLog(){
   var r=mpResolve(L.mp,L.customer,'');if(r.err)return toast(r.err,true);mpApply(r);
   var a={act:'log',date:D.today,customer:L.customer||'',machine:r.mach==='-'?'':r.mach.replace(/^機種:/,''),type:L.type,content:L.content,parts:L.parts||'',status:L.status||'完成',next:L.next||'',due:L.due||''};
   D.logs.push({row:0,d:D.today,c:a.customer,t:(a.machine?a.machine+' ':'')+a.content,st:a.status,type:a.type});
+  if(a.status!=='完成'){ // 還沒好 → 後台會建一件事項：先放進樹狀圖，不用等重新整理
+    var tmp='tmp'+Date.now(),tt=(a.machine?a.machine+' ':'')+a.content.trim();a.tmp=tmp;a.mach=r.mach;a.site=(r.m&&r.m.site)||'';
+    D.tracking.push({id:tmp,title:(a.customer?'['+a.customer+'] ':'')+tt,short:tt,customer:a.customer,site:a.site,mach:r.mach==='-'?'':r.mach,due:a.due,age:1,hist:[{d:D.today,t:'建立事項',k:'new'},{d:D.today,t:a.content+'（'+a.status+'）'+(a.next?'\n→ '+a.next:''),k:'work'}]});
+    if(a.customer)U.open['c:'+a.customer]=true;
+  }
   U.log={};render();
   send(a,a.status==='完成'?'✓ 記下了':'✓ 記下了，也加進追蹤事項');
 }

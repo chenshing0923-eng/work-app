@@ -469,7 +469,8 @@ function taskNotes(row) {
 }
 
 /* 工作紀錄是「進行中／卡關」且有待追蹤，而且還沒建過 → 建 Task，Task_ID 記在 M 欄 */
-function followUpTask(row, sheetRow, shortTitle, due) {
+function followUpTask(row, sheetRow, shortTitle, due, opt) {
+  opt = opt || {};
   try {
     const open = row[5] === '進行中' || row[5] === '卡關';
     const next = String(row[6] || '').trim();
@@ -478,8 +479,10 @@ function followUpTask(row, sheetRow, shortTitle, due) {
     if (sh.getRange(sheetRow, LOG_TASK_COL).getValue()) return '';
     const created = TS.insert({
       title: taskTitle(row[1], shortTitle || next),
-      notes: taskNotes(row),
+      notes: opt.notes || taskNotes(row),
       due: due || '',
+      site: opt.site || '',
+      mach: opt.mach || '',
     });
     sh.getRange(sheetRow, LOG_TASK_COL).setValue(created.id);
     return created.id;
@@ -774,9 +777,13 @@ function dashActCore(a) {
         brand, m ? String(m[2] || '').replace(/（.*?）|\(.*?\)/g, '').trim() : '', brand === 'SEC' ? '協助' : (brand ? '主責' : '')];
       addLogRow(row);
       if (status !== '完成') {
+        // 還沒好 → 建一件事項：標題用「做了什麼」（不是下一步），掛到同一台機台，App 樹狀圖馬上看得到
         const tRow = row.slice();
         if (!next) tRow[6] = content;
-        followUpTask(tRow, LOG_TOP, next || content, String(a.due || '').slice(0, 10));
+        const dmd0 = fmt(parseYmd(key), 'M/d');
+        const id = followUpTask(tRow, LOG_TOP, normalizeNo((a.machine ? a.machine + ' ' : '') + content), String(a.due || '').slice(0, 10),
+          { mach: a.mach && a.mach !== '-' ? String(a.mach) : (a.machine ? String(a.machine) : ''), site: String(a.site || ''), notes: dmd0 + ' 從儀表板建立\n' + dmd0 + ' 處理：' + content + '（' + status + '）' + (next ? '\n→ ' + next : '') });
+        if (id) res = { id: id };
       }
     } else if (a.act === 'logdel') {
       const sh = logSheet();
@@ -1243,10 +1250,10 @@ function apiPost(e) {
         if (op.id && idMap[op.id]) op.id = idMap[op.id];
         if (String(op.id || '').indexOf('tmp') === 0) return { seq: op.seq, ok: false, error: '事項還沒建立成功' };
         const dk = op.cid && op.seq ? 'op_' + op.cid + '_' + op.seq : '', cc = CacheService.getScriptCache();
-        if (dk) { const was = cc.get(dk); if (was) { const w = JSON.parse(was); if (op.act === 'new' && op.tmp && w.id) idMap[op.tmp] = w.id; return { seq: op.seq, ok: true, id: w.id || '', tmp: op.tmp || '', rev: w.rev || undefined, dup: 1 }; } }
+        if (dk) { const was = cc.get(dk); if (was) { const w = JSON.parse(was); if (op.tmp && w.id) idMap[op.tmp] = w.id; return { seq: op.seq, ok: true, id: w.id || '', tmp: op.tmp || '', rev: w.rev || undefined, dup: 1 }; } }
         const r = dashActCore(op) || {};
         if (dk) cc.put(dk, JSON.stringify({ id: r.id || '', rev: r.rev || 0 }), 21600);
-        if (op.act === 'new' && op.tmp && r.id) idMap[op.tmp] = r.id;
+        if (op.tmp && r.id) idMap[op.tmp] = r.id;
         return { seq: op.seq, ok: true, id: r.id || '', tmp: op.tmp || '', rev: r.rev || undefined };
       } catch (err) { const m = String(err && err.message || err); return { seq: op.seq, ok: false, error: m, conflict: /另一台裝置/.test(m) ? 1 : undefined }; }
     });
