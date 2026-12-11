@@ -1332,6 +1332,12 @@ body.themed.night .dp{background:rgba(255,255,255,.9)!important}
 .tl .ti:hover .hedit{opacity:1}body:not(.wide) .tl .ti .hedit{opacity:.8}
 .tl .ti.hed textarea{display:block;width:100%;margin-top:6px;border:1px solid #2F7DE1;border-radius:10px;padding:8px 10px;font:inherit;font-size:15px;resize:vertical;box-sizing:border-box}
 .hedb{display:flex;gap:8px;margin-top:6px}.hedb button{height:34px;padding:0 16px;border-radius:9px;border:1px solid #D5DCE4;background:#fff;font-weight:700;cursor:pointer;font-family:inherit}.hedb button.ok{background:#2F6B4F;border-color:#2F6B4F;color:#fff}
+/* v135：側欄「進入工作頁／記帳頁」改白底彩字，跟彩色標題分開 */
+.ctile .cgo{background:#fff!important;border:1.5px solid currentColor;box-shadow:0 2px 8px rgba(20,40,80,.08)}
+.ctile.w .cgo{color:#2563C9}.ctile.m .cgo{color:#16895A}
+.ctile .cgo i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:17px;line-height:1}
+.ctile.w .cgo i{background:#2F7DE1}.ctile.m .cgo i{background:#25A36D}
+.ctile.w .cgo:hover{background:#EEF5FE!important}.ctile.m .cgo:hover{background:#ECF8F1!important}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -1352,7 +1358,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v134',APP_NAME='工作整理區';
+var APPV='v135',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1688,8 +1694,10 @@ function moneyTips(){var mo=D.money||{},rows=mo.rows||[],t=D.today,ym=t.slice(0,
   return out;}
 function fuelTip(){var f=((D.asset||{}).fuel||[]).filter(function(x){return x.now;})[0];return (f&&f.short>0?aprCard('⛽','油資發票還缺 '+money(f.short),'報帳前補齊',[['看油資',"U.home=true;U.hx='dest';U.tbar='gas';render()",'']]):'');}
 /* 🧰 功能區（主控台）：固定週期的事（週報每週、BPM 每月）＋隨時用的工具；按過就記在這台（localStorage），沒做到期才亮數字 */
-function tlGet(){try{return JSON.parse(localStorage.getItem('wa_tl')||'{}');}catch(e){return {};}}
-function tlMark(k){var o=tlGet();o[k]=D.today;lsSet('wa_tl',JSON.stringify(o));}
+function tlLocal(){var o=lsGet('wa_tl',{});if(typeof o==='string'){try{o=JSON.parse(o);}catch(e){o={};}}return o&&typeof o==='object'?o:{};} // 以前存成兩層字串，讀的時候解開
+function tlGet(){var o=tlLocal();var r=(D&&D.tl)||{};Object.keys(r).forEach(function(k){if(!o[k]||r[k]>o[k])o[k]=r[k];});return o;}
+function tlFin(k,msg){var o0=tlLocal()[k]||null;tlMark(k);D.tl=D.tl||{};var r0=D.tl[k];D.tl[k]=D.today;render();send({act:'tl',k:k},msg,function(){var o=tlLocal();delete o[k];if(o0)o[k]=o0;lsSet('wa_tl',o);if(r0)D.tl[k]=r0;else delete D.tl[k];render();send({act:'tl',k:k,undo:1},'已復原');});}
+function tlMark(k){var o=tlLocal();o[k]=D.today;lsSet('wa_tl',o);}
 function tlDone(k,per){var d=tlGet()[k];if(!d)return false;if(per==='m')return d.slice(0,7)===D.today.slice(0,7);var w=pd(D.today),mon=add(D.today,-((w.getDay()+6)%7));return d>=mon;}
 function tlLast(k){var d=tlGet()[k];return d?'上次 '+(+d.slice(5,7))+'/'+(+d.slice(8)):'還沒用過';}
 function toolsDue(){var out=[],wd=pd(D.today).getDay(),dd=+D.today.slice(8);
@@ -1701,7 +1709,7 @@ function toolsPage(){var due=toolsDue(),A=D.advance||{},f=((D.asset||{}).fuel||[
   var grp=function(t,s,inner){return '<section class="tlg"><h3>'+t+'<small>'+s+'</small></h3><div class="tlw">'+inner+'</div></section>';};
   return '<div class="tlp in">'+
     grp('📅 每週','週五做一次',
-      tile('wr','📝','週報','到 Claude 編輯這週的中、英文週報','wrGo()',tlDone('wr','w')?'✓ 這週做好了':(due.indexOf('wr')>=0?'這週還沒做':tlLast('wr')))+(due.indexOf('wr')>=0?'<button class="tldn" onclick="tlMark(\'wr\');render();toast(\'✓ 這週週報做好了\')">✓ 已經在 Claude 打完了</button>':''))+
+      tile('wr','📝','週報','到 Claude 編輯這週的中、英文週報','wrGo()',tlDone('wr','w')?'✓ 這週做好了':(due.indexOf('wr')>=0?'這週還沒做':tlLast('wr')))+(due.indexOf('wr')>=0?'<button class="tldn" onclick="tlFin(\'wr\',\'✓ 這週週報做好了\')">✓ 已經在 Claude 打完了</button>':''))+
     grp('🗓️ 每月','12～25 號報帳'+(dd>=20&&dd<=25?'・這週要報':''),
       tile('bpm0','⛽','BPM 油資',(f?'本期可報 '+money(f.can)+(f.short>0?'・發票差 '+money(f.short):''):'Claude in Chrome 幫你填'),'bpmGo(0)',tlDone('bpm0','m')?'✓ 這個月開過':(due.indexOf('bpm0')>=0?'這個月還沒報':tlLast('bpm0')))+
       tile('bpm1','🧾','BPM 代墊・其他',(A.monthN?'本月代墊 '+A.monthN+' 筆・'+money(A.monthAmt):'Claude in Chrome 幫你填'),'bpmGo(1)',tlDone('bpm1','m')?'✓ 這個月開過':(due.indexOf('bpm1')>=0?'這個月還沒報':tlLast('bpm1'))))+
@@ -2103,17 +2111,19 @@ function load(manual,quiet){
 /* ---------- 右側詳情 ---------- */
 function histHtml(t){
   var L=workHist(t).filter(function(x){return !RPL.test(String(x.t));});
-  var h=L.map(function(x,i){var ed=U.he&&U.he.id===t.id&&U.he.i===i,can=!!x.o&&x.o.length>1;
+  var h=L.map(function(x,i){var ed=U.he&&U.he.id===t.id&&U.he.i===i,can=x.k!=='new'&&!!String(x.t||'').trim();
     if(ed)return '<div class="ti k-'+x.k+' hed"><span class="d">'+(x.d?esc(md(x.d)):'')+'</span><textarea id="hedt" rows="3" oninput="if(U.he)U.he.v=this.value">'+esc(U.he.v)+'</textarea><div class="hedb"><button class="ok" onclick="histSave(\''+t.id+'\','+i+')">儲存</button><button onclick="U.he=null;render()">取消</button></div></div>';
     return '<div class="ti k-'+x.k+'"><span class="d">'+(x.d?esc(md(x.d)):'')+'</span>'+esc(x.t)+(can?'<button class="hedit" title="改這一行" onclick="histEdit(\''+t.id+'\','+i+')">✏️ 改</button>':'')+'</div>';}).join('');
   return h?'<div class="tl">'+h+'</div>':'<div class="empty">還沒有進度紀錄</div>';
 }
 /* ✏️ 改進度歷程的一行（打錯字）：備註那行或連到的工作紀錄，日期不動 */
+function hO(x){return x.o||(x.k==='work'?'W'+x.t:'N'+(x.d?(+x.d.slice(5,7))+'/'+(+x.d.slice(8))+' ':'')+x.t);}
+function hV(x){var o=hO(x),c=o.charAt(0),raw=o.slice(1);return c==='N'?raw.replace(/^\d{1,2}\/\d{1,2}\s*/,''):c==='W'?raw.split('\n')[0].replace(/（[^（）]*）$/,''):raw;}
 function histRow(id,i){var t=caseById(id);if(!t)return null;return workHist(t).filter(function(x){return !RPL.test(String(x.t));})[i]||null;}
-function histEdit(id,i){var x=histRow(id,i);if(!x)return;var raw=x.o.slice(1),v=x.o.charAt(0)==='N'?raw.replace(/^\d{1,2}\/\d{1,2}\s*/,''):raw;U.he={id:id,i:i,v:v};render();focusLater('hedt');}
+function histEdit(id,i){var x=histRow(id,i);if(!x)return;U.he={id:id,i:i,v:hV(x)};render();focusLater('hedt');}
 function histSave(id,i){var x=histRow(id,i),el=document.getElementById('hedt'),v=String(el?el.value:'').replace(/\s*\n\s*/g,' ').trim();if(!x)return;if(!v)return toast('要寫內容',true);
-  var raw=x.o.slice(1),old=x.o.charAt(0)==='N'?raw.replace(/^\d{1,2}\/\d{1,2}\s*/,''):raw;U.he=null;if(v===old){render();return;}
-  var o=x.o;if(o.charAt(0)==='N'){var pre=(/^(\d{1,2}\/\d{1,2}\s*)/.exec(raw)||['',''])[1];x.o='N'+pre+v;x.t=v;}else{x.t=v+x.t.slice(raw.length);x.o='L'+v;}
+  var old=hV(x),o=hO(x),c=o.charAt(0),raw=o.slice(1);U.he=null;if(v===old){render();return;}
+  if(c==='N'){var pre=(/^(\d{1,2}\/\d{1,2}\s*)/.exec(raw)||['',''])[1];x.o='N'+pre+v;x.t=v;}else{x.t=v+String(x.t).slice(old.length);x.o='L'+v;}
   render();send({act:'histedit',id:id,d:x.d||'',o:o,t:v},'✓ 這行進度改好了');}
 function dateChips(obj,key,withNone){
   var cur=obj[key]||'',t=D.today,o=obj===U.form?'U.form':obj===U.log?'U.log':'U.form';
@@ -4606,7 +4616,7 @@ function catTiles(desk){var cn=curNav(),K=wkData(),wd=isWorkday(),mo=D.money||{}
     (red?row('r','急件／拖太久',red,"U.wcol='me';go('work')",'r'):'')+(late?row('a','等太久',late,"U.wcol='wt';go('work')",'a'):'')+'';
   if(desk){var dd=+D.today.slice(8),inM=dd>=12&&dd<=25,wday=pd(D.today).getDay(),wrWin=wday===5||wday===6||wday===0;
     var kb=function(k,per,ic,t,sub,cl,on,win,msg){var done=tlDone(k,per);return '<div class="ckb"><button class="ckm" onclick="event.stopPropagation();'+on+'">'+ic+'<span><b>'+t+'</b>'+(sub?'<small class="'+cl+'">'+sub+'</small>':'')+'</span><i>›</i></button>'+
-      (win&&!done?'<button class="ckd" title="做完了按這裡" onclick="event.stopPropagation();tlMark(\''+k+'\');render();toast(\''+msg+'\')">✓<small>完成</small></button>':'')+'</div>';};
+      (win&&!done?'<button class="ckd" title="做完了按這裡" onclick="event.stopPropagation();tlFin(\''+k+'\',\''+msg+'\')">✓<small>完成</small></button>':'')+'</div>';};
     var wrD=tlDone('wr','w'),b0=tlDone('bpm0','m'),b1=tlDone('bpm1','m');
     w+='<div class="csep"></div><div class="ckbs">'+
       kb('wr','w',IC2.doc,'週報',wrD?'✓ 這週完成了':wrWin?'這週還沒做':'每週五',wrD?'g':wrWin?'a':'m','wrGo()',wrWin,'✓ 這週週報做好了')+

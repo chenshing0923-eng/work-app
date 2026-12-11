@@ -703,7 +703,7 @@ function dashData() {
   } catch (e) { /* ignore */ }
   return {
     ver: 'gs-1204b', work: work,
-    today: key, now: nowStr(), tracking: tracking, parked: parked, customers: custs.concat(['其他']), cal: [], machines: machines, logs: logs, types: DAILY_TYPES,
+    today: key, now: nowStr(), tl: toolsDone(), tracking: tracking, parked: parked, customers: custs.concat(['其他']), cal: [], machines: machines, logs: logs, types: DAILY_TYPES,
     fuel: fuel, fuelReady: !!loc, curDest: curDest, guess: curDest || (isWorkday(t0) ? fuelGuess(t0, destList) : ''),
     dests: destList.map(function (x) { return x.name; }), destKm: destList.reduce(function (o, x) { o[x.name] = x.km; return o; }, {}),
     gas: gas, payers: Object.keys(FUEL_PAYER_COL), advance: advanceInfo(key), money: money, game: game,
@@ -855,6 +855,13 @@ function dashActCore(a) {
     } else if (a.act === 'stock_refresh') {
       stockRefresh();
       assetSnap();
+    } else if (a.act === 'tl') {
+      // 週報／BPM 報帳按了「✓ 完成」：存在後台，每台裝置都看得到
+      const k = String(a.k || '');
+      if (!/^(wr|bpm0|bpm1)$/.test(k)) throw new Error('不認得這個項目');
+      const o = toolsDone();
+      if (a.undo) delete o[k]; else o[k] = logDate();
+      PropertiesService.getScriptProperties().setProperty('TOOLS_DONE', JSON.stringify(o));
     } else if (a.act === 'budget') {
       const n = Math.round(Number(a.amount) || 0);
       if (n < 0) throw new Error('預算要是正數');
@@ -900,6 +907,14 @@ function dashActCore(a) {
           const v = lsh.getRange(LOG_TOP, 1, ln - LOG_TOP + 1, LOG_TASK_COL).getValues();
           let hit = -1;
           for (let i = 0; i < v.length; i++) { if (String(v[i][LOG_TASK_COL - 1]) === id && String(v[i][2]) === old && (!a.d || cellYmd(v[i][0]) === a.d)) { hit = i; break; } }
+          if (hit < 0) throw new Error('找不到這一筆工作紀錄，重新整理看看');
+          lsh.getRange(LOG_TOP + hit, 3).setValue(nt);
+        } else if (o.charAt(0) === 'W') {
+          const lsh = logSheet(), ln = lsh.getLastRow(), shown = o.slice(1);
+          if (ln < LOG_TOP) throw new Error('找不到這一筆');
+          const v = lsh.getRange(LOG_TOP, 1, ln - LOG_TOP + 1, LOG_TASK_COL).getValues();
+          let hit = -1;
+          for (let i = 0; i < v.length; i++) { const c = String(v[i][2] || ''); if (c && String(v[i][LOG_TASK_COL - 1]) === id && shown.indexOf(c) === 0 && (!a.d || cellYmd(v[i][0]) === a.d)) { hit = i; break; } }
           if (hit < 0) throw new Error('找不到這一筆工作紀錄，重新整理看看');
           lsh.getRange(LOG_TOP + hit, 3).setValue(nt);
         } else throw new Error('這一行不能改');
@@ -2293,6 +2308,8 @@ function ledgerClear(rows) {
 const MONEY_SRC = '記帳本';
 
 const MONEY_DEFAULT_TOP = [['飲食', '早餐'], ['飲食', '午餐'], ['飲食', '晚餐'], ['飲食', '飲料'], ['飲食', '點心'], ['交通', '停車'], ['購物', '日用品'], ['娛樂', '訂閱']];
+
+function toolsDone() { try { return JSON.parse(prop('TOOLS_DONE') || '{}'); } catch (e) { return {}; } }
 
 function moneyZeroDays() {
   try { return JSON.parse(prop('LEDGER_ZERO') || '[]'); } catch (e) { return []; }
