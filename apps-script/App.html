@@ -1189,7 +1189,7 @@ body.themed .wk1.alarm{background:linear-gradient(90deg,rgba(255,232,232,.96),rg
 .csep{height:1px;background:rgba(20,30,50,.08);margin:6px 0}
 .csb{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;padding:7px 4px;border-radius:9px;color:#16202A;cursor:pointer}.csb:hover,.crow:hover{background:rgba(255,255,255,.6)}
 .csb i{font-style:normal;margin-left:auto;font-size:12px;font-weight:800;white-space:nowrap}.csb i.g{color:#1F9461}.csb i.a{color:#C9750A}.csb i.m{color:#8A95A1;font-weight:600}
-.csb.dn{justify-content:center;font-size:12.5px;color:#1F9461;background:rgba(37,163,109,.1);margin-top:4px}
+.csb.cdn{justify-content:center;font-size:12.5px;color:#1F9461;background:rgba(37,163,109,.1);margin-top:4px}
 .cmore{font-size:12px;color:#8A95A1;padding:2px 2px 0}
 .thc{border-radius:16px;padding:12px 14px;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);flex:none}
 .thc small{font-size:11.5px;font-weight:700;color:#7A8591;letter-spacing:.08em}.thc b{display:block;font-size:16px;font-weight:800;margin:2px 0 4px;color:#16202A}.thc p{font-size:12.5px;color:#4A5662;line-height:1.55;margin:0}
@@ -1233,6 +1233,27 @@ body.themed .wkf button.on{background:#16202A!important;color:#fff!important;bor
 body.themed .wkf .tbig{background:#2F7DE1!important;color:#fff!important}
 body.themed .wkcol h3 .wb{background:rgba(255,255,255,.9)!important;padding:2px 10px!important;border-radius:999px}
 body.themed .wknew{background:rgba(255,255,255,.7);border-radius:14px;padding:6px 10px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+
+/* v128 質感＋一頁看完 */
+body.themed .nbx,body.themed .lbub,body.themed .ntiles .ctile,body.themed .nhome>.ctile,body.themed .ntip,body.themed .nhome .thc,body.themed .nbrd{background:rgba(255,255,255,.9)!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 1px 2px rgba(20,30,50,.06),0 10px 30px rgba(20,30,50,.12)!important}
+body.themed.night .nbx,body.themed.night .lbub,body.themed.night .ntiles .ctile,body.themed.night .nhome>.ctile,body.themed.night .ntip,body.themed.night .nhome .thc,body.themed.night .nbrd,body.themed.night .dk .snav.nsb{background:rgba(255,255,255,.94)!important}
+body.themed.night .wkc,body.themed.night .wk1,body.themed.night .zc,body.themed.night .card,body.themed.night .sec,body.themed.night .pane{background:rgba(255,255,255,.94)!important}
+body.themed .nbx.bad{background:linear-gradient(90deg,#FFE9E9,#FFF6F6)!important;border:1px solid rgba(217,58,58,.45)!important}
+.nhome .ctb{padding:6px 14px 10px}.nhome .crow{font-size:14.5px;padding:6px 2px;border-bottom:1px solid rgba(20,30,50,.05)}.nhome .crow:last-child{border-bottom:0}
+.ntip{padding:0!important;overflow:hidden}.ntiph{display:flex;align-items:center;gap:8px;padding:12px 16px;cursor:pointer}.ntiph small{font-size:14px;font-weight:800;color:#16202A}.ntiph b{font-size:13px;color:#1F9461}.ntiph em{margin-left:auto;font-style:normal;font-size:13px;font-weight:700;color:#5A6672}
+.ntip.op{padding-bottom:8px!important}.ntip.op .zc,.ntip.op>div:not(.ntiph){margin:0 12px 8px}
+/* 手機：縮小，一頁盡量看完 */
+body:not(.wide) .lhero{margin:0 0 10px}body:not(.wide) .lingw{width:88px;height:112px}body:not(.wide) .lbub{padding:10px 14px}body:not(.wide) .lbub p{font-size:15px}
+body:not(.wide) .nbx{padding:11px 14px}body:not(.wide) .nbx .nic{width:36px;height:36px}body:not(.wide) .nbx b{font-size:17.5px}body:not(.wide) .nrow{gap:8px}
+body:not(.wide) .ntiles{margin:10px 0;gap:10px}body:not(.wide) .nhome>.ctile.c{margin-bottom:10px}body:not(.wide) .nhome .thc p{display:none}
+.nhome>.ntip{margin-bottom:10px}
+/* 電腦首頁：工作／記帳／城市格子在側欄，首頁不重複放 */
+.nhome.dsk{max-width:1100px}.nhome.dsk .lingw{width:120px;height:156px}
+.ndg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;align-items:start}.ndg .thc{padding:16px 18px}.ndg .thc b{font-size:19px}.ndg .thc p{font-size:13.5px}.ndg .thc q{font-size:15px}
+/* 側欄緊一點，一般螢幕不用捲 */
+.dk .snav.nsb{gap:8px;padding:14px 12px!important}.nsb .cth{font-size:19px;padding:10px 12px}.nsb .cib{width:30px;height:30px}.nsb .ctb{padding:6px 10px 8px}.nsb .crow{padding:3px 2px;font-size:13.5px}.nsb .csb{padding:5px 4px;font-size:13.5px}
+.nsb .ctile.c .cth{font-size:17px;padding:8px 12px}.nsb .nhm{padding:8px 12px}.nsb .thc p{display:none}
+body.themed .wknew{background:rgba(255,255,255,.92)!important}body.themed .wkf .ic{background:rgba(255,255,255,.92)!important}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -1253,7 +1274,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v127',APP_NAME='工作整理區';
+var APPV='v128',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -4364,7 +4385,7 @@ function deskHtml(M){
   var sb='<nav class="snav lt nsb"><div class="brand"><img class="blg" src="'+LING_IMG+'" alt="" onerror="this.style.visibility=\'hidden\'"><div><b>融的小祕書</b><small>瀚軒・客服工程</small></div></div>'+
     '<button class="nhm'+(cn==='home'?' on':'')+'" onclick="go(\'home\')">'+IC2.home+'首頁</button>'+CT.w+CT.m+CT.c+
     '<button class="nhm'+(cn==='board'?' on':'')+'" onclick="go(\'board\')">'+IC2.board+'完整董事會'+navBadge('board','nc')+'</button>'+
-    '<div class="sbsp"></div>'+themeCard()+
+    '<div class="sbsp"></div>'+(cn==='home'?'':themeCard())+
     '<div class="sbfoot"><span id="sync" onclick="saveNow()" style="cursor:pointer" title="按一下：馬上存到雲端＋同步">'+syncText()+'</span><button class="sbb" onclick="openSetup()" title="連線設定">'+IC.gear+'</button></div></nav>';
   var head=brd?'靈兒的<em>晨報</em>':day?(lt?'今天記了 <em>'+lt+'</em> 筆工作':'今天做了什麼？'):mm?(U.msub==='city'?'融氏集團・<em>'+fm(cNW())+'</em>':U.msub==='ana'?'錢花在哪裡':mo.recorded?(mo.zero?'今天沒花錢，<em>讚</em>':'今天花了 <em>'+money(mo.dayOut)+'</em>'):'記帳')+'':tree?(U.view==='home'?'💼 工作':U.view==='cust'?'🌳 全部事項':'📅 依日期')
     :'行程月曆';
@@ -4498,17 +4519,18 @@ function catTiles(desk){var cn=curNav(),K=wkData(),wd=isWorkday(),mo=D.money||{}
     w+='<div class="csep"></div>'+sb(IC2.doc,'週報',tlDone('wr','w')?'✓ 本週完成':due.indexOf('wr')>=0?'這週還沒做':'週五寫',tlDone('wr','w')?'g':due.indexOf('wr')>=0?'a':'m','wrGo()')+
       sb(IC2.fuel,'油資報帳',tlDone('bpm0','m')?'✓ 這月報了':inM?'12–25 號報':'每月 12–25 號',tlDone('bpm0','m')?'g':inM?'a':'m','bpmGo(0)')+
       sb(IC2.rcpt,'代墊報帳',tlDone('bpm1','m')?'✓ 這月報了':inM?'12–25 號報':'每月 12–25 號',tlDone('bpm1','m')?'g':inM?'a':'m','bpmGo(1)')+
-      (!tlDone('wr','w')&&due.indexOf('wr')>=0?'<div class="csb dn" onclick="event.stopPropagation();tlMark(\'wr\');render();toast(\'✓ 這週週報做好了\')">✓ 週報已經在 Claude 打完了</div>':'');}
+      (!tlDone('wr','w')&&due.indexOf('wr')>=0?'<div class="csb cdn" onclick="event.stopPropagation();tlMark(\'wr\');render();toast(\'✓ 這週週報做好了\')">✓ 週報已經在 Claude 打完了</div>':'');}
   w+='</div></div>';
   var m='<div class="ctile m'+(cn==='rec'?' on':'')+'"><div class="cth" onclick="go(\'rec\');focusLater(\'amt\')"><span class="cib">'+IC2.wallet+'</span>記帳<em>'+money(mo.dayOut||0)+'</em></div>'+
     (L.length?'<div class="ctb">'+L.slice(0,N).map(function(e){return row('g',esc(e.item||e.cat||'花費'),money(e.amount),"go('rec')");}).join('')+(L.length>N?'<div class="cmore">還有 '+(L.length-N)+' 筆</div>':'')+'</div>':'<div class="ctb"><div class="cadd" onclick="event.stopPropagation();go(\'rec\');focusLater(\'amt\')">＋ 記一筆</div></div>')+'</div>';
   var c='<div class="ctile c'+(cn==='city'?' on':'')+'"><div class="cth" onclick="go(\'city\')"><span class="cib">'+IC2.city+'</span>城市'+navBadge('city','cbg')+'</div></div>';
   return {w:w,m:m,c:c};}
-function homeHtml(){var WD=WIDE(),T=catTiles(false),ms=moneyTips();
+function homeHtml(){var WD=WIDE(),T=catTiles(false),ms=moneyTips(),op=U.hx==='tips';
+  var tips=ms.length?'<div class="ntip'+(op?' op':'')+'"><div class="ntiph" onclick="U.hx=U.hx===\'tips\'?\'\':\'tips\';render()"><small>靈兒的記帳建議</small><b>'+ms.length+' 件</b><em>'+(op?'收起 ⌃':'看 ›')+'</em></div>'+(op?ms.join(''):'')+'</div>':'';
+  if(WD)return '<div class="nhome dsk">'+lingHero()+'<div class="nrow">'+destBox()+addBox()+'</div><div class="ndg">'+themeCard()+'<div>'+tips+'</div></div></div>';
   return '<div class="nhome">'+lingHero()+'<div class="nrow">'+destBox()+addBox()+'</div>'+
-    '<div class="ntiles">'+T.w+T.m+'</div>'+T.c+
-    (ms.length?'<div class="ntip"><small>靈兒的記帳建議</small>'+ms.join('')+'</div>':'')+
-    themeCard()+(WD?'':'<button class="nbrd" onclick="go(\'board\')">'+IC2.board+'完整董事會'+navBadge('board','nc')+'<b>›</b></button>')+'</div>';}
+    '<div class="ntiles">'+T.w+T.m+'</div>'+T.c+tips+themeCard()+
+    '<button class="nbrd" onclick="go(\'board\')">'+IC2.board+'完整董事會'+navBadge('board','nc')+'<b>›</b></button></div>';}
 function curNav(){return U.home?'home':U.mode==='money'?(U.msub==='city'?'city':'rec'):(U.tab==='board'?'board':U.tab==='tools'?'tools':'work');}
 function go(d){U.home=d==='home';if(U.home){saveUI();render();window.scrollTo(0,0);return;}U.panel=false;U.modal=false;U.fab=false;G2.place=null;G2.move=null;G2.more=false;
   if(d==='work'||d==='tasks'||d==='today'){U.mode='work';if(!WIDE())U.ws='';if(U.tab!=='cal'){U.tab='tree';U.view='home';}}
