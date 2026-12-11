@@ -859,7 +859,7 @@ function dashActCore(a) {
       assetSnap();
     } else if (a.act === 'inbox_done') {
       const sh = inboxSheet();
-      arr(a.rows).forEach(function (r) { r = Number(r) || 0; if (r >= 2 && r <= sh.getLastRow()) sh.getRange(r, 3).setValue(a.skip ? '略過' : '已處理 ' + nowStr()); });
+      arr(a.rows).filter(function (r, i, A) { return A.indexOf(r) === i; }).forEach(function (r) { r = Number(r) || 0; if (r >= 2 && r <= sh.getLastRow()) sh.getRange(r, 3).setValue(a.skip ? '略過' : '已處理 ' + nowStr()); });
     } else if (a.act === 'tl') {
       // 週報／BPM 報帳按了「✓ 完成」：存在後台，每台裝置都看得到
       const k = String(a.k || '');
@@ -1266,7 +1266,7 @@ function apiGet(p) {
     dailyCheckKey(p.k);
     try { ensureSnapTrigger(); ensureEveTrigger(); } catch (err) { /* ignore */ }
     if (p.update) return apiJson(autoUpdate(String(p.update)));
-    if (p.inbox === '1') return apiJson({ ok: true, ikey: inboxKey(), inbox: inboxList() }); // 📥 送件金鑰＋待確認（不用等快照）
+    if (p.inbox === '1') { let url = ''; try { url = inboxBook().getUrl(); } catch (e) { /* ignore */ } return apiJson({ ok: true, ikey: inboxKey(), inbox: inboxList(), url: url }); } // 📥 送件金鑰＋待確認（不用等快照）
     if (p.board === '1') return apiJson(boardDigest()); // 🏢 董事會：靈兒的每日整理
     if (p.game === 'bak') { let lg = []; try { lg = JSON.parse(prop('GAME_LOG') || '[]').reverse(); } catch (e) { /* ignore */ } return apiJson({ ok: true, ver: 'gs-1204b', list: gameBakList(), log: lg }); }
     if (p.game === '1') {
@@ -2324,18 +2324,33 @@ function inboxKey() {
   if (!k) { k = Utilities.getUuid().replace(/-/g, '').slice(0, 20); PropertiesService.getScriptProperties().setProperty('INBOX_KEY', k); }
   return k;
 }
-function inboxSheet() { return assetSheet('Claude待確認', ['時間', '內容', '狀態']); }
+/* 收件匣是獨立的一份試算表（不給 Claude 碰記帳本）：第一次用到自動建立，ID 存 INBOX_BOOK。
+ * Claude Duet 用 Google Sheets 連接器在「待確認」分頁加一列：A 時間｜B 內容（JSON 陣列）｜C 狀態（留空） */
+function inboxBook() {
+  const id = prop('INBOX_BOOK');
+  if (id) { try { return SpreadsheetApp.openById(id); } catch (e) { /* 被刪了就重建 */ } }
+  const b = SpreadsheetApp.create('融的小祕書・Claude 收件匣');
+  const sh = b.getSheets()[0];
+  sh.setName('待確認');
+  sh.getRange(1, 1, 1, 3).setValues([['時間', '內容（JSON 陣列）', '狀態（留空＝待確認）']]).setFontWeight('bold');
+  sh.setFrozenRows(1); sh.setColumnWidth(2, 700);
+  PropertiesService.getScriptProperties().setProperty('INBOX_BOOK', b.getId());
+  return b;
+}
+function inboxSheet() { const b = inboxBook(); return b.getSheetByName('待確認') || b.getSheets()[0]; }
+function inboxParse(data) {
+  let t = String(data || '').replace(/```(json)?/gi, '').trim();
+  const a = t.indexOf('['), b = t.lastIndexOf(']'), c = t.indexOf('{');
+  if (a >= 0 && b > a && (c < 0 || a < c)) t = t.slice(a, b + 1);
+  else if (c >= 0) t = t.slice(c, t.lastIndexOf('}') + 1);
+  let L = JSON.parse(t);
+  if (!Array.isArray(L)) L = [L];
+  return L.filter(function (x) { return x && typeof x === 'object' && x.type; });
+}
 function inboxPut(ik, data) {
   if (!ik || String(ik) !== String(prop('INBOX_KEY') || '')) return apiJson({ ok: false, error: '送件金鑰不對' });
   let L;
-  try {
-    let t = String(data || '').trim();
-    const a = t.indexOf('['), b = t.lastIndexOf(']'), c = t.indexOf('{');
-    if (a >= 0 && b > a && (c < 0 || a < c)) t = t.slice(a, b + 1);
-    L = JSON.parse(t);
-    if (!Array.isArray(L)) L = [L];
-  } catch (e) { return apiJson({ ok: false, error: '內容不是 JSON：' + String(e).slice(0, 80) }); }
-  L = L.filter(function (x) { return x && typeof x === 'object' && x.type; }).slice(0, 30);
+  try { L = inboxParse(data).slice(0, 30); } catch (e) { return apiJson({ ok: false, error: '內容不是 JSON：' + String(e).slice(0, 80) }); }
   if (!L.length) return apiJson({ ok: false, error: '沒有可以記的項目' });
   const sh = inboxSheet(), now = nowStr();
   L.forEach(function (x) { sh.appendRow([now, JSON.stringify(x).slice(0, 4000), '']); });
@@ -2347,7 +2362,12 @@ function inboxList() {
     const sh = inboxSheet(), n = sh.getLastRow();
     if (n < 2) return [];
     const v = sh.getRange(2, 1, n - 1, 3).getValues(), out = [];
-    v.forEach(function (r, i) { if (String(r[2] || '')) return; try { out.push({ row: i + 2, at: String(r[0] instanceof Date ? fmt(r[0], 'M/d HH:mm') : r[0]).slice(0, 16), x: JSON.parse(String(r[1])) }); } catch (e) { /* 壞掉的跳過 */ } });
+    v.forEach(function (r, i) {
+      if (String(r[2] || '').trim() || !String(r[1] || '').trim()) return;
+      const at = String(r[0] instanceof Date ? fmt(r[0], 'M/d HH:mm') : r[0] || '').slice(0, 16);
+      try { inboxParse(r[1]).forEach(function (x) { out.push({ row: i + 2, at: at, x: x }); }); }
+      catch (e) { out.push({ row: i + 2, at: at, x: { type: 'bad', raw: String(r[1]).slice(0, 120) } }); } // 看不懂的也列出來，讓融丟掉
+    });
     return out.slice(-40);
   } catch (e) { return []; }
 }
