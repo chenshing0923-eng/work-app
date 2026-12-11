@@ -1266,6 +1266,7 @@ function apiGet(p) {
     dailyCheckKey(p.k);
     try { ensureSnapTrigger(); ensureEveTrigger(); } catch (err) { /* ignore */ }
     if (p.update) return apiJson(autoUpdate(String(p.update)));
+    if (p.inbox === '1') return apiJson({ ok: true, ikey: inboxKey(), inbox: inboxList() }); // 📥 送件金鑰＋待確認（不用等快照）
     if (p.board === '1') return apiJson(boardDigest()); // 🏢 董事會：靈兒的每日整理
     if (p.game === 'bak') { let lg = []; try { lg = JSON.parse(prop('GAME_LOG') || '[]').reverse(); } catch (e) { /* ignore */ } return apiJson({ ok: true, ver: 'gs-1204b', list: gameBakList(), log: lg }); }
     if (p.game === '1') {

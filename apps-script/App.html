@@ -1326,7 +1326,7 @@ body.themed:not(.night) .wkbh em{color:#2A3440;text-shadow:none}
 /* v133：側欄記帳格的按鍵（本月生活花費、股票今日；台股習慣漲紅跌綠） */
 .ctile.m .ckm svg{color:#1F9461!important;stroke:#1F9461!important}.ckm small.v{color:#1F2D24!important;font-weight:800}.ckm small.su{color:#D93A3A!important;font-weight:800}.ckm small.sd{color:#1F9461!important;font-weight:800}
 /* v134：視窗、側邊詳細頁裡的標籤字晚上不要變白；進度歷程可以改 */
-body.themed.night :is(.modal,.dp,.side,.drawer,.card,.card2,.sec,.pane,.mbox,.zc,.tlp,.wkpanel,.qbox,.sbx,.nbx) .lbl{color:#5B6673!important;text-shadow:none!important}
+body.themed.night :is(.imp,.modal,.dp,.side,.drawer,.card,.card2,.sec,.pane,.mbox,.zc,.tlp,.wkpanel,.qbox,.sbx,.nbx) .lbl{color:#5B6673!important;text-shadow:none!important}
 body.themed.night .dp{background:rgba(255,255,255,.9)!important}
 .tl .ti .hedit{margin-left:8px;border:1px solid #D5DCE4;background:#fff;border-radius:8px;padding:1px 8px;font-size:12.5px;font-weight:700;color:#3A4652;cursor:pointer;opacity:.55;vertical-align:1px}
 .tl .ti:hover .hedit{opacity:1}body:not(.wide) .tl .ti .hedit{opacity:.8}
@@ -1353,6 +1353,7 @@ body.themed.night .dp{background:rgba(255,255,255,.9)!important}
 .nimpb.inb{border:1.5px solid #2F7DE1;background:linear-gradient(90deg,#EAF3FE,#fff)}.nimpb.inb b{color:#1F5FB8}
 .implk{margin-right:auto!important;border:1px solid #C9D3DE!important;background:#F4F7FA!important;color:#2A3440;font-size:13.5px!important}
 .impi small.at{color:#2563C9}
+body:not(.wide) .impb{flex-wrap:wrap}body:not(.wide) .impb .implk{flex:1 1 100%;margin:0!important}body:not(.wide) .impb button.go{flex:1}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -1373,7 +1374,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v137',APP_NAME='工作整理區';
+var APPV='v138',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -4602,7 +4603,8 @@ var TH0='';
 function themeInfo(){try{return window.THEME?THEME.now(new Date()):null;}catch(e){return null;}}
 function paintScene(){var T=themeInfo(),el=document.getElementById('scene');if(!el||!T)return;var k=T.id+T.phase;if(k===TH0)return;TH0=k;el.innerHTML=THEME.svg(T);
   document.body.classList.add('themed');document.body.classList.toggle('night',T.night);document.documentElement.style.background=T.sky[1];}
-setInterval(function(){var T=themeInfo();if(T&&T.id+T.phase!==TH0&&D)render();},5*60000);
+setInterval(function(){var T=themeInfo();if(T&&T.id+T.phase!==TH0&&D)render();if(D&&CFG&&!document.hidden)inboxFetch();},5*60000);
+setTimeout(function(){if(D&&CFG)inboxFetch();},4000);
 function isWorkday(){return !!(D.work&&D.work[D.today]&&D.work[D.today].w);}
 function todaySpend(){var mo=D.money||{};return (mo.list||[]).filter(function(e){return e.io!=='收入';});}
 function lingHero(){var T=themeInfo(),hr=new Date().getHours(),hi=hr<5?'這麼晚還在忙':hr<11?'早安':hr<14?'午安':hr<18?'下午好':'晚上好',K=wkData();
@@ -4620,11 +4622,13 @@ var IC2={pin:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 1
  doc:'<svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20H7z"/><path d="M14 3.5V8h4M10 12h5M10 15.5h5"/></svg>',fuel:'<svg viewBox="0 0 24 24"><path d="M5 20V5.5A1.5 1.5 0 0 1 6.5 4h6A1.5 1.5 0 0 1 14 5.5V20M4 20h11M5 10h9M14 9l3 2v6.5a1.5 1.5 0 0 0 3 0V8l-2-2"/></svg>',rcpt:'<svg viewBox="0 0 24 24"><path d="M6 3.5h12V21l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3L6 21z"/><path d="M9 8h6M9 11.5h6"/></svg>',
  board:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 15v-3M12 15V9M16 15v-5"/></svg>',trend:'<svg viewBox="0 0 24 24"><path d="M3.5 17.5 9 12l4 4 7.5-8.5"/><path d="M15 7.5h5.5V13"/></svg>',chart:'<svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5H12z"/><path d="M15 3.8A8.5 8.5 0 0 1 20.2 9H15z"/></svg>'};
 /* 📥 貼上 Claude 紀錄：Claude（Duet 等）看截圖整理成「APP匯入」碼 → 這裡預覽、勾選、確認才寫（記帳、股票買賣、新增事項、更新事項） */
-function impOpen(){U.imp={txt:'',items:null};render();focusLater('impT');
+function impOpen(){U.imp={txt:'',items:null};render();if(!D.ikey)inboxFetch();focusLater('impT');
   try{if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(t){if(U.imp&&/APP匯入|"type"\s*:/.test(t||'')){U.imp.txt=t;impParse();}}).catch(function(){});}catch(e){}}
 function impInbox(){var L=D.inbox||[];if(!L.length)return;U.imp={inbox:true,items:L.map(function(r){var o=impPrep(r.x);o.row=r.row;o.at=r.at;return o;})};render();window.scrollTo(0,0);}
+function inboxFetch(cb){if(!CFG)return;fetch(CFG.url+'?page=api&inbox=1&k='+encodeURIComponent(CFG.k)).then(function(r){return r.json();}).then(function(j){if(!j||!j.ok)return;var ch=D.ikey!==j.ikey||JSON.stringify((D.inbox||[]).map(function(x){return x.row;}))!==JSON.stringify((j.inbox||[]).map(function(x){return x.row;}));D.ikey=j.ikey;D.inbox=j.inbox||[];if(cb)cb();else if(ch)render();}).catch(function(){});}
+function impCopyLink(){var go=function(){var l=impLink();if(l)copyTxt(l,'✓ 送件連結複製好了，貼給 Claude（只貼給 Claude，不要給別人）');else toast('拿不到送件連結，確認網路後再按一次',true);};if(D.ikey)go();else{toast('拿送件連結中…');inboxFetch(function(){render();go();});}}
 function impLink(){return CFG&&D.ikey?CFG.url+'?api=inbox&ik='+D.ikey:'';}
-function impLinkBtn(){return D.ikey?'<button class="implk" onclick="copyTxt(impLink(),\'✓ 送件連結複製好了，貼給 Claude（只貼給 Claude，不要給別人）\')">🔗 複製給 Claude 的送件連結</button>':'';}
+function impLinkBtn(){return '<button class="implk" onclick="impCopyLink()">🔗 複製給 Claude 的送件連結</button>';}
 function impParse(){var I=U.imp,el=document.getElementById('impT');if(el)I.txt=el.value;var t=String(I.txt||''),a=t.indexOf('['),b=t.lastIndexOf(']');
   if(a<0||b<a){toast('找不到匯入碼（要有 [ ... ] 那段）',true);return;}
   var L;try{L=JSON.parse(t.slice(a,b+1));}catch(e){toast('匯入碼格式不對，請 Claude 重給一次',true);return;}
@@ -4742,7 +4746,7 @@ function homeHtml(){var WD=WIDE(),T=catTiles(false),ms=moneyTips(),op=U.hx==='ti
     '<div class="ntiles">'+T.w+T.m+'</div>'+T.c+stats+tips+themeCard()+
     '<button class="nbrd" onclick="go(\'board\')">'+IC2.board+'完整董事會'+navBadge('board','nc')+'<b>›</b></button></div>';}
 function curNav(){return U.home?'home':U.mode==='money'?(U.msub==='city'?'city':'rec'):(U.tab==='board'?'board':U.tab==='tools'?'tools':'work');}
-function go(d){U.home=d==='home';if(U.home){saveUI();render();window.scrollTo(0,0);return;}U.panel=false;U.modal=false;U.fab=false;G2.place=null;G2.move=null;G2.more=false;
+function go(d){U.home=d==='home';if(U.home){saveUI();render();window.scrollTo(0,0);if(D)inboxFetch();return;}U.panel=false;U.modal=false;U.fab=false;G2.place=null;G2.move=null;G2.more=false;
   if(d==='work'||d==='tasks'||d==='today'){U.mode='work';if(!WIDE())U.ws='';if(U.tab!=='cal'){U.tab='tree';U.view='home';}}
   else if(d==='tools'){U.mode='work';U.tab='tools';}
   else if(d==='board'){U.mode='work';U.tab='board';var bd=boardDay();if(bd)lsSet('wa_boardSeen',bd);boardFetch();}
