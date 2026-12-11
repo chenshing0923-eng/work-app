@@ -64,12 +64,25 @@ body{background:var(--sky),var(--bg);background-attachment:fixed}
 .toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,140%);background:var(--on);color:var(--onT);padding:12px 18px;border-radius:14px;font-size:15px;font-weight:700;transition:transform .25s;z-index:9;white-space:nowrap}
 .toast.show{transform:translate(-50%,0)}.toast.err{background:#DC2626}
 .setup{padding:30px 6px;text-align:center;color:var(--text);line-height:1.7}
+/* 🌏 每日主題（和 App 同一份 theme.js，所以背景、主題、晚上變暗都同步） */
+#scene{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}#scene svg{width:100%;height:100%;display:block}
+body.themed{background:transparent!important}body.themed .wrap,body.themed .thq{position:relative;z-index:1}
+body.themed .card{background:rgba(255,255,255,.82);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 8px 26px rgba(20,30,50,.1),inset 0 0 0 1px rgba(255,255,255,.8)}
+body.themed .hd{background:rgba(255,255,255,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:18px;padding:10px 14px;border:1px solid rgba(255,255,255,.8)}
+.tcl{animation:tdr 70s linear infinite}.tcl.b{animation-duration:100s;animation-delay:-40s}@keyframes tdr{from{transform:translateX(-20%)}to{transform:translateX(110%)}}
+.ttw{animation:ttw 3s ease-in-out infinite}@keyframes ttw{50%{opacity:.2}}.tau{animation:tau 10s ease-in-out infinite alternate}@keyframes tau{to{transform:translateX(3%) skewX(-5deg);opacity:.65}}
+.twv{animation:twv 4s ease-in-out infinite}@keyframes twv{50%{transform:translateX(14px);opacity:.25}}.tpt{animation:tpt 10s linear infinite}@keyframes tpt{to{transform:translate(-120px,960px) rotate(540deg)}}
+.thq{max-width:520px;margin:0 auto 30px;padding:0 16px}.thq div{border-radius:18px;padding:12px 14px;background:rgba(255,255,255,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.8)}
+.thq small{font-size:11.5px;font-weight:700;color:#7A8591;letter-spacing:.06em}.thq b{display:block;font-size:15px;margin:2px 0 3px;color:#16202A}.thq p{margin:0;font-size:12.5px;color:#4A5662;line-height:1.55}.thq q{display:block;margin-top:6px;font-weight:700;color:#1F5E8C;font-size:13.5px}.thq q::before{content:"「"}.thq q::after{content:"」"}
 </style>
+<script src="theme.js"></script>
 </head>
 <body>
-<div class="wrap" id="app"></div>
+<div id="scene"></div><div class="wrap" id="app"></div><div class="thq" id="thq"></div>
 <div class="toast" id="toast"></div>
-<script>var APPV='v104',APP_NAME='快速記帳';
+<script>(function(){try{if(!window.THEME)return;var T=THEME.now(new Date());document.getElementById('scene').innerHTML=THEME.svg(T);document.body.classList.add('themed');document.documentElement.style.background=T.sky[1];
+  document.getElementById('thq').innerHTML='<div><small>今日主題・'+T.phaseName+'</small><b>'+T.place+'</b><p>'+T.intro+'</p><q>'+T.quote+'</q></div>';}catch(e){}})();</script>
+<script>var APPV='v105',APP_NAME='快速記帳';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -129,7 +142,7 @@ function render(){
   var done=(SNAP&&SNAP.today===t&&m.list?m.list:[]).map(function(e){return {item:e.item,amount:e.amount,note:e.note,date:t,io:e.io,ok:true};}),all=done.concat(MINE.list),got={};
   all.forEach(function(x){if(x.date===dt)got[x.item]=(got[x.item]||0)+x.amount;});
   var ck=function(i){return got[i]?'<b class="ck">✓</b>':'';};
-  var strip='<div class="tl"><span class="tlh">'+(all.length?'今天記了 '+all.filter(function(x){return x.date===t;}).length+' 筆':'今天還沒記')+'</span>'+all.slice().reverse().map(function(x){return '<span class="chip'+(x.ok?'':' wait')+(x.cat==='收入'||x.io==='收入'?' in':'')+'" title="'+esc(x.note||'')+'">'+(EMO[x.item]||'・')+' '+esc(x.item)+(x.date!==t?' '+x.date.slice(5).replace('-','/'):'')+' <b>'+money(x.amount)+'</b></span>';}).join('')+'</div>';
+  var strip=all.length?'<div class="tl"><span class="tlh">今天記了 '+all.filter(function(x){return x.date===t;}).length+' 筆</span>'+all.slice().reverse().map(function(x){return '<span class="chip'+(x.ok?'':' wait')+(x.cat==='收入'||x.io==='收入'?' in':'')+'" title="'+esc(x.note||'')+'">'+(EMO[x.item]||'・')+' '+esc(x.item)+(x.date!==t?' '+x.date.slice(5).replace('-','/'):'')+' <b>'+money(x.amount)+'</b></span>';}).join('')+'</div>':'';
   var dbtn=function(l,v){return '<button class="'+(dt===v?'on':'')+'" onclick="F.date=\''+v+'\';render()">'+l+'</button>';};
   document.getElementById('app').innerHTML=
    '<div class="hd"><span class="dn">'+d.getDate()+'</span><span class="dw">星期'+WK[d.getDay()]+'</span><span class="td">今天 '+money(dayOut)+'</span></div>'+strip+
