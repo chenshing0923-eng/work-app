@@ -705,7 +705,7 @@ function dashData() {
   } catch (e) { /* ignore */ }
   return {
     ver: 'gs-1204b', work: work,
-    today: key, now: nowStr(), tl: toolsDone(), inbox: prop('INBOX_BOOK') ? inboxList() : [], ikey: inboxKey(), tracking: tracking, parked: parked, customers: custs.concat(['其他']), cal: [], machines: machines, logs: logs, types: DAILY_TYPES,
+    today: key, now: nowStr(), tl: toolsDone(), inbox: inboxList(), ikey: inboxKey(), tracking: tracking, parked: parked, customers: custs.concat(['其他']), cal: [], machines: machines, logs: logs, types: DAILY_TYPES,
     fuel: fuel, fuelReady: !!loc, curDest: curDest, guess: curDest || (isWorkday(t0) ? fuelGuess(t0, destList) : ''),
     dests: destList.map(function (x) { return x.name; }), destKm: destList.reduce(function (o, x) { o[x.name] = x.km; return o; }, {}),
     gas: gas, payers: Object.keys(FUEL_PAYER_COL), advance: advanceInfo(key), money: money, game: game,
@@ -1266,7 +1266,7 @@ function apiGet(p) {
     dailyCheckKey(p.k);
     try { ensureSnapTrigger(); ensureEveTrigger(); } catch (err) { /* ignore */ }
     if (p.update) return apiJson(autoUpdate(String(p.update)));
-    if (p.inbox === '1') { let url = ''; try { url = inboxBook().getUrl(); } catch (e) { /* ignore */ } return apiJson({ ok: true, ikey: inboxKey(), inbox: inboxList(), url: url }); } // 📥 送件金鑰＋待確認（不用等快照）
+    if (p.inbox === '1') { let url = ''; try { url = inboxUrl(); } catch (e) { /* ignore */ } return apiJson({ ok: true, ikey: inboxKey(), inbox: inboxList(), url: url }); } // 📥 送件金鑰＋待確認（不用等快照）
     if (p.board === '1') return apiJson(boardDigest()); // 🏢 董事會：靈兒的每日整理
     if (p.game === 'bak') { let lg = []; try { lg = JSON.parse(prop('GAME_LOG') || '[]').reverse(); } catch (e) { /* ignore */ } return apiJson({ ok: true, ver: 'gs-1204b', list: gameBakList(), log: lg }); }
     if (p.game === '1') {
@@ -2324,28 +2324,25 @@ function inboxKey() {
   if (!k) { k = Utilities.getUuid().replace(/-/g, '').slice(0, 20); PropertiesService.getScriptProperties().setProperty('INBOX_KEY', k); }
   return k;
 }
-/* 收件匣是獨立的一份試算表（不給 Claude 碰記帳本）：第一次用到自動建立，ID 存 INBOX_BOOK。
- * Claude Duet 用 Google Sheets 連接器在「待確認」分頁加一列：A 時間｜B 內容（JSON 陣列）｜C 狀態（留空） */
-function inboxBook() {
-  const open = function () { const id = prop('INBOX_BOOK'); if (!id) return null; try { return SpreadsheetApp.openById(id); } catch (e) { return null; } };
-  let b = open();
-  if (b) return b;
-  // 只建一份：同時有好幾個請求（快照排程、App）時用鎖，拿到鎖再檢查一次（v140 沒鎖，建了好幾份）
+/* 收件匣＝工作紀錄試算表（瀚軒-工作紀錄，CONFIG.SPREADSHEET_ID）裡的「Claude待確認」分頁（融指定，不另外建檔）。
+ * Claude Duet 用 Google Sheets 連接器在這個分頁加一列：A 時間｜B 內容（JSON 陣列）｜C 狀態（留空） */
+function inboxBook() { return SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID); }
+function inboxSheet() {
+  const b = inboxBook();
+  let sh = b.getSheetByName('Claude待確認');
+  if (sh) return sh;
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) throw new Error('收件匣忙碌中，等一下再試');
   try {
-    b = open();
-    if (b) return b;
-    b = SpreadsheetApp.create('融的小祕書・Claude 收件匣');
-  const sh = b.getSheets()[0];
-  sh.setName('待確認');
-  sh.getRange(1, 1, 1, 3).setValues([['時間', '內容（JSON 陣列）', '狀態（留空＝待確認）']]).setFontWeight('bold');
-  sh.setFrozenRows(1); sh.setColumnWidth(2, 700);
-  PropertiesService.getScriptProperties().setProperty('INBOX_BOOK', b.getId());
-  return b;
+    sh = b.getSheetByName('Claude待確認');
+    if (sh) return sh;
+    sh = b.insertSheet('Claude待確認');
+    sh.getRange(1, 1, 1, 3).setValues([['時間', '內容（JSON 陣列）', '狀態（留空＝待確認）']]).setFontWeight('bold');
+    sh.setFrozenRows(1); sh.setColumnWidth(2, 700);
+    return sh;
   } finally { lock.releaseLock(); }
 }
-function inboxSheet() { const b = inboxBook(); return b.getSheetByName('待確認') || b.getSheets()[0]; }
+function inboxUrl() { const sh = inboxSheet(); return inboxBook().getUrl() + '#gid=' + sh.getSheetId(); }
 function inboxParse(data) {
   let t = String(data || '').replace(/```(json)?/gi, '').trim();
   const a = t.indexOf('['), b = t.lastIndexOf(']'), c = t.indexOf('{');
