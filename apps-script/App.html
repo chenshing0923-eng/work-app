@@ -615,6 +615,7 @@ body.wide.mm{background:#F2F8EF radial-gradient(1000px 500px at 25% -10%,rgba(25
 .lt-leaf .im{margin-top:5px;display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
 .lt-leaf .hdl{height:28px;color:#CBD5E1}
 .dragging .lt-cin,.dragging .lt-site{box-shadow:0 0 0 3px #A5F3FC}
+.dscrim{position:fixed;inset:0;z-index:39;background:rgba(59,47,37,.10);animation:dfade .2s}@keyframes dfade{from{opacity:0}}
 .dp.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,92vw);z-index:40;height:auto;box-shadow:-18px 0 40px rgba(15,34,64,.16);animation:dslide .22s ease-out}
 @keyframes dslide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
 @media (max-width:900px){
@@ -1065,7 +1066,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v122',APP_NAME='工作整理區';
+var APPV='v123',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -4169,7 +4170,7 @@ function deskHtml(M){
     (tree&&U.view==='home'?'':'<button class="pbtn" onclick="openNew()">＋ 新增事項</button>'))+'</div></div>';
   if(cn==='home'||cn==='tools'){hero='';}
   var body=cn==='tools'?toolsPage():cn==='home'?homeHtml():mm?moneyPage():brd?boardPage():day?boardBanner()+todayBar(true):tree?boardBanner()+(U.view==='home'?workPage():'<div class="treepane">'+(U.view==='cust'?logicTree(M):listByTime(M))+'</div>'):calendar();
-  return '<div class="dk nodp'+(mm&&cn!=='home'?' mm':'')+'">'+sb+'<main class="mn">'+hero+body+'</main>'+(tree&&U.sel&&U.sel!=='root'?'<aside class="dp drawer" id="dp">'+detail(M)+'</aside>':'')+'</div>'+modalHtml();
+  return '<div class="dk nodp'+(mm&&cn!=='home'?' mm':'')+'">'+sb+'<main class="mn">'+hero+body+'</main>'+(tree&&U.sel&&U.sel!=='root'?'<div class="dscrim" onclick="closeSide()"></div><aside class="dp drawer" id="dp">'+detail(M)+'</aside>':'')+'</div>'+modalHtml();
 }
 var wasWide=WIDE();
 window.addEventListener('resize',function(){var w=WIDE();if(w!==wasWide){wasWide=w;U.panel=false;render();}});
