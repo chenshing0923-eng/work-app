@@ -938,6 +938,17 @@ body.mini .kpi .v{font-size:20px}
 /* ===== ⭐ 總覽（v105）：打開第一眼，只放今天要處理的 ===== */
 .ov{display:flex;flex-direction:column;gap:12px;padding-bottom:110px}.ovg{display:flex;flex-direction:column;gap:12px}.ovg:empty{display:none}
 .dk .ov{padding-bottom:30px;max-width:1100px}.dk .ovg{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;align-items:start}.dk .ovq{max-width:520px}
+.ovs.fold .ovh{cursor:pointer;border-bottom:0}.ovh .fa{margin-left:8px;font-style:normal;font-size:12.5px;font-weight:700;color:#0891B2}.ovs.fold{padding-bottom:0}
+.lhome{padding:6px 0 30px;max-width:900px}.lhi{display:flex;align-items:center;gap:10px;margin:8px 0 16px;font-size:15px;color:#3a3340}.lhi img{width:48px;height:48px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #E8D3A0;flex:none;background:#FBE6EA}.lhi small{display:block;font-size:11px;color:#B9863A;letter-spacing:.1em}
+.lgrp{margin-bottom:18px}.lgh{font-size:13px;font-weight:700;color:#64748B;margin:0 2px 8px}.lgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ltile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:96px;border:1px solid var(--line);border-radius:18px;background:#fff;padding:12px 6px;color:#0F2240;box-shadow:0 2px 8px rgba(15,34,64,.05)}.ltile:active{transform:scale(.97)}
+.ltile i{font-style:normal;font-size:30px;line-height:1}.ltile span{display:flex;flex-direction:column;align-items:center}.ltile b{font-size:15px}.ltile small{display:none;font-size:12px;color:#64748B;margin-top:3px}
+.lgrp.m .ltile{background:#FBFDF9;border-color:#DDEBDD}
+.lb2,.bb2{position:absolute;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:#EF4444;color:#fff;font-size:12.5px;font-weight:800;line-height:22px;text-align:center;top:8px;right:8px}.lb2.t,.bb2.t{background:#F59E0B}
+.bb2{top:-2px;right:calc(50% - 26px);min-width:18px;height:18px;line-height:18px;font-size:11px;padding:0 5px;box-shadow:0 0 0 2px #fff}
+.bnav.g4,.bnav{grid-template-columns:repeat(4,1fr)!important}
+.gsl{font-size:11.5px;color:#7C8BA3;letter-spacing:.08em;margin:12px 12px 4px}.nc.t{background:#F59E0B;color:#fff}
+.dk .lhome{padding:24px 0}.dk .lgrid{gap:14px}.dk .ltile{flex-direction:row;justify-content:flex-start;gap:14px;min-height:88px;padding:16px 18px;text-align:left}.dk .ltile span{align-items:flex-start}.dk .ltile small{display:block}.dk .ltile i{font-size:32px}.dk .lhi{font-size:17px}.dk .lhi img{width:56px;height:56px}
 .ling{display:flex;align-items:flex-start;gap:10px;margin:12px 0 4px}.ling img{width:60px;height:60px;border-radius:50%;object-fit:cover;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px #E8D3A0,0 3px 10px rgba(180,140,90,.25);background:#FBE6EA}.ling .lb{position:relative;background:#fff;border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:8px 12px;font-size:14.5px;line-height:1.55;color:#3a3340}.ling .lb small{display:block;font-size:11px;color:#B9863A;letter-spacing:.1em;margin-bottom:1px}
 .ovq{position:relative}.ovq input{width:100%;height:46px;border:1px solid var(--line);border-radius:14px;padding:0 40px 0 42px;background:#fff;font-size:16px}.ovq input:focus{outline:2px solid var(--cyan);border-color:var(--cyan)}
 .ovq .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#94A3B8;display:flex}.ovq .cl{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:20px;color:#94A3B8;width:34px;height:34px}
@@ -983,7 +994,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v112',APP_NAME='工作整理區';
+var APPV='v113',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1194,11 +1205,11 @@ function overview(){var T=D.tracking,seen={},take=function(f){return T.filter(fu
   take(function(t){return waitDays(t)>=WAIT_LIMIT;}).sort(function(a,b){return waitDays(b)-waitDays(a);}).forEach(function(t){A.push(aprNudge(t));});
   (D.parked||[]).filter(function(t){return t.due&&t.due<=D.today;}).forEach(function(t){A.push(aprPark(t));});
   var td=take(function(t){return t.red||(t.due&&t.due<=D.today)||t.ball==='me';}).sort(function(a,b){return (b.red?1:0)-(a.red?1:0)||((a.due||'9')<(b.due||'9')?-1:1);});
-  h+=lingSay(A.length,td);
-  h+='<section class="ovs apr"><div class="ovh">👆 待你按'+(A.length?' <small>都準備好了，按一下就完成</small><span class="n">'+A.length+'</span>':'')+'</div>'+
-    (A.length?A.join(''):'<div class="aok">✓ 沒有要你決定的事</div>')+'</section>';
+  var WD=WIDE(),fold=function(k,cls,title,n,inner){var op=WD||U.open[k];return '<section class="ovs '+cls+(op?'':' fold')+'"><div class="ovh"'+(WD?'':' onclick="U.open.'+k+'=!U.open.'+k+';render()"')+'>'+title+(n?'<span class="n">'+n+'</span>':'')+(WD?'':'<em class="fa">'+(op?'收起 ▴':'看 ▾')+'</em>')+'</div>'+(op?inner:'')+'</section>';};
+  if(WD)h+=lingSay(A.length,td);
+  h+=fold('apr','apr','👆 待你按'+(A.length&&WD?' <small>都準備好了，按一下就完成</small>':''),A.length,A.length?A.join(''):'<div class="aok">✓ 沒有要你決定的事</div>');
   // ② 今天要做：急件＋今天排的＋換我處理，一條清單
-  h+='<section class="ovs tdo"><div class="ovh">📋 今天要做<span class="n">'+td.length+'</span></div>'+(td.length?td.map(function(t){return ovRow(t,'');}).join(''):'<div class="aok">今天沒有排事項 ☕</div>')+'</section>';
+  h+=fold('tdo','tdo','📋 今天要做',td.length,td.length?td.map(function(t){return ovRow(t,'');}).join(''):'<div class="aok">今天沒有排事項 ☕</div>');
   var tm=take(function(t){return t.due===add(D.today,1);});
   if(tm.length)h+='<div class="tmr" onclick="U.open.tm=!U.open.tm;render()">🗓️ 明天 '+tm.length+' 件：'+tm.slice(0,3).map(function(t){return esc(t.short||shortOf(t.title));}).join('、')+(tm.length>3?'…':'')+'</div>'+(U.open.tm?'<section class="ovs">'+tm.map(function(t){return ovRow(t,'');}).join('')+'</section>':'');
   // ③ 等別人：等對方＋擱置，收起來
@@ -3947,8 +3958,9 @@ function deskHtml(M){
   var vb=function(v,l){return '<button class="'+(U.view===v?'on':'')+'" onclick="setView(\''+v+'\')">'+l+'</button>';};
   var trow=function(ic,txt,on,warn){return '<button class="trow'+(warn?' warn':'')+'" onclick="'+on+'"><span class="ti2">'+ic+'</span><span>'+txt+'</span></button>';};
   var sb='<nav class="snav'+(mm?' mm':'')+'"><div class="brand"><div class="logo">融</div><div><b>工作整理區</b><small>瀚軒・客服工程</small></div></div>'+
-    '<div class="gnav">'+NAVS.map(function(n){var cnt=n[0]==='tasks'?M.cases.length:n[0]==='today'?lt:n[0]==='board'&&boardNew()?Number(G2.board.n)||0:0;return '<button class="nv'+(cn===n[0]?' on':'')+'" onclick="go(\''+n[0]+'\')"><span class="gi">'+n[1]+'</span><span>'+n[2]+'</span>'+(cnt?'<span class="nc">'+cnt+'</span>':'')+navDot(n[0])+'</button>';}).join('')+'</div>'+
-    (mm?(U.msub==='city'?'':moneySide()):
+    '<div class="gnav"><button class="nv'+(cn==='home'?' on':'')+'" onclick="go(\'home\')"><span class="gi">🏠</span><span>首頁</span></button>'+
+      [['💼 工作',NAVW],['💰 記帳・生活',NAVM]].map(function(g){return '<div class="gsl">'+g[0]+'</div>'+NAVS.filter(function(n){return g[1].indexOf(n[0])>=0;}).map(function(n){return '<button class="nv'+(cn===n[0]?' on':'')+'" onclick="go(\''+n[0]+'\')"><span class="gi">'+n[1]+'</span><span>'+n[2]+'</span>'+navBadge(n[0],'nc')+'</button>';}).join('');}).join('')+'</div>'+
+    (cn==='home'?'':mm?(U.msub==='city'?'':moneySide()):
     (cn==='tasks'?'<div class="sbl">檢視方式</div><div class="vw">'+'<button class="'+(tree&&U.view==='home'?'on':'')+'" onclick="U.tab=\'tree\';setView(\'home\')">⭐ 總覽</button><button class="'+(tree&&U.view==='cust'?'on':'')+'" onclick="U.tab=\'tree\';setView(\'cust\')">🌳 樹狀</button><button class="'+(tree&&U.view==='time'?'on':'')+'" onclick="U.tab=\'tree\';setView(\'time\')">依日期</button><button class="'+(!tree?'on':'')+'" onclick="setTab(\'cal\')">📅 日曆</button></div>':'')+
     '<div class="sbl">今天</div><div class="tcard"><div class="tdate"><span class="dd">'+d.getDate()+'</span><span><b>'+(d.getMonth()+1)+' 月・星期'+WK[d.getDay()]+'</b><small>'+d.getFullYear()+'</small></span></div>'+
       trow('📍',D.curDest?esc(D.curDest):'還沒填今天去哪',"setTab('today')",!D.curDest)+
@@ -3963,8 +3975,9 @@ function deskHtml(M){
     (tree&&U.view!=='home'?'<label class="sbox">'+IC.search+'<input id="q" placeholder="搜尋公司、機台、問題" value="'+esc(U.q)+'" oninput="U.q=this.value;render()"></label>':'')+
     (mm?(U.msub&&U.msub!=='rec'?'<button class="pbtn gpb" onclick="U.msub=\'rec\';render();focusLater(\'amt\')">🧾 記一筆</button>':''):'<button class="sbtn" onclick="U.log={};setMode(\'work\');setTab(\'today\')">✍️ 記工作</button>'+
     '<button class="pbtn" onclick="openNew()">＋ 新增事項</button>')+'</div></div>';
-  var body=mm?moneyPage():brd?boardPage():day?boardBanner()+todayBar(true):tree?boardBanner()+(U.view==='home'?overview():todayLine()+'<div class="treepane">'+(U.view==='cust'?logicTree(M):listByTime(M))+'</div>'):calendar();
-  return '<div class="dk nodp'+(mm?' mm':'')+'">'+sb+'<main class="mn">'+hero+body+'</main>'+(tree&&U.sel&&U.sel!=='root'?'<aside class="dp drawer" id="dp">'+detail(M)+'</aside>':'')+'</div>'+modalHtml();
+  if(cn==='home'){hero='';}
+  var body=cn==='home'?homeHtml():mm?moneyPage():brd?boardPage():day?boardBanner()+todayBar(true):tree?boardBanner()+(U.view==='home'?overview():todayLine()+'<div class="treepane">'+(U.view==='cust'?logicTree(M):listByTime(M))+'</div>'):calendar();
+  return '<div class="dk nodp'+(mm&&cn!=='home'?' mm':'')+'">'+sb+'<main class="mn">'+hero+body+'</main>'+(tree&&U.sel&&U.sel!=='root'?'<aside class="dp drawer" id="dp">'+detail(M)+'</aside>':'')+'</div>'+modalHtml();
 }
 var wasWide=WIDE();
 window.addEventListener('resize',function(){var w=WIDE();if(w!==wasWide){wasWide=w;U.panel=false;render();}});
@@ -3977,7 +3990,7 @@ document.addEventListener('keydown',function(e){
 });
 
 /* ---------- 畫面 ---------- */
-function pick(id){if(id.indexOf('t:')===0)markSeen(id.slice(2));U.sel=id;U.act=null;if(id.indexOf('m:')!==0)U.form={};if(U.tab!=='tree'){U.tab='tree';saveUI();}U.panel=id!=='root';render();var dpp=document.getElementById('dp');if(dpp)dpp.scrollTop=0;var s=document.querySelector('.side');if(s)s.scrollTop=0;}
+function pick(id){U.home=false;if(id.indexOf('t:')===0)markSeen(id.slice(2));U.sel=id;U.act=null;if(id.indexOf('m:')!==0)U.form={};if(U.tab!=='tree'){U.tab='tree';saveUI();}U.panel=id!=='root';render();var dpp=document.getElementById('dp');if(dpp)dpp.scrollTop=0;var s=document.querySelector('.side');if(s)s.scrollTop=0;}
 function closeSide(){U.panel=false;U.sel='root';U.act=null;render();}
 /* 五個地方：事項｜今天｜記帳｜城市｜分析（手機在底部、電腦在左邊） */
 var BOARD_URL='https://claude.ai/artifact/7p5QTouvUFRZum9guq9dKi';
@@ -4039,18 +4052,37 @@ function boardPage(){var j=bpParse();if(!j||!j.res)return boardPageText();
   return '<div class="bdp">'+head+strip+legend+body+'</div>';}
 function boardSeen(keep){var bd=boardDay();if(bd)lsSet('wa_boardSeen',bd);U.modal=false;if(!keep)render();else setTimeout(render,300);}
 setTimeout(boardFetch,2500);setInterval(function(){if(!document.hidden)boardFetch();},20*60*1000);
-var NAVS=[['tasks','📋','事項'],['today','✍️','今天'],['rec','🧾','記帳'],['city','🏙️','城市'],['ana','📊','分析'],['board','🏢','董事會']];
-function curNav(){return U.mode==='money'?(U.msub==='asset'?'ana':(U.msub||'rec')):(U.tab==='day'?'today':U.tab==='board'?'board':'tasks');}
-function go(d){U.panel=false;U.modal=false;U.fab=false;G2.place=null;G2.move=null;G2.more=false;
+var NAVS=[['tasks','📋','事項'],['today','✍️','今天'],['board','🏢','董事會'],['rec','🧾','記帳'],['ana','📊','分析'],['city','🏙️','城市']];
+var NAVW=['tasks','today','board'],NAVM=['rec','ana','city'];
+/* 🏠 首頁：只放功能按鈕＋數字，要看什麼再點（打開 App 先到這，不先丟一整頁報表給你） */
+function ovCount(){if(!D)return 0;var T=D.tracking||[],n=needDest()?1:0;
+  T.forEach(function(t){var m=mailOf(t);if((m&&m.fresh)||looksDone(t)||waitDays(t)>=WAIT_LIMIT||t.red||(t.due&&t.due<=D.today)||t.ball==='me')n++;});
+  (D.parked||[]).forEach(function(t){if(t.due&&t.due<=D.today)n++;});return n;}
+function navInfo(k){var mo=D.money||{},lt=D.logs.filter(function(l){return l.d===D.today;}).length;
+  if(k==='tasks'){var n=ovCount();return {n:n,sub:n?n+' 件要你處理':'沒有要處理的'};}
+  if(k==='today'){var nd=needDest();return {tag:nd?'未填':'',sub:nd?'今天去哪還沒填':(D.curDest?'📍 '+esc(D.curDest):'')+(lt?'・記了 '+lt+' 筆':'')};}
+  if(k==='board'){var bn=boardNew()?(Number(G2.board&&G2.board.n)||0):0;return {n:bn,tag:boardNew()&&!bn?'新':'',sub:boardNew()?'靈兒的晨報出來了':'看過了'};}
+  if(k==='rec')return {tag:mo.recorded?'':'未記',sub:'今天 '+money(mo.dayOut||0)};
+  if(k==='ana')return {sub:'本月 '+money(mo.monthOut||0)};
+  if(k==='city'){var cp=cPend&&cs().box!==D.today&&mo.recorded;return {tag:cp?'領獎':'',sub:'融氏集團'};}
+  return {};}
+function navBadge(k,cls){var i=navInfo(k);return i.n?'<b class="'+cls+'">'+i.n+'</b>':i.tag?'<b class="'+cls+' t">'+i.tag+'</b>':'';}
+function homeHtml(){var hr=new Date().getHours(),hi=hr<5?'這麼晚還在忙':hr<11?'早安':hr<14?'午安':hr<18?'下午好':'晚上好';
+  var tile=function(k){var n=NAVS.filter(function(x){return x[0]===k;})[0],i=navInfo(k);return '<button class="ltile" onclick="go(\''+k+'\')"><i>'+n[1]+'</i><span><b>'+n[2]+'</b><small>'+(i.sub||'')+'</small></span>'+navBadge(k,'lb2')+'</button>';};
+  return '<div class="lhome"><div class="lhi"><img src="'+LING_IMG+'" alt="" onerror="this.style.visibility=\'hidden\'"><div><small>靈兒</small>融，'+hi+'。要做什麼？</div></div>'+
+    '<div class="lgrp"><div class="lgh">💼 工作</div><div class="lgrid">'+NAVW.map(tile).join('')+'</div></div>'+
+    '<div class="lgrp m"><div class="lgh">💰 記帳・生活</div><div class="lgrid">'+NAVM.map(tile).join('')+'</div></div></div>';}
+function curNav(){return U.home?'home':U.mode==='money'?(U.msub==='asset'?'ana':(U.msub||'rec')):(U.tab==='day'?'today':U.tab==='board'?'board':'tasks');}
+function go(d){U.home=d==='home';if(U.home){saveUI();render();window.scrollTo(0,0);return;}U.panel=false;U.modal=false;U.fab=false;G2.place=null;G2.move=null;G2.more=false;
   if(d==='tasks'){U.mode='work';if(U.tab!=='cal')U.tab='tree';}
   else if(d==='today'){U.mode='work';U.tab='day';if(!U.tbar)U.tbar='feed';}
   else if(d==='board'){U.mode='work';U.tab='board';var bd=boardDay();if(bd)lsSet('wa_boardSeen',bd);boardFetch();}
   else{U.mode='money';U.msub=d;}
   saveUI();render();window.scrollTo(0,0);}
 function navDot(d){if(!D)return '';if(d==='board'&&boardNew())return '<i class="ndot"></i>';if(d==='today'&&needDest())return '<i class="ndot"></i>';if(d==='rec'&&D.money&&!D.money.recorded)return '<i class="ndot"></i>';if(d==='city'&&cPend&&cs().box!==D.today&&D.money&&D.money.recorded)return '<i class="ndot g"></i>';return '';}
-function bottomNav(){var c=curNav();return '<nav class="bnav">'+NAVS.map(function(n){return '<button class="'+(c===n[0]?'on':'')+'" onclick="go(\''+n[0]+'\')"><i>'+n[1]+'</i><span>'+n[2]+'</span>'+navDot(n[0])+'</button>';}).join('')+'</nav>';}
+function bottomNav(){var c=curNav(),g=U.mode==='money'?NAVM:NAVW;return '<nav class="bnav"><button onclick="go(\'home\')"><i>🏠</i><span>首頁</span></button>'+NAVS.filter(function(n){return g.indexOf(n[0])>=0;}).map(function(n){return '<button class="'+(c===n[0]?'on':'')+'" onclick="go(\''+n[0]+'\')"><i>'+n[1]+'</i><span>'+n[2]+'</span>'+navBadge(n[0],'bb2')+'</button>';}).join('')+'</nav>';}
 function setMode(m){go(m==='money'?'rec':'tasks');}
-function setTab(t){if(t==='today'){go('today');return;}U.mode='work';U.tab=t;U.panel=false;saveUI();render();window.scrollTo(0,0);}
+function setTab(t){if(t==='today'){go('today');return;}U.home=false;U.mode='work';U.tab=t;U.panel=false;saveUI();render();window.scrollTo(0,0);}
 function setView(v){U.view=v;saveUI();render();}
 function syncText(){
   if(OUT.length)return '<span class="sync'+(SYNC.err?' warn':'')+'">'+(SYNC.err?'⚠️ 離線，先存在這台 ':'✓ 已存・上傳中 ')+OUT.length+' 筆</span>';
@@ -4060,7 +4092,7 @@ function syncText(){
   return '';
 }
 function header(){
-  var c=curNav(),n=NAVS.filter(function(x){return x[0]===c;})[0]||NAVS[0];
+  var c=curNav(),n=c==='home'?['home','🏠','首頁']:NAVS.filter(function(x){return x[0]===c;})[0]||NAVS[0];
   return '<header'+(U.mode==='money'?' class="hm"':'')+'><h1><span class="ptl">'+n[1]+' '+n[2]+'</span><small>'+(D?esc(mdw(D.today)):'')+'</small></h1><span id="sync" onclick="saveNow()" style="cursor:pointer" title="按一下：馬上存到雲端＋同步">'+syncText()+'</span>'+
     '<button class="hb" onclick="openSetup()" title="連線設定">⚙️</button></header>';
 }
@@ -4110,7 +4142,8 @@ function render0(){normPast();
     return;
   }
   var tb=function(k,l){return '<button class="tab'+(U.tab===k?' on':'')+(k==='today'?' tab-today'+(needDest()?' need':''):'')+'" onclick="setTab(\''+k+'\')">'+l+(k==='today'&&needDest()?'<i class="tneed">未填</i>':'')+'</button>';};
-  document.body.classList.toggle('mm',U.mode==='money');
+  document.body.classList.toggle('mm',U.mode==='money'&&!U.home);
+  if(U.home){document.getElementById('app').innerHTML=header()+'<div class="wrap">'+homeHtml()+'</div>'+modalHtml();window.scrollTo(0,0);return;}
   if(U.mode==='money'){
     document.getElementById('app').innerHTML=header()+'<div class="wrap">'+moneyPage()+'</div>'+modalHtml()+bottomNav();window.scrollTo(0,y);
     if(aid){var e1=document.getElementById(aid);if(e1){e1.focus();try{if(pos!=null)e1.setSelectionRange(pos,pos);}catch(x){}}}
@@ -4159,7 +4192,7 @@ function skeleton(){document.getElementById('app').innerHTML=header()+'<div clas
 var busyUI=function(){return OUT.length||U.modal||U.act||DR.on||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));};
 function boot(){
   if(!CFG){openSetup();return;}
-  U.tab='tree';
+  U.tab='tree';U.home=!START_TAB;
   if(START_TAB){if(START_TAB==='money')U.mode='money';else if(START_TAB==='log'){U.mode='work';U.tab='tree';U.tbar='feed';U.log={cid:'other',status:'完成'};setTimeout(function(){var e=document.querySelector('.tfeed');if(e)e.scrollIntoView({block:'start'});},400);}else if(START_TAB==='wr'){U.mode='work';U.tab='tree';U.view='home';setTimeout(function(){if(D)openWr();},600);}else{U.mode='work';U.tab=START_TAB==='today'?'tree':START_TAB;}START_TAB='';}
   D=lsGet('wa_snap',null);
   if(D)render();else skeleton();     // 有存過就直接顯示，不用等
