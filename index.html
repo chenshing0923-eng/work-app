@@ -1092,6 +1092,36 @@ header,header.hm{background:#FFFDF9!important;color:var(--ink)!important;border-
 .hk.warn b{color:var(--accD)!important;font-weight:700!important}.hk i{font-size:12px!important}
 .zone .zh b{font-size:21px!important;font-weight:800!important}
 body:not(.wide) .wkcol h3{display:none}.wkseg{background:#EFE8DD!important;border-radius:14px;padding:4px}.wkseg button{height:46px!important;border-radius:11px!important;color:var(--mute)!important}.wkseg button.on{background:var(--surf)!important;color:var(--ink)!important;box-shadow:0 1px 3px rgba(42,35,28,.1)}
+
+/* ✦ v125 語意色（只用在工作／首頁）：🟢綠=處理好・完成　🟡琥珀=快拖了　🔴紅=急件・逾期・拖太久・忘了填　🔵藍=複製去寄信　白框=延後（還沒／擱置） */
+:root{--good:#2E7D4F;--goodL:#E6F4EA;--warn:#C27C0E;--warnL:#FFF4DB;--bad:#C0392B;--badL:#FDECEA;--info:#2563A8;--infoL:#E8F0FA}
+.wkc.lv0{border-left:4px solid #9CC9A9!important}
+.wkc.lv1{border-left:4px solid var(--warn)!important;background:#FFFBF0!important}
+.wkc.lv2{border-left:4px solid var(--bad)!important;background:#FFF7F5!important}
+.wkl{font-size:12.5px;font-weight:700;margin-top:5px}.wkc.lv1 .wkl{color:#9A6413}.wkc.lv2 .wkl{color:var(--bad)}
+.wka .g{background:var(--good)!important;border-color:var(--good)!important;color:#fff!important}
+.wka .g2{background:var(--goodL)!important;border-color:#9CC9A9!important;color:var(--good)!important}
+.wka .i{background:var(--infoL)!important;border-color:#A9C3E3!important;color:var(--info)!important}
+.wb{background:#EEF3F8!important;color:#3D5A78!important}.wb.r{background:var(--badL)!important;color:var(--bad)!important}.wb.w{background:var(--warnL)!important;color:#9A6413!important}.wb.n{background:var(--infoL)!important;color:var(--info)!important}.wb.ok{background:var(--goodL)!important;color:var(--good)!important}
+.wkcol h3 .wb{font-size:12px!important;margin-left:8px;vertical-align:middle}
+.wk1.alarm,.hk.alarm{background:var(--badL)!important;border:2px solid var(--bad)!important}
+.wk1.alarm small,.hk.alarm small{color:var(--bad)!important}.wk1.alarm b,.hk.alarm b{color:var(--bad)!important;font-weight:800!important}.wk1.alarm em{color:var(--bad)!important}
+.wk1.warn,.hk.warn{background:var(--warnL)!important;border-color:#EBC27A!important}.wk1.warn b,.hk.warn b{color:#9A6413!important}
+.hk.good{background:var(--goodL)!important;border-color:#B5D9BF!important}.hk.good b{color:var(--good)!important}
+.wk1.good{background:var(--goodL)!important;border-color:#B5D9BF!important}.wk1.good b{color:var(--good)!important}
+.wklg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink2);margin:2px 2px 10px}.wklg span{display:inline-flex;align-items:center;gap:5px}.wklg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.wklg .d2{background:var(--bad)}.wklg .d1{background:var(--warn)}.wklg .d0{background:var(--good)}.wklg .di{background:var(--info)}
+
+.tldn{height:40px;border-radius:10px;border:1px solid #9CC9A9;background:var(--goodL);color:var(--good);font-weight:800;font-size:14px;padding:0 14px}
+.tlt.hot{background:var(--warnL)!important;border-color:#EBC27A!important}.wk1.cyc{background:var(--warnL)!important;border-color:#EBC27A!important}
+.hk.bad{background:var(--badL)!important;border-color:#E8A79E!important}.hk.bad i{color:var(--bad)!important;font-weight:700}.hk.warn i{color:#9A6413!important;font-weight:700}
+/* 記帳／城市：回到原本的彩色，不套簡潔設計 */
+body.mm{--navy:#0F2240;--cyan:#06B6D4;--cyanT:#0E7490;--text:#0F2240;--muted:#64748B;--acc:#2F6B4F;--accD:#22543D;--accL:#E8F3EC}
+html body.mm,html body.wide.mm{background:#F4FAF1!important}
+body.mm header.hm{background:linear-gradient(135deg,#2F6B4F,#3F8F68)!important;color:#fff!important;border-bottom:3px solid #FCD34D!important}
+body.mm header.hm .hb{background:rgba(255,255,255,.16)!important;border-color:rgba(255,255,255,.3)!important;color:#fff!important}body.mm header.hm h1 small,body.mm .sync{color:#D9F0E2!important}
+body.mm .snav .gi,body.mm .ab i,body.mm .bnav button i,body.mm .ml i{filter:none!important;opacity:1!important}
+body.mm .go{background:#E8590C!important}body.mm .ab.on{background:#2F6B4F!important;border-color:#2F6B4F!important}
 </style>
 </head>
 <body>
@@ -1111,7 +1141,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v124',APP_NAME='工作整理區';
+var APPV='v125',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1358,16 +1388,28 @@ function wkData(){var me=[],wait=[],newT=[];
   me.sort(function(a,b){return (b.red?1:0)-(a.red?1:0)||((a.due||'9')<(b.due||'9')?-1:1);});
   wait.sort(function(a,b){return waitDays(b)-waitDays(a);});
   return {me:me,wait:wait,pdue:pdue,park:(D.parked||[]).filter(function(t){return pdue.indexOf(t)<0;}),newT:newT};}
+/* 🧚 靈兒判斷拖多久：0 正常／1 快拖了（琥珀）／2 拖太久或急件（紅）＋一句話 */
+function idleDays(t){var last='';(t.hist||[]).forEach(function(x){if(x.d&&x.d>last)last=x.d;});return last?Math.round((pd(D.today)-pd(last))/86400000):0;}
+function lingJudge(t,col){var wd=waitDays(t),id=idleDays(t),od=t.due&&t.due<D.today?Math.round((pd(D.today)-pd(t.due))/86400000):0;
+  if(t.red)return {lv:2,say:'急件，先處理這件'};
+  if(od)return {lv:2,say:'超過期限 '+od+' 天了'};
+  if(col==='wait'){if(wd>=WAIT_LIMIT*2)return {lv:2,say:'等了 '+wd+' 天，太久了，打電話問一下？'};if(wd>=WAIT_LIMIT)return {lv:1,say:'等了 '+wd+' 天，該催一下了'};return {lv:0};}
+  if(col==='park')return {lv:1,say:'擱置到期了，問一下還是結案？'};
+  if(t.due===D.today)return {lv:1,say:'今天要做'};
+  if(id>=7)return {lv:2,say:'放了 '+id+' 天沒動，今天處理一下？'};
+  if(id>=4)return {lv:1,say:'放了 '+id+' 天了'};
+  return {lv:0};}
 function wkCard(t,col){var WD=WIDE(),m=mailOf(t),wd=waitDays(t),di=dueInfo(t.due),id=t.id,b=[],acts=[];
   if(t.red)b.push('<i class="wb r">急</i>');if(isNew(t))b.push('<i class="wb n">NEW</i>');if(m&&m.fresh)b.push('<i class="wb m">📧 新信</i>');
   if(looksDone(t))b.push('<i class="wb ok">好像做完了</i>');if(col==='wait'&&wd)b.push('<i class="wb'+(wd>=WAIT_LIMIT?' w':'')+'">等 '+wd+' 天</i>');
   if(t.due)b.push('<i class="wb'+(di.k==='today'?' t':t.due<D.today?' r':'')+'">'+esc(di.t)+'</i>');if(col==='park')b.push('<i class="wb">💤 擱置 '+parkDays(t)+' 天</i>');
-  if(m&&m.fresh){if(WD&&m.reply)acts.push(['📋 複製回覆',"copyTxt(mailOf(caseById('"+id+"')).reply,'✓ 複製好了，到 Outlook 貼上寄出')",'cp']);acts.push(['回了','ovMailWait(\''+id+'\')','wt'],['不用回','ovMailDone(\''+id+'\')','ok']);}
-  else if(looksDone(t))acts.push(['✓ 結案','U.form={note:\'\'};doAct(\''+id+'\',\'done\')','ok'],['還沒','notDone(\''+id+'\')','']);
-  else if(col==='wait'&&wd>=WAIT_LIMIT){if(WD)acts.push(['📋 催問信',"copyTxt(nudgeText(caseById('"+id+"'),nudgeLang(caseById('"+id+"'))),'✓ 複製好了，寄出後按「寄了」')",'cp'],['寄了','ovNudge(\''+id+'\')','wt']);acts.push(['💤 擱置','doPark(\''+id+'\',60)','']);}
-  else if(col==='park')acts.push(['▶ 問一下','doWake(\''+id+'\')','wt'],['再擱 1 個月','doPark(\''+id+'\',30)',''],['✓ 結案','parkDone(\''+id+'\')','ok']);
-  return '<div class="wkc'+(t.red?' red':'')+'"><div class="wkt" onclick="pick(\'t:'+id+'\')"><b>'+esc(t.short||shortOf(t.title))+'</b>'+(t.mach&&t.mach!=='-'?'<small>⚙ '+esc(String(t.mach).replace(/^機種:/,''))+'</small>':'')+
-    '<div class="wks">'+esc(String((lastHist(t)||{}).t||(m?m.sum||m.subj:'')||'').replace(/^(進度|處理)[：:]\s*/,'').split('\n')[0])+'</div>'+(b.length?'<div class="wkb">'+b.join('')+'</div>':'')+'</div>'+
+  if(m&&m.fresh){if(WD&&m.reply)acts.push(['📋 複製回覆',"copyTxt(mailOf(caseById('"+id+"')).reply,'✓ 複製好了，到 Outlook 貼上寄出')",'i']);acts.push(['✓ 回了','ovMailWait(\''+id+'\')','g2'],['✓ 不用回','ovMailDone(\''+id+'\')','g']);}
+  else if(looksDone(t))acts.push(['✓ 結案','U.form={note:\'\'};doAct(\''+id+'\',\'done\')','g'],['還沒','notDone(\''+id+'\')','']);
+  else if(col==='wait'&&wd>=WAIT_LIMIT){if(WD)acts.push(['📋 催問信',"copyTxt(nudgeText(caseById('"+id+"'),nudgeLang(caseById('"+id+"'))),'✓ 複製好了，寄出後按「寄了」')",'i'],['✓ 寄了','ovNudge(\''+id+'\')','g2']);acts.push(['💤 擱置','doPark(\''+id+'\',60)','']);}
+  else if(col==='park')acts.push(['▶ 問一下','doWake(\''+id+'\')',''],['再擱 1 個月','doPark(\''+id+'\',30)',''],['✓ 結案','parkDone(\''+id+'\')','g']);
+  var J=lingJudge(t,col);
+  return '<div class="wkc lv'+J.lv+'"><div class="wkt" onclick="pick(\'t:'+id+'\')"><b>'+esc(t.short||shortOf(t.title))+'</b>'+(t.mach&&t.mach!=='-'?'<small>⚙ '+esc(String(t.mach).replace(/^機種:/,''))+'</small>':'')+
+    '<div class="wks">'+esc(String((lastHist(t)||{}).t||(m?m.sum||m.subj:'')||'').replace(/^(進度|處理)[：:]\s*/,'').split('\n')[0])+'</div>'+(b.length?'<div class="wkb">'+b.join('')+'</div>':'')+(J.say?'<div class="wkl">🧚 '+J.say+'</div>':'')+'</div>'+
     (acts.length?'<div class="wka">'+acts.map(function(a){return '<button class="'+a[2]+'" onclick="'+a[1]+'">'+a[0]+'</button>';}).join('')+'</div>':'')+'</div>';}
 function wkGroups(list,col){var g={},order=[];list.forEach(function(t){var c=t.customer||'其他';if(!g[c]){g[c]=[];order.push(c);}g[c].push(t);});
   if(!order.length)return '<div class="wke">'+(col==='me'?'✓ 沒有換你的事':'沒有在等的事')+'</div>';
@@ -1377,8 +1419,9 @@ function workPage(){var q=String(U.q||'').trim(),WD=WIDE(),K=wkData(),cf=U.cf||'
   if(q||U.ws==='q')return '<div class="ov wkp"><button class="wback" onclick="U.ws=\'\';U.q=\'\';render()">‹ 工作</button>'+srch+(q?ovSearch(q):'')+'</div>';
   var fl=function(L){return cf?L.filter(function(t){return (t.customer||'其他')===cf;}):L;};
   // ① 今天去哪
-  var dst=D.curDest?'<div class="wk1 ok" onclick="U.hx=U.hx===\'dest\'?\'\':\'dest\';render()"><span>📍</span><div><small>今天去哪</small><b>'+esc(D.curDest)+'</b></div><em>改 ›</em></div>'
-    :'<div class="wk1 warn" onclick="U.hx=U.hx===\'dest\'?\'\':\'dest\';render()"><span>📍</span><div><small>今天去哪</small><b>還沒記</b></div><em>記 ›</em></div>';
+  var wday=!!(D.work&&D.work[D.today]&&D.work[D.today].w);
+  var dst=D.curDest?'<div class="wk1 ok good" onclick="U.hx=U.hx===\'dest\'?\'\':\'dest\';render()"><span>📍</span><div><small>今天去哪</small><b>✓ '+esc(D.curDest)+'</b></div><em>改 ›</em></div>'
+    :'<div class="wk1 '+(wday?'alarm':'warn')+'" onclick="U.hx=U.hx===\'dest\'?\'\':\'dest\';render()"><span>📍</span><div><small>今天去哪</small><b>'+(wday?'⚠️ 上班日，還沒記！':'還沒記')+'</b></div><em>記 ›</em></div>';
   // ② 新增事項＋今天新增的
   var nw='<div class="wk1 add" onclick="openNew()"><span>＋</span><div><small>有新的事要做？</small><b>新增事項</b></div><em>'+(K.newT.length?'今天新增 '+K.newT.length:'')+'</em></div>';
   var top='<div class="wktop">'+dst+nw+(WD&&toolsDue().length?'<div class="wk1 cyc" onclick="U.ws=U.ws===\'cyc\'?\'\':\'cyc\';render()"><span>🗓️</span><div><small>週報・報帳</small><b>'+toolsDue().length+' 件該做了</b></div><em>›</em></div>':'')+'</div>'+
@@ -1390,13 +1433,15 @@ function workPage(){var q=String(U.q||'').trim(),WD=WIDE(),K=wkData(),cf=U.cf||'
   var chips='<div class="wkf"><button class="'+(cf?'':'on')+'" onclick="U.cf=\'\';render()">全部</button>'+cs.map(function(c){return '<button class="'+(cf===c?'on':'')+'" style="--h:'+hue(c)+'" onclick="U.cf=U.cf===\''+jsq(c)+'\'?\'\':\''+jsq(c)+'\';render()"><span class="wcd"></span>'+esc(c)+' <em>'+cnt[c]+'</em></button>';}).join('')+
     '<span class="sp"></span><button class="ic" onclick="wsGo(\'q\')" title="搜尋">🔍</button><button class="ic" onclick="setView(\'cust\')" title="全部事項：樹狀圖・日曆">🌳</button>'+(WD&&!toolsDue().length?'<button class="ic" onclick="U.ws=U.ws===\'cyc\'?\'\':\'cyc\';render()" title="週報・報帳">🗓️</button>':'')+'</div>';
   var me=fl(K.me),wt=fl(K.wait),pd=fl(K.pdue),pk=fl(K.park),late=wt.filter(function(t){return waitDays(t)>=WAIT_LIMIT;}).length;
-  var colMe='<section class="wkcol me"><h3>換我處理<em>'+(me.length+pd.length)+'</em></h3>'+wkGroups(me,'me')+(pd.length?'<div class="wkgh sub">擱置到期</div>'+pd.map(function(t){return wkCard(t,'park');}).join(''):'')+'</section>';
-  var colWt='<section class="wkcol wt"><h3>等待中<em>'+wt.length+'</em>'+(late?'<i class="wb w">'+late+' 件等太久</i>':'')+'</h3>'+wkGroups(wt,'wait')+
+  var bad=function(L,c){return L.filter(function(t){return lingJudge(t,c).lv===2;}).length;},meBad=bad(me,'me'),wtBad=bad(wt,'wait');
+  var colMe='<section class="wkcol me"><h3>換我處理<em>'+(me.length+pd.length)+'</em>'+(meBad?'<i class="wb r">'+meBad+' 件要注意</i>':'')+'</h3>'+wkGroups(me,'me')+(pd.length?'<div class="wkgh sub">擱置到期</div>'+pd.map(function(t){return wkCard(t,'park');}).join(''):'')+'</section>';
+  var colWt='<section class="wkcol wt"><h3>等待中<em>'+wt.length+'</em>'+(late?'<i class="wb '+(wtBad?'r':'w')+'">'+late+' 件等太久</i>':'')+'</h3>'+wkGroups(wt,'wait')+
     (pk.length?'<button class="wkpk" onclick="U.open.pk=!U.open.pk;render()">💤 擱置中 '+pk.length+' 件 '+(U.open.pk?'▴':'▾')+'</button>'+(U.open.pk?pk.map(function(t){return wkCard(t,'park0');}).join(''):''):'')+'</section>';
   var board;
   if(WD)board='<div class="wkbd">'+colMe+colWt+'</div>';
   else{var c=U.wcol||'me';board='<div class="seg wkseg"><button class="'+(c==='me'?'on':'')+'" onclick="U.wcol=\'me\';render()">換我處理 '+(me.length+pd.length)+'</button><button class="'+(c==='wt'?'on':'')+'" onclick="U.wcol=\'wt\';render()">等待中 '+wt.length+(late?' ・'+late+' 太久':'')+'</button></div>'+(c==='me'?colMe:colWt);}
-  return '<div class="ov wkp">'+top+chips+board+'</div>';}
+  var lg='<div class="wklg"><span><i class="d2"></i>急／拖太久</span><span><i class="d1"></i>快拖了</span><span><i class="d0"></i>處理好・完成</span><span><i class="di"></i>複製去寄信</span></div>';
+  return '<div class="ov wkp">'+top+chips+lg+board+'</div>';}
 function wsGo(k){U.ws=k;render();window.scrollTo(0,0);if(k==='qn')focusLater('qn');if(k==='q')focusLater('q');}
 /* ✏️ 記一下：打一句話 → 對到哪件的進度／記成今天的工作／新增事項，按一下才寫 */
 function bigr(s){s=String(s||'').toLowerCase().replace(/\s+/g,'');var o={};for(var i=0;i<s.length-1;i++)o[s.substr(i,2)]=1;return o;}
@@ -1444,7 +1489,7 @@ function toolsPage(){var due=toolsDue(),A=D.advance||{},f=((D.asset||{}).fuel||[
   var grp=function(t,s,inner){return '<section class="tlg"><h3>'+t+'<small>'+s+'</small></h3><div class="tlw">'+inner+'</div></section>';};
   return '<div class="tlp in">'+
     grp('📅 每週','週五做一次',
-      tile('wr','📝','週報','到 Claude 編輯這週的中、英文週報','wrGo()',tlDone('wr','w')?'✓ 這週開過':(due.indexOf('wr')>=0?'這週還沒做':tlLast('wr'))))+
+      tile('wr','📝','週報','到 Claude 編輯這週的中、英文週報','wrGo()',tlDone('wr','w')?'✓ 這週做好了':(due.indexOf('wr')>=0?'這週還沒做':tlLast('wr')))+(due.indexOf('wr')>=0?'<button class="tldn" onclick="tlMark(\'wr\');render();toast(\'✓ 這週週報做好了\')">✓ 已經在 Claude 打完了</button>':''))+
     grp('🗓️ 每月','12～25 號報帳'+(dd>=20&&dd<=25?'・這週要報':''),
       tile('bpm0','⛽','BPM 油資',(f?'本期可報 '+money(f.can)+(f.short>0?'・發票差 '+money(f.short):''):'Claude in Chrome 幫你填'),'bpmGo(0)',tlDone('bpm0','m')?'✓ 這個月開過':(due.indexOf('bpm0')>=0?'這個月還沒報':tlLast('bpm0')))+
       tile('bpm1','🧾','BPM 代墊・其他',(A.monthN?'本月代墊 '+A.monthN+' 筆・'+money(A.monthAmt):'Claude in Chrome 幫你填'),'bpmGo(1)',tlDone('bpm1','m')?'✓ 這個月開過':(due.indexOf('bpm1')>=0?'這個月還沒報':tlLast('bpm1'))))+
@@ -4305,12 +4350,14 @@ function navInfo(k){var mo=D.money||{};
 function navBadge(k,cls){var i=navInfo(k);return i.n?'<b class="'+cls+'">'+i.n+'</b>':i.tag?'<b class="'+cls+' t">'+i.tag+'</b>':'';}
 function homeHtml(){var hr=new Date().getHours(),hi=hr<5?'這麼晚還在忙':hr<11?'早安':hr<14?'午安':hr<18?'下午好':'晚上好',WD=WIDE();
   var B=ovBuckets(true),mo=D.money||{},lt=D.logs.filter(function(l){return l.d===D.today;}),fu=fuelTip();
-  var kp=function(lab,val,sub,on){return '<button class="hk" onclick="'+on+'"><small>'+lab+'</small><b>'+val+'</b>'+(sub?'<i>'+sub+'</i>':'')+'</button>';};
+  var kp=function(lab,val,sub,on,cl){return '<button class="hk'+(cl?' '+cl:'')+'" onclick="'+on+'"><small>'+lab+'</small><b>'+val+'</b>'+(sub?'<i>'+sub+'</i>':'')+'</button>';};
   var hx=U.hx||'',tg=function(k){return "U.hx=U.hx==='"+k+"'?'':'"+k+"';render();"+(k==='qn'?"focusLater('qn')":'');};
   var K=wkData(),late=K.wait.filter(function(t){return waitDays(t)>=WAIT_LIMIT;}).length;
   var work='<section class="zone zw"><div class="zh"><b>💼 工作</b></div>'+
-    '<div class="hks">'+kp('換我處理',(K.me.length+K.pdue.length)+' 件',K.me.filter(function(t){return t.red;}).length?'急件 '+K.me.filter(function(t){return t.red;}).length:'',"U.wcol='me';go('work')")+kp('等待中',K.wait.length+' 件',late?late+' 件等太久':'',"U.wcol='wt';go('work')")+'</div>'+
-    '<div class="hks">'+'<button class="hk'+(D.curDest?'':' warn')+'" onclick="go(\'work\');U.hx=\'dest\';render()"><small>今天去哪</small><b>'+(D.curDest?esc(D.curDest):'還沒記')+'</b></button>'+kp('新增事項',K.newT.length?'今天 '+K.newT.length+' 件':'有新的事？','',"go('work');openNew()")+'</div>'+
+    '<div class="hks">'+(function(){var lvM=0,nb=0;K.me.forEach(function(t){var l=lingJudge(t,'me').lv;if(l===2)nb++;if(l>lvM)lvM=l;});var lvW=0;K.wait.forEach(function(t){var l=lingJudge(t,'wait').lv;if(l>lvW)lvW=l;});
+      var c=function(l){return l===2?'bad':l===1?'warn':'';};
+      return kp('換我處理',(K.me.length+K.pdue.length)+' 件',nb?nb+' 件急／拖太久':(lvM?'有快拖的':''),"U.wcol='me';go('work')",c(lvM))+kp('等待中',K.wait.length+' 件',late?late+' 件等太久':'',"U.wcol='wt';go('work')",c(lvW));})()+'</div>'+
+    '<div class="hks">'+'<button class="hk'+(D.curDest?' good':(D.work&&D.work[D.today]&&D.work[D.today].w?' alarm':' warn'))+'" onclick="go(\'work\');U.hx=\'dest\';render()"><small>今天去哪</small><b>'+(D.curDest?'✓ '+esc(D.curDest):'還沒記')+'</b></button>'+kp('新增事項',K.newT.length?'今天 '+K.newT.length+' 件':'有新的事？','',"go('work');openNew()")+'</div>'+
     (WD&&fu?'<div class="zc">'+fu+'</div>':'')+'</section>';
   var t0=D.today,lmk=add(t0.slice(0,7)+'-01',-1).slice(0,7),lastSame=anaRows().filter(function(r){return r[0].slice(0,7)===lmk&&+r[0].slice(8)<=+t0.slice(8);}).reduce(function(a,r){return a+r[4];},0);
   var ms=moneyTips(),L=(mo.list||[]).filter(function(e){return e.io!=='收入';});
