@@ -3162,7 +3162,7 @@ function tomorrowBubble() {
   const b = bubble('#0F766E', 'TOMORROW', (ymd(nx) === ymd(addDays(t, 1)) ? '明天 ' : '下個上班日 ') + md(nx), '先看一眼，安心睡 🌙', rows, '#99F6E4');
   b.size = 'mega';
   const btns = [{ type: 'button', style: 'primary', height: 'sm', color: '#0F766E', action: { type: 'uri', label: '打開「待你按」', uri: appUrl() } }];
-  if (isFri) btns.push({ type: 'button', style: 'secondary', height: 'sm', margin: 'sm', action: { type: 'uri', label: '📝 週報整理好了，去複製', uri: appUrl('wr') } });
+  if (isFri) btns.push({ type: 'button', style: 'secondary', height: 'sm', margin: 'sm', action: { type: 'uri', label: '📝 週五了：到 Claude 改週報', uri: 'https://claude.ai/chat/072c7bce-b9f3-495c-bde4-34e329978cbc' } });
   b.footer = fbox('vertical', btns, { paddingAll: '10px' });
   return b;
 }
