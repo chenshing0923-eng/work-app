@@ -1338,6 +1338,17 @@ body.themed.night .dp{background:rgba(255,255,255,.9)!important}
 .ctile .cgo i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:17px;line-height:1}
 .ctile.w .cgo i{background:#2F7DE1}.ctile.m .cgo i{background:#25A36D}
 .ctile.w .cgo:hover{background:#EEF5FE!important}.ctile.m .cgo:hover{background:#ECF8F1!important}
+/* v136：📥 貼上 Claude 紀錄 */
+.nimpb{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 0;padding:11px 16px;border-radius:16px;border:1px dashed rgba(47,125,225,.55);background:rgba(255,255,255,.88);cursor:pointer;font-family:inherit;text-align:left;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.nimpb span{font-size:20px}.nimpb b{font-size:16px;font-weight:800;color:#16202A}.nimpb small{font-size:13px;color:#6B7682;font-weight:650}.nimpb i{margin-left:auto;font-style:normal;font-size:20px;color:#2F7DE1}.nimpb:hover{background:#fff}
+.imp{margin:12px 0 0;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.95);border:1px solid #fff;box-shadow:0 8px 22px rgba(20,30,50,.1)}
+.imph{display:flex;align-items:center;margin-bottom:10px}.imph b{font-size:18px;font-weight:800;color:#16202A}.imph button{margin-left:auto;border:0;background:#EEF2F6;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer}
+.imp textarea{width:100%;box-sizing:border-box;border:1px solid #C9D3DE;border-radius:12px;padding:10px 12px;font:14px/1.5 ui-monospace,Menlo,monospace}
+.impb{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}.impb button{height:42px;padding:0 18px;border-radius:12px;border:1px solid #D5DCE4;background:#fff;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit}.impb button.go{background:#2F6B4F;border-color:#2F6B4F;color:#fff}.impb button:disabled{opacity:.4}
+.impi{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-top:1px solid #EDF0F3;cursor:pointer}.impi input{width:20px;height:20px;margin-top:3px;flex:none}.impi .ic{font-size:20px;line-height:1.2}
+.impi .tx{flex:1;min-width:0;font-size:15px;color:#16202A}.impi .tx b{font-weight:800}.impi small{display:block;font-size:13px;color:#6B7682;font-weight:600;margin-top:2px}.impi small.m{display:inline;margin-left:4px}.impi small.w{color:#B4600F}.impi small.r{color:#D93A3A}
+.impi i.up{color:#D93A3A;font-style:normal;font-weight:800}.impi i.dn{color:#1F9461;font-style:normal;font-weight:800}.impi.bad{opacity:.75}
+.impi select{margin-top:6px;width:100%;height:36px;border-radius:9px;border:1px solid #C9D3DE;font-size:14px;background:#fff}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -1358,7 +1369,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v135',APP_NAME='工作整理區';
+var APPV='v136',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -4604,6 +4615,61 @@ var IC2={pin:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 1
  city:'<svg viewBox="0 0 24 24"><path d="M4 20V9l5-3v14M9 20V4l6 3v13M15 20v-8l5 2v6M3 20h18"/></svg>',home:'<svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>',
  doc:'<svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20H7z"/><path d="M14 3.5V8h4M10 12h5M10 15.5h5"/></svg>',fuel:'<svg viewBox="0 0 24 24"><path d="M5 20V5.5A1.5 1.5 0 0 1 6.5 4h6A1.5 1.5 0 0 1 14 5.5V20M4 20h11M5 10h9M14 9l3 2v6.5a1.5 1.5 0 0 0 3 0V8l-2-2"/></svg>',rcpt:'<svg viewBox="0 0 24 24"><path d="M6 3.5h12V21l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3L6 21z"/><path d="M9 8h6M9 11.5h6"/></svg>',
  board:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 15v-3M12 15V9M16 15v-5"/></svg>',trend:'<svg viewBox="0 0 24 24"><path d="M3.5 17.5 9 12l4 4 7.5-8.5"/><path d="M15 7.5h5.5V13"/></svg>',chart:'<svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5H12z"/><path d="M15 3.8A8.5 8.5 0 0 1 20.2 9H15z"/></svg>'};
+/* 📥 貼上 Claude 紀錄：Claude（Duet 等）看截圖整理成「APP匯入」碼 → 這裡預覽、勾選、確認才寫（記帳、股票買賣、新增事項、更新事項） */
+function impOpen(){U.imp={txt:'',items:null};render();focusLater('impT');
+  try{if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(t){if(U.imp&&/APP匯入|"type"\s*:/.test(t||'')){U.imp.txt=t;impParse();}}).catch(function(){});}catch(e){}}
+function impParse(){var I=U.imp,el=document.getElementById('impT');if(el)I.txt=el.value;var t=String(I.txt||''),a=t.indexOf('['),b=t.lastIndexOf(']');
+  if(a<0||b<a){toast('找不到匯入碼（要有 [ ... ] 那段）',true);return;}
+  var L;try{L=JSON.parse(t.slice(a,b+1));}catch(e){toast('匯入碼格式不對，請 Claude 重給一次',true);return;}
+  if(!Array.isArray(L)||!L.length){toast('匯入碼是空的',true);return;}
+  I.items=L.map(impPrep);render();}
+function impMach(s){s=String(s||'').trim();if(!s)return '';var k=s.toLowerCase().replace(/\s+/g,'');
+  var m=D.machines.filter(function(x){var l=String(x.label||'').toLowerCase().replace(/\s+/g,'');return l===k||(snKey(x.label)&&k.indexOf(String(snKey(x.label)).toLowerCase().replace(/\s+/g,''))>=0);})[0];
+  return m?m.label:'機種:'+s.split(/\s+/)[0];}
+function impCands(x){var txt=[x.find,x.title,x.machine].join(' '),c=x.customer||'';
+  return D.tracking.concat(D.parked||[]).map(function(t){var sc=simTxt(txt,[t.customer,t.short,t.title,t.mach].join(' '))+(c&&t.customer===c?0.25:c&&t.customer&&t.customer!==c?-0.3:0);
+    if(x.machine&&t.mach&&String(t.mach).replace(/^機種:/,'').toLowerCase().indexOf(String(x.machine).toLowerCase().split(/\s+/).pop())>=0)sc+=0.3;return {id:t.id,s:sc};})
+    .filter(function(y){return y.s>=0.25;}).sort(function(p,q){return q.s-p.s;}).slice(0,3).map(function(y){return y.id;});}
+function impPrep(x){x=x||{};var o={x:x,on:true,err:'',ty:String(x.type||'')};
+  if(o.ty==='money'){if(!(Number(x.amount)>0)||!x.item)o.err='金額或項目沒寫';}
+  else if(o.ty==='stock_buy'){if(!x.code||!(Number(x.qty)>0))o.err='代號或股數沒寫';}
+  else if(o.ty==='stock_sell'){var h=((D.asset||{}).hold||[]).filter(function(y){return y.c===String(x.code)&&(!x.broker||!y.b||y.b===x.broker||(/line/i.test(x.broker)&&/line/i.test(y.b)));})[0];
+    if(!h)o.err='持股裡找不到 '+(x.code||'');else if(!(Number(x.qty)>0)||!(Number(x.net)>0))o.err='股數或實收金額沒寫';else{o.h=h;o.pl=Math.round(Number(x.net)-Number(x.qty)*h.cost);}}
+  else if(o.ty==='task_new'){if(!x.title)o.err='沒寫事項內容';var dup=impCands(x);if(dup.length&&simTxt(x.title,(caseById(dup[0])||{}).short||'')>=0.5)o.dup=dup[0];}
+  else if(o.ty==='task_update'){o.c=impCands(x);o.pick=o.c[0]||'new';if(!x.note&&!x.ball&&!x.done)o.err='沒寫要更新什麼';}
+  else o.err='不認得的類型：'+esc(o.ty);
+  if(o.err)o.on=false;return o;}
+function impLine(o,i){var x=o.x,B=function(s){return '<b>'+s+'</b>';},ic,tx;
+  if(o.ty==='money'){ic='💰';tx=B(esc(x.cat||'')+'・'+esc(x.item||''))+' '+money(Number(x.amount)||0)+'<small>'+esc(md(x.date||D.today))+(x.note?'・'+esc(x.note):'')+'</small>';}
+  else if(o.ty==='stock_buy'){var q=Number(x.qty)||0,amt=Number(x.amount)||Math.round(q*(Number(x.price)||0)+(Number(x.fee)||0));ic='📈';tx=B('買進 '+esc(x.name||x.code))+' '+q.toLocaleString()+' 股 @'+esc(String(x.price||''))+'<small>'+esc(md(x.date||D.today))+'・'+esc(x.broker||'國泰')+'・手續費 '+money(Number(x.fee)||0)+'・現金扣 '+money(amt)+'</small>';}
+  else if(o.ty==='stock_sell'){ic='📉';tx=B('賣出 '+esc(x.name||x.code))+' '+(Number(x.qty)||0).toLocaleString()+' 股'+'<small>'+esc(md(x.date||D.today))+'・實收 '+money(Number(x.net)||0)+(o.h?'・損益 <i class="'+(o.pl>=0?'up':'dn')+'">'+sgn(o.pl)+'</i>':'')+'</small>';}
+  else if(o.ty==='task_new'){ic='🆕';tx=B((x.customer?'['+esc(x.customer)+'] ':'')+esc(x.title||''))+(x.machine?' <small class="m">⚙ '+esc(x.machine)+'</small>':'')+'<small>'+(x.note?esc(x.note)+'・':'')+(x.ball==='wait'?'等對方':'換我處理')+(x.due?'・排 '+esc(md(x.due)):'')+(x.urgent?'・🔴 急件':'')+'</small>'+(o.dup?'<small class="w">⚠️ 很像已經有的「'+esc((caseById(o.dup)||{}).short||'')+'」，要不要改成更新那件？</small>':'');}
+  else if(o.ty==='task_update'){ic='✏️';tx=B('更新 '+(x.customer?'['+esc(x.customer)+'] ':'')+esc(x.find||x.title||''))+'<small>'+(x.note?'進度：'+esc(x.note):'')+(x.ball?'・球→'+(x.ball==='wait'?'對方':'我'):'')+(x.done?'・✓ 結案':'')+(x.due?'・下次 '+esc(md(x.due)):'')+'</small>'+
+    '<select onchange="U.imp.items['+i+'].pick=this.value">'+o.c.map(function(id){var t=caseById(id);return '<option value="'+id+'"'+(o.pick===id?' selected':'')+'>對到：'+(t.customer?'['+esc(t.customer)+'] ':'')+esc(t.short||shortOf(t.title))+'</option>';}).join('')+'<option value="new"'+(o.pick==='new'?' selected':'')+'>都不是 → 新增成一件</option><option value="skip">跳過</option></select>';}
+  else{ic='❓';tx=B('看不懂這筆');}
+  return '<label class="impi'+(o.err?' bad':'')+'"><input type="checkbox"'+(o.on?' checked':'')+(o.err?' disabled':'')+' onchange="U.imp.items['+i+'].on=this.checked"><span class="ic">'+ic+'</span><span class="tx">'+tx+(o.err?'<small class="r">✗ '+o.err+'</small>':'')+'</span></label>';}
+function impHtml(){var I=U.imp;if(!I)return '';
+  if(!I.items)return '<div class="imp"><div class="imph"><b>📥 貼上 Claude 紀錄</b><button onclick="U.imp=null;render()">×</button></div><div class="lbl" style="margin:0 0 6px">把 Claude 給的「APP匯入」整段貼在下面</div><textarea id="impT" rows="5" placeholder="APP匯入\n[ ... ]">'+esc(I.txt||'')+'</textarea><div class="impb"><button class="go" onclick="impParse()">看一下要寫什麼 ›</button></div></div>';
+  var n=I.items.filter(function(o){return o.on;}).length;
+  return '<div class="imp"><div class="imph"><b>📥 確認要寫進去的</b><button onclick="U.imp=null;render()">×</button></div>'+I.items.map(impLine).join('')+
+    '<div class="impb"><button onclick="U.imp.items=null;render()">‹ 重貼</button><button class="go" onclick="impRun()"'+(n?'':' disabled')+'>✓ 寫進去（'+n+' 筆）</button></div></div>';}
+function impRun(){var I=U.imp,done=0,last='';
+  I.items.forEach(function(o){if(!o.on||o.err)return;var x=o.x,d=String(x.date||D.today).slice(0,10);
+    if(o.ty==='money'){var e={date:d,cat:x.cat||'其他',item:x.item,amount:Math.round(Number(x.amount)),note:x.note||''};send({act:'money',date:e.date,cat:e.cat,item:e.item,amount:e.amount,note:e.note},'');
+      if(d===D.today&&D.money){(D.money.list=D.money.list||[]).push({io:e.cat==='收入'?'收入':'支出',cat:e.cat,item:e.item,amount:e.amount,note:e.note});if(e.cat!=='收入')D.money.dayOut=(D.money.dayOut||0)+e.amount;}
+      if(D.money&&D.money.rows&&e.cat!=='收入')D.money.rows.push([d,0,e.cat,e.item,e.amount]);done++;}
+    else if(o.ty==='stock_buy'){var q=Number(x.qty),pr=Number(x.price)||0,fee=Math.round(Number(x.fee)||0),amt=Math.round(Number(x.amount)||(q*pr+fee));send({act:'stock_buy',date:d,c:String(x.code),b:x.broker||'國泰',q:q,price:pr,fee:fee,amt:amt},'');done++;}
+    else if(o.ty==='stock_sell'){send({act:'stock_sell',date:d,c:o.h.c,b:o.h.b||'',q:Number(x.qty),pl:o.pl},'');done++;}
+    else if(o.ty==='task_new'||(o.ty==='task_update'&&o.pick==='new')){var cu=x.customer||'',ti=String(x.title||x.find||'').trim(),tmp='tmp'+Date.now()+done,mc=impMach(x.machine);if(!ti)return;
+      send({act:'new',title:ti,customer:cu,due:x.due||'',urgent:!!x.urgent,mach:mc,note:x.note||'',tmp:tmp},'');
+      D.tracking.push({id:tmp,title:(x.urgent?'🔴 ':'')+(cu?'['+cu+'] ':'')+ti,short:ti,customer:cu,red:!!x.urgent,mach:mc,due:x.due||'',age:1,ball:x.ball==='wait'?'wait':'me',hist:[{d:D.today,t:'建立事項',k:'new'}].concat(x.note?[{d:D.today,t:x.note,k:'note'}]:[])});
+      if(x.ball)send({act:'ball',id:tmp,ball:x.ball==='wait'?'wait':'me'},'');done++;}
+    else if(o.ty==='task_update'&&o.pick&&o.pick!=='skip'){var t=caseById(o.pick);if(!t)return;
+      if(x.done){send({act:'done',id:t.id,note:x.note||''},'');D.tracking=D.tracking.filter(function(y){return y.id!==t.id;});}
+      else{if(x.note){send({act:'progress',id:t.id,note:x.note,due:x.due||''},'');(t.hist=t.hist||[]).push({d:D.today,t:'進度：'+x.note,k:'progress'});if(x.due)t.due=x.due;}
+        if(x.ball){t.ball=x.ball==='wait'?'wait':'me';send({act:'ball',id:t.id,ball:t.ball},'');}}
+      done++;}});
+  U.imp=null;render();toast(done?'✓ 寫進去 '+done+' 筆':'沒有寫任何東西',!done);}
 /* 分類格子：工作（藍）／記帳（綠）／城市（紫）；標題只是標題，進去用專屬按鈕；desk＝側欄版（多週報・報帳） */
 function catTiles(desk){var cn=curNav(),K=wkData(),wd=isWorkday(),mo=D.money||{},L=todaySpend(),N=desk?6:4;
   var red=K.me.filter(function(t){return lingJudge(t,'me').lv===2;}).length,late=K.wait.filter(function(t){return waitDays(t)>=WAIT_LIMIT;}).length;
@@ -4660,9 +4726,9 @@ function statMoneyCat(){var S=monStats(),mx=S.cats.length?S.cats[0][1]:1;
     (S.cats.length?'<div class="shb cat">'+S.cats.slice(0,7).map(function(c){return '<div onclick="U.anaV=\'spend\';U.acat=\''+jsq(c[0])+'\';go(\'ana\')"><span>'+(CATI[c[0]]||'')+' '+esc(c[0])+'</span><i><u style="width:'+Math.round(c[1]/mx*100)+'%;background:'+(CATC[c[0]]||'#94A3B8')+'"></u></i><b>'+money(c[1])+'</b><em>'+Math.round(c[1]/Math.max(1,S.vtot)*100)+'%</em></div>';}).join('')+'</div>':'<div class="sempty">這個月除了固定支出還沒有花費</div>')+'</div>';}
 function homeHtml(){var WD=WIDE(),T=catTiles(false),ms=moneyTips(),op=U.hx==='tips';
   var tips=ms.length?'<div class="ntip'+(op?' op':'')+'"><div class="ntiph" onclick="U.hx=U.hx===\'tips\'?\'\':\'tips\';render()"><small>靈兒的記帳建議</small><b>'+ms.length+' 件</b><em>'+(op?'收起 ⌃':'看 ›')+'</em></div>'+(op?ms.join(''):'')+'</div>':'';
-  var stats='<div class="nstats">'+statWork()+statMoneyTot()+statMoneyCat()+'</div>';
-  if(WD)return '<div class="nhome dsk">'+lingHero()+'<div class="nrow">'+destBox()+addBox()+'</div>'+stats+'<div class="ndg">'+themeCard()+'<div>'+tips+'</div></div></div>';
-  return '<div class="nhome">'+lingHero()+'<div class="nrow">'+destBox()+addBox()+'</div>'+
+  var stats='<div class="nstats">'+statWork()+statMoneyTot()+statMoneyCat()+'</div>',imp=U.imp?impHtml():'<button class="nimpb" onclick="impOpen()"><span>📥</span><b>貼上 Claude 紀錄</b><small>截圖整理好的記帳、股票、事項</small><i>›</i></button>';
+  if(WD)return '<div class="nhome dsk">'+lingHero()+'<div class="nrow">'+destBox()+addBox()+'</div>'+imp+stats+'<div class="ndg">'+themeCard()+'<div>'+tips+'</div></div></div>';
+  return '<div class="nhome">'+lingHero()+'<div class="nrow">'+destBox()+addBox()+'</div>'+imp+
     '<div class="ntiles">'+T.w+T.m+'</div>'+T.c+stats+tips+themeCard()+
     '<button class="nbrd" onclick="go(\'board\')">'+IC2.board+'完整董事會'+navBadge('board','nc')+'<b>›</b></button></div>';}
 function curNav(){return U.home?'home':U.mode==='money'?(U.msub==='city'?'city':'rec'):(U.tab==='board'?'board':U.tab==='tools'?'tools':'work');}
