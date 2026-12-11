@@ -1022,7 +1022,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v115',APP_NAME='工作整理區';
+var APPV='v116',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1269,7 +1269,7 @@ function workPage(){var q=String(U.q||'').trim(),WD=WIDE();
   var tmr=B.tm.length?wFold('tm','🗓️ 明天',B.tm.length,B.tm.map(function(t){return ovRow(t,'');}).join('')):'';
   var done=wFold('done','✅ 今天做了',lt,'<div class="tfeed">'+todayFeed()+otherWork()+'</div>');
   var wt=(B.wt.length||B.pk.length)?wFold('wt','⏳ 等別人'+(B.pk.length?' <small>💤 擱置 '+B.pk.length+'</small>':''),B.wt.length,B.wt.map(function(t){return ovRow(t,'');}).join('')+B.pk.map(function(t){return parkRow(t,0);}).join('')):'';
-  var all='<button class="ovall" onclick="setView(\'cust\')">🌳 全部事項'+(B.rest?'（其他 '+B.rest+' 件）':'')+'<b>樹狀圖 ›</b></button>';
+  var all='<button class="ovall" onclick="setView(\'cust\')">🌳 全部事項'+(B.rest?'（其他 '+B.rest+' 件）':'')+'<b>樹狀圖 ›</b></button>'+'<button class="ovall" onclick="openWr()">📝 寫週報<b>一鍵整理 ›</b></button>';
   if(WD)return '<div class="ov wcols"><div class="wc">'+top+done+'</div><div class="wc">'+apr+'</div><div class="wc">'+srch+tdo+tmr+wt+all+'</div></div>';
   return '<div class="ov">'+top+apr+tdo+tmr+done+wt+srch+all+'</div>';}
 /* ✏️ 記一下：打一句話 → 對到哪件的進度／記成今天的工作／新增事項，按一下才寫 */
@@ -3857,6 +3857,7 @@ function assetModal(){
       '<div class="row"><span class="seg">'+[[7,'這週'],[30,'近 1 個月'],[60,'近 2 個月']].map(function(x){return '<button class="'+(F.days===x[0]?'on':'')+'" onclick="U.form.days='+x[0]+';U.form.zh=wrBuild('+x[0]+');U.form.en=\'\';render()">'+x[1]+'</button>';}).join('')+'</span></div>'+
       '<textarea id="wrzh" class="wrt" oninput="U.form.zh=this.value">'+esc(F.zh)+'</textarea>'+
       '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="wrCopy(\'wrzh\')">📋 複製中文</button><button class="go" style="flex:1" onclick="wrTr()">🌐 翻成英文</button></div>'+
+      '<button class="go ghostbtn" style="width:100%;margin-top:8px" onclick="wrClaude()">💬 到 Claude 改（帶著這份週報過去）</button>'+
       (F.en?'<textarea id="wren" class="wrt" oninput="U.form.en=this.value">'+esc(F.en)+'</textarea><div class="row"><button class="go" style="flex:1" onclick="wrCopy(\'wren\')">📋 複製英文</button></div><div class="lbl">英文是 Google 翻譯的，專有名詞和語氣再看一下</div>':'')+
       '<button class="go ghostbtn" style="width:100%;margin-top:8px" onclick="closeModal()">關閉</button></div></div>';}
   if(U.modal==='buy'){var h=buyHave(),p=buyPrev();
@@ -4195,16 +4196,21 @@ function wrBuild(days){var since=add(D.today,-(days||60)),mach={},out=[],cust={}
   var key=function(c,m){var k=c+'|'+(m||'');if(!cust[k])cust[k]={c:c,m:m,open:[],done:[]};return cust[k];};
   D.tracking.forEach(function(t){var h=(t.hist||[]).filter(function(x){return x.k!=='new'&&!/排這天處理/.test(x.t);}),last=h[h.length-1];
     var stuck=/卡關|卡住/.test(t.title+' '+(last?last.t:''))&&!/等料|等零件|等貨|料件/.test(last?last.t:'');
-    key(t.customer||'其他',t.mach).open.push({st:stuck?'卡住':'進行中',t:(t.short||t.title).replace(t.mach||'\u0000','').trim(),p:last?md(last.d)+' '+last.t.replace(/\n→/g,' →').replace(/^(處理|進度)[：:]/,''):''});});
+    key(t.customer||'其他',t.mach).open.push({st:stuck?'卡住':'進行中',t:(t.short||t.title).replace(t.mach||'\u0000','').trim(),p:last?(last.d?md(last.d)+' ':'')+last.t.replace(/\n→/g,' →').replace(/^(處理|進度)[：:]/,''):''});});
   D.logs.filter(function(l){return l.d>=since&&l.st==='完成'&&!/影像校正/.test(l.t);}).forEach(function(l){var m='';for(var k in mach){var sk=snKey(k)||k;if(l.t.indexOf(k)>=0||l.t.indexOf(sk)>=0){m=k;break;}}
     var g=key(l.c||(m&&mach[m].c)||'其他',m),tx=l.t.replace(m||'\u0000','').replace(snKey(m)||'\u0000','').trim();if(!g.done.some(function(x){return x.t===tx;}))g.done.push({d:l.d,t:tx});});
   var byC={};Object.keys(cust).forEach(function(k){var g=cust[k];if(!g.open.length&&!g.done.length)return;(byC[g.c]=byC[g.c]||[]).push(g);});
   Object.keys(byC).sort(function(a,b){return a==='其他'?1:b==='其他'?-1:0;}).forEach(function(c){out.push('■ '+c);
-    byC[c].sort(function(a,b){return (a.m?0:1)-(b.m?0:1);}).forEach(function(g){var m=mach[g.m];out.push('  '+(g.m?(m&&m.brand?m.brand+' ':'')+g.m+(m&&m.site?'（'+m.site+'）':''):'其他事項'));
+    byC[c].sort(function(a,b){return (a.m?0:1)-(b.m?0:1);}).forEach(function(g){var m=mach[g.m];out.push('  '+(g.m?(m&&m.brand?m.brand+' ':'')+g.m.replace(/^機種:/,'')+(/^機種:/.test(g.m)?' 機種':'')+(m&&m.site?'（'+m.site+'）':''):'其他事項'));
       g.open.forEach(function(x){out.push('   ['+x.st+'] '+x.t+(x.p?'：'+x.p:''));});
       g.done.sort(function(a,b){return a.d<b.d?1:-1;}).slice(0,6).forEach(function(x){out.push('   [完成] '+(+x.d.slice(5,7))+'/'+(+x.d.slice(8))+' '+x.t);});});
     out.push('');});
   return 'Weekly Report　'+D.today.replace(/-/g,'/')+'\n（近 '+(days||60)+' 天）\n\n'+out.join('\n').trim();}
+/* 💬 帶著週報到 Claude 編輯：開新對話、內容先填好（也同時複製，網址太長時直接貼上） */
+function wrClaude(){var F=U.form,t='幫我整理這份週報：語氣專業、精簡，保留機台型號和 SN，[完成]／[進行中]／[卡住] 分清楚；先給中文版，再給英文版。\n\n'+(F.zh||'');
+  try{navigator.clipboard.writeText(t);}catch(x){}
+  var u='https://claude.ai/new?q='+encodeURIComponent(t);if(u.length>7000)u='https://claude.ai/new';
+  window.open(u,'_blank');toast(u.length>7000?'✓ 週報已複製，到 Claude 貼上':'✓ 已帶過去，也複製了一份');}
 function openWr(){U.modal='wr';U.form={days:60,zh:wrBuild(60),en:''};render();}
 function wrTr(){var F=U.form;F.en='翻譯中…';render();fetch(CFG.url+'?api=tr',{method:'POST',body:JSON.stringify({k:CFG.k,text:F.zh})}).then(function(r){return r.json();}).then(function(res){F.en=res.ok?res.text:'翻譯失敗：'+(res.error||'')+'（後台要先自動更新到新版）';if(U.modal==='wr')render();}).catch(function(){F.en='連不到後台，等一下再試';if(U.modal==='wr')render();});}
 function wrCopy(id){var e=document.getElementById(id);if(!e)return;e.select();try{navigator.clipboard.writeText(e.value).then(function(){toast('✓ 複製好了，貼到週報 PPT');});}catch(x){document.execCommand('copy');toast('✓ 複製好了');}}
