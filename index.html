@@ -1115,6 +1115,36 @@ body:not(.wide) .wkcol h3{display:none}.wkseg{background:#EFE8DD!important;borde
 .tldn{height:40px;border-radius:10px;border:1px solid #9CC9A9;background:var(--goodL);color:var(--good);font-weight:800;font-size:14px;padding:0 14px}
 .tlt.hot{background:var(--warnL)!important;border-color:#EBC27A!important}.wk1.cyc{background:var(--warnL)!important;border-color:#EBC27A!important}
 .hk.bad{background:var(--badL)!important;border-color:#E8A79E!important}.hk.bad i{color:var(--bad)!important;font-weight:700}.hk.warn i{color:#9A6413!important;font-weight:700}
+
+/* ✦ v126 質感版：底色一律白／米白，狀態只用「細色條＋文字顏色」表達；按鈕只有一顆實心（墨綠＝完成），其餘細框；不再整片染色 */
+:root{--good:#3D6B52;--goodL:#EEF4F0;--warn:#B7791F;--bad:#B4402F;--info:#4A6584}
+.wkc,.wkc.lv0,.wkc.lv1,.wkc.lv2{background:#FFFDF9!important;border:1px solid #ECE4D8!important;border-left-width:1px!important;box-shadow:0 1px 2px rgba(42,35,28,.04),0 4px 14px rgba(42,35,28,.035)!important;position:relative;border-radius:14px!important}
+.wkc.lv1::before,.wkc.lv2::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0}
+.wkc.lv1::before{background:var(--warn)}.wkc.lv2::before{background:var(--bad)}
+.wkt{padding:12px 14px 4px!important}.wka{padding:4px 14px 12px!important}
+.wkl{font-size:12.5px;font-weight:600;margin-top:6px;letter-spacing:.01em}.wkc.lv1 .wkl{color:var(--warn)}.wkc.lv2 .wkl{color:var(--bad)}
+.wkb{gap:6px!important}
+.wb,.wb.n,.wb.ok,.wb.m,.wb.t{background:transparent!important;color:var(--mute)!important;padding:0!important;font-weight:600!important;font-size:11.5px!important}
+.wb.r{background:transparent!important;color:var(--bad)!important;font-weight:800!important}.wb.w{background:transparent!important;color:var(--warn)!important;font-weight:700!important}
+.wkb .wb+.wb::before{content:"·";margin-right:6px;color:#CFC3B3}
+.wka button,.wka .g2,.wka .i{height:34px!important;background:transparent!important;border:1px solid #E2D8CA!important;color:var(--ink2)!important;font-weight:650!important;border-radius:10px!important}
+.wka .g{background:var(--good)!important;border-color:var(--good)!important;color:#fff!important}
+.wka .g2{color:var(--good)!important;border-color:#C4D6CB!important}
+.wka .i{color:var(--info)!important;border-color:#CBD5E1!important}
+.wkcol h3 .wb{font-size:13px!important;font-weight:700!important}
+.wklg{display:none!important}
+.wk1,.wk1.ok,.wk1.good,.wk1.warn,.wk1.alarm,.wk1.cyc,.wk1.add{background:#FFFDF9!important;border:1px solid #ECE4D8!important;box-shadow:0 1px 2px rgba(42,35,28,.04),0 4px 14px rgba(42,35,28,.035);border-radius:16px!important;position:relative;overflow:hidden}
+.wk1.add{border-style:dashed!important;box-shadow:none}
+.wk1.alarm::before,.wk1.warn::before,.hk.alarm::before,.hk.bad::before,.hk.warn::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px}
+.wk1.alarm::before,.hk.alarm::before,.hk.bad::before{background:var(--bad)}.wk1.warn::before,.hk.warn::before{background:var(--warn)}
+.wk1.alarm small,.hk.alarm small{color:var(--ink)!important}.wk1.alarm b,.hk.alarm b,.wk1.alarm em{color:var(--bad)!important}
+.wk1.warn b,.hk.warn b{color:var(--warn)!important}.wk1.good b,.wk1.ok b,.hk.good b{color:var(--good)!important}
+.hk,.hk.bad,.hk.warn,.hk.alarm,.hk.good{background:#FFFDF9!important;border:1px solid #ECE4D8!important;position:relative;overflow:hidden;box-shadow:0 1px 2px rgba(42,35,28,.04),0 4px 14px rgba(42,35,28,.035)!important;border-radius:16px!important}
+.hk b{color:var(--ink2)!important}.hk.bad i,.hk.alarm i{color:var(--bad)!important}.hk.warn i{color:var(--warn)!important}
+.tlt.hot,.wk1.cyc{background:#FFFDF9!important;border-color:#ECE4D8!important}
+.tldn{background:transparent!important;border:1px solid #C4D6CB!important;color:var(--good)!important;font-weight:650!important}
+.wkf button{border-radius:999px!important}.wkgh{text-transform:none;color:var(--ink2)!important}
+.wcd,.wkf .wcd,.wkgh .wcd{filter:saturate(.35) brightness(1.05)}
 /* 記帳／城市：回到原本的彩色，不套簡潔設計 */
 body.mm{--navy:#0F2240;--cyan:#06B6D4;--cyanT:#0E7490;--text:#0F2240;--muted:#64748B;--acc:#2F6B4F;--accD:#22543D;--accL:#E8F3EC}
 html body.mm,html body.wide.mm{background:#F4FAF1!important}
@@ -1141,7 +1171,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v125',APP_NAME='工作整理區';
+var APPV='v126',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
