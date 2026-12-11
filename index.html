@@ -967,6 +967,7 @@ body.mini .kpi .v{font-size:20px}
 .snav.lt .nc{background:#EF4444;color:#fff;font-weight:800}.snav.lt .nc.t{background:#F59E0B}.snav.lt .gsl{font-weight:800;letter-spacing:.05em}.snav.lt .gsl.w{color:#0E7490}.snav.lt .gsl.m{color:#2F855A}
 .snav.lt .sbsp{flex:1}.snav.lt .sbfoot{border-top:1px solid #E5E9F0;margin-top:8px}.snav.lt .keys{color:#94A3B8}.snav.lt .sbb{color:#64748B}
 .seg.hv{margin-right:8px}
+.bpmrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bpmrow span{flex:1;min-width:90px}.bpmrow button{border:1px solid #CBD5E1;background:#fff;border-radius:10px;padding:6px 10px;font-weight:700;color:#0F766E;font-size:13px}
 .lhome{padding:6px 0 30px:6px 0 30px;max-width:900px}.lhi{display:flex;align-items:center;gap:10px;margin:8px 0 16px;font-size:15px;color:#3a3340}.lhi img{width:48px;height:48px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #E8D3A0;flex:none;background:#FBE6EA}.lhi small{display:block;font-size:11px;color:#B9863A;letter-spacing:.1em}
 .lgrp{margin-bottom:18px}.lgh{font-size:13px;font-weight:700;color:#64748B;margin:0 2px 8px}.lgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .ltile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:96px;border:1px solid var(--line);border-radius:18px;background:#fff;padding:12px 6px;color:#0F2240;box-shadow:0 2px 8px rgba(15,34,64,.05)}.ltile:active{transform:scale(.97)}
@@ -1022,7 +1023,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v116',APP_NAME='工作整理區';
+var APPV='v117',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1269,7 +1270,7 @@ function workPage(){var q=String(U.q||'').trim(),WD=WIDE();
   var tmr=B.tm.length?wFold('tm','🗓️ 明天',B.tm.length,B.tm.map(function(t){return ovRow(t,'');}).join('')):'';
   var done=wFold('done','✅ 今天做了',lt,'<div class="tfeed">'+todayFeed()+otherWork()+'</div>');
   var wt=(B.wt.length||B.pk.length)?wFold('wt','⏳ 等別人'+(B.pk.length?' <small>💤 擱置 '+B.pk.length+'</small>':''),B.wt.length,B.wt.map(function(t){return ovRow(t,'');}).join('')+B.pk.map(function(t){return parkRow(t,0);}).join('')):'';
-  var all='<button class="ovall" onclick="setView(\'cust\')">🌳 全部事項'+(B.rest?'（其他 '+B.rest+' 件）':'')+'<b>樹狀圖 ›</b></button>'+'<button class="ovall" onclick="openWr()">📝 寫週報<b>一鍵整理 ›</b></button>';
+  var all='<button class="ovall" onclick="setView(\'cust\')">🌳 全部事項'+(B.rest?'（其他 '+B.rest+' 件）':'')+'<b>樹狀圖 ›</b></button>'+'<button class="ovall" onclick="openWr()">📝 寫週報<b>一鍵整理 ›</b></button>'+'<div class="ovall bpmrow"><span>📤 每月報帳</span>'+BPM.map(function(b,i){return '<button onclick="bpmGo('+i+')">'+b[0]+' ›</button>';}).join('')+'</div>';
   if(WD)return '<div class="ov wcols"><div class="wc">'+top+done+'</div><div class="wc">'+apr+'</div><div class="wc">'+srch+tdo+tmr+wt+all+'</div></div>';
   return '<div class="ov">'+top+apr+tdo+tmr+done+wt+srch+all+'</div>';}
 /* ✏️ 記一下：打一句話 → 對到哪件的進度／記成今天的工作／新增事項，按一下才寫 */
@@ -1303,7 +1304,13 @@ function moneyTips(){var mo=D.money||{},rows=mo.rows||[],t=D.today,ym=t.slice(0,
   if(hold.length&&Math.abs(dp)>=1000)out.push(aprCard(dp>0?'📈':'📉','股票今天 '+sgn(dp),'總資產 '+money(A.total||0),[['看資產',"U.anaV='asset';go('ana')",'']]));
   var M=meals();if(M.miss.length)out.push(aprCard('🍽️',M.miss.join('、')+'還沒記','有吃的話記一下，沒吃就不用管',[['🧾 記一筆',"go('rec');U.mon.cat='飲食';render();focusLater('amt')",'cp']]));
   return out;}
-function fuelTip(){var f=((D.asset||{}).fuel||[]).filter(function(x){return x.now;})[0];return f&&f.short>0?aprCard('⛽','油資發票還缺 '+money(f.short),'報帳前補齊',[['看油資',"U.tbar='gas';go('work')",'']]):'';}
+function fuelTip(){var f=((D.asset||{}).fuel||[]).filter(function(x){return x.now;})[0];return (f&&f.short>0?aprCard('⛽','油資發票還缺 '+money(f.short),'報帳前補齊',[['看油資',"U.tbar='gas';go('work')",'']]):'')+bpmTip();}
+/* 📤 每月 BPM 報帳：連到 claude.ai 那兩個對話（Claude in Chrome 看著 BPM 網頁幫忙填，要在電腦的 Chrome 開） */
+var BPM=[['⛽ BPM 油資','https://claude.ai/chat/2dfc7306-aacf-4709-ada8-462cc701bb58'],['🧾 BPM 代墊・其他','https://claude.ai/chat/9fdf9f7a-6b38-4ce3-9bbd-43630cf1e847']];
+function bpmGo(i){window.open(BPM[i][1],'_blank');toast('在電腦的 Chrome 開，Claude in Chrome 才能幫你填');}
+function bpmBtns(){return BPM.map(function(b,i){return [b[0],'bpmGo('+i+')',i?'':'ok'];});}
+function bpmTip(){var d=+D.today.slice(8);if(d<12||d>25)return '';var A=D.advance||{};
+  return aprCard('📤','這個月 BPM 報帳'+(d>=20?'（這週要報）':''),'油資'+(A.monthN?'、代墊 '+A.monthN+' 筆':'')+'：按了到 Claude，看著 BPM 網頁幫你填',bpmBtns());}
 /* ---------- 🧚 靈兒：頭像＋一句話，像秘書當面跟你講 ---------- */
 var LING_IMG='https://chenshing0923-eng.github.io/work-app/ling-face.jpg';
 function lingSay(na,td){var hr=new Date().getHours(),hi=hr<5?'這麼晚還在忙':hr<11?'早安':hr<14?'午安':hr<18?'下午好':'晚上好';
