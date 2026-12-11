@@ -1317,6 +1317,12 @@ body:not(.wide) .nstats{grid-template-columns:1fr;gap:10px;margin:10px 0}body:no
 .wkc .wkrs i.wkr{font-style:normal!important;font-size:13.5px!important;font-weight:800!important;padding:3px 10px!important;border-radius:999px!important;white-space:nowrap!important;background:#EEF2F6!important;color:#4A5662!important}
 .wkc .wkrs i.wkr.w{background:#FFF1DC!important;color:#B4600F!important}.wkc .wkrs i.wkr.r{background:#FFE8E8!important;color:#D93A3A!important}.wkc .wkrs i.wkr.t{background:#E3EEFC!important;color:#2563C9!important}.wkc .wkrs i.wkr.d{background:#fff!important;color:#2A3440!important;border:1px solid #D5DCE4!important}.wkc .wkrs i.wkr{border:1px solid transparent!important}
 .wkg+.wkg{margin-top:0}
+/* v132：同一個廠商用一個框框起來，廠商名只寫一次 */
+.wkbox{border-radius:20px;padding:10px 10px 4px;margin:0 0 12px!important;background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.6);border-left:4px solid hsl(var(--h),45%,60%);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 16px rgba(20,30,50,.08)}
+body.themed.night .wkbox{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);border-left-color:hsl(var(--h),50%,65%)}
+.wkbh{display:flex;align-items:center;gap:8px;padding:0 4px 8px}.wkbh .wcu{font-size:15px;padding:4px 12px;margin:0}.wkbh em{font-style:normal;font-size:13px;font-weight:800;color:#fff;opacity:.9;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+body.themed:not(.night) .wkbh em{color:#2A3440;text-shadow:none}
+.wkbox .wkr1 .wcu{display:none}.wkbox .wkc{margin-bottom:8px!important}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -1337,7 +1343,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v131',APP_NAME='工作整理區';
+var APPV='v132',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1610,7 +1616,7 @@ function wkCard(t,col){var WD=WIDE(),m=mailOf(t),wd=waitDays(t),di=dueInfo(t.due
     (acts.length?'<div class="wka">'+acts.map(function(a){return '<button class="'+a[2]+'" onclick="'+a[1]+'">'+a[0]+'</button>';}).join('')+'</div>':'')+'</div>';}
 function wkGroups(list,col){var g={},order=[];list.forEach(function(t){var c=t.customer||'其他';if(!g[c]){g[c]=[];order.push(c);}g[c].push(t);});
   if(!order.length)return '<div class="wke">'+(col==='me'?'✓ 沒有換你的事':'沒有在等的事')+'</div>';
-  return order.map(function(c){return '<div class="wkg" style="--h:'+hue(c)+'">'+g[c].map(function(t){return wkCard(t,col);}).join('')+'</div>';}).join('');}
+  return order.map(function(c){return '<div class="wkg wkbox" style="--h:'+hue(c)+'"><div class="wkbh"><span class="wcu">'+esc(c)+'</span><em>'+g[c].length+' 件</em></div>'+g[c].map(function(t){return wkCard(t,col);}).join('')+'</div>';}).join('');}
 function workPage(){var q=String(U.q||'').trim(),WD=WIDE(),K=wkData(),cf=U.cf||'';
   var srch='<div class="ovq"><span class="ic">'+IC.search+'</span><input id="q" type="search" enterkeyhint="search" placeholder="搜尋：公司、機台、問題、紀錄" value="'+esc(U.q||'')+'" oninput="U.q=this.value;render()">'+(q?'<button class="cl" onclick="U.q=\'\';render()">×</button>':'')+'</div>';
   if(q||U.ws==='q')return '<div class="ov wkp"><button class="wback" onclick="U.ws=\'\';U.q=\'\';render()">‹ 工作</button>'+srch+(q?ovSearch(q):'')+'</div>';
