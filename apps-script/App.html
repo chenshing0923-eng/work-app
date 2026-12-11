@@ -1374,7 +1374,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v138',APP_NAME='工作整理區';
+var APPV='v139',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -4634,6 +4634,7 @@ function impParse(){var I=U.imp,el=document.getElementById('impT');if(el)I.txt=e
   var L;try{L=JSON.parse(t.slice(a,b+1));}catch(e){toast('匯入碼格式不對，請 Claude 重給一次',true);return;}
   if(!Array.isArray(L)||!L.length){toast('匯入碼是空的',true);return;}
   I.items=L.map(impPrep);render();}
+function impBroker(v){v=String(v||'').trim();return /line/i.test(v)?'LINE Bank':/國泰|cathay/i.test(v)||!v?'國泰':v;}
 function impMach(s){s=String(s||'').trim();if(!s)return '';var k=s.toLowerCase().replace(/\s+/g,'');
   var m=D.machines.filter(function(x){var l=String(x.label||'').toLowerCase().replace(/\s+/g,'');return l===k||(snKey(x.label)&&k.indexOf(String(snKey(x.label)).toLowerCase().replace(/\s+/g,''))>=0);})[0];
   return m?m.label:'機種:'+s.split(/\s+/)[0];}
@@ -4652,7 +4653,7 @@ function impPrep(x){x=x||{};var o={x:x,on:true,err:'',ty:String(x.type||'')};
   if(o.err)o.on=false;return o;}
 function impLine(o,i){var x=o.x,B=function(s){return '<b>'+s+'</b>';},ic,tx;
   if(o.ty==='money'){ic='💰';tx=B(esc(x.cat||'')+'・'+esc(x.item||''))+' '+money(Number(x.amount)||0)+'<small>'+esc(md(x.date||D.today))+(x.note?'・'+esc(x.note):'')+'</small>';}
-  else if(o.ty==='stock_buy'){var q=Number(x.qty)||0,amt=Number(x.amount)||Math.round(q*(Number(x.price)||0)+(Number(x.fee)||0));ic='📈';tx=B('買進 '+esc(x.name||x.code))+' '+q.toLocaleString()+' 股 @'+esc(String(x.price||''))+'<small>'+esc(md(x.date||D.today))+'・'+esc(x.broker||'國泰')+'・手續費 '+money(Number(x.fee)||0)+'・現金扣 '+money(amt)+'</small>';}
+  else if(o.ty==='stock_buy'){var q=Number(x.qty)||0,amt=Number(x.amount)||Math.round(q*(Number(x.price)||0)+(Number(x.fee)||0));var pv=Number(x.price)||(q?Math.round((amt-(Number(x.fee)||0))/q*100)/100:0);ic='📈';tx=B('買進 '+esc(x.name||x.code))+' '+q.toLocaleString()+' 股'+(pv?' @'+pv:'')+'<small>'+esc(md(x.date||D.today))+'・'+esc(impBroker(x.broker))+'・手續費 '+money(Number(x.fee)||0)+'・現金扣 '+money(amt)+'</small>';}
   else if(o.ty==='stock_sell'){ic='📉';tx=B('賣出 '+esc(x.name||x.code))+' '+(Number(x.qty)||0).toLocaleString()+' 股'+'<small>'+esc(md(x.date||D.today))+'・實收 '+money(Number(x.net)||0)+(o.h?'・損益 <i class="'+(o.pl>=0?'up':'dn')+'">'+sgn(o.pl)+'</i>':'')+'</small>';}
   else if(o.ty==='task_new'){ic='🆕';tx=B((x.customer?'['+esc(x.customer)+'] ':'')+esc(x.title||''))+(x.machine?' <small class="m">⚙ '+esc(x.machine)+'</small>':'')+'<small>'+(x.note?esc(x.note)+'・':'')+(x.ball==='wait'?'等對方':'換我處理')+(x.due?'・排 '+esc(md(x.due)):'')+(x.urgent?'・🔴 急件':'')+'</small>'+(o.dup?'<small class="w">⚠️ 很像已經有的「'+esc((caseById(o.dup)||{}).short||'')+'」，要不要改成更新那件？</small>':'');}
   else if(o.ty==='task_update'){ic='✏️';tx=B('更新 '+(x.customer?'['+esc(x.customer)+'] ':'')+esc(x.find||x.title||''))+'<small>'+(x.note?'進度：'+esc(x.note):'')+(x.ball?'・球→'+(x.ball==='wait'?'對方':'我'):'')+(x.done?'・✓ 結案':'')+(x.due?'・下次 '+esc(md(x.due)):'')+'</small>'+
@@ -4671,8 +4672,20 @@ function impRun(){var I=U.imp,done=0,last='';
     if(o.ty==='money'){var e={date:d,cat:x.cat||'其他',item:x.item,amount:Math.round(Number(x.amount)),note:x.note||''};send({act:'money',date:e.date,cat:e.cat,item:e.item,amount:e.amount,note:e.note},'');
       if(d===D.today&&D.money){(D.money.list=D.money.list||[]).push({io:e.cat==='收入'?'收入':'支出',cat:e.cat,item:e.item,amount:e.amount,note:e.note});if(e.cat!=='收入')D.money.dayOut=(D.money.dayOut||0)+e.amount;}
       if(D.money&&D.money.rows&&e.cat!=='收入')D.money.rows.push([d,0,e.cat,e.item,e.amount]);done++;}
-    else if(o.ty==='stock_buy'){var q=Number(x.qty),pr=Number(x.price)||0,fee=Math.round(Number(x.fee)||0),amt=Math.round(Number(x.amount)||(q*pr+fee));send({act:'stock_buy',date:d,c:String(x.code),b:x.broker||'國泰',q:q,price:pr,fee:fee,amt:amt},'');done++;}
-    else if(o.ty==='stock_sell'){send({act:'stock_sell',date:d,c:o.h.c,b:o.h.b||'',q:Number(x.qty),pl:o.pl},'');done++;}
+    else if(o.ty==='stock_buy'){var q=Number(x.qty),fee=Math.round(Number(x.fee)||0),pr=Number(x.price)||0,amt=Math.round(Number(x.amount)||(q*pr+fee)),c=String(x.code).trim(),b=impBroker(x.broker);if(!pr&&q)pr=Math.round((amt-fee)/q*100)/100;
+      // 畫面先改好（跟手動買進一樣），不用等後台算完
+      var A=D.asset=D.asset||{};A.hold=A.hold||[];var h=A.hold.filter(function(y){return y.c===c&&(y.b||'')===b;})[0];
+      if(h){var nq=h.q+q;h.cost=Math.round((h.q*h.cost+amt)/nq*100)/100;h.q=nq;}else A.hold.push({c:c,b:b,n:x.name||'',q:q,cost:Math.round(amt/q*100)/100,p:pr,y:pr,qd:'',t:''});
+      if(!A.start||d>A.start){A.cash=(A.cash||0)-amt;A.buyOut=(A.buyOut||0)+amt;}
+      (A.buys=A.buys||[]).unshift({row:0,d:d,b:b,c:c,n:(h&&h.n)||x.name||'',q:q,price:pr,fee:fee,amt:amt,only:false});
+      A.stock=A.hold.reduce(function(a2,y){return a2+y.q*(y.p||y.cost);},0);A.total=(A.cash||0)+(A.saveSum||0)+A.stock;
+      send({act:'stock_buy',date:d,c:c,b:b,q:q,price:pr,fee:fee,amt:amt},'');done++;}
+    else if(o.ty==='stock_sell'){var A2=D.asset,h2=o.h,q2=Number(x.qty),inn=Math.round(q2*h2.cost+o.pl);
+      if(h2.q-q2>0)h2.q=Math.round((h2.q-q2)*10000)/10000;else A2.hold.splice(A2.hold.indexOf(h2),1);
+      if(!A2.start||d>A2.start){A2.cash=(A2.cash||0)+inn;A2.sellIn=(A2.sellIn||0)+inn;}
+      (A2.sells=A2.sells||[]).unshift({row:0,d:d,b:h2.b||'',c:h2.c,n:h2.n,q:q2,cost:h2.cost,pl:o.pl,inn:inn});
+      A2.stock=A2.hold.reduce(function(a2,y){return a2+y.q*(y.p||y.cost);},0);A2.total=(A2.cash||0)+(A2.saveSum||0)+A2.stock;
+      send({act:'stock_sell',date:d,c:h2.c,b:h2.b||'',q:q2,pl:o.pl},'');done++;}
     else if(o.ty==='task_new'||(o.ty==='task_update'&&o.pick==='new')){var cu=x.customer||'',ti=String(x.title||x.find||'').trim(),tmp='tmp'+Date.now()+done,mc=impMach(x.machine);if(!ti)return;
       send({act:'new',title:ti,customer:cu,due:x.due||'',urgent:!!x.urgent,mach:mc,note:x.note||'',tmp:tmp},'');
       D.tracking.push({id:tmp,title:(x.urgent?'🔴 ':'')+(cu?'['+cu+'] ':'')+ti,short:ti,customer:cu,red:!!x.urgent,mach:mc,due:x.due||'',age:1,ball:x.ball==='wait'?'wait':'me',hist:[{d:D.today,t:'建立事項',k:'new'}].concat(x.note?[{d:D.today,t:x.note,k:'note'}]:[])});
