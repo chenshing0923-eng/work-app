@@ -500,25 +500,25 @@ function caseHistory(tk, created, logs) {
   const out = [];
   const seen = {};
   const kindOf = function (t) { return /^進度/.test(t) ? 'progress' : /還在等/.test(t) ? 'wait' : /^改期/.test(t) ? 'move' : /^處理/.test(t) ? 'work' : 'note'; };
-  const add = function (dk, t, k) {
+  const add = function (dk, t, k, o) {
     t = String(t || '').trim();
     if (!t || HIST_OP.test(t)) return; // 改標題、合併、移到、急件、廠區、改期、刪除這些操作不算進度
     const sig = dk + '|' + t.replace(/^(處理|進度)[：:]/, '').replace(/\s+/g, '').slice(0, 10);
     if (seen[sig]) return;
     seen[sig] = 1;
-    out.push({ d: dk || '', t: t, k: k });
+    out.push(o ? { d: dk || '', t: t, k: k, o: o } : { d: dk || '', t: t, k: k });
   };
   const cy = anyYmd(created);
   if (cy) out.push({ d: cy, t: '建立事項', k: 'new' });
   arr(logs).forEach(function (l) {
-    add(l.d, l.t + (l.st && l.st !== '完成' ? '（' + l.st + '）' : '') + (l.next && l.st !== '完成' ? '\n→ ' + l.next : ''), 'work');
+    add(l.d, l.t + (l.st && l.st !== '完成' ? '（' + l.st + '）' : '') + (l.next && l.st !== '完成' ? '\n→ ' + l.next : ''), 'work', 'L' + l.t);
   });
   String(tk.notes || '').split('\n').forEach(function (line) {
     line = line.trim();
     if (!line || /^來自\s*\d/.test(line) || /^→/.test(line) || /^(日報|儀表板|待追蹤|LINE|AI)$/.test(line)) return;
     const m = /^(\d{1,2})\/(\d{1,2})\s*(.*)$/.exec(line);
-    if (!m) { add('', line, 'note'); return; }
-    add(mdYmd(+m[1], +m[2]), m[3], kindOf(m[3]));
+    if (!m) { add('', line, 'note', 'N' + line); return; }
+    add(mdYmd(+m[1], +m[2]), m[3], kindOf(m[3]), 'N' + line);
   });
   out.sort(function (a, b) { return (a.d || '0') < (b.d || '0') ? -1 : (a.d || '0') > (b.d || '0') ? 1 : 0; });
   return out.slice(-15);
@@ -881,6 +881,28 @@ function dashActCore(a) {
         addLogRow([logDate(), normCustomer(titleCustomer(title)), normalizeNo(shortTitle(title) + (note ? '：' + note : '')), '', '', '完成', '', '其他', DASH_SRC]);
         logSheet().getRange(LOG_TOP, LOG_TASK_COL).setValue(id);
         try { caseNote(id, title, dmd + ' 完成結案' + (note ? '：' + note : '')); } catch (e) { /* 已完成的也許不能改備註 */ }
+      } else if (a.act === 'histedit') {
+        // ✏️ 改進度歷程的一行：o＝原文（N＝備註那一行／L＝工作紀錄內容），t＝改成的文字（日期不動）
+        const o = String(a.o || ''), nt = String(a.t || '').replace(/\s*\n\s*/g, ' ').trim();
+        if (!nt) throw new Error('要寫內容');
+        if (o.charAt(0) === 'N') {
+          const row = findTaskRow(id);
+          const cell = taskSheet().getRange(row, 8), lines = String(cell.getValue() || '').split('\n'), old = o.slice(1);
+          const i = lines.map(function (x) { return x.trim(); }).indexOf(old);
+          if (i < 0) throw new Error('找不到這一行，重新整理看看');
+          const pre = (/^(\d{1,2}\/\d{1,2}\s*)/.exec(old) || ['', ''])[1];
+          lines[i] = pre + nt;
+          cell.setValue(lines.join('\n'));
+          TS.bust();
+        } else if (o.charAt(0) === 'L') {
+          const lsh = logSheet(), ln = lsh.getLastRow(), old = o.slice(1);
+          if (ln < LOG_TOP) throw new Error('找不到這一筆');
+          const v = lsh.getRange(LOG_TOP, 1, ln - LOG_TOP + 1, LOG_TASK_COL).getValues();
+          let hit = -1;
+          for (let i = 0; i < v.length; i++) { if (String(v[i][LOG_TASK_COL - 1]) === id && String(v[i][2]) === old && (!a.d || cellYmd(v[i][0]) === a.d)) { hit = i; break; } }
+          if (hit < 0) throw new Error('找不到這一筆工作紀錄，重新整理看看');
+          lsh.getRange(LOG_TOP + hit, 3).setValue(nt);
+        } else throw new Error('這一行不能改');
       } else if (a.act === 'progress') {
         if (!note) throw new Error('要寫一下進度');
         caseNote(id, title, dmd + ' 進度：' + note + (due ? '，下次 ' + fmt(parseYmd(due), 'M/d') : ''));
