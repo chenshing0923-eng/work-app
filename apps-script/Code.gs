@@ -705,7 +705,7 @@ function dashData() {
   } catch (e) { /* ignore */ }
   return {
     ver: 'gs-1204b', work: work,
-    today: key, now: nowStr(), tl: toolsDone(), inbox: inboxList(), ikey: inboxKey(), tracking: tracking, parked: parked, customers: custs.concat(['其他']), cal: [], machines: machines, logs: logs, types: DAILY_TYPES,
+    today: key, now: nowStr(), tl: toolsDone(), inbox: prop('INBOX_BOOK') ? inboxList() : [], ikey: inboxKey(), tracking: tracking, parked: parked, customers: custs.concat(['其他']), cal: [], machines: machines, logs: logs, types: DAILY_TYPES,
     fuel: fuel, fuelReady: !!loc, curDest: curDest, guess: curDest || (isWorkday(t0) ? fuelGuess(t0, destList) : ''),
     dests: destList.map(function (x) { return x.name; }), destKm: destList.reduce(function (o, x) { o[x.name] = x.km; return o; }, {}),
     gas: gas, payers: Object.keys(FUEL_PAYER_COL), advance: advanceInfo(key), money: money, game: game,
@@ -2327,15 +2327,23 @@ function inboxKey() {
 /* 收件匣是獨立的一份試算表（不給 Claude 碰記帳本）：第一次用到自動建立，ID 存 INBOX_BOOK。
  * Claude Duet 用 Google Sheets 連接器在「待確認」分頁加一列：A 時間｜B 內容（JSON 陣列）｜C 狀態（留空） */
 function inboxBook() {
-  const id = prop('INBOX_BOOK');
-  if (id) { try { return SpreadsheetApp.openById(id); } catch (e) { /* 被刪了就重建 */ } }
-  const b = SpreadsheetApp.create('融的小祕書・Claude 收件匣');
+  const open = function () { const id = prop('INBOX_BOOK'); if (!id) return null; try { return SpreadsheetApp.openById(id); } catch (e) { return null; } };
+  let b = open();
+  if (b) return b;
+  // 只建一份：同時有好幾個請求（快照排程、App）時用鎖，拿到鎖再檢查一次（v140 沒鎖，建了好幾份）
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) throw new Error('收件匣忙碌中，等一下再試');
+  try {
+    b = open();
+    if (b) return b;
+    b = SpreadsheetApp.create('融的小祕書・Claude 收件匣');
   const sh = b.getSheets()[0];
   sh.setName('待確認');
   sh.getRange(1, 1, 1, 3).setValues([['時間', '內容（JSON 陣列）', '狀態（留空＝待確認）']]).setFontWeight('bold');
   sh.setFrozenRows(1); sh.setColumnWidth(2, 700);
   PropertiesService.getScriptProperties().setProperty('INBOX_BOOK', b.getId());
   return b;
+  } finally { lock.releaseLock(); }
 }
 function inboxSheet() { const b = inboxBook(); return b.getSheetByName('待確認') || b.getSheets()[0]; }
 function inboxParse(data) {

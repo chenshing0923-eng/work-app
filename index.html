@@ -1354,6 +1354,7 @@ body.themed.night .dp{background:rgba(255,255,255,.9)!important}
 .implk{margin-right:auto!important;border:1px solid #C9D3DE!important;background:#F4F7FA!important;color:#2A3440;font-size:13.5px!important}
 .impi small.at{color:#2563C9}
 body:not(.wide) .impb{flex-wrap:wrap}body:not(.wide) .impb .implk{flex:1 1 100%;margin:0!important}body:not(.wide) .impb button.go{flex:1}
+.impb a.implk{display:inline-flex;align-items:center;height:42px;padding:0 14px;border-radius:12px;text-decoration:none;font-weight:800;margin-right:0!important}.impb .implk+.implk{margin-right:auto!important}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -1374,7 +1375,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v140',APP_NAME='工作整理區';
+var APPV='v141',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -4628,7 +4629,7 @@ function impInbox(){var L=D.inbox||[];if(!L.length)return;U.imp={inbox:true,item
 function inboxFetch(cb){if(!CFG)return;fetch(CFG.url+'?page=api&inbox=1&k='+encodeURIComponent(CFG.k)).then(function(r){return r.json();}).then(function(j){if(!j||!j.ok)return;var ch=D.ikey!==j.ikey||JSON.stringify((D.inbox||[]).map(function(x){return x.row;}))!==JSON.stringify((j.inbox||[]).map(function(x){return x.row;}));D.ikey=j.ikey;D.inbox=j.inbox||[];if(j.url)D.ibook=j.url;if(cb)cb();else if(ch)render();}).catch(function(){});}
 function impCopyLink(){var go=function(){var l=impLink();if(l)copyTxt(l,'✓ 送件連結複製好了，貼給 Claude（只貼給 Claude，不要給別人）');else toast('拿不到送件連結，確認網路後再按一次',true);};if(D.ikey)go();else{toast('拿送件連結中…');inboxFetch(function(){render();go();});}}
 function impLink(){return CFG&&D.ikey?CFG.url+'?api=inbox&ik='+D.ikey:'';}
-function impLinkBtn(){return D.ibook?'<button class="implk" onclick="copyTxt(D.ibook,\'✓ 收件匣網址複製好了，貼到給 Duet 的說明裡\')">📄 複製 Claude 收件匣網址</button>':'';}
+function impLinkBtn(){return D.ibook?'<button class="implk" onclick="copyTxt(D.ibook,\'✓ 收件匣網址複製好了，貼到給 Duet 的說明裡\')">📄 複製 Claude 收件匣網址</button><a class="implk" href="'+esc(D.ibook)+'" target="_blank" rel="noopener">打開收件匣 ↗</a>':'';}
 function impParse(){var I=U.imp,el=document.getElementById('impT');if(el)I.txt=el.value;var t=String(I.txt||''),a=t.indexOf('['),b=t.lastIndexOf(']');
   if(a<0||b<a){toast('找不到匯入碼（要有 [ ... ] 那段）',true);return;}
   var L;try{L=JSON.parse(t.slice(a,b+1));}catch(e){toast('匯入碼格式不對，請 Claude 重給一次',true);return;}
