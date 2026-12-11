@@ -688,7 +688,7 @@ function dashData() {
   let money = null, game = null;
   try {
     const m = moneyData(key);
-    money = { dayOut: m.dayOut, monthOut: m.monthOut, catSum: m.catSum, streak: m.streak, budget: m.budget, top: m.top, cats: m.cats, list: m.list,
+    money = { dayOut: m.dayOut, monthOut: m.monthOut, catSum: m.catSum, fixOut: m.fixOut, streak: m.streak, budget: m.budget, top: m.top, cats: m.cats, list: m.list,
       week: m.week, recorded: m.recorded, zero: m.zero, rows: m.rows };
     game = gameInfo(m.recList);
   } catch (e) { /* ignore */ }
@@ -2276,6 +2276,12 @@ function moneyZeroDays() {
   try { return JSON.parse(prop('LEDGER_ZERO') || '[]'); } catch (e) { return []; }
 }
 
+/* 固定支出（跟 App 的 isFix 一樣）：固定類、清單裡的項目、停車一筆 $1,000 以上（月租）、訂閱一筆 $550～750（Claude） */
+const FIXED_ITEMS = ['房租', '水費', '瓦斯', '網路', '管理費', '車貸', '軟體訂閱', '網域主機', '荷包防衛隊', '存錢'];
+function isFixedSpend(e) {
+  return e.cat === '固定' || FIXED_ITEMS.indexOf(e.item) >= 0 || (e.item === '停車' && e.amount >= 1000) || (e.item === '訂閱' && e.amount >= 550 && e.amount <= 750);
+}
+
 function moneyData(dateStr) {
   const d = parseYmd(String(dateStr || '').slice(0, 10)) || parseYmd(logDate());
   const key = ymd(d);
@@ -2312,8 +2318,15 @@ function moneyData(dateStr) {
     week.push({ d: '一二三四五六日'.charAt(i), done: !!days[ymd(x)], today: ymd(x) === ymd(today0), future: x > today0 });
   }
   // 本月各類別、上個月同期
-  const catSum = {};
-  monRows.forEach(function (e) { if (e.io === '支出') catSum[e.cat] = (catSum[e.cat] || 0) + e.amount; });
+  // catSum＝本月各類別「不含固定支出」（App 首頁、Scriptable、LINE 的「花在哪」都看這個）；catAll＝含固定
+  const catSum = {}, catAll = {};
+  let fixOut = 0;
+  monRows.forEach(function (e) {
+    if (e.io !== '支出') return;
+    catAll[e.cat] = (catAll[e.cat] || 0) + e.amount;
+    if (isFixedSpend(e)) { fixOut += e.amount; return; }
+    catSum[e.cat] = (catSum[e.cat] || 0) + e.amount;
+  });
   const lm = new Date(d.getFullYear(), d.getMonth() - 1, 1);
   const lmKey = fmt(lm, 'yyyy-MM');
   const lastSame = all.filter(function (e) { return e.date.slice(0, 7) === lmKey && Number(e.date.slice(8)) <= d.getDate() && e.io === '支出'; })
@@ -2326,7 +2339,7 @@ function moneyData(dateStr) {
   }
   return {
     recent: recent,
-    week: week, catSum: catSum, lastSame: lastSame, totalDays: total,
+    week: week, catSum: catSum, catAll: catAll, fixOut: fixOut, lastSame: lastSame, totalDays: total,
     date: key, label: md(d), isToday: key === logDate(),
     prev: ymd(addDays(d, -1)), next: key < logDate() ? ymd(addDays(d, 1)) : '',
     cats: cats, top: top,
@@ -2709,8 +2722,10 @@ function cardMonthSpend() {
         total >= m.lastSame ? '#92400E' : C.green, total >= m.lastSame ? '#FEF3C7' : C.mint)], { justifyContent: 'center', flex: 0 }) : fbox('vertical', [], { flex: 0 }),
     ]),
   ];
+  const vTot = cats.reduce(function (a, c) { return a + m.catSum[c]; }, 0);
+  if (cats.length) body.push(fx('花在哪（不含固定 $' + vTot.toLocaleString() + '）', { size: 'xs', color: C.gray, margin: 'md' }));
   cats.forEach(function (c) {
-    const pct = total ? Math.round(m.catSum[c] / total * 100) : 0;
+    const pct = vTot ? Math.round(m.catSum[c] / vTot * 100) : 0;
     body.push(fbox('horizontal', [
       fbox('vertical', [], { width: '10px', height: '10px', cornerRadius: '5px', backgroundColor: CAT_COLOR[c] || '#94A3B8', offsetTop: '4px', flex: 0 }),
       fx(c, { size: 'sm', color: '#1F2D24', flex: 2 }),
@@ -2718,6 +2733,7 @@ function cardMonthSpend() {
       fx('$' + m.catSum[c].toLocaleString(), { size: 'sm', weight: 'bold', color: '#1F2D24', align: 'end', flex: 2 }),
     ], { spacing: 'md', margin: 'md' }));
   });
+  if (m.fixOut) body.push(fx('另有固定支出 $' + m.fixOut.toLocaleString(), { size: 'xs', color: C.gray, margin: 'md' }));
   if (m.budget) {
     const left = m.budget - total;
     body.push(fsep());
@@ -2725,7 +2741,7 @@ function cardMonthSpend() {
     body.push(fx('預算 $' + m.budget.toLocaleString() + '・' + (left >= 0 ? '剩 $' + left.toLocaleString() : '超出 $' + (-left).toLocaleString()), { size: 'xs', color: C.gray, margin: 'sm' }));
   }
   if (!cats.length) body.push(fempty('這個月還沒有支出紀錄'));
-  const hero = cats.length ? { type: 'image', url: pieUrl(cats.map(function (c) { return m.catSum[c]; }), cats.map(function (c) { return CAT_COLOR[c] || '#94A3B8'; }), '$' + total.toLocaleString()), size: 'full', aspectRatio: '1:1', aspectMode: 'fit', backgroundColor: '#FFFFFF' } : null;
+  const hero = cats.length ? { type: 'image', url: pieUrl(cats.map(function (c) { return m.catSum[c]; }), cats.map(function (c) { return CAT_COLOR[c] || '#94A3B8'; }), '$' + vTot.toLocaleString()), size: 'full', aspectRatio: '1:1', aspectMode: 'fit', backgroundColor: '#FFFFFF' } : null;
   return fcard({ money: true, eyebrow: 'MONTHLY・本月開銷', title: (t.getMonth() + 1) + ' 月花在哪', sub: '截至 ' + md(t) + '・🔥 連續 ' + m.streak + ' 天', hero: hero, body: body, alt: (t.getMonth() + 1) + ' 月支出 $' + total.toLocaleString(), button: { type: 'uri', label: '記一筆', uri: quickUrl() } });
 }
 
@@ -3316,7 +3332,7 @@ function snapMoneyNow() {
   try {
     const m = moneyData(logDate());
     dashSnapPatch(function (s) {
-      s.money = { dayOut: m.dayOut, monthOut: m.monthOut, catSum: m.catSum, streak: m.streak, budget: m.budget, top: m.top, cats: m.cats, list: m.list, week: m.week, recorded: m.recorded, zero: m.zero, rows: m.rows };
+      s.money = { dayOut: m.dayOut, monthOut: m.monthOut, catSum: m.catSum, fixOut: m.fixOut, streak: m.streak, budget: m.budget, top: m.top, cats: m.cats, list: m.list, week: m.week, recorded: m.recorded, zero: m.zero, rows: m.rows };
       s.now = nowStr();
       s.mat = Date.now(); // 記帳這塊是什麼時候換新的（App 用來判斷：自己剛記的帳已經算進去了）
     });
