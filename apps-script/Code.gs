@@ -55,6 +55,7 @@ function doGet(e) {
       htmlBody: '<div style="font-family:sans-serif;font-size:15px;line-height:1.7;color:#333"><img src="https://chenshing0923-eng.github.io/work-app/ling-face.png" width="56" style="border-radius:50%;vertical-align:middle"> <b>融，你好：</b><br><br>這是靈兒從你自己的 Google 帳號寄出的測試信。收到就代表我可以幫你寄 Gmail 信了 ✉️<br><br>（' + Utilities.formatDate(new Date(), 'Asia/Taipei', 'M/d HH:mm') + '）</div>' });
     return apiJson({ ok: true, to: me.replace(/^(.{3}).*(@.*)$/, '$1***$2') });
   }
+  if (p.api === 'inbox') return inboxPut(p.ik, p.d); // 📥 Claude（Duet 等）送來的紀錄：先放「待確認」，融在 App 確認才寫
   if (p.api === 'quota') { const q = lineQuota(); return apiJson({ used: q.used, limit: q.limit }); } // 只給用量數字
   if (p.api === 'upd') { // 叫後台去 GitHub 拿最新版（不用金鑰：只會換成 GitHub 上公開的那版，已經是最新就什麼都不做）
     const r = autoUpdate('');
@@ -69,7 +70,8 @@ function doGet(e) {
 function doPost(e) {
   if (e && e.parameter && e.parameter.api === '1') return apiPost(e); // App 寫資料
   if (e && e.parameter && e.parameter.api === 'err') return errPost(e); // App 出錯回報
-  if (e && e.parameter && e.parameter.api === 'tr') return trPost(e);   // 週報翻英文（Google 翻譯，免費）
+  if (e && e.parameter && e.parameter.api === 'tr') return trPost(e);
+  if (e && e.parameter && e.parameter.api === 'inbox') return inboxPut(e.parameter.ik, (e.postData && e.postData.contents) || e.parameter.d);   // 週報翻英文（Google 翻譯，免費）
   if (e && e.parameter && e.parameter.api === 'mail') { // 公司信箱 AI 祕書（Make → Gemini → 這裡；程式在 Apps Script 的 信件.gs，不放 GitHub）
     // 金鑰 MAIL_KEY 放在 Apps Script 的 信件.gs（不放 GitHub）；處理程式在下面的 mailHandle（會跟著自動更新）
     if (typeof MAIL_KEY === 'undefined' && typeof mailPost !== 'function') return apiJson({ ok: false, error: '還沒加 信件.gs' });
@@ -703,7 +705,7 @@ function dashData() {
   } catch (e) { /* ignore */ }
   return {
     ver: 'gs-1204b', work: work,
-    today: key, now: nowStr(), tl: toolsDone(), tracking: tracking, parked: parked, customers: custs.concat(['其他']), cal: [], machines: machines, logs: logs, types: DAILY_TYPES,
+    today: key, now: nowStr(), tl: toolsDone(), inbox: inboxList(), ikey: inboxKey(), tracking: tracking, parked: parked, customers: custs.concat(['其他']), cal: [], machines: machines, logs: logs, types: DAILY_TYPES,
     fuel: fuel, fuelReady: !!loc, curDest: curDest, guess: curDest || (isWorkday(t0) ? fuelGuess(t0, destList) : ''),
     dests: destList.map(function (x) { return x.name; }), destKm: destList.reduce(function (o, x) { o[x.name] = x.km; return o; }, {}),
     gas: gas, payers: Object.keys(FUEL_PAYER_COL), advance: advanceInfo(key), money: money, game: game,
@@ -855,6 +857,9 @@ function dashActCore(a) {
     } else if (a.act === 'stock_refresh') {
       stockRefresh();
       assetSnap();
+    } else if (a.act === 'inbox_done') {
+      const sh = inboxSheet();
+      arr(a.rows).forEach(function (r) { r = Number(r) || 0; if (r >= 2 && r <= sh.getLastRow()) sh.getRange(r, 3).setValue(a.skip ? '略過' : '已處理 ' + nowStr()); });
     } else if (a.act === 'tl') {
       // 週報／BPM 報帳按了「✓ 完成」：存在後台，每台裝置都看得到
       const k = String(a.k || '');
@@ -2308,6 +2313,43 @@ function ledgerClear(rows) {
 const MONEY_SRC = '記帳本';
 
 const MONEY_DEFAULT_TOP = [['飲食', '早餐'], ['飲食', '午餐'], ['飲食', '晚餐'], ['飲食', '飲料'], ['飲食', '點心'], ['交通', '停車'], ['購物', '日用品'], ['娛樂', '訂閱']];
+
+/* ============================== 📥 Claude 待確認 ==============================
+ * 送件金鑰（INBOX_KEY）跟 App 金鑰分開：只能「放進待確認」，不能讀資料、不能直接改任何東西。
+ * 資料在記帳本的「Claude待確認」分頁：時間｜內容(JSON)｜狀態（空白＝待確認、已寫入、略過）
+ */
+function inboxKey() {
+  let k = prop('INBOX_KEY');
+  if (!k) { k = Utilities.getUuid().replace(/-/g, '').slice(0, 20); PropertiesService.getScriptProperties().setProperty('INBOX_KEY', k); }
+  return k;
+}
+function inboxSheet() { return assetSheet('Claude待確認', ['時間', '內容', '狀態']); }
+function inboxPut(ik, data) {
+  if (!ik || String(ik) !== String(prop('INBOX_KEY') || '')) return apiJson({ ok: false, error: '送件金鑰不對' });
+  let L;
+  try {
+    let t = String(data || '').trim();
+    const a = t.indexOf('['), b = t.lastIndexOf(']'), c = t.indexOf('{');
+    if (a >= 0 && b > a && (c < 0 || a < c)) t = t.slice(a, b + 1);
+    L = JSON.parse(t);
+    if (!Array.isArray(L)) L = [L];
+  } catch (e) { return apiJson({ ok: false, error: '內容不是 JSON：' + String(e).slice(0, 80) }); }
+  L = L.filter(function (x) { return x && typeof x === 'object' && x.type; }).slice(0, 30);
+  if (!L.length) return apiJson({ ok: false, error: '沒有可以記的項目' });
+  const sh = inboxSheet(), now = nowStr();
+  L.forEach(function (x) { sh.appendRow([now, JSON.stringify(x).slice(0, 4000), '']); });
+  try { CacheService.getScriptCache().put('dsnap_w', String(Date.now()), 21600); } catch (e) { /* ignore */ }
+  return apiJson({ ok: true, n: L.length, msg: '已放進融的 App「待確認」' + L.length + ' 筆' });
+}
+function inboxList() {
+  try {
+    const sh = inboxSheet(), n = sh.getLastRow();
+    if (n < 2) return [];
+    const v = sh.getRange(2, 1, n - 1, 3).getValues(), out = [];
+    v.forEach(function (r, i) { if (String(r[2] || '')) return; try { out.push({ row: i + 2, at: String(r[0] instanceof Date ? fmt(r[0], 'M/d HH:mm') : r[0]).slice(0, 16), x: JSON.parse(String(r[1])) }); } catch (e) { /* 壞掉的跳過 */ } });
+    return out.slice(-40);
+  } catch (e) { return []; }
+}
 
 function toolsDone() { try { return JSON.parse(prop('TOOLS_DONE') || '{}'); } catch (e) { return {}; } }
 
