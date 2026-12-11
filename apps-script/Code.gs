@@ -48,6 +48,13 @@ function doGet(e) {
     if (p.fmt === 'json') return apiJson({ ctx: contactBrief() || '（還沒有）' }); // Make 用 JSON 拿，保證是文字
     return ContentService.createTextOutput(contactBrief());
   }
+  if (p.api === 'mailme') { // ✉️ 寄一封測試信給「自己」（只能寄給這個 Google 帳號本人，10 分鐘最多一封）
+    const ch = CacheService.getScriptCache(); if (ch.get('mailme')) return apiJson({ ok: false, wait: 1 }); ch.put('mailme', '1', 600);
+    const me = Session.getEffectiveUser().getEmail();
+    MailApp.sendEmail({ to: me, subject: '🧚 靈兒的測試信', name: '靈兒（小祕書）',
+      htmlBody: '<div style="font-family:sans-serif;font-size:15px;line-height:1.7;color:#333"><img src="https://chenshing0923-eng.github.io/work-app/ling-face.png" width="56" style="border-radius:50%;vertical-align:middle"> <b>融，你好：</b><br><br>這是靈兒從你自己的 Google 帳號寄出的測試信。收到就代表我可以幫你寄 Gmail 信了 ✉️<br><br>（' + Utilities.formatDate(new Date(), 'Asia/Taipei', 'M/d HH:mm') + '）</div>' });
+    return apiJson({ ok: true, to: me.replace(/^(.{3}).*(@.*)$/, '$1***$2') });
+  }
   if (p.api === 'quota') { const q = lineQuota(); return apiJson({ used: q.used, limit: q.limit }); } // 只給用量數字
   if (p.api === 'upd') { // 叫後台去 GitHub 拿最新版（不用金鑰：只會換成 GitHub 上公開的那版，已經是最新就什麼都不做）
     const r = autoUpdate('');
