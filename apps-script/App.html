@@ -1376,6 +1376,16 @@ body:not(.wide) .impb{flex-wrap:wrap}body:not(.wide) .impb .implk{flex:1 1 100%;
 .mls>div{display:grid;grid-template-columns:70px 1fr 44px 86px;gap:8px;align-items:center;padding:6px 0;font-size:14px}.mls i{height:10px;background:#F1F5F9;border-radius:6px;overflow:hidden}.mls u{display:block;height:100%;background:#F59E0B;border-radius:6px}.mls b{text-align:right}.mls em{font-style:normal;font-size:12px;color:#64748B;text-align:right}
 .cmpl>div{display:grid;grid-template-columns:1fr auto 78px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #F1F5F9;font-size:13px}.cmpl>div:last-child{border-bottom:0}.cmpl span:nth-child(2){color:#64748B}.cmpl b{color:#0F172A}.cmpl em{font-style:normal;text-align:right;font-weight:700;color:#64748B}.cmpl em.bd{color:#DC2626}.cmpl em.gd{color:#16A34A}
 .top5 em{font-style:normal}
+.pat{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #F1F5F9}.pat:last-child{border-bottom:0}
+.pat .pic{text-align:center;line-height:1}.pat .pin{min-width:0;display:flex;flex-direction:column;gap:2px}.pat .pin b{font-size:15px;color:#0F172A}.pat .pin small{font-size:12px;color:#64748B}.pat .pin small i{font-style:normal;color:#B45309;font-weight:800}
+.pat .lv.rn{background:#EDE9FE;color:#6D28D9}.pat .pbar{display:block;height:6px;background:#F1F5F9;border-radius:4px;margin-top:3px;overflow:hidden}.pat .pbar span{display:block;height:100%;background:linear-gradient(90deg,#F59E0B,#EF4444);border-radius:4px}
+.pat .up2{white-space:nowrap;line-height:1.3;text-align:center;height:auto!important;padding:6px 10px!important}.pat .up2 small{display:block;font-size:10px;opacity:.85}
+.mstep{display:flex;gap:4px;align-items:center;margin-top:4px}.mstep i{width:22px;height:7px;border-radius:4px;background:#E2E8F0}.mstep i.on{background:#F59E0B}.mstep em{font-style:normal;font-size:11px;color:#64748B;margin-left:4px}
+.gacha{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.gacha .go{flex:none}
+.draw{display:flex;align-items:center;gap:10px;border-radius:14px;padding:10px 14px;margin-bottom:10px;background:#F8FAFC;border:2px solid #CBD5E1;animation:cpop .4s}.draw i{font-style:normal;font-size:40px}.draw b{font-size:15px}.draw small{color:#64748B;margin-left:auto}
+.draw.r1{border-color:#3B82F6;background:#EFF6FF}.draw.r2{border-color:#A855F7;background:#FAF5FF}.draw.r3{border-color:#F59E0B;background:#FFFBEB}@keyframes cpop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+.colg{margin-top:10px}.colh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.colh small{color:#64748B;font-size:12px}
+.coli{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.coli>div{border:2px dashed;border-radius:12px;padding:6px 2px;text-align:center;opacity:.55;background:#F8FAFC}.coli>div.h{border-style:solid;opacity:1;background:#fff}.coli i{font-style:normal;font-size:26px;display:block}.coli small{font-size:11px;color:#475569}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -1396,7 +1406,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v146',APP_NAME='工作整理區';
+var APPV='v147',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -3056,7 +3066,7 @@ var RAIN_UP={cafe:1,mart:1,cinema:1,dept:1,diner:1,boutique:1},RAIN_DN={nightmar
 function cInc(b){var d=cDef(b.k);if(!d||!d.i)return 0;var v=d.i*Math.pow(1.4,(b.lv||1)-1)*cSizeMul(b);var nw=cNews();if(nw.k===b.k)v*=nw.m;
   if(G2.wx&&G2.wx.rain){if(RAIN_UP[b.k])v*=1.2;else if(RAIN_DN[b.k])v*=0.85;} // 台中真的在下雨：室內店生意好、夜市車行冷清
   return v;}
-function cBonus(){var s=cs(),m=cNeedBonus()+.05*(cHQ().lv-1)+0.01*Object.keys(s.tro||{}).length+(Object.keys(s.b).some(function(k){return s.b[k].k==='bday';})?0.01*(cBdayLayers()-1):0);for(var k in s.b){var d=cDef(s.b[k].k);if(d&&d.b)m+=d.b*(cZoneOK(k)?1.2:1);}return m;}
+function cBonus(){var s=cs(),m=cNeedBonus()+.05*(cHQ().lv-1)+0.01*Object.keys(s.tro||{}).length+(Object.keys(s.b).some(function(k){return s.b[k].k==='bday';})?0.01*(cBdayLayers()-1):0);for(var k in s.b){var d=cDef(s.b[k].k);if(d&&d.b)m+=d.b*(cZoneOK(k)?1.2:1);}return m+patBonus()+megaBonus()+colBonus();}
 function cMul(){return (cActive()?cStMul():.5)*(1+cBonus())*(cFest()?2:1);}
 function cRate(){var s=cs(),t=0,dz=cDis();for(var k in s.b){if(dz&&dz.fire[k])continue;t+=cInc(s.b[k])*cZoneMul(k);}return t*cMul();}
 /* 這棟整塊地都在對的分區 → 收入 +15% */
@@ -3076,7 +3086,7 @@ function cDis(){if(G2.dzMemo!==undefined)return G2.dzMemo;if(!D||cActive())retur
   return {lv:lv,fire:fire,names:names.length?names:['（消防局擋下來了）'],miss:miss,news:T[cHash(D.today)%T.length],strike:lv>=2&&!cop,storm:lv>=3};}
 function cCapH(){return 24+2*(cHQ().lv-1);}
 function cPend(){var s=cs(),h=Math.min(cCapH(),Math.max(0,(Date.now()-s.lastT)/36e5));return Math.floor(cRate()*h);}
-function cNW(){var s=cs(),v=s.cash+(s.land||0);for(var k in s.b)v+=s.b[k].inv||0;return v;}
+function cNW(){var s=cs(),v=s.cash+(s.land||0)+(s.pinv||0);for(var k in s.b)v+=s.b[k].inv||0;return v;}
 function cTitle(nw){var t=CTITLE[0][1];CTITLE.forEach(function(x){if(nw>=x[0])t=x[1];});return t;}
 function cGrowNext(b){if(!b||b.k==='hq'||cIsMark(b.k))return null;var n=bW(b)*bD(b);return n===1?{n:2,lv:5}:n===2?{n:4,lv:8}:null;}
 function cGrowCost(b){var g=cGrowNext(b);return g?Math.round(cDef(b.k).c*(g.n===2?3:6)):0;}
@@ -3233,6 +3243,75 @@ function needsCard(){var L=cNeeds(),nb=cNeedBonus(),pop=cPop();var low=L.filter(
     return '<div class="ndr"><span>'+x.ic+' '+x.n+'</span><div class="nbar"><i style="width:'+Math.min(100,p)+'%;background:'+col+'"></i></div><b style="color:'+col+'">'+(p>=100?'充足':p+'%')+'</b></div>';}).join('')+'</div>'+
     (low.length?'<div class="mnext">🗣️ 市民心聲：'+low.slice(0,3).map(function(x){var o=x.opts.filter(function(k){var d=cDef(k);return d&&!x.who[k]&&!(d.lim&&!cLimOK(d));}).slice(0,2);return x.n+'不夠'+(o.length?'（解鎖 '+o.map(nm).join('、')+(x.who&&Object.keys(x.who).length?'，或升級現有的':'')+'）':'（升級現有的店）');}).join('；')+(cMayorBuyOn()?'。靈兒會把這些算進投資裡':'')+'</div>':'<div class="mnext">😊 市民都很滿意，幸福加成拿滿 +15%</div>')+'</section>';}
 function cOldGs(){var v=G2.sver||(D&&D.ver)||'';return v&&v<'gs-1204b';}
+/* ======================= 🍱 常客店・🏗️ 大工程・🎁 收藏圖鑑 =======================
+ * 常客店：照真的記帳長大（早餐記越多，早餐店越大）；用遊戲錢幫它裝修 → 全城收入加成
+ * 大工程：分 5 期出錢的超大地標，每期 +1%、蓋完再 +5%
+ * 收藏圖鑑：用遊戲錢抽收藏品，每件 +0.2%，集滿一套 +3%，抽到重複退 30%
+ * 價錢都跟「每小時收入」掛鉤（城市越大越貴），花掉的錢算進身價（投資不是消失） */
+var PAT=[['bkf','🍳','早餐店',['早餐']],['lun','🍱','午餐店',['午餐']],['din','🍜','晚餐便當店',['晚餐']],['tea','🧋','飲料店',['飲料']],
+  ['snk','🍰','點心宵夜攤',['點心','宵夜','零食']],['gas','⛽','加油站',['加油']],['cut','💈','理髮店',['剪髮']],['day','🛒','日用品店',['日用品']],
+  ['net','📦','網購倉庫',['網購']],['mov','🎬','電影院',['電影']],['gift','🎁','禮品店',['禮物']],['spt','🏸','運動館',['運動']]];
+var PLV=[[0,'攤車'],[1000,'小店'],[3000,'店面'],[8000,'人氣名店'],[20000,'連鎖店'],[50000,'旗艦店']];
+var PRENO=['招牌','座位區','外送車','二樓包廂','全台分店'],PRENO_H=[8,24,72,200,500];
+function patStats(){var rows=anaRows(),ym=D.today.slice(0,7);
+  return PAT.map(function(p){var x=rows.filter(function(r){return p[3].indexOf(r[3])>=0&&!isFix(r);}),tot=x.reduce(function(a,r){return a+r[4];},0),mo=x.filter(function(r){return r[0].slice(0,7)===ym;}).reduce(function(a,r){return a+r[4];},0);
+    var lv=0;PLV.forEach(function(l,i){if(tot>=l[0])lv=i;});var nx=PLV[lv+1];
+    return {k:p[0],ic:p[1],n:p[2],tot:tot,n2:x.length,mo:mo,lv:lv+1,st:PLV[lv][1],next:nx?nx[0]-tot:0,nextN:nx?nx[1]:'',last:x.length?x.map(function(r){return r[0];}).sort().pop():''};
+  }).filter(function(p){return p.n2>0;}).sort(function(a,b){return b.tot-a.tot;});}
+function cBaseRate(){var r=cRate()/(cFest()?2:1);return Math.max(r,2000);}
+function patReno(k){return ((cs().pat||{})[k])||0;}
+function patCost(k){var r=patReno(k);return r>=5?0:Math.round(cBaseRate()*PRENO_H[r]/100)*100;}
+function patBonus(){var s=cs(),m=0,P=s.pat||{};if(!Object.keys(P).length)return 0;patStats().forEach(function(p){m+=0.01*(P[p.k]||0)*p.lv;});return Math.min(m,1.5);}
+function patBuy(k){var s=cs(),c=patCost(k),p=patStats().filter(function(x){return x.k===k;})[0];if(!p||!c)return;
+  if(s.cash<c)return toast('現金不夠：還差 '+fm(c-s.cash)+'（先領金庫）',true);
+  s.cash-=c;s.pat=s.pat||{};s.pat[k]=(s.pat[k]||0)+1;s.pinv=(s.pinv||0)+c;
+  setTimeout(function(){burst([p.ic,'✨','🎉'],20);},100);render();cSave('✓ '+p.n+'裝修好「'+PRENO[s.pat[k]-1]+'」：全城收入 +'+p.lv+'%');}
+var MEGA=[['t101','🏙️','台中 101 大樓','全台最高的大樓，蓋好城市天際線大變身'],['air','✈️','清泉崗國際機場','國際航線開通，觀光客湧進來'],
+  ['bridge','🌉','跨海大橋','把城市和海上離島連起來'],['rocket','🚀','太空發射站','融氏集團進軍宇宙']];
+var MEGA_H=[24,60,150,360,800];
+function megaSt(k){return ((cs().mega||{})[k])||0;}
+function megaCost(k){var n=megaSt(k);return n>=5?0:Math.round(cBaseRate()*MEGA_H[n]/1000)*1000;}
+function megaBonus(){var M=cs().mega||{},m=0;Object.keys(M).forEach(function(k){m+=0.01*M[k]+(M[k]>=5?0.05:0);});return m;}
+function megaBuy(k){var s=cs(),c=megaCost(k),d=MEGA.filter(function(x){return x[0]===k;})[0];if(!d||!c)return;
+  if(s.cash<c)return toast('現金不夠：還差 '+fm(c-s.cash),true);
+  s.cash-=c;s.mega=s.mega||{};s.mega[k]=(s.mega[k]||0)+1;s.pinv=(s.pinv||0)+c;var done=s.mega[k]>=5;
+  setTimeout(function(){burst(done?['🎆','🏆',d[1],'🎉']:['🏗️','👷',d[1]],done?40:18);},100);render();
+  cSave(done?'🎆 '+d[2]+'落成！全城收入 +6%':'🏗️ '+d[2]+'第 '+s.mega[k]+' 期完工（+1%）');}
+var COL={car:['🚗 車庫',[['c1','🚗','小轎車',0],['c2','🚙','休旅車',0],['c3','🛻','皮卡',0],['c4','🚐','露營車',1],['c5','🏍️','重機',1],['c6','🏎️','跑車',2],['c7','🚁','直升機',2],['c8','🛥️','遊艇',3]]],
+  pet:['🐾 寵物',[['p1','🐶','柴犬',0],['p2','🐱','橘貓',0],['p3','🐰','兔子',0],['p4','🦜','鸚鵡',1],['p5','🐢','烏龜',1],['p6','🦊','狐狸',2],['p7','🐼','貓熊',2],['p8','🦄','獨角獸',3]]],
+  ppl:['👥 居民',[['m1','👨‍🔧','工程師',0],['m2','👩‍🍳','廚師',0],['m3','👮','警察',0],['m4','👩‍⚕️','醫生',1],['m5','🧑‍🎨','畫家',1],['m6','🧑‍🚀','太空人',2],['m7','🦸','超級英雄',2],['m8','🧙','魔法師',3]]],
+  deco:['🌸 城市裝飾',[['d1','🌳','行道樹',0],['d2','⛲','噴水池',0],['d3','🎪','馬戲團',0],['d4','🗽','自由女神',1],['d5','🎡','旋轉木馬',1],['d6','🏯','城堡',2],['d7','🌋','火山公園',2],['d8','🌈','彩虹橋',3]]]};
+var CRAR=[['普通',60,'#94A3B8'],['稀有',27,'#3B82F6'],['史詩',10,'#A855F7'],['傳說',3,'#F59E0B']];
+function colCost(){return Math.round(cBaseRate()*6/100)*100;}
+function colBonus(){var C=cs().col||{},m=0;Object.keys(COL).forEach(function(g){var it=COL[g][1],n=it.filter(function(x){return C[x[0]];}).length;m+=0.002*n+(n===it.length?0.03:0);});return m;}
+function colDraw(){var s=cs(),c=colCost();if(s.cash<c)return toast('現金不夠：抽一次 '+fm(c),true);
+  var r=Math.random()*100,ra=0,acc=0;for(var i=0;i<CRAR.length;i++){acc+=CRAR[i][1];if(r<acc){ra=i;break;}}
+  var pool=[];Object.keys(COL).forEach(function(g){COL[g][1].forEach(function(x){if(x[3]===ra)pool.push([g,x]);});});var pk=pool[Math.floor(Math.random()*pool.length)],x=pk[1];
+  s.cash-=c;s.col=s.col||{};var dup=!!s.col[x[0]];s.col[x[0]]=(s.col[x[0]]||0)+1;if(dup)s.cash+=Math.round(c*0.3);
+  var set=COL[pk[0]][1],full=!dup&&set.every(function(y){return s.col[y[0]];});
+  G2.draw={ic:x[1],n:x[2],ra:ra,dup:dup,full:full?COL[pk[0]][0]:''};setTimeout(function(){burst([x[1],'✨'],ra>=2?36:14);},100);render();
+  cSave(dup?'重複了：'+x[2]+'，退 '+fm(Math.round(c*0.3)):full?'🎉 集滿「'+COL[pk[0]][0]+'」！全城 +3%':'🎁 抽到 '+CRAR[ra][0]+'：'+x[1]+' '+x[2]);}
+function patCard(){var s=cs(),P=patStats(),mx=Math.max.apply(null,P.map(function(p){return p.tot;}).concat([1]));
+  var shops=P.length?P.map(function(p){var r=patReno(p.k),c=patCost(p.k),sz=Math.round(26+p.lv*6);
+    return '<div class="pat"><div class="pic" style="font-size:'+sz+'px">'+p.ic+'</div><div class="pin"><b>'+esc(p.n)+' <span class="lv">Lv.'+p.lv+' '+p.st+'</span>'+(r?'<span class="lv rn">裝修 '+r+'/5</span>':'')+'</b>'+
+      '<small>總共養了 <i>'+money(p.tot)+'</i>・去 '+p.n2+' 次・平均一次 '+money(Math.round(p.tot/p.n2))+'</small>'+
+      '<small>這個月 '+money(p.mo)+(p.next?'・再花 '+money(p.next)+' 長成「'+p.nextN+'」':'・已經是最大的旗艦店 👑')+'</small>'+
+      '<span class="pbar"><span style="width:'+Math.round(p.tot/mx*100)+'%"></span></span></div>'+
+      (c?'<button class="up2'+(s.cash<c?' poor':'')+'" onclick="patBuy(\''+p.k+'\')">裝修「'+PRENO[r]+'」<br>'+fm(c)+'<small>全城 +'+p.lv+'%</small></button>':'<span class="lbl">裝修滿了</span>')+'</div>';}).join(''):'<div class="empty">記帳記早餐、午餐、晚餐、飲料、加油…常客店就會開出來</div>';
+  return '<section class="mcard"><h3>🍱 常客店<small>被你養大的店・裝修加成全城 +'+Math.round(patBonus()*100)+'%</small></h3><div class="lbl" style="margin-bottom:8px">真的記帳越常去，店就越大（攤車 → 小店 → 店面 → 人氣名店 → 連鎖 → 旗艦）。用遊戲錢裝修，全城收入加成＝店的等級 %。</div>'+shops+'</section>';}
+function megaCard(){var s=cs();
+  return '<section class="mcard"><h3>🏗️ 地標大工程<small>每期 +1%・落成再 +5%</small></h3>'+MEGA.map(function(m){var n=megaSt(m[0]),c=megaCost(m[0]);
+    return '<div class="pat"><div class="pic" style="font-size:'+(n>=5?46:30)+'px;'+(n?'':'filter:grayscale(1);opacity:.5')+'">'+m[1]+'</div><div class="pin"><b>'+esc(m[2])+(n>=5?' <span class="lv">✓ 落成</span>':'')+'</b><small>'+esc(m[3])+'</small>'+
+      '<span class="mstep">'+[1,2,3,4,5].map(function(i){return '<i class="'+(i<=n?'on':'')+'"></i>';}).join('')+'<em>'+n+' / 5 期</em></span></div>'+
+      (c?'<button class="up2'+(s.cash<c?' poor':'')+'" onclick="megaBuy(\''+m[0]+'\')">蓋第 '+(n+1)+' 期<br>'+fm(c)+'</button>':'<span class="lbl">🎆</span>')+'</div>';}).join('')+'</section>';}
+function colCard(){var s=cs(),C=s.col||{},c=colCost(),dr=G2.draw;
+  var got=0,all=0;Object.keys(COL).forEach(function(g){COL[g][1].forEach(function(x){all++;if(C[x[0]])got++;});});
+  return '<section class="mcard"><h3>🎁 收藏圖鑑<small>'+got+' / '+all+'・全城 +'+(colBonus()*100).toFixed(1)+'%</small></h3>'+
+    '<div class="gacha"><button class="go" onclick="colDraw()">🎰 抽一次 '+fm(c)+'</button><span class="lbl">普通 60%・稀有 27%・史詩 10%・傳說 3%｜一件 +0.2%，集滿一套 +3%，重複退 30%</span></div>'+
+    (dr?'<div class="draw r'+dr.ra+'"><i>'+dr.ic+'</i><b>'+CRAR[dr.ra][0]+'・'+esc(dr.n)+'</b><small>'+(dr.dup?'重複了，退 30% 現金':dr.full?'🎉 集滿「'+esc(dr.full)+'」！':'新收藏！')+'</small></div>':'')+
+    Object.keys(COL).map(function(g){var it=COL[g][1],n=it.filter(function(x){return C[x[0]];}).length;
+      return '<div class="colg"><div class="colh"><b>'+COL[g][0]+'</b><small>'+n+' / '+it.length+(n===it.length?'・集滿 +3% ✓':'')+'</small></div><div class="coli">'+it.map(function(x){var h=C[x[0]];
+        return '<div class="'+(h?'h':'')+'" style="border-color:'+CRAR[x[3]][2]+'"><i>'+(h?x[1]:'❔')+'</i><small>'+(h?esc(x[2]):CRAR[x[3]][0])+(h>1?' ×'+h:'')+'</small></div>';}).join('')+'</div></div>';}).join('')+'</section>';}
 function cityPage(){if(!G2.synced&&!G2.gsBusy)setTimeout(gameSync,0);
   cTick();
   var s=cs(),nw=cNW(),h=cHist(),prev=h.length>1?h[h.length-2][1]:null,news=cDis()?{txt:cDis().news}:cNews(),rec=cRecToday();
@@ -3280,8 +3359,8 @@ function cityPage(){if(!G2.synced&&!G2.gsBusy)setTimeout(gameSync,0);
         (max?'<span class="lbl">滿級</span>':'<button class="up2'+(s.cash<c?' poor':'')+'" onclick="cUpgrade(\''+x.key+'\')">升級 '+fm(c)+'</button>')+'</div>';}).join('')+ml+'</section>';
   if(G2.partsOnly)return head+city;
   // 右邊改成分頁（不再一長串）：店家（升級）放第一個；電腦版地圖固定在左邊，升級時馬上看到城市變化
-  var CT=[['biz','🏢 店家'],['quest','🎯 今天'],['sec','👩‍💼 靈兒'],['need','👥 市民'],['more','🏆 獎盃・紀錄']],ct=G2.ctab||'biz';
-  var body=ct==='quest'?quest:ct==='sec'?mayorCard():ct==='need'?needsCard():ct==='more'?trophyCard()+histCard():biz;
+  var CT=[['biz','🏢 店家'],['pat','🍱 常客店'],['mega','🏗️ 大工程'],['col','🎁 圖鑑'],['quest','🎯 今天'],['sec','👩‍💼 靈兒'],['need','👥 市民'],['more','🏆 獎盃・紀錄']],ct=G2.ctab||'biz';
+  var body=ct==='pat'?patCard():ct==='mega'?megaCard():ct==='col'?colCard():ct==='quest'?quest:ct==='sec'?mayorCard():ct==='need'?needsCard():ct==='more'?trophyCard()+histCard():biz;
   var tb='<div class="ctab3">'+CT.map(function(t){return '<button class="'+(t[0]===ct?'on':'')+'" onclick="G2.ctab=\''+t[0]+'\';render()">'+t[1]+'</button>';}).join('')+'</div>';
   if(!WIDE())return '<div class="cityp"><div class="cpl">'+head+city+'</div><div class="cpr">'+tb+body+'</div></div>';
   return '<div class="cityp"><div class="cpl">'+city+'</div><div class="cpr">'+head+tb+body+'</div></div>';
