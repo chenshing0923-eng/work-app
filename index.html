@@ -1386,6 +1386,9 @@ body:not(.wide) .impb{flex-wrap:wrap}body:not(.wide) .impb .implk{flex:1 1 100%;
 .draw.r1{border-color:#3B82F6;background:#EFF6FF}.draw.r2{border-color:#A855F7;background:#FAF5FF}.draw.r3{border-color:#F59E0B;background:#FFFBEB}@keyframes cpop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
 .colg{margin-top:10px}.colh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.colh small{color:#64748B;font-size:12px}
 .coli{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.coli>div{border:2px dashed;border-radius:12px;padding:6px 2px;text-align:center;opacity:.55;background:#F8FAFC}.coli>div.h{border-style:solid;opacity:1;background:#fff}.coli i{font-style:normal;font-size:26px;display:block}.coli small{font-size:11px;color:#475569}
+.mtk b.ov{color:#DC2626}.mtk b.gd{color:#15803D}.mtk em b{color:#0F172A;font-size:13px;font-weight:800;white-space:normal}
+.fxdue{background:#FFFBEB;border:1px solid #FCD34D;color:#92400E;border-radius:14px;padding:9px 14px;margin:0 0 10px;font-size:14px}.fxdue b{color:#B45309}.fxdue small{display:block;font-size:11px;color:#B45309;opacity:.8}
+.fxb .fxl{grid-template-columns:1fr}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -1406,7 +1409,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v147',APP_NAME='工作整理區';
+var APPV='v148',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -4215,13 +4218,10 @@ function anaPage(){
   var seg=function(v,l){return '<button class="'+((U.ar||'month')===v?'on':'')+'" onclick="U.ar=\''+v+'\';U.am=\'\';render()">'+l+'</button>';};
   var nav=R.m?'<span class="anav"><button onclick="U.am=\''+add(R.m+'-01',-1).slice(0,7)+'\';render()">‹</button><b>'+R.m.replace('-',' 年 ')+' 月</b><button onclick="U.am=\''+add(R.b,1).slice(0,7)+'\';render()"'+(R.b>=t?' disabled':'')+'>›</button></span>':'<b>'+R.l+'</b>';
   var bud=mo.budget||0,isCur=R.m===t.slice(0,7);
-  var budK=R.m?(bud?'<div class="k"><div class="l">預算</div><div class="v">'+money(Math.max(0,bud-tot))+'</div><div class="s">'+(tot<=bud?'還剩'+(isCur?'・每天還能花 <i>'+money(Math.floor((bud-tot)/Math.max(1,Math.round((pd(R.b)-pd(t))/864e5)+1)))+'</i>':''):'<b>超出 '+money(tot-bud)+'</b>')+'・<a onclick="anaBudget()">改</a></div></div>':
-    '<div class="k click" onclick="anaBudget()"><div class="l">預算</div><div class="v">—</div><div class="s">點這裡設定每月預算</div></div>'):'<div class="k"><div class="l">記帳天數</div><div class="v">'+Object.keys(days).length+' 天</div><div class="s">'+rows.length+' 筆</div></div>';
-  var lr=rows.filter(function(r){return !isFix(r);}),lt=lr.reduce(function(a,r){return a+r[4];},0),pm0=null;
-  if(R.m){var pmk=add(R.m+'-01',-1).slice(0,7),cut=R.m===t.slice(0,7)?+t.slice(8):31;pm0=anaRows().filter(function(r){return r[0].slice(0,7)===pmk&&+r[0].slice(8)<=cut&&!isFix(r);});}
-  var pmt=pm0?pm0.reduce(function(a,r){return a+r[4];},0):0;
+  var budK='<div class="k"><div class="l">記帳天數</div><div class="v">'+Object.keys(days).length+' 天</div><div class="s">'+rows.length+' 筆</div></div>';
+  var lr=rows.filter(function(r){return !isFix(r);}),lt=lr.reduce(function(a,r){return a+r[4];},0);
   var kpi='<div class="kpis2"><div class="k"><div class="l">生活花費</div><div class="v">'+money(lt)+'</div><div class="s">'+lr.length+' 筆・不含固定</div></div>'+
-    (pm0&&pmt?'<div class="k"><div class="l">跟上個月同期比</div><div class="v '+(lt<=pmt?'gd':'bd')+'">'+(lt<=pmt?'少 ':'多 ')+money(Math.abs(lt-pmt))+'</div><div class="s">上個月同期 '+money(pmt)+'</div></div>':'<div class="k"><div class="l">記帳天數</div><div class="v">'+Object.keys(days).length+' 天</div><div class="s">'+rows.length+' 筆</div></div>')+
+    (R.m===t.slice(0,7)?(function(){var B=monBudget();return '<div class="k"><div class="l">本月可花</div><div class="v">'+money(B.can)+'</div><div class="s">薪水 '+money(SALARY)+' − 固定 '+money(B.fx)+'</div></div>';})():'<div class="k"><div class="l">記帳天數</div><div class="v">'+Object.keys(days).length+' 天</div><div class="s">'+rows.length+' 筆</div></div>')+
     '<div class="k"><div class="l">生活費日均</div><div class="v">'+money(Math.round(life/el))+'</div><div class="s">吃飯日均 <i>'+money(Math.round(food/el))+'</i></div></div>'+budK+'</div>';
   // 類別
   var cs2={},vt=0;rows.forEach(function(r){if(isFix(r))return;vt+=r[4];cs2[r[2]]=(cs2[r[2]]||0)+r[4];});var ck=Object.keys(cs2).sort(function(a,b){return cs2[b]-cs2[a];});
@@ -4248,10 +4248,6 @@ function anaPage(){
   var nmd=Object.keys(mdays).length,nm=ml.reduce(function(a,m){return a+m[1];},0);
   var meal='<div class="card2"><h3>🍽️ 三餐<small>'+(nmd?'有吃的日子平均一天 '+(nm/nmd).toFixed(1)+' 餐':'')+'</small></h3>'+(nm?'<div class="mls">'+ml.map(function(m){return '<div><span>'+(EMO[m[0]]||'')+' '+m[0]+'</span><i><u style="width:'+Math.round(m[1]/mx*100)+'%"></u></i><b>'+m[1]+' 次</b><em>'+(m[1]?'一餐 '+money(Math.round(m[2]/m[1])):'—')+'</em></div>';}).join('')+'</div>'+
     '<div class="lbl" style="margin-top:8px">三餐共 '+money(ml.reduce(function(a,m){return a+m[2];},0))+'・其他吃的（飲料、點心…）'+money(lr.filter(function(r){return r[2]==='飲食'&&!/^(早餐|午餐|晚餐)$/.test(r[3]);}).reduce(function(a,r){return a+r[4];},0))+'</div>':'<div class="empty">這段時間沒有記三餐</div>')+'</div>';
-  // 跟上個月同期比（各類別，只算生活花費）
-  var cmp='';if(pm0){var pc={};pm0.forEach(function(r){pc[r[2]]=(pc[r[2]]||0)+r[4];});var ks=Object.keys(cs2).concat(Object.keys(pc).filter(function(k){return !cs2[k];}));
-    ks.sort(function(a,b){return Math.abs((cs2[b]||0)-(pc[b]||0))-Math.abs((cs2[a]||0)-(pc[a]||0));});
-    cmp='<div class="card2"><h3>📊 跟上個月同期比<small>只算生活花費</small></h3>'+(ks.length?'<div class="cmpl">'+ks.slice(0,7).map(function(k){var d=(cs2[k]||0)-(pc[k]||0);return '<div><span>'+(CATI[k]||'')+' '+esc(k)+'</span><span>'+money(pc[k]||0)+' → <b>'+money(cs2[k]||0)+'</b></span><em class="'+(d>0?'bd':d<0?'gd':'')+'">'+(d>0?'多 ':d<0?'少 ':'')+(d?money(Math.abs(d)):'一樣')+'</em></div>';}).join('')+'</div>':'<div class="empty">沒有資料</div>')+'</div>';}
   // 大筆支出（生活花費單筆 ≥ 500）
   var bigs=lr.filter(function(r){return r[4]>=500;}).sort(function(a,b){return b[4]-a[4];});
   var big='<div class="card2"><h3>💸 大筆支出<small>單筆 $500 以上・不含固定</small></h3>'+(bigs.length?'<div class="top5">'+bigs.slice(0,8).map(function(r){return '<div><span>'+(EMO[r[3]]||CATI[r[2]]||'・')+'</span><span>'+esc(r[3])+'<em>'+md(r[0])+'・'+esc(r[2])+'</em></span><b>'+money(r[4])+'</b></div>';}).join('')+'</div>':'<div class="empty">這段時間沒有大筆支出 👍</div>')+'</div>';
@@ -4264,7 +4260,7 @@ function anaPage(){
   var trend='<div class="card2"><h3>每月趨勢<small>近 6 個月・不含固定</small></h3><div class="vbars st">'+months.map(function(m,i){var o=mt[i],sum=Object.keys(o).reduce(function(a,k){return a+o[k];},0);
       return '<div><b>'+(sum?money(sum):'')+'</b><span class="stk" style="height:'+Math.max(2,Math.round(sum/mxm*100))+'%">'+Object.keys(o).sort(function(a,b){return tops.indexOf(a)-tops.indexOf(b);}).map(function(k){return '<i style="flex:'+o[k]+';background:'+(CATC[k]||'#94A3B8')+'"></i>';}).join('')+'</span><span>'+(+m.slice(5))+' 月</span></div>';}).join('')+'</div></div>';
   return '<div class="anap"><div class="ahead"><span class="seg">'+seg('week','本週')+seg('month','本月')+seg('3m','近 3 個月')+seg('year','今年')+'</span>'+nav+'</div>'+kpi+
-    '<div class="arow">'+donut+daily+'</div><div class="arow3">'+meal+(cmp||'')+big+'</div><div class="arow3">'+top+ins+'</div>'+trend+'</div>';
+    '<div class="arow">'+donut+daily+'</div><div class="arow3">'+(R.m===t.slice(0,7)?fixCard():'')+meal+big+'</div><div class="arow3">'+top+ins+'</div>'+trend+'</div>';
 }
 function anaItems(rows,n){var g={};rows.forEach(function(r){var k=r[3];g[k]=g[k]||{s:0,c:0};g[k].s+=r[4];g[k].c++;});
   var ks=Object.keys(g).sort(function(a,b){return g[b].s-g[a].s;}).slice(0,n);
@@ -4277,9 +4273,7 @@ function anaInsights(rows,tot,cs2,ck,R){
   var meal=function(n){var x=rows.filter(function(r){return r[3]===n;});return x.length?[Math.round(x.reduce(function(a,r){return a+r[4];},0)/x.length),x.length]:null;};
   var b=meal('早餐'),l=meal('午餐'),d=meal('晚餐');
   if(b||d)out.push(['🍜',[b?'早餐平均 '+money(b[0]):'',l?'午餐 '+money(l[0]):'',d?'晚餐 '+money(d[0]):''].filter(Boolean).join('・')+'（一餐）']);
-  if(R.m){var pm=add(R.m+'-01',-1).slice(0,7),day=R.m===D.today.slice(0,7)?+D.today.slice(8):31;
-    var prev=anaSum(function(r){return r[0].slice(0,7)===pm&&+r[0].slice(8)<=day;});
-    if(prev)out.push([tot<=prev?'👍':'📈','比上個月同期'+(tot<=prev?'少花 <b>'+money(prev-tot)+'</b>':'多花 <b>'+money(tot-prev)+'</b>')+'（'+Math.round(Math.abs(tot-prev)/prev*100)+'%）',tot<=prev?'good':'warn']);}
+
   var st=(D.money&&D.money.streak)||0;if(st>=3)out.push(['🔥','連續記帳 '+st+' 天，資料越完整分析越準','good']);
   return out.slice(0,4);
 }
@@ -4298,16 +4292,24 @@ function fixCard(){var F=fixBills(),dd=+D.today.slice(8);if(!F.list.length)retur
   return '<div class="card2 fxb"><h3>📌 本月固定<small>'+(F.left?'還要繳 <b>'+money(F.left)+'</b>':'這個月都繳完了 👍')+'</small></h3><div class="fxl">'+F.list.map(function(x){var late=!x.paid&&dd>x.due;
     return '<div class="'+(x.paid?'ok':late?'late':'')+'"><i>'+(x.paid?'✓':'○')+'</i><span>'+esc(x.n)+'</span><b>'+money(x.a)+'</b><em>'+(x.paid?md(x.d)+' 繳了':late?x.due+' 號・還沒記':x.due+' 號')+'</em></div>';}).join('')+'</div>'+
     '<div class="lbl" style="margin-top:6px">已繳 '+money(F.done)+'・金額照上個月抓，記帳時用一樣的名字就會自動打勾</div></div>';}
+/* 💵 本月還能花：薪水 − 本月固定（照固定清單）− 已花的生活花費；每天還能花＝剩下 ÷ 這個月剩幾天（含今天） */
+var SALARY=49773;
+function monBudget(){var F=fixBills(),fx=F.list.reduce(function(a,x){return a+x.a;},0),can=SALARY-fx,sp=monStats().vtot,left=can-sp,t=D.today,
+  last=new Date(+t.slice(0,4),+t.slice(5,7),0).getDate(),dl=last-(+t.slice(8))+1;return {fx:fx,can:can,sp:sp,left:left,dl:dl,day:Math.floor(left/dl)};}
+function fixDue(){var dd=+D.today.slice(8);return fixBills().list.filter(function(x){return !x.paid&&dd>=x.due;});}
 function monTop(){var S=monStats(),mo=D.money||{},hold=(D.asset||{}).hold||[],dp=Math.round(hold.reduce(function(a,h){return a+(h.p&&h.y?h.q*(h.p-h.y):0);},0));
   var up=hold.filter(function(h){return h.p&&h.y&&h.p>h.y;}).length,dn=hold.filter(function(h){return h.p&&h.y&&h.p<h.y;}).length;
   var k=function(l,v,s,cl){return '<div class="mtk"><small>'+l+'</small><b class="mono '+(cl||'')+'">'+v+'</b><em>'+s+'</em></div>';};
-  return '<div class="mtop">'+k('今天花費',money(mo.dayOut||0),((mo.list||[]).length)+' 筆')+k('本月生活花費',money(S.vtot),'不含固定')+
+  var B=monBudget(),dv=fixDue(),td=mo.dayOut||0;
+  return (dv.length?'<div class="fxdue">📌 '+dv.map(function(x){return (x.due===+D.today.slice(8)?'今天要繳 ':'還沒記 ')+'<b>'+esc(x.n)+' '+money(x.a)+'</b>';}).join('・')+'<small>繳完記一筆就會打勾</small></div>':'')+
+    '<div class="mtop">'+k('今天花費',money(td),((mo.list||[]).length)+' 筆'+(B.day>0?'・今天能花 '+money(B.day):''),td>B.day&&B.day>=0?'ov':'')+
+    k('本月還能花',money(B.left),'每天還能花 <b>'+money(Math.max(0,B.day))+'</b>・剩 '+B.dl+' 天',B.left<0?'ov':'gd')+
     (hold.length?k('股票今日',(dp>0?'▲ ':dp<0?'▼ ':'')+money(Math.abs(dp)),up+' 漲・'+dn+' 跌',dp>0?'au':dp<0?'ad':''):'')+'</div>';}
 function moneyPage(){
   var sub=U.msub||'ana';if(sub==='asset'){sub=U.msub='ana';U.anaV='asset';}
   var av=sub==='ana'?(U.anaV||'spend'):'',b=function(k,l,on){return '<button class="'+(on?'on':'')+'" onclick="'+k+';render();window.scrollTo(0,0)">'+l+'</button>';};
   var mt=sub==='city'?'':'<div class="mtabs"><span class="seg">'+b("U.msub='ana';U.anaV='spend'",'📊 花費',av==='spend')+b("U.msub='ana';U.anaV='asset'",'💰 資產',av==='asset')+b("U.msub='rec'",'🧾 記一筆',sub==='rec')+'</span></div>';
-  return mt+(sub==='ana'?(av==='asset'?assetPage():monTop()+fixCard()+anaPage()):sub==='city'?cityPage():recPage());
+  return mt+(sub==='ana'?(av==='asset'?assetPage():monTop()+anaPage()):sub==='city'?cityPage():recPage());
 }
 /* ================= 💰 資產：現金（起始金額＋記帳收支）＋存起來的＋台股 ================= */
 function sgn(n){return (n>0?'+':n<0?'−':'')+money(Math.abs(Math.round(n)));}
@@ -4891,7 +4893,7 @@ function statWork(){var S=wkStats(),mx=Math.max.apply(null,S.d7.map(function(x){
     (S.cc.length?'<div class="ssub">進行中・各客戶</div><div class="shb">'+S.cc.slice(0,5).map(function(c){return '<div onclick="U.cf=\''+jsq(c[0])+'\';go(\'work\')"><span>'+esc(c[0])+'</span><i><u style="width:'+Math.round(c[1]/cm*100)+'%;background:hsl('+hue(c[0])+',45%,55%)"></u></i><b>'+c[1]+'</b></div>';}).join('')+'</div>':'')+'</div>';}
 function statMoneyTot(){var S=monStats(),t=D.today,mo=D.money||{},df=S.last?Math.round((S.tot-S.last)/S.last*100):null;
   return '<div class="sbx m"><div class="sbh"><span class="sbi">'+IC2.wallet+'</span>本月總花費<button onclick="U.anaV=\'spend\';go(\'ana\')">分析 ›</button></div>'+
-    '<div class="sbig">'+money(S.tot)+(df!==null?'<em class="'+(df>0?'up':'dn')+'">比上月同期 '+(df>0?'+':'')+df+'%</em>':'')+'</div>'+
+    '<div class="sbig">'+money(S.tot)+(function(){var B=monBudget();return '<em class="'+(B.left<0?'up':'dn')+'">還能花 '+money(B.left)+'・每天 '+money(Math.max(0,B.day))+'</em>';})()+'</div>'+
     (S.tot?'<div class="ssplit"><i style="flex:'+S.fixed+';background:#5B6B7C"></i><i style="flex:'+S.life+';background:#25A36D"></i>'+(S.side?'<i style="flex:'+S.side+';background:#6366F1"></i>':'')+'</div>'+
     '<div class="slg"><span><i style="background:#5B6B7C"></i>固定 <b>'+money(S.fixed)+'</b></span><span><i style="background:#25A36D"></i>生活 <b>'+money(S.life)+'</b></span>'+(S.side?'<span><i style="background:#6366F1"></i>副業 <b>'+money(S.side)+'</b></span>':'')+'</div>':'<div class="sempty">這個月還沒有支出</div>')+
     (function(){var R=anaRows(),d7=[];for(var i=6;i>=0;i--){var k=add(t,-i);d7.push([k,R.filter(function(r){return r[0]===k&&!isFix(r);}).reduce(function(x,r){return x+r[4];},0)]);}var mx=Math.max.apply(null,d7.map(function(x){return x[1];}).concat([1]));

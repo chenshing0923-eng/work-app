@@ -3119,6 +3119,20 @@ function bubble(color, eyebrow, title, sub, contents, eyeColor) {
     body: fbox('vertical', contents, { paddingAll: '14px', spacing: 'sm' }) };
 }
 
+/* 📌 今天到期的固定支出（停車月租 20、房租 25、Claude 27，其他 1 號）：近 2 個月有的項目、這個月還沒記 → 早上提醒 */
+const FIX_DUE = { '停車月租': 20, '房租': 25, 'Claude 訂閱': 27 };
+function fixName(e) { return e.item === '停車' ? '停車月租' : e.item === '訂閱' ? 'Claude 訂閱' : e.item; }
+function fixDueToday() {
+  try {
+    const t = ymd(today()), ym = t.slice(0, 7), dd = Number(t.slice(8));
+    const p1 = ymd(new Date(Number(ym.slice(0, 4)), Number(ym.slice(5)) - 2, 1)).slice(0, 7), p2 = ymd(new Date(Number(ym.slice(0, 4)), Number(ym.slice(5)) - 3, 1)).slice(0, 7);
+    const fx0 = ledgerRows().filter(function (e) { return e.io !== '收入' && isFixedSpend(e); });
+    const exp = {}, paid = {};
+    fx0.filter(function (e) { const m = e.date.slice(0, 7); return m === p1 || m === p2; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (e) { exp[fixName(e)] = e.amount; });
+    fx0.filter(function (e) { return e.date.slice(0, 7) === ym; }).forEach(function (e) { paid[fixName(e)] = 1; });
+    return Object.keys(exp).filter(function (k) { return !paid[k] && (FIX_DUE[k] || 1) === dd; }).map(function (k) { return k + ' $' + exp[k].toLocaleString(); });
+  } catch (e) { return []; }
+}
 function morningCard() {
   const t = today();
   const bubbles = [];
@@ -3147,6 +3161,8 @@ function morningCard() {
     line.action = { type: 'uri', label: '打開總覽', uri: appUrl() };
     rows.push(line);
   } catch (e) { /* ignore */ }
+  const due = fixDueToday();
+  if (due.length) { rows.push(fsep()); rows.push(fx('📌 今天要繳：' + due.join('、'), { size: 'sm', weight: 'bold', color: '#B45309', wrap: true, margin: 'md' })); }
   bubbles.push(bubble(C.navy, 'GOOD MORNING', md(t) + ' 早安', places.length > 1 ? '今天會去 ' + places.slice(1).join('、') : '', rows, '#FDE68A'));
 
   // 3. 每日一句英文
@@ -3162,7 +3178,11 @@ function morningCard() {
   return { type: 'flex', altText: '☀️ ' + md(t) + ' 早安：天氣、行程、今日英文', contents: { type: 'carousel', contents: bubbles } };
 }
 
-function morningBrief() { guard('08:00 早安播報', function () { if (isWorkday(today())) pushMessages([morningCard()]); }); }
+function morningBrief() { guard('08:00 早安播報', function () {
+  if (isWorkday(today())) { pushMessages([morningCard()]); return; }
+  const due = fixDueToday(); // 放假日只在固定支出到期那天傳一句
+  if (due.length) pushMessages([{ type: 'text', text: '📌 今天要繳：' + due.join('、') + '\n繳完記一筆就會打勾' }]);
+}); }
 
 /* 台灣要聞卡：Google 新聞台灣頭條前 5 則，點標題直接開新聞（免費、不用 AI） */
 function newsBubble(sub) {
