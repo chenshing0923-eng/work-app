@@ -1361,6 +1361,13 @@ body:not(.wide) .impb{flex-wrap:wrap}body:not(.wide) .impb .implk{flex:1 1 100%;
 .dayd{margin-top:12px;border-top:1px solid #E2E8F0;padding-top:10px}.ddh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.ddh b{font-size:15px;color:#0F172A}.ddh span{font-size:13px;color:#64748B;font-weight:700}
 .ddr{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #F1F5F9;font-size:14px;color:#0F172A}.ddr:last-child{border-bottom:0}.ddr em{font-style:normal;font-size:11px;color:#94A3B8;margin-left:6px}.ddr b{font-weight:800}
 .wkcol h3 i.wb{background:rgba(255,255,255,.95)!important;box-shadow:0 1px 3px rgba(15,23,42,.15)}.wkcol h3 i.wb.r{color:#DC2626!important}.wkcol h3 i.wb.w{color:#B45309!important}
+.ddr.ck{cursor:pointer}.ddr .dpen{font-style:normal;font-size:11px;color:#CBD5E1;margin-left:6px;font-weight:400}
+.ddr.ded{grid-template-columns:26px minmax(0,1fr);row-gap:6px}.ddr.ded>span{min-width:0}.ded .dei{display:flex;gap:6px}.ded .dei input{flex:1;min-width:0;font:inherit;font-size:15px;padding:7px 9px;border:1px solid #CBD5E1;border-radius:9px}.ded .dei input#dea{flex:0 0 90px;text-align:right}
+.ded .deb{grid-column:2;display:flex;gap:6px;justify-content:flex-end}.ded .deb button{font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:9px;border:1px solid #E2E8F0;background:#fff;color:#334155}.ded .deb button.sv{background:#059669;border-color:#059669;color:#fff}.ded .deb button.dl{color:#DC2626;border-color:#FECACA}
+.ktl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px}
+.kt{display:flex;flex-direction:column;align-items:stretch;gap:5px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:7px 5px 6px}.kt.due{border-color:#FCD34D;background:#FFFBEB}.kt.ok{border-color:#BBF7D0}
+.ktm{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;cursor:pointer;color:#1E3A8A}.ktm svg{width:19px;height:19px;stroke:#2F7DE1;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ktm b{font-size:13px;font-weight:800;color:#0F172A}
+.kst{font:inherit;font-size:11px;font-weight:700;border-radius:999px;padding:3px 0;text-align:center;border:0;white-space:nowrap}.kst.g{background:#DCFCE7;color:#15803D;cursor:pointer}.kst.a{background:#F59E0B;color:#fff;cursor:pointer}.kst.m{color:#94A3B8;font-weight:600}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -1381,7 +1388,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v144',APP_NAME='工作整理區';
+var APPV='v145',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1720,6 +1727,7 @@ function fuelTip(){var f=((D.asset||{}).fuel||[]).filter(function(x){return x.no
 function tlLocal(){var o=lsGet('wa_tl',{});if(typeof o==='string'){try{o=JSON.parse(o);}catch(e){o={};}}return o&&typeof o==='object'?o:{};} // 以前存成兩層字串，讀的時候解開
 function tlGet(){var o=tlLocal();var r=(D&&D.tl)||{};Object.keys(r).forEach(function(k){if(!o[k]||r[k]>o[k])o[k]=r[k];});return o;}
 function tlFin(k,msg){var o0=tlLocal()[k]||null;tlMark(k);D.tl=D.tl||{};var r0=D.tl[k];D.tl[k]=D.today;render();send({act:'tl',k:k},msg,function(){var o=tlLocal();delete o[k];if(o0)o[k]=o0;lsSet('wa_tl',o);if(r0)D.tl[k]=r0;else delete D.tl[k];render();send({act:'tl',k:k,undo:1},'已復原');});}
+function tlUndo(k,t){if(!confirm('「'+t+'」改回還沒完成？'))return;var o=tlLocal();delete o[k];lsSet('wa_tl',o);if(D.tl)delete D.tl[k];render();send({act:'tl',k:k,undo:1},'↺ '+t+' 改回還沒完成');}
 function tlMark(k){var o=tlLocal();o[k]=D.today;lsSet('wa_tl',o);}
 function tlDone(k,per){var d=tlGet()[k];if(!d)return false;if(per==='m')return d.slice(0,7)===D.today.slice(0,7);var w=pd(D.today),mon=add(D.today,-((w.getDay()+6)%7));return d>=mon;}
 function tlLast(k){var d=tlGet()[k];return d?'上次 '+(+d.slice(5,7))+'/'+(+d.slice(8)):'還沒用過';}
@@ -2375,6 +2383,17 @@ function addMoney(c,i,defAmt,defNote,label){
   U.mon={amt:'',note:'',date:U.mon.date,io:U.mon.io,cat:U.mon.cat};render();
   send({act:'money',cat:c,item:i,amount:amt,note:note,date:dt},'✓ '+(dt===D.today?'':mdw(dt)+' ')+(EMO[i]||'')+' '+(label||i)+' '+money(amt));
 }
+/* 花費頁點日期 → 那天的明細可以改／刪（改＝刪掉舊的再記一筆新的，同一批送出） */
+function dayRow(dt,k){return anaRows().filter(function(r){return r[0]===dt;})[k];}
+function dayFix(dt,item,amt,nItem,nAmt){var L=D.money||{};if(dt.slice(0,7)===D.today.slice(0,7))L.monthOut=(L.monthOut||0)-amt+(nAmt||0);
+  if(dt===D.today){var li=(L.list||[]),j=-1;for(var x=li.length-1;x>=0;x--)if(li[x].item===item&&li[x].amount===amt){j=x;break;}
+    if(j>=0){if(nAmt){li[j].item=nItem;li[j].amount=nAmt;}else li.splice(j,1);}L.dayOut=(L.dayOut||0)-amt+(nAmt||0);}}
+function dayEdit(dt,k){var r=dayRow(dt,k);if(!r)return;var it=String((document.getElementById('dei')||{}).value||'').trim()||r[3],am=Math.round(Number((document.getElementById('dea')||{}).value));
+  if(!(am>0))return toast('金額要大於 0',true);U.aedit='';if(it===r[3]&&am===r[4]){render();return;}
+  var o3=r[3],o4=r[4];dayFix(dt,o3,o4,it,am);r[3]=it;r[4]=am;render();
+  send({act:'moneydel',row:0,item:o3,amount:o4,date:dt},'');send({act:'money',cat:r[2],item:it,amount:am,note:r[5]||'',date:dt},'✓ 改好了：'+mdw(dt)+' '+it+' '+money(am));}
+function dayDel(dt,k){var r=dayRow(dt,k);if(!r)return;if(!confirm('刪掉 '+mdw(dt)+' 的「'+r[3]+' '+money(r[4])+'」？'))return;
+  var rw=D.money.rows||[];rw.splice(rw.indexOf(r),1);dayFix(dt,r[3],r[4],'',0);U.aedit='';render();send({act:'moneydel',row:0,item:r[3],amount:r[4],date:dt},'✓ 刪掉了');}
 function delMoney(i){var e=D.money.list[i];if(!e)return;D.money.list.splice(i,1);D.money.dayOut-=e.amount;D.money.monthOut-=e.amount;
   var rw=D.money.rows||[];for(var k=rw.length-1;k>=0;k--)if(rw[k][0]===D.today&&rw[k][3]===e.item&&rw[k][4]===e.amount){rw.splice(k,1);break;}
   render();send({act:'moneydel',row:e.row,item:e.item,amount:e.amount,date:D.today},'✓ 刪掉了');}
@@ -4125,9 +4144,10 @@ function anaPage(){
     var last=+R.b.slice(8);for(var dd=1;dd<=last;dd++){var k=R.m+'-'+('0'+dd).slice(-2),v=D2[k]||0,bg=k>t?'#F8FAFC':!v?'#F1F5F9':v<200?'#D1FAE5':v<500?'#6EE7B7':v<1500?'#10B981':'#047857';
       hc+='<div class="d'+(v>=500?' hot':'')+(k===t?' td':'')+(k===U.aday?' sel':'')+(k<=t?' ck':'')+'"'+(k<=t?' onclick="U.aday=U.aday===\''+k+'\'?\'\':\''+k+'\';render()"':'')+' style="background:'+bg+'"><span>'+dd+'</span><b>'+(v?(v>=1000?(v/1000).toFixed(1)+'k':v):'')+'</b></div>';}
     var sd=U.aday&&U.aday.slice(0,7)===R.m?U.aday:'',dr=sd?rows.filter(function(r){return r[0]===sd;}):[];
-    daily='<div class="card2"><h3>每天花多少<small>'+(sd?'再點一次收起來':'點日期看那天花了什麼')+'</small></h3><div class="cal2">'+hc+'</div>'+
+    daily='<div class="card2"><h3>每天花多少<small>'+(sd?'點那筆可以修改・再點日期收起來':'點日期看那天花了什麼')+'</small></h3><div class="cal2">'+hc+'</div>'+
       (sd?'<div class="dayd"><div class="ddh"><b>'+md(sd)+'（'+WK[pd(sd).getDay()]+'）</b><span>'+dr.length+' 筆・'+money(dr.reduce(function(a,r){return a+r[4];},0))+'</span></div>'+
-        (dr.length?dr.map(function(r){return '<div class="ddr"><span>'+(EMO[r[3]]||CATI[r[2]]||'・')+'</span><span>'+esc(r[3]||r[2])+'<em>'+esc(r[2])+(isFix(r)?'・固定':'')+'</em></span><b>'+money(r[4])+'</b></div>';}).join(''):'<div class="empty">這天沒有支出紀錄</div>')+'</div>':'')+'</div>';}
+        (dr.length?dr.map(function(r,i){if(U.aedit===sd+'|'+i)return '<div class="ddr ded"><span>'+(EMO[r[3]]||CATI[r[2]]||'・')+'</span><span class="dei"><input id="dei" value="'+esc(r[3]||'')+'" placeholder="項目"><input id="dea" type="number" inputmode="numeric" value="'+r[4]+'"></span><span class="deb"><button class="sv" onclick="dayEdit(\''+sd+'\','+i+')">存</button><button class="dl" onclick="dayDel(\''+sd+'\','+i+')">刪除</button><button onclick="U.aedit=\'\';render()">取消</button></span></div>';
+          return '<div class="ddr ck" onclick="U.aedit=\''+sd+'|'+i+'\';render();setTimeout(function(){var e=document.getElementById(\'dea\');if(e)e.focus();},50)"><span>'+(EMO[r[3]]||CATI[r[2]]||'・')+'</span><span>'+esc(r[3]||r[2])+'<em>'+esc(r[2])+(isFix(r)?'・固定':'')+'</em></span><b>'+money(r[4])+'<i class="dpen">✎</i></b></div>';}).join(''):'<div class="empty">這天沒有支出紀錄</div>')+'</div>':'')+'</div>';}
   else{var buckets=[];if(U.ar==='week'){for(var j=0;j<7;j++){var dk=add(R.a,j);buckets.push([md(dk)+'（'+WK[pd(dk).getDay()]+'）',rows.filter(function(r){return r[0]===dk;}).reduce(function(a,r){return a+r[4];},0)]);}}
     else{var mm=pd(R.a);while(ymd(mm)<=R.b&&ymd(mm)<=t){var key=ymd(mm).slice(0,7);buckets.push([(mm.getMonth()+1)+' 月',rows.filter(function(r){return r[0].slice(0,7)===key;}).reduce(function(a,r){return a+r[4];},0)]);mm=new Date(mm.getFullYear(),mm.getMonth()+1,1);}}
     var bm=Math.max.apply(null,buckets.map(function(b){return b[1];}).concat([1]));
@@ -4724,13 +4744,14 @@ function catTiles(desk){var cn=curNav(),K=wkData(),wd=isWorkday(),mo=D.money||{}
     (desk?'':row('n','換我處理',(K.me.length+K.pdue.length)+' 件',"U.wcol='me';go('work')")+row('n','等待中',K.wait.length+' 件',"U.wcol='wt';go('work')"))+
     (red?row('r','急件／拖太久',red,"U.wcol='me';go('work')",'r'):'')+(late?row('a','等太久',late,"U.wcol='wt';go('work')",'a'):'')+'';
   if(desk){var dd=+D.today.slice(8),inM=dd>=12&&dd<=25,wday=pd(D.today).getDay(),wrWin=wday===5||wday===6||wday===0;
-    var kb=function(k,per,ic,t,sub,cl,on,win,msg){var done=tlDone(k,per);return '<div class="ckb"><button class="ckm" onclick="event.stopPropagation();'+on+'">'+ic+'<span><b>'+t+'</b>'+(sub?'<small class="'+cl+'">'+sub+'</small>':'')+'</span><i>›</i></button>'+
-      (win&&!done?'<button class="ckd" title="做完了按這裡" onclick="event.stopPropagation();tlFin(\''+k+'\',\''+msg+'\')">✓<small>完成</small></button>':'')+'</div>';};
     var wrD=tlDone('wr','w'),b0=tlDone('bpm0','m'),b1=tlDone('bpm1','m');
-    w+='<div class="csep"></div><div class="ckbs">'+
-      kb('wr','w',IC2.doc,'週報',wrD?'✓ 這週完成了':wrWin?'這週還沒做':'每週五',wrD?'g':wrWin?'a':'m','wrGo()',wrWin,'✓ 這週週報做好了')+
-      kb('bpm0','m',IC2.fuel,'油資報帳',b0?'✓ 這個月報了':inM?'這個月還沒報':'',b0?'g':'a','bpmGo(0)',inM,'✓ 這個月油資報好了')+
-      kb('bpm1','m',IC2.rcpt,'代墊報帳',b1?'✓ 這個月報了':inM?'這個月還沒報':'',b1?'g':'a','bpmGo(1)',inM,'✓ 這個月代墊報好了')+'</div>';}
+    // 一行三格：上面點了進去做；下面的小膠囊＝完成（做完了按）／✓ 已完成（按了可以取消）
+    var kt=function(k,ic,t,done,win,idle,on,msg){var st=done?'<button class="kst g" title="按這裡取消完成" onclick="event.stopPropagation();tlUndo(\''+k+'\',\''+t+'\')">✓ 完成了</button>':win?'<button class="kst a" title="做完了按這裡" onclick="event.stopPropagation();tlFin(\''+k+'\',\''+msg+'\')">按完成</button>':'<span class="kst m">'+idle+'</span>';
+      return '<div class="kt'+(done?' ok':win?' due':'')+'"><button class="ktm" onclick="event.stopPropagation();'+on+'">'+ic+'<b>'+t+'</b></button>'+st+'</div>';};
+    w+='<div class="csep"></div><div class="ktl">'+
+      kt('wr',IC2.doc,'週報',wrD,wrWin,'每週五','wrGo()','✓ 這週週報做好了')+
+      kt('bpm0',IC2.fuel,'油資',b0,inM,'12–25 日','bpmGo(0)','✓ 這個月油資報好了')+
+      kt('bpm1',IC2.rcpt,'代墊',b1,inM,'12–25 日','bpmGo(1)','✓ 這個月代墊報好了')+'</div>';}
   w+='</div></div>';
   var m='<div class="ctile m'+(cn==='rec'?' on':'')+'"><div class="cth"><span class="cib">'+IC2.wallet+'</span>記帳<em>'+money(mo.dayOut||0)+'</em></div><div class="ctb">'+gob('進入記帳頁',"go('rec')")+
     (L.length?L.slice(0,N).map(function(e){return row('g',esc(e.item||e.cat||'花費'),money(e.amount),"go('add')");}).join('')+(L.length>N?'<div class="cmore">還有 '+(L.length-N)+' 筆</div>':''):'')+(desk?(function(){
