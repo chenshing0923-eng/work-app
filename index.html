@@ -1326,7 +1326,7 @@ body.themed:not(.night) .wkbh em{color:#2A3440;text-shadow:none}
 /* v133：側欄記帳格的按鍵（本月生活花費、股票今日；台股習慣漲紅跌綠） */
 .ctile.m .ckm svg{color:#1F9461!important;stroke:#1F9461!important}.ckm small.v{color:#1F2D24!important;font-weight:800}.ckm small.su{color:#D93A3A!important;font-weight:800}.ckm small.sd{color:#1F9461!important;font-weight:800}
 /* v134：視窗、側邊詳細頁裡的標籤字晚上不要變白；進度歷程可以改 */
-body.themed.night :is(.imp,.modal,.dp,.side,.drawer,.card,.card2,.sec,.pane,.mbox,.zc,.tlp,.wkpanel,.qbox,.sbx,.nbx) .lbl{color:#5B6673!important;text-shadow:none!important}
+body.themed.night :is(.mcard,.k,.mtk,.ctile,.wkc,.wkbox,.ntile,.imp,.modal,.dp,.side,.drawer,.card,.card2,.sec,.pane,.mbox,.zc,.tlp,.wkpanel,.qbox,.sbx,.nbx) .lbl{color:#5B6673!important;text-shadow:none!important}
 body.themed.night .dp{background:rgba(255,255,255,.9)!important}
 .tl .ti .hedit{margin-left:8px;border:1px solid #D5DCE4;background:#fff;border-radius:8px;padding:1px 8px;font-size:12.5px;font-weight:700;color:#3A4652;cursor:pointer;opacity:.55;vertical-align:1px}
 .tl .ti:hover .hedit{opacity:1}body:not(.wide) .tl .ti .hedit{opacity:.8}
@@ -1356,6 +1356,11 @@ body.themed.night .dp{background:rgba(255,255,255,.9)!important}
 body:not(.wide) .impb{flex-wrap:wrap}body:not(.wide) .impb .implk{flex:1 1 100%;margin:0!important}body:not(.wide) .impb button.go{flex:1}
 .impb a.implk{display:inline-flex;align-items:center;height:42px;padding:0 14px;border-radius:12px;text-decoration:none;font-weight:800;margin-right:0!important}.impb .implk+.implk{margin-right:auto!important}
 .mtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:0 0 14px}.mtk{background:rgba(255,255,255,.9);border-radius:16px;padding:11px 12px;min-width:0;box-shadow:0 1px 3px rgba(15,23,42,.08);display:flex;flex-direction:column;gap:2px}.mtk small{font-size:12px;color:#64748B;font-weight:700}.mtk b{font-size:clamp(17px,4.6vw,24px);white-space:nowrap;font-weight:800;color:#0F172A}.mtk b.au{color:#DC2626}.mtk b.ad{color:#16A34A}.mtk em{font-style:normal;font-size:12px;color:#94A3B8}
+.anav b{background:rgba(255,255,255,.92);color:#0F172A;border-radius:10px;padding:6px 10px;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+.cal2 .d.ck{cursor:pointer}.cal2 .d.sel{box-shadow:0 0 0 3px #F59E0B inset}
+.dayd{margin-top:12px;border-top:1px solid #E2E8F0;padding-top:10px}.ddh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.ddh b{font-size:15px;color:#0F172A}.ddh span{font-size:13px;color:#64748B;font-weight:700}
+.ddr{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #F1F5F9;font-size:14px;color:#0F172A}.ddr:last-child{border-bottom:0}.ddr em{font-style:normal;font-size:11px;color:#94A3B8;margin-left:6px}.ddr b{font-weight:800}
+.wkcol h3 i.wb{background:rgba(255,255,255,.95)!important;box-shadow:0 1px 3px rgba(15,23,42,.15)}.wkcol h3 i.wb.r{color:#DC2626!important}.wkcol h3 i.wb.w{color:#B45309!important}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -1376,7 +1381,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v143',APP_NAME='工作整理區';
+var APPV='v144',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -4118,8 +4123,11 @@ function anaPage(){
   var daily;
   if(R.m){var D2={};rows.forEach(function(r){D2[r[0]]=(D2[r[0]]||0)+r[4];});var f=pd(R.m+'-01').getDay(),hc=['日','一','二','三','四','五','六'].map(function(w){return '<div class="w">'+w+'</div>';}).join('');for(var i=0;i<f;i++)hc+='<div class="d x"></div>';
     var last=+R.b.slice(8);for(var dd=1;dd<=last;dd++){var k=R.m+'-'+('0'+dd).slice(-2),v=D2[k]||0,bg=k>t?'#F8FAFC':!v?'#F1F5F9':v<200?'#D1FAE5':v<500?'#6EE7B7':v<1500?'#10B981':'#047857';
-      hc+='<div class="d'+(v>=500?' hot':'')+(k===t?' td':'')+'" style="background:'+bg+'"><span>'+dd+'</span><b>'+(v?(v>=1000?(v/1000).toFixed(1)+'k':v):'')+'</b></div>';}
-    daily='<div class="card2"><h3>每天花多少<small>顏色越深花越多</small></h3><div class="cal2">'+hc+'</div></div>';}
+      hc+='<div class="d'+(v>=500?' hot':'')+(k===t?' td':'')+(k===U.aday?' sel':'')+(k<=t?' ck':'')+'"'+(k<=t?' onclick="U.aday=U.aday===\''+k+'\'?\'\':\''+k+'\';render()"':'')+' style="background:'+bg+'"><span>'+dd+'</span><b>'+(v?(v>=1000?(v/1000).toFixed(1)+'k':v):'')+'</b></div>';}
+    var sd=U.aday&&U.aday.slice(0,7)===R.m?U.aday:'',dr=sd?rows.filter(function(r){return r[0]===sd;}):[];
+    daily='<div class="card2"><h3>每天花多少<small>'+(sd?'再點一次收起來':'點日期看那天花了什麼')+'</small></h3><div class="cal2">'+hc+'</div>'+
+      (sd?'<div class="dayd"><div class="ddh"><b>'+md(sd)+'（'+WK[pd(sd).getDay()]+'）</b><span>'+dr.length+' 筆・'+money(dr.reduce(function(a,r){return a+r[4];},0))+'</span></div>'+
+        (dr.length?dr.map(function(r){return '<div class="ddr"><span>'+(EMO[r[3]]||CATI[r[2]]||'・')+'</span><span>'+esc(r[3]||r[2])+'<em>'+esc(r[2])+(isFix(r)?'・固定':'')+'</em></span><b>'+money(r[4])+'</b></div>';}).join(''):'<div class="empty">這天沒有支出紀錄</div>')+'</div>':'')+'</div>';}
   else{var buckets=[];if(U.ar==='week'){for(var j=0;j<7;j++){var dk=add(R.a,j);buckets.push([md(dk)+'（'+WK[pd(dk).getDay()]+'）',rows.filter(function(r){return r[0]===dk;}).reduce(function(a,r){return a+r[4];},0)]);}}
     else{var mm=pd(R.a);while(ymd(mm)<=R.b&&ymd(mm)<=t){var key=ymd(mm).slice(0,7);buckets.push([(mm.getMonth()+1)+' 月',rows.filter(function(r){return r[0].slice(0,7)===key;}).reduce(function(a,r){return a+r[4];},0)]);mm=new Date(mm.getFullYear(),mm.getMonth()+1,1);}}
     var bm=Math.max.apply(null,buckets.map(function(b){return b[1];}).concat([1]));

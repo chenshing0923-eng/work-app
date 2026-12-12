@@ -3214,9 +3214,9 @@ function eveningCard() {
   rows.push(check(m.recorded, '記帳', m.recorded ? (m.zero ? '今天沒花錢 👍' : '今天 $' + m.dayOut.toLocaleString() + '・🔥 ' + m.streak + ' 天') : (m.streak ? '還沒記，別斷了 ' + m.streak + ' 天' : '今天還沒記'), quickUrl(), C.green));
   const ml = mealsOf(m);
   rows.push(fx('🍽️ ' + ['早餐', '午餐', '晚餐'].map(function (k) { return k + (ml.got[k] ? ' ✓' : ' ○'); }).join('　') + (ml.other ? '　其他 ' + ml.other + ' 筆' : ''), { size: 'xs', color: '#475569', margin: 'md', wrap: true }));
-  if (ml.miss.length) rows.push(fx('有吃的話，按下面的按鈕補記；買了東西忘記記，直接打「宵夜 80」', { size: 'xxs', color: C.amber, margin: 'sm', wrap: true }));
+  if (ml.miss.length >= 2) rows.push(fx('有吃的話，按下面的按鈕補記；買了東西忘記記，直接打「宵夜 80」', { size: 'xxs', color: C.amber, margin: 'sm', wrap: true }));
   const miss = morningMissing();
-  if (miss) rows.push(fx('📝 之前的：' + miss, { size: 'xxs', color: C.amber, margin: 'md' }));
+  if (miss) rows.push(fx('💼 之前的工作：' + miss + '（那天沒出門可以不理）', { size: 'xxs', color: C.amber, margin: 'md', wrap: true }));
   rows.push(fsep());
   rows.push(fx('💌 ' + careLine(), { size: 'xs', color: '#475569', margin: 'md' }));
   const bubbles = [bubble('#312E81', 'GOOD EVENING', md(t) + ' 收尾', '', rows, '#C7D2FE')];
@@ -3396,9 +3396,11 @@ function morningMissing() {
       if (!isWorkday(d)) continue;
       const loc = fuelRow(d, periods);
       const noFuel = loc && !String(loc.sheet.getRange(loc.row, 2).getValue()).trim();
-      if (noFuel || !logged[ymd(d)]) miss.push(fmt(d, 'M/d'));
+      const nl = !logged[ymd(d)];
+      if (noFuel || nl) miss.push(fmt(d, 'M/d') + (nl && noFuel ? ' 工作紀錄＋油資目的地' : nl ? ' 工作紀錄' : ' 油資目的地'));
     }
-    return !miss.length ? '' : miss.length <= 2 ? miss.join('、') + ' 還沒記完' : '有 ' + miss.length + ' 天還沒記完（最近 ' + miss[miss.length - 1] + '）';
+    // 只看上班日的「工作紀錄」和「油資表目的地」，跟三餐、記帳無關
+    return !miss.length ? '' : miss.length <= 3 ? miss.join('、') + ' 沒填' : '有 ' + miss.length + ' 個上班日工作紀錄／油資沒填（最近 ' + miss[miss.length - 1] + '）';
   } catch (e) { return ''; }
 }
 
