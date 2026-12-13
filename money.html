@@ -82,7 +82,7 @@ body.themed .hd{background:rgba(255,255,255,.72);backdrop-filter:blur(14px);-web
 <div class="toast" id="toast"></div>
 <script>(function(){try{if(!window.THEME)return;var T=THEME.now(new Date());document.getElementById('scene').innerHTML=THEME.svg(T);document.body.classList.add('themed');document.documentElement.style.background=T.sky[1];
   document.getElementById('thq').innerHTML='<div><small>今日主題・'+T.phaseName+'</small><b>'+T.place+'</b><p>'+T.intro+'</p><q>'+T.quote+'</q></div>';}catch(e){}})();</script>
-<script>var APPV='v105',APP_NAME='快速記帳';
+<script>var APPV='v106',APP_NAME='快速記帳';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -187,7 +187,7 @@ function push(x){if(x.busy||x.ok)return;if(!x.op)x.op={act:'money',cat:x.cat,ite
   fetch(CFG.url+'?api=1',{method:'POST',body:JSON.stringify({k:CFG.k,ops:[x.op],lite:1}),signal:ac?ac.signal:undefined}).then(function(r){return r.json();}).then(function(res){
     clearTimeout(tm);x.busy=0;var ok=res&&res.ok&&(res.results||[]).every(function(r){return r.ok;});
     if(!ok){x.bad=(res&&(res.error||(res.results&&res.results[0]&&res.results[0].error)))||'沒寫進去';set('go_today',MINE);render();toast('⚠️ '+x.item+' 沒寫進去：'+x.bad,true);return;}
-    x.ok=true;x.bad='';x.wt=res.wt||0;if(res.snap){SNAP=res.snap;set('wa_snap',SNAP);MINE.list=MINE.list.filter(function(y){return !y.ok;});}
+    x.ok=true;x.bad='';x.wt=res.wt||0;if(res.snap){SNAP=res.snap;set(SNAP.lite?'go_snap':'wa_snap',SNAP);MINE.list=MINE.list.filter(function(y){return !y.ok;});}
     set('go_today',MINE);render();
   }).catch(function(){clearTimeout(tm);x.busy=0;x.tries=(x.tries||0)+1;set('go_today',MINE);render();if(x.tries===1)toast('網路不穩，'+x.item+' 等一下自動重送',true);});
 }

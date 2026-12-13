@@ -56,7 +56,7 @@ body{background:var(--sky),var(--bg);background-attachment:fixed}
 .more{width:100%;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--field);margin-top:10px;font-size:15px;font-family:inherit;color:var(--text)}
 .tl{display:flex;gap:6px;overflow-x:auto;margin:-4px -2px 12px;padding:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;align-items:center}.tl::-webkit-scrollbar{display:none}
 .tlh{flex:none;font-size:12px;font-weight:700;color:var(--dim);margin-right:2px}
-.chip{flex:none;white-space:nowrap;font-size:12.5px;padding:5px 10px;border-radius:99px;background:var(--field);border:1px solid var(--line);color:var(--text)}.chip b{font-weight:800}.chip.in{background:#DCFCE7;border-color:#BBF7D0;color:#166534}.chip.wait{opacity:.55}
+.chip{flex:none;white-space:nowrap;font-size:12.5px;padding:5px 10px;border-radius:99px;background:var(--field);border:1px solid var(--line);color:var(--text)}.chip b{font-weight:800}.chip.in{background:#DCFCE7;border-color:#BBF7D0;color:#166534}.chip.wait{opacity:.6;border-style:dashed;cursor:pointer}.chip.bad{opacity:1;border-color:#FCA5A5;background:#FEF2F2;color:#B91C1C}
 .it{position:relative}.it .ck{position:absolute;top:5px;right:6px;font-size:10px;line-height:1;background:#16A34A;color:#fff;border-radius:99px;padding:3px 5px;font-weight:800}
 .list{margin-top:12px}
 .li{display:flex;align-items:center;gap:8px;padding:8px 2px;border-top:1px solid var(--sep);font-size:14px}
@@ -69,7 +69,7 @@ body{background:var(--sky),var(--bg);background-attachment:fixed}
 <body>
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast"></div>
-<script>var APPV='v104',APP_NAME='快速記帳';
+<script>var APPV='v105',APP_NAME='快速記帳';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -129,7 +129,7 @@ function render(){
   var done=(SNAP&&SNAP.today===t&&m.list?m.list:[]).map(function(e){return {item:e.item,amount:e.amount,note:e.note,date:t,io:e.io,ok:true};}),all=done.concat(MINE.list),got={};
   all.forEach(function(x){if(x.date===dt)got[x.item]=(got[x.item]||0)+x.amount;});
   var ck=function(i){return got[i]?'<b class="ck">✓</b>':'';};
-  var strip='<div class="tl"><span class="tlh">'+(all.length?'今天記了 '+all.filter(function(x){return x.date===t;}).length+' 筆':'今天還沒記')+'</span>'+all.slice().reverse().map(function(x){return '<span class="chip'+(x.ok?'':' wait')+(x.cat==='收入'||x.io==='收入'?' in':'')+'" title="'+esc(x.note||'')+'">'+(EMO[x.item]||'・')+' '+esc(x.item)+(x.date!==t?' '+x.date.slice(5).replace('-','/'):'')+' <b>'+money(x.amount)+'</b></span>';}).join('')+'</div>';
+  var strip='<div class="tl"><span class="tlh">'+(all.length?'今天記了 '+all.filter(function(x){return x.date===t;}).length+' 筆':'今天還沒記')+'</span>'+all.slice().reverse().map(function(x){return '<span class="chip'+(x.ok?'':' wait')+(x.bad?' bad':'')+(x.cat==='收入'||x.io==='收入'?' in':'')+'" title="'+esc(x.note||'')+'"'+(x.ok?'':' onclick="chipTap('+x.id+')"')+'>'+(x.ok?'':x.bad?'⚠️ ':'⟳ ')+(EMO[x.item]||'・')+' '+esc(x.item)+(x.date!==t?' '+x.date.slice(5).replace('-','/'):'')+' <b>'+money(x.amount)+'</b></span>';}).join('')+'</div>';
   var dbtn=function(l,v){return '<button class="'+(dt===v?'on':'')+'" onclick="F.date=\''+v+'\';render()">'+l+'</button>';};
   document.getElementById('app').innerHTML=
    '<div class="hd"><span class="dn">'+d.getDate()+'</span><span class="dw">星期'+WK[d.getDay()]+'</span><span class="td">今天 '+money(dayOut)+'</span></div>'+strip+
@@ -163,22 +163,31 @@ function rec(cat,item,defAmt,defNote,label){
   var x={id:id,date:dt,cat:cat,item:item,amount:amt,note:note,ok:false};
   MINE.list.push(x);set('go_today',MINE);F.amt='';F.note='';render();
   toast('✓ '+(EMO[item]||'')+' '+(label||item)+' '+money(amt));
-  var op={act:'money',cat:cat,item:item,amount:amt,note:note,date:dt,seq:id};
-  fetch(CFG.url+'?api=1',{method:'POST',body:JSON.stringify({k:CFG.k,ops:[op]}),keepalive:true}).then(function(r){return r.json();}).then(function(res){
-    var ok=res&&res.ok&&(res.results||[]).every(function(r){return r.ok;});
-    if(!ok)throw new Error((res&&(res.error||(res.results&&res.results[0]&&res.results[0].error)))||'沒寫進去');
-    x.ok=true;x.wt=res.wt||0;if(res.snap){SNAP=res.snap;set('wa_snap',SNAP);MINE.list=MINE.list.filter(function(y){return !y.ok;});}
-    set('go_today',MINE);render();
-  }).catch(function(err){
-    // 沒網路：放進工作整理區的待寫入清單，下次打開 App 會自動補寫
-    var out=get('wa_outbox',[]);out.push(op);set('wa_outbox',out);x.ok=true;set('go_today',MINE);render();
-    toast('先存在手機，下次打開工作整理區會補寫',true);
-  });
+  x.op={act:'money',cat:cat,item:item,amount:amt,note:note,date:dt,seq:id,cid:DEV};set('go_today',MINE);
+  push(x);
 }
+/* 送出一筆：25 秒沒回應就當沒送到，留在畫面上（暗的＝還沒寫進去），之後自動重送。
+ * 同一筆帶一樣的 cid＋seq，後台 6 小時內收過就不會再寫一次 → 重送不會重複 */
+var DEV=get('go_dev','')||(function(){var d='go'+Math.random().toString(36).slice(2,8);set('go_dev',d);return d;})();
+function push(x){if(x.busy||x.ok)return;if(!x.op)x.op={act:'money',cat:x.cat,item:x.item,amount:x.amount,note:x.note,date:x.date,seq:x.id,cid:DEV};
+  x.busy=1;var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort();},25000);
+  fetch(CFG.url+'?api=1',{method:'POST',body:JSON.stringify({k:CFG.k,ops:[x.op],lite:1}),signal:ac?ac.signal:undefined}).then(function(r){return r.json();}).then(function(res){
+    clearTimeout(tm);x.busy=0;var ok=res&&res.ok&&(res.results||[]).every(function(r){return r.ok;});
+    if(!ok){x.bad=(res&&(res.error||(res.results&&res.results[0]&&res.results[0].error)))||'沒寫進去';set('go_today',MINE);render();toast('⚠️ '+x.item+' 沒寫進去：'+x.bad,true);return;}
+    x.ok=true;x.bad='';x.wt=res.wt||0;if(res.snap){SNAP=res.snap;set(SNAP.lite?'go_snap':'wa_snap',SNAP);MINE.list=MINE.list.filter(function(y){return !y.ok;});}
+    set('go_today',MINE);render();
+  }).catch(function(){clearTimeout(tm);x.busy=0;x.tries=(x.tries||0)+1;set('go_today',MINE);render();if(x.tries===1)toast('網路不穩，'+x.item+' 等一下自動重送',true);});
+}
+function chipTap(id){var x=(MINE.list||[]).filter(function(y){return y.id===id;})[0];if(!x||x.ok)return;
+  if(x.bad){if(confirm(x.item+' '+money(x.amount)+' 沒寫進去（'+x.bad+'）。\n按「確定」刪掉這筆，按「取消」再送一次')){MINE.list.splice(MINE.list.indexOf(x),1);set('go_today',MINE);render();}else{x.bad='';push(x);render();}return;}
+  toast('還沒寫進去，正在重送…');push(x);}
+function retryAll(){if(!CFG)return;(MINE.list||[]).forEach(function(x){if(!x.ok&&!x.busy&&!x.bad)push(x);});}
 render();
+(MINE.list||[]).forEach(function(x){x.busy=0;});setTimeout(retryAll,1500);setInterval(retryAll,20000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)retryAll();});
 setTimeout(function(){var e=document.getElementById('amt');if(e&&CFG)e.focus();},250);
 // 背景抓一次最新資料（常用項目、今天花費），不擋畫面
-if(CFG)fetch(CFG.url+'?page=api&lite=1&k='+encodeURIComponent(CFG.k)).then(function(r){return r.json();}).then(function(res){if(res&&res.ok&&res.snap){SNAP=res.snap;set(res.snap.lite?'go_snap':'wa_snap',SNAP);if(SNAP.at)MINE.list=MINE.list.filter(function(y){return !(y.ok&&y.wt&&SNAP.at>=y.wt);});set('go_today',MINE);if(!F.amt&&!F.note)render();}}).catch(function(){});
+if(CFG)fetch(CFG.url+'?page=api&lite=1&k='+encodeURIComponent(CFG.k)).then(function(r){return r.json();}).then(function(res){if(res&&res.ok&&res.snap){SNAP=res.snap;set(res.snap.lite?'go_snap':'wa_snap',SNAP);if(SNAP.at)MINE.list=MINE.list.filter(function(y){return !(y.ok&&y.wt&&Math.max(SNAP.at||0,SNAP.mat||0)>=y.wt);});set('go_today',MINE);if(!F.amt&&!F.note)render();}}).catch(function(){});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
 </body>
