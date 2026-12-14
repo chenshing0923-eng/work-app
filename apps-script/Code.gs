@@ -8,7 +8,7 @@
  *
  * 資料都在試算表：瀚軒-工作紀錄（工作紀錄、待辦履歷、機台清單、油資各月、代墊報帳）、融の記帳
  * 不用 AI、不用行事曆、不用滴答清單 → 沒有任何額外費用
- * 檔案：Code.gs、App.html、選單圖片.gs（快速記帳在 GitHub 的 money.html）
+ * 檔案：Code.gs、App.html（LINE 選單圖片在 GitHub 的 line-menu/，快速記帳在 GitHub 的 money.html）
  *
  * 指令碼屬性：LINE_TOKEN、WEBHOOK_KEY（DAILY_KEY 會自動產生）
  * 部署後執行一次 setupTriggers()（會順便清掉舊的垃圾設定）
@@ -59,6 +59,7 @@ function doGet(e) {
   if (p.api === 'quota') { const q = lineQuota(); return apiJson({ used: q.used, limit: q.limit }); } // 只給用量數字
   if (p.api === 'upd') { // 叫後台去 GitHub 拿最新版（不用金鑰：只會換成 GitHub 上公開的那版，已經是最新就什麼都不做）
     const r = autoUpdate('');
+    if (r.same) { try { menuEnsure(); } catch (e) { /* ignore */ } }
     return apiJson({ ok: r.ok, updated: r.updated || 0, same: r.same || 0, wait: r.wait || 0, busy: r.busy || 0, ver: r.ver || '', v: r.v || 0 });
   }
   if (p.page === 'app') return appPage(p);     // App（還沒放 GitHub 時用這個開）
@@ -857,6 +858,7 @@ function dashActCore(a) {
       assetSnap();
     } else if (a.act === 'stock_refresh') {
       stockRefresh();
+      try { stockInfoRefresh(); } catch (e) { console.warn('公司資料 ' + e); }
       assetSnap();
     } else if (a.act === 'inbox_done') {
       const sh = inboxSheet();
@@ -1368,6 +1370,7 @@ function dashSnapRefresh(e) {
 /* 每 5 分鐘：有新寫入、換日、或快照超過 1 小時才重算，沒事就馬上結束
  * 免費帳號的排程每天總共只能跑 90 分鐘：這樣一天大約只用 20～30 分鐘 */
 function dashSnapTick() {
+  try { menuEnsure(); } catch (e) { /* ignore */ }
   const c = CacheService.getScriptCache(), w = c.get('dsnap_w') || '', bw = c.get('dsnap_bw');
   const n = Number(c.get('dsnap_n') || 0), age = Date.now() - Number(c.get('dsnap_at') || 0), day = c.get('dsnap_day');
   if (n && bw !== null && bw === w && age < 60 * 60000 && day === logDate()) return;
@@ -2214,9 +2217,62 @@ function assetInfo() {
   return { start: start, accts: ac.list, hold: hold, cash: Math.round(cash), save: save, saveSum: saveSum, stock: Math.round(stock),
     total: Math.round(cash + saveSum + stock), inSum: inSum, outSum: outSum, ownFuel: ownFuel, adv: adv, hist: hist, fuel: fuelSummary(),
     sellIn: sellIn, plYear: plYear, sells: sells.slice(-200).reverse(), buyOut: buyOut, buys: buys.slice(-200).reverse(),
+    info: stockInfoRead(),
     sq: (function () { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('STK_EXTRA') || '{}'); } catch (e) { return {}; } })(),
     b50: (function () { try { return px0050(hist.length ? hist[0][0] : ''); } catch (e) { return {}; } })() };
 }
+/* 📰 持股的公司資料（月營收、本益比、殖利率、股價淨值比）＋即時新聞（Google 新聞 RSS）
+ * 15:40 和按「⟳ 股價」時更新，存在「資產-公司資料」A1（JSON），快照只讀那一格 */
+function stockInfoSheet() { return assetSheet('資產-公司資料', ['JSON（股票頁用，自動更新）']); }
+function stockInfoRead() { try { const v = stockInfoSheet().getRange(2, 1).getValue(); return v ? JSON.parse(v) : {}; } catch (e) { return {}; } }
+function stockInfoRefresh() {
+  const hold = assetHold().filter(function (h) { return !/^AU\d{4}$/.test(h.c); });
+  if (!hold.length) return;
+  const codes = hold.map(function (h) { return h.c; }), out = { at: nowStr(), s: {} };
+  hold.forEach(function (h) { out.s[h.c] = { n: h.n, etf: /^00/.test(h.c) }; });
+  const pick = function (o, re, not) { const k = Object.keys(o).filter(function (x) { return re.test(x) && !(not && not.test(x)); })[0]; return k === undefined ? '' : o[k]; };
+  const num = function (v) { const x = Number(String(v == null ? '' : v).replace(/,/g, '').trim()); return isFinite(x) && String(v).trim() !== '' ? x : null; };
+  const codeOf = function (o) { return String(pick(o, /公司代號|SecuritiesCompanyCode|^Code$/) || '').trim().toUpperCase(); };
+  const reqs = [
+    { u: 'https://openapi.twse.com.tw/v1/opendata/t187ap05_L', t: 'rev' },
+    { u: 'https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O', t: 'rev' },
+    { u: 'https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL', t: 'pe' },
+    { u: 'https://www.tpex.org.tw/openapi/v1/tpex_mainboard_peratio_analysis', t: 'pe' },
+  ];
+  hold.forEach(function (h) {
+    const q = (h.n ? '"' + h.n + '"' : h.c) + ' ' + (/^00/.test(h.c) ? 'ETF' : '股價 OR 營收 OR 股票');
+    reqs.push({ u: 'https://news.google.com/rss/search?q=' + encodeURIComponent(q + ' when:7d') + '&hl=zh-TW&gl=TW&ceid=TW:zh-Hant', t: 'news', c: h.c });
+  });
+  let res = [];
+  try { res = UrlFetchApp.fetchAll(reqs.map(function (r) { return { url: r.u, muteHttpExceptions: true, headers: { 'User-Agent': 'Mozilla/5.0' } }; })); } catch (e) { console.warn('公司資料抓取 ' + e); return; }
+  res.forEach(function (r, i) {
+    const R = reqs[i];
+    if (!r || r.getResponseCode() !== 200) { console.warn(R.u + ' → ' + (r ? r.getResponseCode() : 'x')); return; }
+    try {
+      if (R.t === 'news') {
+        const items = XmlService.parse(r.getContentText()).getRootElement().getChild('channel').getChildren('item');
+        out.s[R.c].news = items.slice(0, 4).map(function (it) {
+          const t = it.getChildText('title') || '', src = it.getChildText('source') || '', d = new Date(it.getChildText('pubDate') || '');
+          return { t: src && t.slice(-(src.length + 3)) === ' - ' + src ? t.slice(0, -(src.length + 3)) : t, s: src, u: it.getChildText('link') || '', d: isNaN(d) ? '' : fmt(d, 'M/d HH:mm') };
+        });
+        return;
+      }
+      JSON.parse(r.getContentText()).forEach(function (o) {
+        const c = codeOf(o);
+        if (codes.indexOf(c) < 0) return;
+        const S = out.s[c];
+        if (R.t === 'rev') {
+          S.rev = { ym: String(pick(o, /資料年月/) || ''), m: num(pick(o, /當月營收/, /累計/)), mom: num(pick(o, /上月比較/)), yoy: num(pick(o, /去年同月/)), cum: num(pick(o, /前期比較/)) };
+        } else {
+          S.pe = num(pick(o, /PEratio|PriceEarningRatio|本益比/)); S.dy = num(pick(o, /DividendYield|YieldRatio|殖利率/)); S.pb = num(pick(o, /PBratio|PriceBookRatio|淨值比/));
+        }
+      });
+    } catch (e) { console.warn('解析失敗 ' + R.u + ' ' + e); }
+  });
+  stockInfoSheet().getRange(2, 1).setValue(JSON.stringify(out));
+  return out;
+}
+function testStockInfo() { console.log(JSON.stringify(stockInfoRefresh(), null, 1).slice(0, 3000)); }
 /* 0050 每天收盤（Yahoo 日線），股票頁拿來算「同樣的錢都買 0050 會怎樣」；快取 3 小時 */
 function px0050(from) {
   if (!from) return {};
@@ -2265,7 +2321,7 @@ function assetSnap() {
   const last = n > 1 ? cellYmd(sh.getRange(n, 1).getValue()) : '';
   if (last === key) sh.getRange(n, 1, 1, 5).setValues([row]); else sh.appendRow(row);
 }
-function assetDaily() { guard('15:40 股價', function () { stockRefresh(); assetSnap(); snapDirty(); if (isWorkday(today())) { const c = stockCard(); if (c) pushMessages([c]); } }); }
+function assetDaily() { guard('15:40 股價', function () { stockRefresh(); try { stockInfoRefresh(); } catch (e) { console.warn('公司資料 ' + e); } assetSnap(); snapDirty(); if (isWorkday(today())) { const c = stockCard(); if (c) pushMessages([c]); } }); }
 /* 今日股票損益卡（台股：漲紅跌綠） */
 function stockCard() {
   const a = assetInfo(), hold = a.hold.filter(function (h) { return h.p; });
@@ -2292,7 +2348,7 @@ function stockCard() {
   rows.push(fbox('horizontal', [fx('帳上損益', { size: 'xs', color: C.gray }), fx(sg(un), { size: 'xs', weight: 'bold', align: 'end', color: col(un) })]));
   rows.push(fbox('horizontal', [fx('總資產', { size: 'xs', color: C.gray }), fx('$' + a.total.toLocaleString(), { size: 'xs', weight: 'bold', align: 'end' })]));
   const b = bubble('#7F1D1D', 'STOCKS・今日股票', md(today()) + ' 收盤', '', rows, '#FECACA');
-  b.footer = fbox('vertical', [{ type: 'button', style: 'primary', height: 'sm', color: C.navy, action: { type: 'uri', label: '看資產', uri: appUrl('money') } }], { paddingAll: '10px' });
+  b.footer = fbox('vertical', [{ type: 'button', style: 'primary', height: 'sm', color: C.navy, action: { type: 'uri', label: '打開股票頁', uri: appUrl('stock') } }], { paddingAll: '10px' });
   return { type: 'flex', altText: '📈 今日股票 ' + sg(day), contents: b };
 }
 function testQuotes() { const h = assetHold(); console.log(JSON.stringify(stockQuotes(h.map(function (x) { return x.c; })), null, 1)); }
@@ -2867,8 +2923,6 @@ function cardMonthSpend() {
   const body = [
     fbox('horizontal', [
       fbox('vertical', [fx('本月支出', { size: 'xs', color: C.gray }), fx('$' + total.toLocaleString(), { size: 'xxl', weight: 'bold', color: '#1F2D24' })]),
-      m.lastSame ? fbox('vertical', [fpill((total >= m.lastSame ? '比上月同期 +' : '比上月同期 −') + Math.abs(Math.round((total - m.lastSame) / m.lastSame * 100)) + '%',
-        total >= m.lastSame ? '#92400E' : C.green, total >= m.lastSame ? '#FEF3C7' : C.mint)], { justifyContent: 'center', flex: 0 }) : fbox('vertical', [], { flex: 0 }),
     ]),
   ];
   const vTot = cats.reduce(function (a, c) { return a + m.catSum[c]; }, 0);
@@ -2891,7 +2945,7 @@ function cardMonthSpend() {
   }
   if (!cats.length) body.push(fempty('這個月還沒有支出紀錄'));
   const hero = cats.length ? { type: 'image', url: pieUrl(cats.map(function (c) { return m.catSum[c]; }), cats.map(function (c) { return CAT_COLOR[c] || '#94A3B8'; }), '$' + vTot.toLocaleString()), size: 'full', aspectRatio: '1:1', aspectMode: 'fit', backgroundColor: '#FFFFFF' } : null;
-  return fcard({ money: true, eyebrow: 'MONTHLY・本月開銷', title: (t.getMonth() + 1) + ' 月花在哪', sub: '截至 ' + md(t) + '・🔥 連續 ' + m.streak + ' 天', hero: hero, body: body, alt: (t.getMonth() + 1) + ' 月支出 $' + total.toLocaleString(), button: { type: 'uri', label: '記一筆', uri: quickUrl() } });
+  return fcard({ money: true, eyebrow: 'MONTHLY・本月開銷', title: (t.getMonth() + 1) + ' 月花在哪', sub: '截至 ' + md(t) + '・🔥 連續 ' + m.streak + ' 天', hero: hero, body: body, alt: (t.getMonth() + 1) + ' 月支出 $' + total.toLocaleString(), button: goBtn('打開花費頁', 'rec') });
 }
 
 /* ---------- 🧾 今天花費 ---------- */
@@ -2904,7 +2958,7 @@ function cardTodaySpend() {
       fx((e.io === '收入' ? '+' : '') + '$' + e.amount.toLocaleString(), { size: 'sm', weight: 'bold', color: e.io === '收入' ? '#047857' : '#1F2D24', align: 'end', flex: 0 }),
     ], { spacing: 'md', margin: 'sm' });
   }) : [fempty(m.zero ? '今天標記沒花錢 👍' : '今天還沒記帳')];
-  return fcard({ money: true, eyebrow: 'TODAY・今天花費', title: '$' + m.dayOut.toLocaleString(), sub: m.list.length + ' 筆・本月 $' + m.monthOut.toLocaleString(), body: body, alt: '今天花費 $' + m.dayOut, button: { type: 'uri', label: '記一筆', uri: quickUrl() } });
+  return fcard({ money: true, eyebrow: 'TODAY・今天花費', title: '$' + m.dayOut.toLocaleString(), sub: m.list.length + ' 筆・本月 $' + m.monthOut.toLocaleString(), body: body, alt: '今天花費 $' + m.dayOut, button: goBtn('打開花費頁', 'rec') });
 }
 
 /* ---------- 🧾 近 7 天 ---------- */
@@ -2924,7 +2978,7 @@ function card7Days() {
     fbox('horizontal', [fx('7 天合計', { size: 'sm', color: C.gray }), fx('$' + sum.toLocaleString(), { size: 'sm', weight: 'bold', align: 'end' })], { margin: 'md' }),
     fbox('horizontal', [fx('平均每天', { size: 'sm', color: C.gray }), fx('$' + Math.round(sum / 7).toLocaleString(), { size: 'sm', weight: 'bold', align: 'end' })]),
   ];
-  return fcard({ money: true, eyebrow: 'LAST 7 DAYS・近 7 天', title: '$' + sum.toLocaleString(), sub: md(addDays(t, -6)) + '～' + md(t), body: body, alt: '近 7 天支出 $' + sum });
+  return fcard({ money: true, eyebrow: 'LAST 7 DAYS・近 7 天', title: '$' + sum.toLocaleString(), sub: md(addDays(t, -6)) + '～' + md(t), body: body, alt: '近 7 天支出 $' + sum, button: goBtn('打開花費頁', 'rec') });
 }
 
 /* ---------- 🧾 預算進度 ---------- */
@@ -2999,6 +3053,11 @@ const MENU_CARDS = {
   '待辦清單': cardTodo, '待辦': cardTodo, '今天行程': function () { return cardSchedule(false); }, '本週行程': function () { return cardSchedule(true); },
   '機台狀況': cardMachines, '本週工作': cardWeekWork, '週末去哪': weekendCard, '週末好去處': weekendCard,
   '本月開銷': cardMonthSpend, '今天花費': cardTodaySpend, '近7天花費': card7Days, '近7天': card7Days, '預算進度': cardBudget, '本月明細': cardMonthDetail, '明細統計': cardMonthDetail,
+  // 📱 選單 v2
+  '本月還能花': function () { return cardLeft(); }, '還能花': function () { return cardLeft(); }, '花在哪': cardMonthSpend, '本月固定': function () { return cardFixed(); }, '存款進度': function () { return cardSave(); },
+  '今天漲跌': function () { return cardStockToday(); }, '我的持股': function () { return cardHold(); }, '持股': function () { return cardHold(); },
+  '跟0050比': function () { return cardBench(); }, '操作分析': function () { return cardStkStats(); }, '最近交易': function () { return cardTrades(); },
+  '換我處理': function () { return cardMine(); }, '等待中': function () { return cardWaiting(); }, '本週結案': function () { return cardWeekDone(); },
 };
 function menuCard(text) {
   const fn = MENU_CARDS[String(text || '').replace(/[\s？?！!。・]/g, '')];
@@ -3006,73 +3065,349 @@ function menuCard(text) {
   try { return fn(); } catch (err) { console.warn('圖表卡片失敗：' + err); return null; }
 }
 
-/* ---------- 圖文選單：先新增「選單圖片.gs」，再執行一次 setupRichMenu ---------- */
+/* ============================== 📱 LINE 選單 v2（花費｜股票｜工作）：按了回卡片＝回覆訊息，不算推播額度 ============================== */
+const SALARY = 49773; // 跟 App 一樣
+const UPC = function (v) { return v > 0 ? C.red : v < 0 ? '#16A34A' : C.gray; }; // 台股：漲紅跌綠
+const sgnM = function (v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + '$' + Math.abs(Math.round(v)).toLocaleString(); };
+const kvRow = function (l, v, col, o) { return fbox('horizontal', [fx(l, { size: 'sm', color: C.gray, flex: 5 }), fx(v, { size: 'sm', weight: 'bold', align: 'end', color: col || '#1F2D24', flex: 5 })], o || {}); };
+const goBtn = function (label, tab) { return { type: 'uri', label: label, uri: appUrl(tab) }; };
+
+/* 📌 本月固定（跟 App fixBills 一樣：近 2 個月有的項目，金額照上個月；這個月記到就打勾） */
+function fixBillsB() {
+  const t = logDate(), ym = t.slice(0, 7), y = Number(ym.slice(0, 4)), m = Number(ym.slice(5));
+  const p1 = ymd(new Date(y, m - 2, 1)).slice(0, 7), p2 = ymd(new Date(y, m - 3, 1)).slice(0, 7);
+  const all = ledgerRows().filter(function (e) { return e.io === '支出' && e.src !== LEDGER_FUEL_SRC && isFixedSpend(e); });
+  const exp = {}, paid = {};
+  all.filter(function (e) { const k = e.date.slice(0, 7); return k === p1 || k === p2; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (e) { exp[fixName(e)] = e.amount; });
+  all.filter(function (e) { return e.date.slice(0, 7) === ym; }).forEach(function (e) { const k = fixName(e); paid[k] = paid[k] || { a: 0, d: e.date }; paid[k].a += e.amount; if (exp[k] === undefined) exp[k] = e.amount; });
+  const list = Object.keys(exp).map(function (k) { return { n: k, a: paid[k] ? paid[k].a : exp[k], due: FIX_DUE[k] || 1, paid: !!paid[k], d: paid[k] ? paid[k].d : '' }; })
+    .sort(function (a, b) { return a.paid !== b.paid ? (a.paid ? 1 : -1) : a.due - b.due; });
+  return { list: list, tot: list.reduce(function (s, x) { return s + x.a; }, 0), left: list.filter(function (x) { return !x.paid; }).reduce(function (s, x) { return s + x.a; }, 0) };
+}
+/* 本月還能花：薪水 − 固定清單 − 已花的生活花費，÷ 剩幾天（含今天） */
+function budgetB() {
+  const m = moneyData(logDate()), F = fixBillsB();
+  const life = m.monthOut - m.fixOut, can = SALARY - F.tot, left = can - life, dl = m.daysInMonth - m.dayOfMonth + 1;
+  return { m: m, F: F, life: life, can: can, left: left, dl: dl, day: Math.floor(left / dl) };
+}
+function cardLeft() {
+  const B = budgetB(), m = B.m, t = parseYmd(logDate());
+  const pace = Math.round(B.life / m.dayOfMonth * m.daysInMonth), over = pace > B.can;
+  const body = [
+    fbox('vertical', [fx('每天還能花', { size: 'xs', color: C.gray }), fx(B.day > 0 ? '$' + B.day.toLocaleString() : '$0', { size: '3xl', weight: 'bold', color: B.day > 0 ? C.green : C.red })]),
+    fstack([{ w: Math.min(B.life, B.can), color: B.left < 0 ? C.red : C.green }, { w: Math.max(0, B.left), color: C.line }], '12px'),
+    fsep(),
+    kvRow('薪水', '$' + SALARY.toLocaleString(), null, { margin: 'md' }),
+    kvRow('− 本月固定', '$' + B.F.tot.toLocaleString()),
+    kvRow('− 已花生活費', '$' + B.life.toLocaleString()),
+    kvRow('＝ 還能花', (B.left < 0 ? '−' : '') + '$' + Math.abs(B.left).toLocaleString(), B.left < 0 ? C.red : C.green),
+    kvRow('今天花了', '$' + m.dayOut.toLocaleString(), B.day > 0 && m.dayOut > B.day ? C.red : null),
+    fx(over ? '🧚 照這速度月底會花 $' + pace.toLocaleString() + '，比能花的多 $' + (pace - B.can).toLocaleString() + '，後面收一點' : '🧚 照這速度月底花 $' + pace.toLocaleString() + '，在範圍內 👍',
+      { size: 'xs', color: over ? C.red : C.green, margin: 'md' }),
+  ];
+  return fcard({ money: true, eyebrow: 'BUDGET・本月還能花', title: (B.left < 0 ? '超出 $' : '還能花 $') + Math.abs(B.left).toLocaleString(), sub: (t.getMonth() + 1) + ' 月・剩 ' + B.dl + ' 天（含今天）', body: body, alt: '本月還能花 $' + B.left, button: goBtn('打開花費頁', 'rec') });
+}
+function cardFixed() {
+  const F = fixBillsB(), dd = Number(logDate().slice(8));
+  const body = F.list.map(function (x) {
+    const late = !x.paid && dd > x.due;
+    return fbox('horizontal', [
+      fx(x.paid ? '✓' : '○', { size: 'sm', weight: 'bold', color: x.paid ? C.green : late ? C.red : C.light, flex: 0 }),
+      fbox('vertical', [fx(x.n, { size: 'sm', color: '#1F2D24' }), fx(x.paid ? fmt(parseYmd(x.d), 'M/d') + ' 繳了' : late ? x.due + ' 號・還沒記' : x.due + ' 號到期', { size: 'xxs', color: late ? C.red : C.gray })], { flex: 1 }),
+      fx('$' + x.a.toLocaleString(), { size: 'sm', weight: 'bold', align: 'end', flex: 0, color: x.paid ? C.gray : '#1F2D24' }),
+    ], { spacing: 'md', margin: 'md' });
+  });
+  if (!F.list.length) body.push(fempty('近兩個月沒有固定支出紀錄'));
+  else body.push(fx('金額照上個月抓，記帳時用一樣的名字就會自動打勾', { size: 'xxs', color: C.gray, margin: 'lg' }));
+  return fcard({ money: true, eyebrow: 'FIXED・本月固定', title: F.left ? '還要繳 $' + F.left.toLocaleString() : '這個月都繳完了 👍', sub: '合計 $' + F.tot.toLocaleString() + '・' + F.list.filter(function (x) { return x.paid; }).length + '/' + F.list.length + ' 繳了', body: body, alt: '本月固定 還要繳 $' + F.left, button: goBtn('打開花費頁', 'rec') });
+}
+/* 🏙️ 存款進度：薪水 − 這個月全部支出；月底預估＝固定照清單＋生活費照目前速度。目標＝城市的 rgoal（預設 1 萬） */
+function cardSave() {
+  const B = budgetB(), m = B.m;
+  let goal = 10000;
+  try { const g = JSON.parse(gameRaw() || '{}'); if (g && g.rgoal) goal = Number(g.rgoal) || goal; } catch (e) { /* ignore */ }
+  const now = SALARY - m.monthOut, proj = Math.round(SALARY - B.F.tot - B.life / m.dayOfMonth * m.daysInMonth), ok = proj >= goal;
+  const body = [
+    fbox('vertical', [fx('月底預計存下', { size: 'xs', color: C.gray }), fx((proj < 0 ? '−' : '') + '$' + Math.abs(proj).toLocaleString(), { size: '3xl', weight: 'bold', color: ok ? C.green : C.red })]),
+    fstack([{ w: Math.max(0, Math.min(proj, goal)), color: ok ? C.green : C.amber }, { w: Math.max(0, goal - Math.max(0, proj)), color: C.line }], '12px'),
+    fx('目標 $' + goal.toLocaleString() + '・' + (ok ? '達標，城市可以蓋新地標 🏗️' : '還差 $' + (goal - proj).toLocaleString()), { size: 'xs', color: ok ? C.green : C.red, margin: 'sm' }),
+    fsep(),
+    kvRow('薪水', '$' + SALARY.toLocaleString(), null, { margin: 'md' }),
+    kvRow('這個月已經花', '$' + m.monthOut.toLocaleString()),
+    kvRow('目前還留著', (now < 0 ? '−' : '') + '$' + Math.abs(now).toLocaleString()),
+    fx(ok ? '🧚 每天照 $' + B.day.toLocaleString() + ' 以內花，就穩穩達標' : '🧚 每天少花 $' + Math.ceil((goal - proj) / B.dl).toLocaleString() + ' 就能追上目標', { size: 'xs', color: ok ? C.green : C.red, margin: 'md' }),
+  ];
+  return fcard({ money: true, eyebrow: 'SAVING・存款進度', title: ok ? '這個月會達標 🎉' : '離目標還差一點', sub: '薪水 − 這個月全部支出（含固定）', body: body, alt: '月底預計存下 $' + proj, button: goBtn('打開城市', 'city') });
+}
+
+/* ---------- 📈 股票 ---------- */
+function stkHoldDaysB(h, buys, first) {
+  const b = buys.filter(function (y) { return y.c === h.c && (y.b || '') === (h.b || '') && y.d <= logDate(); }).sort(function (a, c) { return a.d < c.d ? 1 : -1; })[0];
+  const d0 = b ? b.d : first;
+  return { n: d0 ? Math.round((parseYmd(logDate()) - parseYmd(d0)) / 86400000) : 0, known: !!b };
+}
+function cardHold() {
+  const a = assetInfo(), hold = a.hold.slice().sort(function (x, y) { return y.q * (y.p || y.cost) - x.q * (x.p || x.cost); });
+  if (!hold.length) return { type: 'text', text: '目前沒有持股 📭' };
+  const mv = hold.reduce(function (s, h) { return s + h.q * (h.p || h.cost); }, 0), cost = hold.reduce(function (s, h) { return s + h.q * h.cost; }, 0);
+  const un = hold.reduce(function (s, h) { return s + (h.p && h.cost ? h.q * (h.p - h.cost) : 0); }, 0);
+  const first = [].concat(a.buys.map(function (x) { return x.d; }), a.sells.map(function (x) { return x.d; }), a.hist.length ? [a.hist[0][0]] : []).sort()[0] || '';
+  const body = [fbox('horizontal', [
+    fbox('vertical', [fx('帳面損益', { size: 'xs', color: C.gray }), fx(sgnM(un), { size: 'xxl', weight: 'bold', color: UPC(un) })]),
+    fbox('vertical', [fx('市值', { size: 'xs', color: C.gray, align: 'end' }), fx('$' + Math.round(mv).toLocaleString(), { size: 'md', weight: 'bold', align: 'end' }), fx(cost ? (un >= 0 ? '+' : '−') + Math.abs(un / cost * 100).toFixed(1) + '%' : '', { size: 'xs', align: 'end', color: UPC(un) })]),
+  ]), fsep()];
+  hold.forEach(function (h) {
+    const v = h.q * (h.p || h.cost), pl = h.p && h.cost ? h.q * (h.p - h.cost) : 0, pp = h.cost ? ((h.p || h.cost) / h.cost - 1) * 100 : 0, hd = stkHoldDaysB(h, a.buys, first), bad = pp <= -20;
+    body.push(fbox('horizontal', [
+      fbox('vertical', [fx(h.n || h.c, { size: 'sm', weight: 'bold', color: C.navy }),
+        fx(h.c + '・' + h.q.toLocaleString() + (/^AU\d{4}$/.test(h.c) ? ' 台錢' : ' 股') + '・均 ' + h.cost, { size: 'xxs', color: C.gray }),
+        fx('抱 ' + hd.n + (hd.known ? '' : '+') + ' 天・占 ' + (mv ? Math.round(v / mv * 100) : 0) + '%' + (bad ? '・賠超過 2 成' : ''), { size: 'xxs', color: bad ? C.red : C.gray })], { flex: 6 }),
+      fbox('vertical', [fx(sgnM(pl), { size: 'sm', weight: 'bold', align: 'end', color: UPC(pl) }), fx((pp >= 0 ? '+' : '−') + Math.abs(pp).toFixed(1) + '%・' + (h.p || '—'), { size: 'xxs', align: 'end', color: UPC(pp) })], { flex: 4 }),
+    ], { margin: 'md', spacing: 'sm' }));
+  });
+  return fcard({ eyebrow: 'HOLDINGS・我的持股', title: hold.length + ' 檔・' + sgnM(un), sub: '今年已實現 ' + sgnM(a.plYear || 0), body: body, alt: '我的持股 帳面 ' + sgnM(un), button: goBtn('打開股票頁', 'stock') });
+}
+/* 跟 0050 比（跟 App stkBench 同一套）：一開始的股票市值＋之後買進、賣出的錢，都換成當天的 0050 */
+function benchB(a, rng) {
+  const h = a.hist, b = a.b50 || {}, ks = Object.keys(b).sort();
+  if (!h.length || !ks.length) return null;
+  const ms = logDate().slice(0, 8) + '01';
+  const r0 = rng === 'mon' ? (h.filter(function (r) { return r[0] < ms; }).pop() || h.filter(function (r) { return r[0] >= ms; })[0]) : h[0];
+  if (!r0) return null;
+  const d0 = r0[0], V0 = r0[3];
+  const px = function (d) { let p = 0; for (let i = 0; i < ks.length && ks[i] <= d; i++) p = b[ks[i]]; return p || b[ks[0]]; };
+  const hh = a.hold.filter(function (x) { return x.c === '0050' && x.p; })[0];
+  const pNow = (hh && hh.p) || ((a.sq || {})['0050'] || {}).p || b[ks[ks.length - 1]], p0 = px(d0);
+  if (!p0 || !pNow) return null;
+  let u = V0 / p0, bo = 0, si = 0;
+  a.buys.forEach(function (x) { if (x.d > d0) { u += x.amt / px(x.d); bo += x.amt; } });
+  a.sells.forEach(function (x) { if (x.d > d0) { u -= x.inn / px(x.d); si += x.inn; } });
+  const cap = V0 + bo, me = a.stock - V0 - bo + si, bm = u * pNow - V0 - bo + si;
+  return { d0: d0, me: Math.round(me), bm: Math.round(bm), mp: cap ? me / cap * 100 : 0, bp: cap ? bm / cap * 100 : 0 };
+}
+function cardBench() {
+  const a = assetInfo(), body = [];
+  const pc = function (v) { return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + '%'; };
+  let head = '', d0 = '';
+  [['mon', '這個月'], ['all', '全部']].forEach(function (r, i) {
+    const B = benchB(a, r[0]);
+    if (!B || B.d0 === d0) return;
+    d0 = B.d0;
+    const win = B.me >= B.bm;
+    if (!head) head = win ? '這個月贏 0050 💪' : '這個月輸 0050';
+    if (i && body.length) body.push(fsep());
+    body.push(fx(r[1] + '（' + fmt(parseYmd(B.d0), 'M/d') + ' 起）', { size: 'xs', weight: 'bold', color: C.gray, margin: i ? 'md' : 'none' }));
+    body.push(fbox('horizontal', [
+      fbox('vertical', [fx('你的股票', { size: 'xxs', color: C.gray }), fx(sgnM(B.me), { size: 'lg', weight: 'bold', color: UPC(B.me) }), fx(pc(B.mp), { size: 'xxs', color: UPC(B.mp) })]),
+      fbox('vertical', [fx('全放 0050', { size: 'xxs', color: C.gray, align: 'end' }), fx(sgnM(B.bm), { size: 'lg', weight: 'bold', align: 'end', color: UPC(B.bm) }), fx(pc(B.bp), { size: 'xxs', align: 'end', color: UPC(B.bp) })]),
+    ], { margin: 'sm' }));
+    body.push(fx((win ? '✅ 贏 ' : '❌ 輸 ') + '$' + Math.abs(B.me - B.bm).toLocaleString(), { size: 'sm', weight: 'bold', color: win ? '#16A34A' : C.red, margin: 'sm' }));
+  });
+  if (!body.length) return { type: 'text', text: '0050 的價格還沒抓到，晚點再按一次 🙏' };
+  body.push(fx('🧚 同樣的錢（一開始的股票、之後買進賣出的錢）都換成當天的 0050 來比', { size: 'xxs', color: C.gray, margin: 'lg' }));
+  return fcard({ eyebrow: 'VS 0050・跟大盤比', title: head || '跟 0050 比', body: body, alt: '跟 0050 比', button: goBtn('打開股票頁', 'stock') });
+}
+/* 🧠 操作分析（跟 App stkStats 同一套）；評語：好的綠、不好的紅 */
+function cardStkStats() {
+  const a = assetInfo(), S = a.sells, Bs = a.buys;
+  if (!S.length) return { type: 'text', text: '還沒有賣出紀錄，賣出一次之後就會開始分析 🧠' };
+  const taxR = function (c) { return /^AU\d{4}$/.test(c) ? 0 : /^00/.test(c) ? 0.001 : 0.003; };
+  const info = function (x) { if (x.price) return { price: x.price, fee: x.fee, tax: x.tax, est: false }; const r = taxR(x.c), g = x.inn / (1 - 0.001425 - r); return { price: Math.round(g / x.q * 100) / 100, fee: Math.max(1, Math.floor(g * 0.001425)), tax: Math.floor(g * r), est: true }; };
+  const px = function (c) { const h = a.hold.filter(function (x) { return x.c === c && x.p; })[0]; return h ? h.p : (((a.sq || {})[c] || {}).p || 0); };
+  const buyBefore = function (x) { return Bs.filter(function (y) { return y.c === x.c && (y.b || '') === (x.b || '') && y.d <= x.d; }).sort(function (p, q) { return p.d < q.d ? 1 : -1; })[0]; };
+  const days = function (x) { const b = buyBefore(x); return b ? Math.round((parseYmd(x.d) - parseYmd(b.d)) / 86400000) : null; };
+  const avg = function (l) { return l.length ? l.reduce(function (s, v) { return s + v; }, 0) / l.length : null; };
+  const w = S.filter(function (x) { return x.pl > 0; }), l = S.filter(function (x) { return x.pl <= 0; });
+  const wd = avg(w.map(days).filter(function (v) { return v !== null; })), ld = avg(l.map(days).filter(function (v) { return v !== null; }));
+  let fee = Bs.reduce(function (s, x) { return s + (x.fee || 0); }, 0), est = false, after = 0, base = 0, an = 0;
+  S.forEach(function (x) { const i = info(x); fee += i.fee + i.tax; if (i.est) est = true; const p = px(x.c); if (p && i.price) { after += (p - i.price) * x.q; base += i.price * x.q; an++; } });
+  const pl = S.reduce(function (s, x) { return s + x.pl; }, 0), afterP = base ? after / base * 100 : 0, wr = Math.round(w.length / S.length * 100);
+  const obs = []; // [文字, 好?]
+  obs.push(wr >= 50 ? ['勝率 ' + wr + '%，挑股票的眼光不錯', 1] : ['勝率 ' + wr + '%，賠的比賺的多，進場前多想一下', 0]);
+  const big = a.hold.filter(function (x) { return x.cost && x.p && (x.p / x.cost - 1) <= -0.2; });
+  if (wd !== null && big.length) obs.push(['賺的平均抱 ' + Math.round(wd) + ' 天就賣，賠的還抱著：' + big.map(function (x) { return (x.n || x.c) + ' ' + Math.round((x.p / x.cost - 1) * 100) + '%'; }).join('、'), 0]);
+  else if (wd !== null && ld !== null) obs.push(ld > wd ? ['賠的平均抱 ' + Math.round(ld) + ' 天，賺的只抱 ' + Math.round(wd) + ' 天：賺一點就跑、賠的抱著', 0] : ['賠的比較快停損（' + Math.round(ld) + ' 天），賺的抱比較久，紀律很好', 1]);
+  if (pl > 0 && fee / pl >= 0.25) obs.push(['手續費＋稅 $' + Math.round(fee).toLocaleString() + '，吃掉獲利的 ' + Math.round(fee / pl * 100) + '%：來回越多次扣越多', 0]);
+  else if (pl > 0) obs.push(['手續費＋稅只占獲利 ' + Math.round(fee / pl * 100) + '%，交易次數控制得好', 1]);
+  if (an && Math.abs(afterP) >= 2) obs.push(after > 0 ? ['賣掉的後來又漲了 ' + afterP.toFixed(1) + '%（沒賣會多 $' + Math.round(after).toLocaleString() + '），有點賣太早', 0] : ['賣掉的後來跌了 ' + Math.abs(afterP).toFixed(1) + '%，賣得漂亮', 1]);
+  const B = benchB(a, 'all');
+  if (B) obs.push(B.me >= B.bm ? ['這段時間操作贏 0050 $' + Math.abs(B.me - B.bm).toLocaleString(), 1] : ['這段時間輸 0050 $' + Math.abs(B.me - B.bm).toLocaleString() + '，什麼都不做放 0050 會比較多', 0]);
+  const body = [
+    kvRow('勝率', wr + '%（' + w.length + ' 賺 ' + l.length + ' 賠）', wr >= 50 ? '#16A34A' : C.red),
+    kvRow('平均賺', '+$' + Math.round(avg(w.map(function (x) { return x.pl; })) || 0).toLocaleString()),
+    kvRow('平均賠', l.length ? '−$' + Math.abs(Math.round(avg(l.map(function (x) { return x.pl; })))).toLocaleString() : '—'),
+    kvRow('賺的抱幾天', wd === null ? '—' : Math.round(wd) + ' 天'),
+    kvRow('賠的抱幾天', ld === null ? '—' : Math.round(ld) + ' 天'),
+    kvRow('手續費＋稅' + (est ? '（約）' : ''), '−$' + Math.round(fee).toLocaleString(), C.amber),
+    fsep(),
+    fx('🧚 靈兒評語', { size: 'xs', weight: 'bold', color: C.gray, margin: 'md' }),
+  ].concat(obs.slice(0, 4).map(function (o) {
+    return fbox('horizontal', [fx(o[1] ? '👍' : '⚠️', { size: 'sm', flex: 0 }), fx(o[0], { size: 'sm', color: o[1] ? '#16A34A' : C.red, flex: 1 })], { spacing: 'sm', margin: 'sm' });
+  }));
+  return fcard({ eyebrow: 'ANALYSIS・操作分析', title: '賣出 ' + S.length + ' 次・' + sgnM(pl), sub: '綠＝做得好・紅＝要注意', body: body, alt: '操作分析 勝率 ' + wr + '%', button: goBtn('打開股票頁', 'stock') });
+}
+function cardTrades() {
+  const a = assetInfo();
+  const tl = a.buys.map(function (x) { return { t: 'b', x: x }; }).concat(a.sells.map(function (x) { return { t: 's', x: x }; }))
+    .sort(function (p, q) { return p.x.d < q.x.d ? 1 : p.x.d > q.x.d ? -1 : (p.t === 's' ? -1 : 1); });
+  if (!tl.length) return { type: 'text', text: '還沒有買賣紀錄 🧾' };
+  const body = tl.slice(0, 10).map(function (o) {
+    const x = o.x, buy = o.t === 'b';
+    return fbox('horizontal', [
+      fx(fmt(parseYmd(x.d), 'M/d'), { size: 'xs', color: C.gray, flex: 2 }),
+      fpill(buy ? '買' : '賣', buy ? C.red : '#16A34A', buy ? '#FEE2E2' : '#DCFCE7'),
+      fbox('vertical', [fx(x.n || x.c, { size: 'sm', color: C.navy }), fx(x.q.toLocaleString() + (/^AU\d{4}$/.test(x.c) ? ' 台錢' : ' 股') + (x.price ? ' @' + x.price : '') + (x.why ? '・💭 ' + x.why : ''), { size: 'xxs', color: C.gray })], { flex: 6 }),
+      fx(buy ? '−$' + x.amt.toLocaleString() : sgnM(x.pl), { size: 'sm', weight: 'bold', align: 'end', color: buy ? '#1F2D24' : UPC(x.pl), flex: 4 }),
+    ], { spacing: 'sm', margin: 'md' });
+  });
+  if (tl.length > 10) body.push(fx('…還有 ' + (tl.length - 10) + ' 筆，到股票頁看全部', { size: 'xs', color: C.gray, margin: 'md' }));
+  return fcard({ eyebrow: 'TRADES・最近交易', title: '最近 ' + Math.min(10, tl.length) + ' 筆', sub: '賣出的金額＝這筆賺賠', body: body, alt: '最近交易', button: goBtn('打開股票頁', 'stock') });
+}
+function cardStockToday() { return stockCard() || { type: 'text', text: '目前沒有持股，或還沒抓到股價 📭' }; }
+
+/* ---------- 💼 工作 ---------- */
+/* 事項最後一次動：備註裡最新的「M/D …」，沒有就用建立日 */
+function taskLastDay(tk, created) {
+  let last = '';
+  String(tk.notes || '').split('\n').forEach(function (line) { const m = /^(\d{1,2})\/(\d{1,2})\s/.exec(line.trim()); if (m) { const k = mdYmd(+m[1], +m[2]); if (k > last) last = k; } });
+  if (!last && created) last = anyYmd(created) || '';
+  return last ? Math.max(0, Math.round((today() - parseYmd(last)) / 86400000)) : 0;
+}
+function taskCardB(mine) {
+  const created = {};
+  TS.rows().forEach(function (r) { if (r[0]) created[String(r[0])] = r[6]; });
+  const key = ymd(today());
+  const list = listOpenTasks().filter(function (tk) { return mine ? tk.ball !== '對方' : tk.ball === '對方'; }).map(function (tk) {
+    const red = /^\s*🔴/.test(tk.title), d = taskLastDay(tk, created[tk.id]), due = taskDue(tk);
+    const lv = red || (due && due < key) ? 2 : mine ? (d >= 7 ? 2 : d >= 4 ? 1 : 0) : (d >= 10 ? 2 : d >= 5 ? 1 : 0);
+    return { tk: tk, red: red, d: d, due: due, lv: lv };
+  }).sort(function (a, b) { return b.lv - a.lv || b.d - a.d; });
+  const tone = [C.light, C.amber, C.red];
+  const n2 = list.filter(function (x) { return x.lv === 2; }).length, n1 = list.filter(function (x) { return x.lv === 1; }).length;
+  const body = [fbox('horizontal', [
+    fbox('vertical', [fx(String(list.length), { size: 'xxl', weight: 'bold', color: C.navy, align: 'center' }), fx('全部', { size: 'xxs', color: C.gray, align: 'center' })]),
+    fbox('vertical', [fx(String(n2), { size: 'xxl', weight: 'bold', color: C.red, align: 'center' }), fx(mine ? '急件・拖太久' : '等太久', { size: 'xxs', color: C.gray, align: 'center' })]),
+    fbox('vertical', [fx(String(n1), { size: 'xxl', weight: 'bold', color: C.amber, align: 'center' }), fx('快拖了', { size: 'xxs', color: C.gray, align: 'center' })]),
+  ]), fsep()];
+  list.slice(0, 12).forEach(function (x) {
+    const cu = titleCustomer(x.tk.title);
+    body.push(fbox('horizontal', [
+      fbox('vertical', [], { width: '4px', backgroundColor: tone[x.lv], cornerRadius: '2px', flex: 0 }),
+      fbox('vertical', [fx((x.red ? '🔴 ' : '') + shortTitle(x.tk.title), { size: 'sm', color: C.navy }), fx([cu, x.tk.mach].filter(String).join('・') || ' ', { size: 'xxs', color: C.gray })], { flex: 1 }),
+      fx(mine ? (x.d ? x.d + ' 天沒動' : '今天') : '等 ' + x.d + ' 天', { size: 'xs', color: x.lv ? tone[x.lv] : C.gray, align: 'end', flex: 0, weight: x.lv ? 'bold' : 'regular' }),
+    ], { spacing: 'md', margin: 'md' }));
+  });
+  if (list.length > 12) body.push(fx('…還有 ' + (list.length - 12) + ' 件', { size: 'xs', color: C.gray, margin: 'md' }));
+  if (!list.length) body.push(fempty(mine ? '沒有換你處理的事 🎉' : '沒有在等別人的事'));
+  return fcard({ eyebrow: mine ? 'MY TURN・換我處理' : 'WAITING・等待中', title: (mine ? '換我處理 ' : '等待中 ') + list.length + ' 件',
+    sub: mine ? '放 4 天變黃、7 天變紅' : '等 5 天變黃、10 天變紅（催問信在 App）', body: body, alt: (mine ? '換我處理 ' : '等待中 ') + list.length + ' 件', button: goBtn('打開工作頁', 'work') });
+}
+function cardMine() { return taskCardB(true); }
+function cardWaiting() { return taskCardB(false); }
+/* ✅ 本週結案：待辦履歷 E＝已完成、F＝完成時間在這週一～今天 */
+function cardWeekDone() {
+  const t = today(), mon = mondayOf(t), m0 = ymd(mon), k = ymd(t), p0 = ymd(addDays(mon, -7)), p1 = ymd(addDays(mon, -1));
+  const per = [0, 0, 0, 0, 0, 0, 0], cust = {}, done = [];
+  let last = 0, newN = 0;
+  TS.rows().forEach(function (r) {
+    if (!r[0] || !r[2]) return;
+    const c = anyYmd(r[6]); if (c && c >= m0 && c <= k) newN++;
+    if (!/完成/.test(String(r[4] || ''))) return;
+    const d = anyYmd(r[5]);
+    if (!d) return;
+    if (d >= p0 && d <= p1) last++;
+    if (d < m0 || d > k) return;
+    per[Math.round((parseYmd(d) - mon) / 86400000)]++;
+    const cu = titleCustomer(String(r[2])) || '其他'; cust[cu] = (cust[cu] || 0) + 1;
+    done.push({ d: d, t: shortTitle(String(r[2])), c: cu });
+  });
+  const body = [
+    vbars(per, ['一', '二', '三', '四', '五', '六', '日'], C.green, (dow(t) + 6) % 7, function (v) { return v; }),
+    fsep(),
+    kvRow('這週結案', done.length + ' 件', C.green, { margin: 'md' }),
+    kvRow('上週結案', last + ' 件'),
+    kvRow('這週新增', newN + ' 件'),
+  ];
+  const cs = Object.keys(cust).sort(function (a, b) { return cust[b] - cust[a]; });
+  if (cs.length) body.push(fx('客戶：' + cs.map(function (c) { return c + ' ' + cust[c]; }).join('・'), { size: 'xs', color: C.gray, margin: 'md' }));
+  if (done.length) {
+    body.push(fsep());
+    done.sort(function (a, b) { return a.d < b.d ? 1 : -1; }).slice(0, 8).forEach(function (x) {
+      body.push(fbox('horizontal', [fx('✓', { size: 'sm', color: C.green, flex: 0 }), fx(x.t, { size: 'sm', color: C.navy, flex: 1 }), fx(x.c + ' ' + fmt(parseYmd(x.d), 'M/d'), { size: 'xxs', color: C.gray, align: 'end', flex: 0 })], { spacing: 'sm', margin: 'sm' }));
+    });
+  } else body.push(fempty('這週還沒有結案'));
+  body.push(fx(done.length > last ? '🧚 比上週多結了 ' + (done.length - last) + ' 件，讚 👏' : done.length && done.length === last ? '🧚 跟上週一樣穩' : '🧚 慢慢來，一件一件收', { size: 'xs', color: done.length >= last ? C.green : C.gray, margin: 'md' }));
+  return fcard({ eyebrow: 'DONE・本週結案', title: '結案 ' + done.length + ' 件', sub: md(mon) + '～' + md(addDays(mon, 6)), body: body, alt: '本週結案 ' + done.length + ' 件', button: goBtn('打開工作頁', 'work') });
+}
+
+/* ---------- 圖文選單 v2：花費｜股票｜工作（圖片在 GitHub Pages 的 line-menu/，不用再貼「選單圖片.gs」）----------
+ * 改了選單（格子或圖片）就把 MENU_VER +1：後台下次跑 5 分鐘排程或 ?api=upd 時會自己重設（menuEnsure） */
+const MENU_VER = '2';
+function menuEnsure() {
+  if (prop('MENU_VER') === MENU_VER) return;
+  const ps = PropertiesService.getScriptProperties(), tryKey = 'MENU_TRY_' + MENU_VER + '_' + logDate();
+  if (Number(ps.getProperty(tryKey) || 0) >= 3) return; // 一天最多試 3 次
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return;
+  try {
+    if (prop('MENU_VER') === MENU_VER) return;
+    ps.setProperty(tryKey, String(Number(ps.getProperty(tryKey) || 0) + 1));
+    setupRichMenu();
+    ps.setProperty('MENU_VER', MENU_VER);
+  } catch (e) { console.warn('選單更新失敗：' + e); } finally { lock.releaseLock(); }
+}
 function setupRichMenu() {
-  const api = function (method, path, body, host) {
-    const res = UrlFetchApp.fetch((host || 'https://api.line.me') + path, {
+  const api = function (method, path, body) {
+    const res = UrlFetchApp.fetch('https://api.line.me' + path, {
       method: method, contentType: 'application/json', headers: { Authorization: 'Bearer ' + prop('LINE_TOKEN') },
       payload: body ? JSON.stringify(body) : undefined, muteHttpExceptions: true,
     });
     if (res.getResponseCode() >= 300 && method !== 'delete') throw new Error(path + ' → ' + res.getResponseCode() + ' ' + res.getContentText());
     return res.getContentText() ? JSON.parse(res.getContentText()) : {};
   };
-  // 圖片放在「選單圖片.gs」（1250×843 JPG），不需要雲端硬碟
-  if (typeof RICHMENU_IMG === 'undefined') throw new Error('找不到「選單圖片.gs」，請先新增那個檔案');
-  const SC = 0.5; // 版面用 2500×1686 計算，實際圖片是一半大小
-  const scaleAreas = function (areas) {
-    return areas.map(function (a) {
-      const b = a.bounds;
-      const x = Math.round(b.x * SC), y = Math.round(b.y * SC);
-      return { bounds: { x: x, y: y, width: Math.min(1250, Math.round((b.x + b.width) * SC)) - x, height: Math.min(843, Math.round((b.y + b.height) * SC)) - y }, action: a.action };
-    });
-  };
+  const base = (CONFIG.APP_URL || 'https://chenshing0923-eng.github.io/work-app/') + 'line-menu/';
+  const imgs = {};
+  ['money', 'stock', 'work'].forEach(function (k) { // 先把三張圖都抓到，才動舊選單
+    const r = UrlFetchApp.fetch(base + k + '.jpg?v=' + MENU_VER, { muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) throw new Error('抓不到選單圖片 ' + k + '.jpg（' + r.getResponseCode() + '）');
+    imgs[k] = r.getBlob().getBytes();
+  });
   // 清掉舊的
-  ['today', 'work', 'money'].forEach(function (a) { api('delete', '/v2/bot/richmenu/alias/' + a); });
+  ['today', 'work', 'money', 'stock'].forEach(function (a) { api('delete', '/v2/bot/richmenu/alias/' + a); });
   (api('get', '/v2/bot/richmenu/list').richmenus || []).forEach(function (m) { api('delete', '/v2/bot/richmenu/' + m.richMenuId); });
 
-  // 三頁：今日（每天必用）｜記帳｜工作。版面要和選單圖片一致
-  const W = 2500, H = 1686, TAB = 250;
-  const tabs = ['today', 'money', 'work'].map(function (a, i) {
+  // 2500×1686：上面一排分頁（高 250），下面 2 排 × 3 格。版面要和 line-menu/*.jpg 一致
+  const W = 2500, H = 1686, TAB = 250, ORDER = ['money', 'stock', 'work'];
+  const tabs = ORDER.map(function (a, i) {
     const x = Math.round(i * W / 3);
     return { bounds: { x: x, y: 0, width: Math.round((i + 1) * W / 3) - x, height: TAB }, action: { type: 'richmenuswitch', richMenuAliasId: a, data: 'tab=' + a } };
   });
-  const cell = function (x0, y0, x1, y1, a) { return { bounds: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 }, action: a }; };
-  const grid = function (acts) { // 2 排 × 3 格
+  const grid = function (acts) {
     const bh = Math.floor((H - TAB) / 2);
     return acts.map(function (a, i) {
-      const c = i % 3, r = Math.floor(i / 3);
-      return cell(Math.round(c * W / 3), TAB + r * bh, Math.round((c + 1) * W / 3), r ? H : TAB + bh, a);
+      const c = i % 3, r = Math.floor(i / 3), x0 = Math.round(c * W / 3), y0 = TAB + r * bh;
+      return { bounds: { x: x0, y: y0, width: Math.round((c + 1) * W / 3) - x0, height: (r ? H : TAB + bh) - y0 }, action: a };
     });
   };
   const msg = function (t) { return { type: 'message', text: t }; };
-  const BIG = 1150; // 今日頁：上面兩個大按鈕到 y=1150，下面一排三個小按鈕
   const menus = {
-    today: { name: '今日', chatBarText: '⭐ 今日', areas: tabs.concat([
-      cell(0, TAB, W / 2, BIG, { type: 'uri', uri: quickUrl() }),
-      cell(W / 2, TAB, W, BIG, { type: 'uri', uri: appUrl('today') }),
-      cell(0, BIG, Math.round(W / 3), H, msg('今天花費')),
-      cell(Math.round(W / 3), BIG, Math.round(2 * W / 3), H, msg('待辦清單')),
-      cell(Math.round(2 * W / 3), BIG, W, H, msg('今天行程')),
-    ]) },
-    money: { name: '記帳', chatBarText: '🧾 記帳', areas: tabs.concat(grid([
-      msg('本月開銷'), msg('近7天花費'), msg('今天花費'),
-      { type: 'uri', uri: quickUrl('y') }, { type: 'uri', uri: quickUrl('pick') }, msg('本月明細')])) },
-    work: { name: '工作', chatBarText: '💼 工作', areas: tabs.concat(grid([
-      msg('今天行程'), msg('本週行程'), msg('待辦清單'), msg('機台狀況'), msg('本週工作'), { type: 'uri', uri: appUrl('today') }])) },
+    money: { name: '花費', chatBarText: '📊 花費', acts: [msg('本月還能花'), msg('今天花費'), msg('近 7 天'), msg('花在哪'), msg('本月固定'), msg('存款進度')] },
+    stock: { name: '股票', chatBarText: '📈 股票', acts: [msg('今天漲跌'), msg('我的持股'), msg('跟 0050 比'), msg('操作分析'), msg('最近交易'), { type: 'uri', uri: appUrl('stock') }] },
+    work: { name: '工作', chatBarText: '💼 工作', acts: [msg('換我處理'), msg('等待中'), msg('今天行程'), msg('本週結案'), msg('機台狀況'), { type: 'uri', uri: appUrl('work') }] },
   };
   const ids = {};
-  Object.keys(menus).forEach(function (k) {
+  ORDER.forEach(function (k) {
     const m = menus[k];
-    const id = api('post', '/v2/bot/richmenu', { size: { width: 1250, height: 843 }, selected: true, name: m.name, chatBarText: m.chatBarText, areas: scaleAreas(m.areas) }).richMenuId;
+    const id = api('post', '/v2/bot/richmenu', { size: { width: W, height: H }, selected: true, name: m.name, chatBarText: m.chatBarText, areas: tabs.concat(grid(m.acts)) }).richMenuId;
     const up = UrlFetchApp.fetch('https://api-data.line.me/v2/bot/richmenu/' + id + '/content', {
-      method: 'post', contentType: 'image/jpeg', headers: { Authorization: 'Bearer ' + prop('LINE_TOKEN') }, payload: Utilities.base64Decode(RICHMENU_IMG[k]), muteHttpExceptions: true,
+      method: 'post', contentType: 'image/jpeg', headers: { Authorization: 'Bearer ' + prop('LINE_TOKEN') }, payload: imgs[k], muteHttpExceptions: true,
     });
     if (up.getResponseCode() !== 200) throw new Error('上傳選單圖片失敗：' + up.getContentText());
     api('post', '/v2/bot/richmenu/alias', { richMenuAliasId: k, richMenuId: id });
     ids[k] = id;
   });
-  api('post', '/v2/bot/user/all/richmenu/' + ids.today);
-  console.log('圖文選單完成 ✅ 今日／記帳／工作 三頁');
+  api('post', '/v2/bot/user/all/richmenu/' + ids.money);
+  console.log('圖文選單完成 ✅ 花費／股票／工作 三頁');
 }
 
 /* ============================== 推播：08:00 早安卡、23:30 晚安卡、週四週末好去處 ============================== */
