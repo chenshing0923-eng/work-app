@@ -1389,7 +1389,24 @@ body:not(.wide) .impb{flex-wrap:wrap}body:not(.wide) .impb .implk{flex:1 1 100%;
 .mtk b.ov{color:#DC2626}.mtk b.gd{color:#15803D}.mtk em b{color:#0F172A;font-size:13px;font-weight:800;white-space:normal}
 .fxdue{background:#FFFBEB;border:1px solid #FCD34D;color:#92400E;border-radius:14px;padding:9px 14px;margin:0 0 10px;font-size:14px}.fxdue b{color:#B45309}.fxdue small{display:block;font-size:11px;color:#B45309;opacity:.8}
 .fxb .fxl{grid-template-columns:1fr}
-/* v151 📈 股票分頁 */
+/* v151 城市存款模式 */
+.rhead .nw{font-size:26px}.rline{margin-top:10px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;cursor:pointer;font-size:14px;color:#44403C}
+.rline .rbar{grid-column:1/-1}.rline small{color:#78716C;font-size:12px}
+.rbar{height:8px;border-radius:99px;background:#EFE7DA;overflow:hidden}.rbar i{display:block;height:100%;background:#B5652B;border-radius:99px}
+.rmon h3 small,.rrow small{color:#78716C}.rgoalb{padding:12px;border-radius:16px;background:#FBF6EE;margin:4px 0 10px}.rgt{display:flex;justify-content:space-between;font-weight:700;margin-bottom:8px}
+.rgoalb small{display:block;margin-top:8px;color:#57534E;font-size:13px}
+.rwarn{border-left:3px solid #D97706;padding:6px 10px;margin:0 0 8px;color:#92400E;font-size:13px}.rok{border-left:3px solid #2F6B4F;padding:6px 10px;margin:0 0 8px;color:#2F6B4F;font-size:13px}
+.rrow{display:grid;grid-template-columns:1fr auto;padding:9px 0;border-top:1px solid #F0EAE0;font-size:14px}.rrow small{grid-column:1/-1;font-size:12px}
+.rgset{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:12px;color:#78716C}.rgset span{flex:1}.rgset input{flex:1;padding:8px;border:1px solid #E7DCCB;border-radius:10px;font-size:15px}
+.rgset button{border:0;background:#B5652B;color:#fff;border-radius:999px;padding:6px 12px;font-size:13px}.rgset button.gh{background:#fff;color:#57534E;border:1px solid #E7DCCB}
+.ralb{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #F0EAE0;cursor:pointer}.ralb i{font-style:normal;font-size:30px;text-align:center}
+.ralb b{display:block;font-size:14px}.ralb small{color:#78716C;font-size:12px}.ralb em{font-style:normal;font-weight:700;color:#2F6B4F}.ralb em.dnc{color:#B91C1C}
+.ralbd{display:flex;flex-wrap:wrap;gap:6px 14px;padding:0 0 10px 54px;font-size:12px;color:#78716C}.ralbd b{color:#44403C}
+.rrep{background:rgba(255,255,255,.92);border-radius:20px;padding:14px;margin:0 0 12px;border-left:4px solid #B5652B}.rrh{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:16px}
+.rrh button{border:1px solid #E7DCCB;background:#fff;border-radius:999px;padding:4px 10px;font-size:12px;color:#57534E}.rrb{display:flex;gap:12px;align-items:center;margin-top:8px}.rrb i{font-style:normal;font-size:36px}
+.rrb b{display:block}.rrb small{color:#57534E;font-size:13px}.rrb em{font-style:normal;font-weight:700;color:#2F6B4F}.rgo{margin-top:10px;width:100%;border:0;background:#B5652B;color:#fff;border-radius:12px;padding:9px;font-size:14px;font-weight:700}
+.rtab{margin-bottom:10px}
+/* v152 📈 股票分頁 */
 .mtabs .seg button{min-width:0;padding-left:12px;padding-right:12px}
 .shl{display:flex;flex-direction:column}.shr{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.7fr) minmax(0,1fr) 34px;gap:8px;padding:10px 0 10px 8px;border-top:1px solid #EEF2F6;align-items:center;border-left:3px solid transparent}
 .shr:first-child{border-top:0}.shr.bad{border-left-color:#DC2626}.shr b{display:block;font-size:14.5px}.shr small{display:block;font-size:12px;color:#64748B}.shr .sp,.shr .sv{text-align:right}
@@ -1424,7 +1441,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v151',APP_NAME='工作整理區';
+var APPV='v152',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -3095,7 +3112,7 @@ function cZoneMul(k){return cZoneOK(k)?1.15:1;}
  *   沒記 2 天：兩間失火＋員工到總部抗議
  *   沒記 3 天以上：三間失火＋抗議＋暴風雨閃電 */
 function cGap(){var rows=(D.money&&D.money.rows)||[],l='';rows.forEach(function(r){if(r[0]>l)l=r[0];});if(!l)return 0;return Math.round((pd(D.today)-pd(l))/864e5);}
-function cDis(){if(G2.dzMemo!==undefined)return G2.dzMemo;if(!D||cActive())return null;var s=cs(),g=Math.max(2,cGap()),lv=g>=4?3:g>=3?2:1,keys=Object.keys(s.b).filter(function(k){return !cIsMark(s.b[k].k)&&s.b[k].k!=='hq';});
+function cDis(){if(G2.dzMemo!==undefined)return G2.dzMemo;if(!D||cActive()||cReal())return null;var s=cs(),g=Math.max(2,cGap()),lv=g>=4?3:g>=3?2:1,keys=Object.keys(s.b).filter(function(k){return !cIsMark(s.b[k].k)&&s.b[k].k!=='hq';});
   keys.sort(function(a,b){return cHash(D.today+a)-cHash(D.today+b);});var has=function(k){return Object.keys(s.b).some(function(x){return s.b[x].k===k;});},nf=Math.max(0,lv-(has('firest')?1:0)),fire={};keys.slice(0,nf).forEach(function(k){fire[k]=1;});
   var names=keys.slice(0,nf).map(function(k){return cDef(s.b[k].k).n;}),miss=g-1,cop=has('police');
   var T=[['🔥 '+(names[0]||'城市')+'失火了！消防隊：「老闆先記帳，我們才出動」','🔥 '+(names[0]||'城市')+'冒煙中，市民議論：老闆是不是又忘記記帳了？','🚒 消防隊在等你的帳本，帳本不來，水也不來'],
@@ -3222,11 +3239,11 @@ function cTick(){
   if(!G2.synced)return; // 還沒跟後台對過最新資料，不要自動存（避免手機上的舊城市蓋掉新的）
   var s=cs(),g=D.game,msgs=[];
   var days=g.days||0;
-  if(days>s.cred){var n=days-s.cred,amt=n>3?n*10000:Math.round(n*(10000+3*cRate())*cStMul());s.cash+=amt;s.cred=days;msgs.push('📈 記帳 '+n+' 天 → 創業資金 +'+fm(amt));}
+  if(cReal()){if(days>s.cred)s.cred=days;}else if(days>s.cred){var n=days-s.cred,amt=n>3?n*10000:Math.round(n*(10000+3*cRate())*cStMul());s.cash+=amt;s.cred=days;msgs.push('📈 記帳 '+n+' 天 → 創業資金 +'+fm(amt));}
   var ym=D.today.slice(0,7);
   if(s.settled!==ym){
     var pm=add(ym+'-01',-1).slice(0,7),bud=(D.money&&D.money.budget)||0,spent=anaSum(function(r){return r[0].slice(0,7)===pm;});
-    if(bud>0&&spent>0){var ok=spent<=bud,rw=ok?Math.round((bud-spent)*10)+cHQCost():0;
+    if(bud>0&&spent>0&&!cReal()){var ok=spent<=bud,rw=ok?Math.round((bud-spent)*10)+cHQCost():0;
       if(ok){s.cash+=rw;}G2.settle={m:pm,bud:bud,spent:spent,ok:ok,rw:rw};U.modal='settle';}
     s.settled=ym;msgs.push('');
   }
@@ -3235,8 +3252,9 @@ function cTick(){
     else if(pl&&pl.fail&&!G2.layWarn){G2.layWarn=1;setTimeout(function(){toast('🏛️ 總部想擴建成 3×3，但地不夠，先買地再按 🪄 自動規劃',true);},600);}}
   if(!s.comp1204b){var cAdd=Math.max(3800000,12500000-cNW());s.cash+=cAdd;s.comp1204b=1;msgs.unshift('🎁 補償：今天升級到 1200 多萬沒存到 +'+fm(cAdd));setTimeout(function(){burst(['💵','💰','🎁','✨'],30);},300);}
   if(!s.comp1204){s.cash+=3000000;s.comp1204=1;msgs.unshift('🎁 城市被舊資料蓋掉的補償 +$300 萬');setTimeout(function(){burst(['💵','💰','🎁','✨'],24);},300);}
-  cWorkTick(s,msgs);cFestTick(s,msgs);cTrophyTick(s,msgs);cAutoTick(s,msgs);cV3Tick(s,msgs);
-  if(!s._tmp){cMayorDay(s);if(cMayorBuyOn()&&!G2.edit&&!G2.move&&!U.modal&&Date.now()-(G2.mayT||0)>15000){G2.mayT=Date.now();var mr=cMayorInvest();
+  if(cReal())rTick(s,msgs);
+  cWorkTick(s,msgs);cFestTick(s,msgs);cTrophyTick(s,msgs);if(!cReal())cAutoTick(s,msgs);cV3Tick(s,msgs);
+  if(!s._tmp&&!cReal()){cMayorDay(s);if(cMayorBuyOn()&&!G2.edit&&!G2.move&&!U.modal&&Date.now()-(G2.mayT||0)>15000){G2.mayT=Date.now();var mr=cMayorInvest();
     if(mr){G2.mrep=mr;msgs.unshift('👩‍💼 靈兒投資了 '+mr.n+' 項，花 '+fm(mr.spent)+'，每小時多賺 +'+fm(mr.gain));setTimeout(function(){burst(['🏛️','📈','💵'],14);},200);}}}
   if(!s._tmp&&D.today.slice(5)==='09-23'&&s.bdayY!==D.today.slice(0,4)){s.bdayY=D.today.slice(0,4);if(Object.keys(s.b).some(function(k){return s.b[k].k==='bday';}))s.bdayL=cBdayLayers()+1;msgs.unshift('🎂 生日快樂！城市幫你辦派對'+(s.bdayL>1?'，蛋糕塔長到 '+s.bdayL+' 層':''));setTimeout(function(){burst(['🎂','🎉','🎈','🎁'],40);},300);}
   if(msgs.length){cSave(msgs.filter(Boolean)[0]||'✓ 城市更新了');if(msgs[0]){setTimeout(function(){burst(['💵','✨','📈'],12);},120);}}
@@ -3330,24 +3348,104 @@ function colCard(){var s=cs(),C=s.col||{},c=colCost(),dr=G2.draw;
     Object.keys(COL).map(function(g){var it=COL[g][1],n=it.filter(function(x){return C[x[0]];}).length;
       return '<div class="colg"><div class="colh"><b>'+COL[g][0]+'</b><small>'+n+' / '+it.length+(n===it.length?'・集滿 +3% ✓':'')+'</small></div><div class="coli">'+it.map(function(x){var h=C[x[0]];
         return '<div class="'+(h?'h':'')+'" style="border-color:'+CRAR[x[3]][2]+'"><i>'+(h?x[1]:'❔')+'</i><small>'+(h?esc(x[2]):CRAR[x[3]][0])+(h>1?' ×'+h:'')+'</small></div>';}).join('')+'</div></div>';}).join('')+'</section>';}
+/* ======================= 🏙️ 城市 v151：跟真實存款連動 =======================
+ * 城市的錢只有一個來源：每個月真的存下來的錢（薪水 − 這個月全部支出）
+ * 每月 1 號後第一次打開城市 → 結算上個月：存到目標（預設 $10,000）蓋一棟新地標；多存的每 30% 目標 → 一間店免費升一級
+ * 沒存到就停工（不扣東西）。掛機收入、領取、補給箱、失火、靈兒投資在這個模式都不用。
+ * 舊玩法還在：⋯ 更多 → 回到舊玩法（s.rmode=0），資料都沒刪 */
+function cReal(){var g=D&&D.game;if(!g||!g.state)return true;return g.state.rmode!==0;}
+function rGoal(){return cs().rgoal||10000;}
+function rStep(){return Math.max(1000,Math.round(rGoal()*0.3/500)*500);}
+function rDim(ym){return new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();}
+function rPrevYm(ym){return add(ym+'-01',-1).slice(0,7);}
+function rYmTxt(ym){return (+ym.slice(5,7))+' 月';}
+function rDayLife(){var m={};anaRows().forEach(function(r){if(isFix(r))return;m[r[0]]=(m[r[0]]||0)+r[4];});return m;}
+function rMonth(ym){var S=monStats(ym),dim=rDim(ym),can=SALARY-S.fixed,a=can/dim,L=rDayLife(),kept=0;
+  for(var d=1;d<=dim;d++){if((L[ym+'-'+('0'+d).slice(-2)]||0)<=a)kept++;}
+  return {ym:ym,sv:SALARY-S.tot,can:can,life:S.vtot,fixed:S.fixed,kept:kept,dim:dim,top:S.cats[0]||null};}
+function rNow(){var t=D.today,ym=t.slice(0,7),B=monBudget(),dim=rDim(ym),dd=+t.slice(8),a=B.can/dim,L=rDayLife(),kept=0;
+  for(var d=1;d<=dd;d++){if((L[ym+'-'+('0'+d).slice(-2)]||0)<=a)kept++;}
+  var td=L[t]||0,proj=Math.round(B.can-B.sp/dd*dim);
+  return {ym:ym,can:B.can,sp:B.sp,left:B.left,proj:proj,kept:kept,dd:dd,dim:dim,a:Math.round(a),today:td,over:Math.max(0,Math.round(td-a)),fx:B.fx};}
+/* 下一棟地標：還沒有的一般地標，便宜的先 */
+function rNextMark(s){s=s||cs();var own={};for(var k in s.b)own[s.b[k].k]=1;(s.rq||[]).forEach(function(k){own[k]=1;});
+  return CMK.filter(function(d){return !d.lim&&!own[d.k];}).sort(function(a,b){return a.c-b.c;})[0]||null;}
+function rMonths(){var M=cs().rmon||{};return Object.keys(M).sort().reverse().map(function(k){return Object.assign({ym:k},M[k]);});}
+function rTotal(){return rMonths().reduce(function(a,x){return a+Math.max(0,x.sv);},0);}
+function rMarks(){return rMonths().filter(function(x){return x.lm;}).length;}
+/* 把排隊中的地標蓋到地圖上（地不夠時靈兒會自己擴地） */
+function rPlace(s,msgs){var q=s.rq||[];if(!q.length)return;var nb=Object.assign({},s.b);q.forEach(function(k,i){nb['rq'+i]={k:k,lv:1,inv:0};});
+  var pl=cCityPlan(nb);if(!pl)return;s.got=s.got||{};q.forEach(function(k){s.got[k]=D.today;});cApplyPlan(pl);G2.undoLay=null;s.rq=[];}
+function rUpgrade(s,n){var L=Object.keys(s.b).map(function(k){return s.b[k];}).filter(function(b){return b.k!=='hq'&&!cIsMark(b.k);}),did=[];
+  for(var i=0;i<n;i++){var c=L.filter(function(b){return (b.lv||1)<10;}).sort(function(a,b){return (a.lv||1)-(b.lv||1);})[0];if(!c)break;c.lv=(c.lv||1)+1;did.push(cDef(c.k).n);}
+  return did;}
+function rSettleOne(s,ym,msgs){var R=rMonth(ym),G=rGoal(),rec={sv:R.sv,kept:R.kept,dim:R.dim,life:R.life,fixed:R.fixed,top:R.top?R.top[0]:'',topA:R.top?R.top[1]:0,goal:G,lm:'',up:0};
+  if(R.sv>=G){var d=rNextMark(s);if(d){rec.lm=d.k;s.rq=(s.rq||[]).concat([d.k]);}rec.up=rUpgrade(s,Math.floor((R.sv-G)/rStep())).length;}
+  s.rmon=s.rmon||{};s.rmon[ym]=rec;var d2=rec.lm&&cDef(rec.lm);
+  msgs.unshift('🏙️ '+rYmTxt(ym)+'存下 '+money(R.sv)+(d2?' → 蓋好 '+d2.ic+' '+d2.n+(rec.up?'，'+rec.up+' 間店升級':''):'，沒到目標，工地停工'));
+  if(d2)setTimeout(function(){burst(['🏗️',d2.ic,'🎉','✨'],30);},300);}
+function rTick(s,msgs){if(s._tmp)return;var ym=D.today.slice(0,7);s.rmon=s.rmon||{};
+  if(!s.rstart){s.rstart=ym;var pm=rPrevYm(ym),R=anaRows();
+    // 上個月整個月都有記帳才結算（避免只有後半個月的資料，算出來存很多）
+    if(R.some(function(r){return r[0]>=pm+'-01'&&r[0]<=pm+'-03';}))rSettleOne(s,pm,msgs);else msgs.push('');}
+  else{var m=s.rstart;while(m<ym){if(!s.rmon[m])rSettleOne(s,m,msgs);m=add(m+'-'+rDim(m),1).slice(0,7);}}
+  rPlace(s,msgs);}
+function rSetGoal(){if(!cReady())return;var e=document.getElementById('rgoal'),n=Math.round(Number(String(e&&e.value||'').replace(/[^\d]/g,'')));
+  if(!(n>=1000))return toast('目標至少 $1,000',true);cs().rgoal=n;G2.rgEdit=false;render();cSave('✓ 每月存錢目標 '+money(n));}
+function rMode(on){if(!cReady())return;var s=cs();if(on)delete s.rmode;else s.rmode=0;G2.more=false;G2.ctab=null;G2.rtab=null;render();window.scrollTo(0,0);cSave(on?'🏙️ 改用存款模式':'↩️ 回到舊玩法');}
+/* 月報（1～10 號在首頁出現，看過就收起來；每台裝置各自記） */
+function rReport(){if(!D||!D.game||!D.game.state||!cReal())return null;var s=cs();if(s._tmp)return null;var t=D.today;if(+t.slice(8)>10)return null;
+  var pm=rPrevYm(t.slice(0,7));var seen='';try{seen=localStorage.getItem('wa_rseen')||'';}catch(e){}if(seen===pm)return null;
+  var rec=(s.rmon||{})[pm];if(rec)return {ym:pm,r:rec,done:1};
+  if(s.rstart&&pm<s.rstart)return null;var R=rMonth(pm);if(!R.life&&!R.fixed)return null;
+  var d=R.sv>=rGoal()?rNextMark(s):null;return {ym:pm,r:{sv:R.sv,kept:R.kept,dim:R.dim,life:R.life,lm:d?d.k:'',goal:rGoal()},done:0};}
+function rSeen(ym){try{localStorage.setItem('wa_rseen',ym);}catch(e){}render();}
+function rReportHtml(home){var P=rReport();if(!P)return '';var r=P.r,d=r.lm&&cDef(r.lm);
+  return '<div class="rrep"><div class="rrh"><span>🏙️ '+rYmTxt(P.ym)+'城市月報</span><button onclick="rSeen(\''+P.ym+'\')">看過了</button></div>'+
+    '<div class="rrb"><i>'+(d?d.ic:'🚧')+'</i><div><b>'+(d?(P.done?'蓋好了 ':'可以蓋 ')+esc(d.n):'沒到目標，工地停工')+'</b>'+
+    '<small>存下 <em class="mono">'+money(r.sv)+'</em>・守住每天額度 '+r.kept+' / '+r.dim+' 天'+(r.up?'・'+r.up+' 間店升級':'')+'</small></div></div>'+
+    (home?'<button class="rgo" onclick="go(\'city\')">'+(P.done?'去城市看 ›':'去城市蓋 ›')+'</button>':'')+'</div>';}
+/* 📅 本月 */
+function rMonCard(){var s=cs(),N=rNow(),G=rGoal(),d=rNextMark(s),p=Math.max(0,Math.min(100,Math.round(N.proj/G*100))),ex=Math.max(0,Math.floor((N.proj-G)/rStep()));
+  var row=function(l,v,sub,cl){return '<div class="rrow"><span>'+l+'</span><b class="mono '+(cl||'')+'">'+v+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>';};
+  return rReportHtml(false)+'<section class="mcard rmon"><h3>📅 '+rYmTxt(N.ym)+'<small>還有 '+(N.dim-N.dd+1)+' 天</small></h3>'+
+    '<div class="rgoalb"><div class="rgt"><span>'+(d?d.ic+' 下一棟：'+esc(d.n):'🏙️ 地標都蓋完了，多存的全部拿去升級')+'</span><b>'+p+'%</b></div><div class="rbar"><i style="width:'+p+'%"></i></div>'+
+    '<small>照現在的速度，月底存下 <b class="mono">'+money(N.proj)+'</b>'+(N.proj>=G?(ex?'，另外 '+ex+' 間店升級':''):'，還差 '+money(G-N.proj))+'</small></div>'+
+    (N.over?'<div class="rwarn">今天超過額度 '+money(N.over)+'，月底會少存這些（地標進度 −'+Math.max(1,Math.round(N.over/G*100))+'%）</div>':N.today?'<div class="rok">今天花 '+money(N.today)+'，還在每天額度內 ✓</div>':'')+
+    row('本月生活花費',money(N.sp),'可以花 '+money(N.can)+'（薪水 − 固定 '+money(N.fx)+'）')+
+    row('守住每天額度',N.kept+' / '+N.dd+' 天','每天 '+money(N.a))+
+    row('現在還剩',money(N.left),'一毛都不花，月底就是這個數',N.left<0?'dnc':'')+
+    '<div class="rgset">'+(G2.rgEdit?'<input id="rgoal" inputmode="numeric" value="'+G+'"><button onclick="rSetGoal()">儲存</button><button class="gh" onclick="G2.rgEdit=false;render()">取消</button>':
+      '<span>每月存 '+money(G)+' 蓋一棟地標・多存 '+money(rStep())+' 升一間店</span><button class="gh" onclick="G2.rgEdit=true;render()">改目標</button>')+'</div></section>';}
+/* 🎁 收藏：每個月的地標排成一排 */
+function rAlbum(){var L=rMonths();
+  return '<section class="mcard"><h3>🎁 收藏<small>累計存下 '+money(rTotal())+'・地標 '+rMarks()+' 棟</small></h3>'+
+    (L.length?L.map(function(x){var d=x.lm&&cDef(x.lm),op=G2.ralb===x.ym;
+      return '<div class="ralb'+(op?' op':'')+'" onclick="G2.ralb=G2.ralb===\''+x.ym+'\'?\'\':\''+x.ym+'\';render()"><i>'+(d?d.ic:'🚧')+'</i><div><b>'+x.ym.slice(0,4)+' 年 '+rYmTxt(x.ym)+'</b><small>'+(d?esc(d.n):'停工')+'</small></div><em class="mono'+(x.sv<0?' dnc':'')+'">'+money(x.sv)+'</em></div>'+
+        (op?'<div class="ralbd"><span>守住每天額度 <b>'+x.kept+' / '+x.dim+'</b> 天</span><span>生活花費 <b>'+money(x.life)+'</b></span><span>固定 <b>'+money(x.fixed)+'</b></span>'+(x.top?'<span>花最多 <b>'+esc(x.top)+' '+money(x.topA)+'</b></span>':'')+(x.up?'<span>店升級 <b>'+x.up+'</b> 次</span>':'')+'<span>那個月目標 <b>'+money(x.goal)+'</b></span></div>':'');}).join(''):
+      '<div class="empty">每個月 1 號結算後，那個月的地標會排在這裡</div>')+'</section>';}
 function cityPage(){if(!G2.synced&&!G2.gsBusy)setTimeout(gameSync,0);
   cTick();
-  var s=cs(),nw=cNW(),h=cHist(),prev=h.length>1?h[h.length-2][1]:null,news=cDis()?{txt:cDis().news}:cNews(),rec=cRecToday();
+  var R=cReal(),s=cs(),nw=cNW(),h=cHist(),prev=h.length>1?h[h.length-2][1]:null,news=cDis()?{txt:cDis().news}:cNews(),rec=cRecToday();
   var head='<section class="mcard chead"><div class="cav" onclick="openWardrobe()">'+avatarSvg(s.av,118)+'<span class="cavb">換裝</span></div>'+
     '<div class="cinfo"><div class="lbl">融氏集團・<b style="color:#B45309">'+cTitle(nw)+'</b></div>'+(WIDE()?'':'<div class="nw mono" id="nw">'+fm(nw)+'</div>')+
     '<div class="nwd">'+(prev!==null?(nw>=prev?'<span class="upc">▲ '+fm(nw-prev)+'</span>':'<span class="dnc">▼ '+fm(prev-nw)+'</span>')+' 比上次':'')+'　現金 <b>'+fm(s.cash)+'</b></div>'+
     '<div class="cbtns"><button onclick="openWardrobe()">👔 服裝店</button><button onclick="openBarber()">💈 理髮廳</button></div></div>'+
     '<button class="claim" onclick="cClaim()"><span>💰 領取</span><b class="mono" id="pend">'+fm(cPend())+'</b><small>金庫上限 '+cCapH()+' 小時</small></button></section>';
+  if(R){var RN=rNow(),RD=rNextMark(s),RP=Math.max(0,Math.min(100,Math.round(RN.proj/rGoal()*100)));
+    head='<section class="mcard chead rhead"><div class="cav" onclick="openWardrobe()">'+avatarSvg(s.av,96)+'<span class="cavb">換裝</span></div>'+
+    '<div class="cinfo"><div class="lbl">融氏集團・累計存下</div><div class="nw mono">'+money(rTotal())+'</div><div class="nwd">地標 '+rMarks()+' 棟・居民 '+cPop().toLocaleString()+' 人</div></div></section>';
+    var RL='<div class="rline" onclick="G2.rtab=\'mon\';render()"><span>'+(RD?RD.ic:'🏙️')+' 這個月預計存下 <b class="mono">'+money(RN.proj)+'</b></span><div class="rbar"><i style="width:'+RP+'%"></i></div><small>'+(RD?esc(RD.n)+' '+RP+'%':'')+' ›</small></div>';}
   var city='<section class="mcard ccard">'+(G2.warn?'<div class="cwarn">⚠️ '+esc(G2.warn)+'<br><small>你剛剛在這台的那幾下沒存到，現在顯示的是最新的城市，照這個再改一次就好</small><button onclick="G2.warn=\'\';render()">知道了</button></div>':'')+
-    (cOldGs()?'<div class="cwarn">⚠️ 後台還是舊版，所以城市存檔、對資料會很慢（每次都要重算全部）<br><small>把最新的 Code.gs 貼到 程式碼.gs → 儲存 → 部署 → 管理部署 → 編輯 → 版本選「新版本」→ 部署</small></div>':'')+(!G2.synced||cs()._tmp?'<div class="csync">'+(cs()._tmp?'⚠️ 城市資料沒讀到，先不能改（保護你的城市）・按右上角 🔄 重新整理':'🔄 正在跟後台對最新的城市…對完才能改')+'</div>':'')+'<div class="news">'+esc(news.txt)+'</div><div class="cfeed" id="cfeed">'+esc(cFeed()[0]||'')+'</div>'+(function(){cWx();var sk=skyHtml();return '<div class="cwrap '+sk.cls+'">'+sk.deco+'<div class="cbox" id="cbox">'+citySvg()+'</div></div>';})()+
-    '<div class="cstats"><div><span class="lbl">每小時收入</span><b class="mono" style="color:#059669">+'+fm(cRate())+'</b></div><div><span class="lbl">加成</span><b class="mono">×'+cMul().toFixed(2)+'</b></div><div><span class="lbl">居民</span><b class="mono">'+cPop().toLocaleString()+' 人</b></div><div><span class="lbl">土地</span><b class="mono">'+cSW()+'×'+cSH()+'</b></div></div>'+
+    (cOldGs()?'<div class="cwarn">⚠️ 後台還是舊版，所以城市存檔、對資料會很慢（每次都要重算全部）<br><small>把最新的 Code.gs 貼到 程式碼.gs → 儲存 → 部署 → 管理部署 → 編輯 → 版本選「新版本」→ 部署</small></div>':'')+(!G2.synced||cs()._tmp?'<div class="csync">'+(cs()._tmp?'⚠️ 城市資料沒讀到，先不能改（保護你的城市）・按右上角 🔄 重新整理':'🔄 正在跟後台對最新的城市…對完才能改')+'</div>':'')+(R?'':'<div class="news">'+esc(news.txt)+'</div><div class="cfeed" id="cfeed">'+esc(cFeed()[0]||'')+'</div>')+(function(){cWx();var sk=skyHtml();return '<div class="cwrap '+sk.cls+'">'+sk.deco+'<div class="cbox" id="cbox">'+citySvg()+'</div></div>';})()+
+    (R?RL:'<div class="cstats"><div><span class="lbl">每小時收入</span><b class="mono" style="color:#059669">+'+fm(cRate())+'</b></div><div><span class="lbl">加成</span><b class="mono">×'+cMul().toFixed(2)+'</b></div><div><span class="lbl">居民</span><b class="mono">'+cPop().toLocaleString()+' 人</b></div><div><span class="lbl">土地</span><b class="mono">'+cSW()+'×'+cSH()+'</b></div></div>')+
     ((G2.move||G2.edit)?'<div class="gbar on">'+(G2.move?'↔️ 點綠色空地把「'+esc(cDef(s.b[G2.move].k).n)+'」搬過去，點另一棟就互換':
       '<div class="etools">'+[['move','🏠 搬建築'],['road','🛣️ 鋪路／拆路']].map(function(x){return '<button class="'+((G2.tool||'move')===x[0]?'on':'')+'" onclick="G2.tool=\''+x[0]+'\';render()">'+x[1]+'</button>';}).join('')+'</div>'+
       ((G2.tool||'move')==='move'?'點要搬的建築，再點空地':(G2.tool==='road'?'點空地鋪路、點路拆掉（有建築的格子不能鋪）':'選一個分區，再點格子塗上去（再點一次清掉）<div class="ztools">'+Object.keys(ZONES).map(function(z){return '<button class="'+(G2.zone===z?'on':'')+'" style="background:'+ZONES[z].c+'" onclick="G2.zone=\''+z+'\';render()">'+ZONES[z].ic+' '+ZONES[z].n+'</button>';}).join('')+'<button class="'+(G2.zone==='erase'?'on':'')+'" onclick="G2.zone=\'erase\';render()">🧽 清除</button></div><small>店蓋在對的分區收入 +15%</small>')))+
       '<button onclick="G2.move=null;G2.edit=false;G2.tool=\'move\';render()">完成</button></div>':'')+
     (G2.undoLay&&(!G2.undoAt&&(G2.undoAt=Date.now()),Date.now()-G2.undoAt<600000)?'<div class="gbar on">🪄 城市規劃好了，不喜歡可以換回去<button onclick="cAutoUndo()">↩️ 復原</button><button onclick="G2.undoLay=null;render()">滿意</button></div>':'')+
-    '<div class="cbar2"><button class="gb" onclick="U.modal=\'atlas\';render()">🎁 解鎖圖鑑</button><button class="gb'+(G2.more?' on':'')+'" onclick="G2.more=!G2.more;render()">⋯ 更多</button><span class="gtip">點建築升級・新店靠任務解鎖</span></div>'+
-    (G2.more?'<div class="cmore"><button onclick="G2.more=false;cManualSave()">💾 手動儲存</button><button onclick="G2.more=false;cBakOpen()">🕘 城市備份</button><button onclick="G2.tags=G2.tags===false;try{localStorage.setItem(\'wa_ctag\',G2.tags?\'1\':\'0\');}catch(e){}render()">🏷️ '+(G2.tags===false?'顯示招牌':'隱藏招牌')+'</button></div>':'')+'</section>';
+    '<div class="cbar2">'+(R?'':'<button class="gb" onclick="U.modal=\'atlas\';render()">🎁 解鎖圖鑑</button>')+'<button class="gb'+(G2.more?' on':'')+'" onclick="G2.more=!G2.more;render()">⋯ 更多</button><span class="gtip">'+(R?'存到目標就蓋新地標・多存的讓店升級':'點建築升級・新店靠任務解鎖')+'</span></div>'+
+    (G2.more?'<div class="cmore"><button onclick="G2.more=false;cManualSave()">💾 手動儲存</button><button onclick="G2.more=false;cBakOpen()">🕘 城市備份</button><button onclick="G2.tags=G2.tags===false;try{localStorage.setItem(\'wa_ctag\',G2.tags?\'1\':\'0\');}catch(e){}render()">🏷️ '+(G2.tags===false?'顯示招牌':'隱藏招牌')+'</button>'+(R?'<button onclick="rMode(false)">↩️ 回到舊玩法</button>':'<button onclick="rMode(true)">🏙️ 改用存款模式</button>')+'</div>':'')+'</section>';
   var boxOK=rec&&s.box!==D.today;
   var st=cStreak(),nextS=st<3?3:st<7?7:st<30?30:0;
   var quest='<section class="mcard quest"><h3>🎯 今天</h3>'+(cFest()?'<div class="q hot"><span class="qi">🎆</span><span>發薪日慶典中：今天城市收入 <b>×2</b></span></div>':'')+
@@ -3376,6 +3474,11 @@ function cityPage(){if(!G2.synced&&!G2.gsBusy)setTimeout(gameSync,0);
         (gs?'<small class="upg grow" onclick="event.stopPropagation();cGrow(\''+x.key+'\')">🏗️ 可以擴建成 '+g.n+' 格（'+fm(cGrowCost(x.b))+'），每小時多 +'+fm(cGainGrow(x.key))+' ›</small>':g&&(x.b.lv||1)>=g.lv?'<small class="upg" style="color:#94A3B8">要擴建得先搬到旁邊有空地的地方</small>':g?'<small class="upg" style="color:#94A3B8">'+(cs().v3?'升到 Lv.'+g.lv+' 自動長成 '+g.n+' 格（收入 ×'+(g.n===2?'1.3':'1.7')+'）':'Lv.'+g.lv+' 可以擴建成 '+g.n+' 格')+'</small>':'')+'</div>'+
         (max?'<span class="lbl">滿級</span>':'<button class="up2'+(s.cash<c?' poor':'')+'" onclick="cUpgrade(\''+x.key+'\')">升級 '+fm(c)+'</button>')+'</div>';}).join('')+ml+'</section>';
   if(G2.partsOnly)return head+city;
+  if(R){var RT=WIDE()?[['mon','📅 本月'],['alb','🎁 收藏']]:[['city','🏙️ 城市'],['mon','📅 本月'],['alb','🎁 收藏']],rt=G2.rtab||RT[0][0];if(WIDE()&&rt==='city')rt='mon';
+    var rtb='<div class="ctab3 rtab">'+RT.map(function(t){return '<button class="'+(t[0]===rt?'on':'')+'" onclick="G2.rtab=\''+t[0]+'\';render()">'+t[1]+'</button>';}).join('')+'</div>';
+    var rb=rt==='alb'?rAlbum():rMonCard();
+    if(!WIDE())return '<div class="cityp">'+rtb+(rt==='city'?head+rReportHtml(false)+city:rb)+'</div>';
+    return '<div class="cityp"><div class="cpl">'+city+'</div><div class="cpr">'+head+rtb+rb+'</div></div>';}
   // 右邊改成分頁（不再一長串）：店家（升級）放第一個；電腦版地圖固定在左邊，升級時馬上看到城市變化
   var CT=[['biz','🏢 店家'],['pat','🍱 常客店'],['mega','🏗️ 大工程'],['col','🎁 圖鑑'],['quest','🎯 今天'],['sec','👩‍💼 靈兒'],['need','👥 市民'],['more','🏆 獎盃・紀錄']],ct=G2.ctab||'biz';
   var body=ct==='pat'?patCard():ct==='mega'?megaCard():ct==='col'?colCard():ct==='quest'?quest:ct==='sec'?mayorCard():ct==='need'?needsCard():ct==='more'?trophyCard()+histCard():biz;
@@ -3467,6 +3570,7 @@ function cV3Tick(s,msgs){if(s._tmp)return;s.got=s.got||{};
   if(!s.v3b){s.v3b=1;if(cReplan('總部移到正中間，周圍整理成廣場，高速公路一路開到總部前',s))msgs.unshift('👩‍💼 靈兒：老闆，總部移到正中間了，周圍整理成廣場，高速公路直達總部');}
   var grow=[];for(k in s.b){var gb=s.b[k],gz=cBSize(gb);if(gz[0]*gz[1]!==bW(gb)*bD(gb))grow.push(cDef(gb.k).n);}
   if(grow.length&&cReplan(grow.join('、')+' 長大了，重新安排位置',s)){msgs.unshift('🏗️ '+grow.join('、')+' 長大了！靈兒重新排好位置');G2.undoLay=null;}
+  if(cReal())return;
   var own2={};for(k in s.b)own2[s.b[k].k]=1;var add=[];
   CST.concat(CMK).forEach(function(d){if(own2[d.k]||s.got[d.k])return;if(cUnl(d).ok)add.push(d);});
   if(add.length){var nb=Object.assign({},s.b);add.forEach(function(d,i){nb['n'+i]={k:d.k,lv:1,inv:0};});var pl=cCityPlan(nb);
@@ -3895,7 +3999,7 @@ function cRotSpots(key){var s=cs(),b=s.b[key];if(!b||bW(b)*bD(b)!==2)return [];v
   return opts.filter(function(o){for(var a=0;a<nw;a++)for(var c=0;c<nd;c++){var cx=o[0]+a,cy=o[1]+c,ck=cx+','+cy;if(cx<0||cy<0||cx>=cSW()||cy>=cSH()||cRoad(cx,cy)||(occ[ck]&&occ[ck]!==key))return false;}return true;}).map(function(o){return {key:o[0]+','+o[1],w:nw,d:nd};});}
 function cRotate(key){if(!cReady())return;var s=cs(),b=s.b[key],r=cRotSpots(key)[0];if(!r)return toast('轉方向後會壓到路或別棟，先移動到空一點的地方',true);
   delete s.b[key];b.w=r.w;b.d=r.d;s.b[r.key]=b;G2.pop=r.key;U.form={key:r.key};render();cSave('🔄 轉好方向了');}
-function cOpen(key){U.modal='bld';U.form={key:key};render();}
+function cOpen(key){if(cReal()){var b=cs().b[key],d=b&&cDef(b.k);if(d)toast(d.ic+' '+d.n+(cIsMark(b.k)?'・地標':'・Lv.'+(b.lv||1)+'（多存錢的月份會自動升級）'));return;}U.modal='bld';U.form={key:key};render();}
 /* 找空地：有指定店種就先找「它的分區」裡的空地（留一格給它以後擴建）；分區滿了就把旁邊一整塊空的街區劃給它 */
 function cFreePlot(kind){var s=cs(),occ=cOcc(),hq=Object.keys(s.b).filter(function(k){return s.b[k].k==='hq';})[0]||'3,3',hp=hq.split(','),hb=s.b[hq]||{},cx=+hp[0]+(bW(hb)-1)/2,cy=+hp[1]+(bD(hb)-1)/2,mark=kind&&cIsMark(kind);
   var free=function(x,y){return x>=0&&y>=0&&x<cSW()&&y<cSH()&&!cRoad(x,y)&&!occ[x+','+y];};
@@ -4372,7 +4476,7 @@ function assetPage(){
   if(!WIDE())return '<div class="assetp">'+head+st+fuel+trend+cs3+'</div>';
   return '<div class="assetp dk2"><div>'+head+trend+fuel+'</div><div>'+st+cs3+'</div></div>';
 }
-/* ================= 📈 股票分頁（v151）：數字、持股、頁內買賣、跟 0050 比、操作分析、交易紀錄 ================= */
+/* ================= 📈 股票分頁（v152）：數字、持股、頁內買賣、跟 0050 比、操作分析、交易紀錄 ================= */
 function stkName(x){if(x.n)return x.n;var A=D.asset||{},m=(A.hold||[]).concat(A.sells||[],A.buys||[]).filter(function(y){return y.c===x.c&&y.n;})[0]||(A.sq||{})[x.c];return (m&&m.n)||x.c;}
 function stkUnit(c){return /^AU\d{4}$/.test(c)?'台錢':'股';}
 function stkTaxR(c){return /^AU\d{4}$/.test(c)?0:/^00/.test(c)?0.001:0.003;} // ETF 0.1%、個股 0.3%、黃金現貨免
@@ -4749,7 +4853,7 @@ function deskHtml(M){
     '<button class="nhm'+(cn==='board'?' on':'')+'" onclick="go(\'board\')">'+IC2.board+'完整董事會'+navBadge('board','nc')+'</button>'+
     '<div class="sbsp"></div>'+(cn==='home'?'':themeCard())+
     '<div class="sbfoot"><span id="sync" onclick="saveNow()" style="cursor:pointer" title="按一下：馬上存到雲端＋同步">'+syncText()+'</span><button class="sbb" onclick="openSetup()" title="連線設定">'+IC.gear+'</button></div></nav>';
-  var head=brd?'靈兒的<em>晨報</em>':day?(lt?'今天記了 <em>'+lt+'</em> 筆工作':'今天做了什麼？'):mm?(U.msub==='city'?'融氏集團・<em>'+fm(cNW())+'</em>':U.msub==='ana'?'錢花在哪裡':mo.recorded?(mo.zero?'今天沒花錢，<em>讚</em>':'今天花了 <em>'+money(mo.dayOut)+'</em>'):'記帳')+'':tree?(U.view==='home'?'💼 工作':U.view==='cust'?'🌳 全部事項':'📅 依日期')
+  var head=brd?'靈兒的<em>晨報</em>':day?(lt?'今天記了 <em>'+lt+'</em> 筆工作':'今天做了什麼？'):mm?(U.msub==='city'?(cReal()?'這個月預計存 <em>'+money(rNow().proj)+'</em>':'融氏集團・<em>'+fm(cNW())+'</em>'):U.msub==='ana'?'錢花在哪裡':mo.recorded?(mo.zero?'今天沒花錢，<em>讚</em>':'今天花了 <em>'+money(mo.dayOut)+'</em>'):'記帳')+'':tree?(U.view==='home'?'💼 工作':U.view==='cust'?'🌳 全部事項':'📅 依日期')
     :'行程月曆';
   var hero='<div class="hero"><div class="ht"><div class="greet">'+greet+'・'+esc(mdw(t))+'</div><h1>'+head+'</h1></div><div class="ha">'+
     (tree&&U.view!=='home'?'<label class="sbox">'+IC.search+'<input id="q" placeholder="搜尋公司、機台、問題" value="'+esc(U.q)+'" oninput="U.q=this.value;render()"></label>':'')+
@@ -4842,7 +4946,7 @@ function navInfo(k){var mo=D.money||{};
   if(k==='work'){var n=ovCount();return {n:n};}
   if(k==='board'){var bn=boardNew()?(Number(G2.board&&G2.board.n)||0):0;return {n:bn,tag:boardNew()&&!bn?'新':''};}
   if(k==='rec'){return {};}
-  if(k==='city'){var cp=cPend&&cs().box!==D.today&&mo.recorded;return {tag:cp?'領獎':''};}
+  if(k==='city'){if(cReal())return {tag:rReport()?'月報':''};var cp=cPend&&cs().box!==D.today&&mo.recorded;return {tag:cp?'領獎':''};}
   return {};}
 function navBadge(k,cls){var i=navInfo(k);return i.n?'<b class="'+cls+'">'+i.n+'</b>':i.tag?'<b class="'+cls+' t">'+i.tag+'</b>':'';}
 /* 🌏 每日主題（theme.js 共用）：背景場景、晚上變暗；靈兒依主題說話 */
@@ -5003,8 +5107,9 @@ function statMoneyCat(){var S=monStats(),mx=S.cats.length?S.cats[0][1]:1;
 function homeHtml(){var WD=WIDE(),T=catTiles(false),ms=moneyTips(),op=U.hx==='tips';
   var tips=ms.length?'<div class="ntip'+(op?' op':'')+'"><div class="ntiph" onclick="U.hx=U.hx===\'tips\'?\'\':\'tips\';render()"><small>靈兒的記帳建議</small><b>'+ms.length+' 件</b><em>'+(op?'收起 ⌃':'看 ›')+'</em></div>'+(op?ms.join(''):'')+'</div>':'';
   var stats='<div class="nstats">'+statWork()+statMoneyTot()+statMoneyCat()+'</div>',nib=(D.inbox||[]).length,imp=U.imp?impHtml():nib?'<button class="nimpb inb" onclick="impInbox()"><span>📥</span><b>Claude 送來 '+nib+' 筆</b><small>等你確認才會寫進去</small><i>›</i></button>':'<button class="nimpb" onclick="impOpen()"><span>📥</span><b>貼上 Claude 紀錄</b><small>截圖整理好的記帳、股票、事項</small><i>›</i></button>';
-  if(WD)return '<div class="nhome dsk">'+lingHero()+'<div class="nrow">'+destBox()+addBox()+'</div>'+imp+stats+'<div class="ndg">'+themeCard()+'<div>'+tips+'</div></div></div>';
-  return '<div class="nhome">'+lingHero()+'<div class="nrow">'+destBox()+addBox()+'</div>'+imp+
+  var rr=rReportHtml(true);
+  if(WD)return '<div class="nhome dsk">'+lingHero()+rr+'<div class="nrow">'+destBox()+addBox()+'</div>'+imp+stats+'<div class="ndg">'+themeCard()+'<div>'+tips+'</div></div></div>';
+  return '<div class="nhome">'+lingHero()+rr+'<div class="nrow">'+destBox()+addBox()+'</div>'+imp+
     '<div class="ntiles">'+T.w+T.m+'</div>'+T.c+stats+tips+themeCard()+
     '<button class="nbrd" onclick="go(\'board\')">'+IC2.board+'完整董事會'+navBadge('board','nc')+'<b>›</b></button></div>';}
 function curNav(){return U.home?'home':U.mode==='money'?(U.msub==='city'?'city':'rec'):(U.tab==='board'?'board':U.tab==='tools'?'tools':'work');}
