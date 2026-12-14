@@ -1421,6 +1421,44 @@ body:not(.wide) .impb{flex-wrap:wrap}body:not(.wide) .impb .implk{flex:1 1 100%;
 .str small{display:block;font-size:11.5px;color:#64748B}.str>span:nth-child(3){text-align:right}.str .x{width:24px;height:24px}.str .au{color:#DC2626}.str .ad{color:#16A34A}.str .swy{color:#8A6A4A}
 .str i{font-style:normal;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;margin-right:2px}.str i.stb{background:#FEE2E2;color:#B91C1C}.str i.sts{background:#DCFCE7;color:#15803D}
 .sone{cursor:pointer}.stkp{display:flex;flex-direction:column;gap:14px}.stkp .mtop{margin:0}
+/* 🖥️ v153 居家辦公儀表板 */
+.wfh{max-width:1500px;margin:0 auto}
+.wfhtop{display:grid;grid-template-columns:auto 1.4fr 1fr 1fr;gap:12px;align-items:stretch;margin-bottom:12px}
+.wfhtop .nbx{margin:0}
+.wfhclk,.wfhsay{background:rgba(255,255,255,.9);border-radius:18px;padding:10px 18px;box-shadow:0 1px 3px rgba(20,30,50,.06),0 8px 22px rgba(20,30,50,.07);display:flex;flex-direction:column;justify-content:center}
+.wfhclk b{font-size:34px;font-weight:700;color:#2B2622;letter-spacing:1px;line-height:1.1;font-variant-numeric:tabular-nums}.wfhclk small{font-size:13px;color:#8A7F75}
+.wfhsay{flex-direction:row;align-items:center;gap:12px}.wfhsay img{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none}.wfhsay p{margin:0;font-size:15px;color:#3A332D;line-height:1.5}
+.wfhg{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:14px;align-items:start;margin-bottom:14px}
+.wfhc{background:rgba(255,255,255,.9);border-radius:20px;padding:14px 16px 16px;box-shadow:0 1px 3px rgba(20,30,50,.06),0 8px 22px rgba(20,30,50,.07);min-width:0;color:#2B2622}
+body.themed.night .wfhc,body.themed.night .wfhclk,body.themed.night .wfhsay{background:rgba(255,255,255,.94)}
+.wfhh{display:flex;align-items:center;gap:8px;margin-bottom:10px}.wfhh>span{width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
+.wfhh svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wfhc.w .wfhh>span{background:#E6EEF8;color:#2F5F9A}.wfhc.m .wfhh>span{background:#E5F3EA;color:#25794F}.wfhc.s .wfhh>span{background:#EFE8F7;color:#6B4FA0}
+.wfhh>b{font-size:20px;font-weight:800;flex:1}.wfhh button{border:0;background:#fff;color:var(--acc,#B5652B);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;box-shadow:0 0 0 1px rgba(181,101,43,.25)}
+.wfhn{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:6px}.wfhn.two{grid-template-columns:1fr 1fr}
+.wfhn>div{background:#F7F3EE;border-radius:14px;padding:9px 11px;cursor:pointer;min-width:0}.wfhn b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:#2B2622}.wfhn small{font-size:12px;color:#7A7068}
+.wfhn .r b{color:#DC2626}.wfhn .g b{color:#2F7A4F}.wfhn b.ov{color:#DC2626}.wfhn b.gd{color:#2F7A4F}.wfhn b.au,.wfhsr .au{color:#DC2626}.wfhn b.ad,.wfhsr .ad{color:#16A34A}
+.wfhs{font-size:13px;font-weight:700;color:#5A5048;margin:12px 0 6px;display:flex;gap:8px;align-items:baseline}.wfhs small{font-weight:400;color:#9A8F85}
+.wfht{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:#FBF9F6;border-left:3px solid transparent;margin-bottom:6px}
+.wfht.lv1{border-left-color:#D97706}.wfht.lv2{border-left-color:#DC2626}
+.wfhtm{flex:1;min-width:0;cursor:pointer}.wfhtm b{font-size:14.5px;font-weight:600}.wfhtm small{display:block;font-size:12px;color:#8A7F75;margin-top:2px}
+.wfhcu{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:6px;background:hsl(var(--h),30%,93%);color:hsl(var(--h),35%,32%);margin-right:6px;vertical-align:1px}
+.wfhr,.wfhm{font-style:normal;font-size:11px;margin-left:6px;color:#DC2626;font-weight:700}.wfhm{color:#2F5F9A}
+.wfhta{display:flex;gap:5px;flex:none}.wfhta button{border:1px solid #DDD3C8;background:#fff;border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}.wfhta button.g{background:#2F5D46;border-color:#2F5D46;color:#fff}
+.wfhw{display:flex;align-items:center;gap:4px;padding:6px 4px;border-bottom:1px dashed #EAE3DA;cursor:pointer;font-size:13.5px}.wfhw b{flex:1;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wfhw i{font-style:normal;font-size:12px;color:#8A7F75;flex:none}.wfhw i.w{color:#B45309}.wfhw i.r{color:#DC2626}
+.wfhe{padding:12px;text-align:center;color:#7A7068;font-size:13.5px}
+.wfhdue{background:#FEF6E4;border:1px solid #F4D9A6;color:#7A4E0E;border-radius:12px;padding:7px 10px;font-size:13px;margin-bottom:8px}
+.wfhl{display:flex;flex-wrap:wrap;gap:5px}.wfhl span{background:#F7F3EE;border-radius:999px;padding:3px 10px;font-size:12.5px}.wfhl b{font-weight:600}
+.wfhadd{margin-top:10px;background:#FBF9F6;border-radius:14px;padding:10px}.wfhadd input{width:100%;box-sizing:border-box;border:1px solid #DDD3C8;border-radius:10px;padding:8px 10px;font:inherit;font-size:17px;margin-bottom:8px;background:#fff}
+.wfhadd>div{display:flex;flex-wrap:wrap;gap:5px}.wfhadd button{border:1px solid #DDD3C8;background:#fff;border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}.wfhadd button:hover{border-color:var(--acc,#B5652B)}
+.wfhadd small{display:block;font-size:11.5px;color:#9A8F85;margin-top:6px}
+.wfhcat>div{display:grid;grid-template-columns:80px 1fr auto;gap:8px;align-items:center;font-size:13px;padding:3px 0;cursor:pointer}.wfhcat i{height:7px;border-radius:4px;background:#F0EBE4;overflow:hidden}.wfhcat u{display:block;height:100%;border-radius:4px}.wfhcat b{font-weight:600;font-variant-numeric:tabular-nums}
+.wfhh2,.wfhsr{display:grid;grid-template-columns:1fr 64px 70px 80px;gap:6px;align-items:center}.wfhh2{font-size:11.5px;color:#9A8F85;padding:0 4px 4px}.wfhh2 span:not(:first-child),.wfhsr>span:not(:first-child){text-align:right}
+.wfhsr{padding:7px 4px;border-top:1px solid #F0EBE4;cursor:pointer;font-size:13.5px}.wfhsr:hover{background:#FBF9F6}.wfhsr b{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wfhsr small{font-size:11px;color:#9A8F85}
+.wfhbm{margin-top:10px;border-radius:12px;padding:8px 10px;font-size:13.5px}.wfhbm.ok{background:#EAF5EE;color:#24613F}.wfhbm.bad{background:#FDECEC;color:#9B2C2C}.wfhbm small{display:block;font-size:12px;opacity:.8}
+.wfhft{font-size:11.5px;color:#9A8F85;margin-top:8px}
+@media (max-width:1380px){.wfhg{grid-template-columns:1fr 1fr}.wfhg .wfhc.w{grid-column:1/-1}.wfhtop{grid-template-columns:auto 1fr 1fr}.wfhtop .wfhsay{grid-column:1/-1;order:5}}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -1441,7 +1479,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v152',APP_NAME='工作整理區';
+var APPV='v153',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -5104,11 +5142,50 @@ function statMoneyTot(){var S=monStats(),t=D.today,mo=D.money||{},df=S.last?Math
 function statMoneyCat(){var S=monStats(),mx=S.cats.length?S.cats[0][1]:1;
   return '<div class="sbx c"><div class="sbh"><span class="sbi">'+IC2.chart+'</span>花在哪裡<small>本月・不含固定 '+money(S.vtot)+'</small></div>'+
     (S.cats.length?'<div class="shb cat">'+S.cats.slice(0,7).map(function(c){return '<div onclick="U.anaV=\'spend\';U.acat=\''+jsq(c[0])+'\';go(\'ana\')"><span>'+(CATI[c[0]]||'')+' '+esc(c[0])+'</span><i><u style="width:'+Math.round(c[1]/mx*100)+'%;background:'+(CATC[c[0]]||'#94A3B8')+'"></u></i><b>'+money(c[1])+'</b><em>'+Math.round(c[1]/Math.max(1,S.vtot)*100)+'%</em></div>';}).join('')+'</div>':'<div class="sempty">這個月除了固定支出還沒有花費</div>')+'</div>';}
+/* 🖥️ 居家辦公儀表板（v153，電腦版首頁）：上面一條（時間・靈兒・今天去哪・新增）＋ 工作／帳務／股票 三欄；資料照舊每 2 分鐘自動更新 */
+function wfhClock(){var n=new Date(),p=function(x){return (x<10?'0':'')+x;};return '<b>'+p(n.getHours())+':'+p(n.getMinutes())+'</b><small>'+(n.getMonth()+1)+'/'+n.getDate()+' 星期'+'日一二三四五六'[n.getDay()]+'</small>';}
+setInterval(function(){var e=document.getElementById('wfhclk');if(e)e.innerHTML=wfhClock();},20000);
+function wfhSay(){var hr=new Date().getHours(),hi=hr<5?'這麼晚還在忙':hr<11?'早安':hr<14?'午安':hr<18?'下午好':'晚上好',K=wkData();
+  var red=K.me.filter(function(t){return lingJudge(t,'me').lv===2;}),late=K.wait.filter(function(t){return waitDays(t)>=WAIT_LIMIT;});
+  return isWorkday()&&!D.curDest?'融，'+hi+'～上班日先記一下今天去哪喔。':red.length?'有 '+red.length+' 件要注意，先處理「'+esc(red[0].short||red[0].title)+'」吧。':late.length?late.length+' 件等太久了，可以催一下。':'融，'+hi+'。今天慢慢來。';}
+function wfhWork(){var K=wkData(),S=wkStats(),me=K.me.concat(K.pdue),top=me.slice().sort(function(a,b){return lingJudge(b,'me').lv-lingJudge(a,'me').lv;}).slice(0,5);
+  var row=function(t){var J=lingJudge(t,K.pdue.indexOf(t)>=0?'park':'me'),cu=t.customer||'其他',id=t.id,m=mailOf(t);
+    return '<div class="wfht lv'+J.lv+'"><div class="wfhtm" onclick="pick(\'t:'+id+'\')"><span class="wfhcu" style="--h:'+hue(cu)+'">'+esc(cu)+'</span><b>'+esc(t.short||shortOf(t.title))+'</b>'+
+      (t.red?'<i class="wfhr">急</i>':m&&m.fresh?'<i class="wfhm">新信</i>':'')+(J.say?'<small>🧚 '+J.say+'</small>':'')+'</div>'+
+      '<div class="wfhta"><button class="g" onclick="U.form={note:\'\'};doAct(\''+id+'\',\'done\')">✓ 結案</button><button onclick="pick(\'t:'+id+'\')">記進度</button></div></div>';};
+  var wt=K.wait.slice(0,3);
+  return '<section class="wfhc w"><div class="wfhh"><span>'+IC2.brief+'</span><b>工作</b><button onclick="U.wcol=\'me\';go(\'work\')">進入工作頁 ›</button></div>'+
+    '<div class="wfhn"><div onclick="U.wcol=\'me\';go(\'work\')"><b>'+S.me+'</b><small>換我處理</small></div><div onclick="U.wcol=\'wt\';go(\'work\')"><b>'+S.wt+'</b><small>等待中</small></div><div class="'+(S.red+S.late?'r':'')+'"><b>'+(S.red+S.late)+'</b><small>要注意</small></div><div class="g"><b>'+S.wkDone+'</b><small>本週結案</small></div></div>'+
+    '<div class="wfhs">換我處理'+(me.length>5?'<small>前 5 件・共 '+me.length+' 件</small>':'')+'</div>'+(top.length?top.map(row).join(''):'<div class="wfhe">✓ 沒有換你的事</div>')+
+    (wt.length?'<div class="wfhs">等最久的</div>'+wt.map(function(t){var d=waitDays(t);return '<div class="wfhw" onclick="pick(\'t:'+t.id+'\')"><span class="wfhcu" style="--h:'+hue(t.customer||'其他')+'">'+esc(t.customer||'其他')+'</span><b>'+esc(t.short||shortOf(t.title))+'</b><i class="'+(d>=10?'r':d>=WAIT_LIMIT?'w':'')+'">等 '+d+' 天</i></div>';}).join(''):'')+'</section>';}
+function wfhMoney(){var mo=D.money||{},B=monBudget(),S=monStats(),dv=fixDue(),L=todaySpend(),td=mo.dayOut||0,top=(mo.top||[]).slice(0,8),mx=S.cats.length?S.cats[0][1]:1;
+  return '<section class="wfhc m"><div class="wfhh"><span>'+IC2.wallet+'</span><b>帳務</b><button onclick="go(\'rec\')">進入記帳頁 ›</button></div>'+
+    (dv.length?'<div class="wfhdue">📌 '+dv.map(function(x){return (x.due===+D.today.slice(8)?'今天要繳 ':'還沒記 ')+'<b>'+esc(x.n)+' '+money(x.a)+'</b>';}).join('・')+'</div>':'')+
+    '<div class="wfhn two"><div onclick="go(\'rec\')"><b class="'+(B.day>=0&&td>B.day?'ov':'')+'">'+money(td)+'</b><small>今天花費'+(B.day>0?'・能花 '+money(B.day):'')+'</small></div><div onclick="go(\'rec\')"><b class="'+(B.left<0?'ov':'gd')+'">'+money(B.left)+'</b><small>本月還能花・每天 '+money(Math.max(0,B.day))+'</small></div></div>'+
+    '<div class="wfhs">今天記了'+(L.length?'<small>'+L.length+' 筆</small>':'')+'</div>'+(L.length?'<div class="wfhl">'+L.map(function(e){return '<span>'+(EMO[e.item]||'・')+' '+esc(e.item)+' <b>'+money(e.amount)+'</b></span>';}).join('')+'</div>':'')+
+    '<div class="wfhadd"><input id="wfhamt" type="number" inputmode="numeric" placeholder="金額" value="'+esc(U.wfha||'')+'" oninput="U.wfha=this.value"><div>'+top.map(function(x){return '<button onclick="wfhAdd(\''+jsq(x[0])+'\',\''+jsq(x[1])+'\')">'+(EMO[x[1]]||'✏️')+' '+esc(x[1])+'</button>';}).join('')+'<button onclick="go(\'add\')">其他 ›</button></div><small>打金額 → 點項目就記好了</small></div>'+
+    (S.cats.length?'<div class="wfhs">本月花在哪<small>不含固定 '+money(S.vtot)+'</small></div><div class="wfhcat">'+S.cats.slice(0,4).map(function(c){return '<div onclick="U.anaV=\'spend\';U.acat=\''+jsq(c[0])+'\';go(\'ana\')"><span>'+(CATI[c[0]]||'')+' '+esc(c[0])+'</span><i><u style="width:'+Math.round(c[1]/mx*100)+'%;background:'+(CATC[c[0]]||'#94A3B8')+'"></u></i><b>'+money(c[1])+'</b></div>';}).join('')+'</div>':'')+'</section>';}
+function wfhAdd(c,i){var e=document.getElementById('wfhamt'),v=e?e.value:U.wfha;if(!(Number(v)>0)){toast('先打金額',true);if(e)e.focus();return;}
+  U.mon=U.mon||{};U.mon.date='';U.mon.note='';U.mon.amt=String(Math.round(Number(v)));U.wfha='';if(e)e.blur();addMoney(c,i);}
+function wfhStock(){var A=D.asset||{},hold=(A.hold||[]).slice();
+  var h='<section class="wfhc s"><div class="wfhh"><span>'+IC2.chart+'</span><b>股票</b><button onclick="go(\'stock\')">進入股票頁 ›</button></div>';
+  if(!D.asset||A.err||!hold.length)return h+'<div class="wfhe">'+(hold.length||!D.asset?'後台還沒更新股價':'目前沒有持股')+'</div></section>';
+  var dp=hold.reduce(function(a,x){return a+(x.p&&x.y?x.q*(x.p-x.y):0);},0),un=hold.reduce(function(a,x){return a+(x.p&&x.cost?x.q*(x.p-x.cost):0);},0),BM=stkBench('mon');
+  hold.sort(function(a,b){return b.q*(b.p||b.cost)-a.q*(a.p||a.cost);});
+  return h+'<div class="wfhn two"><div onclick="go(\'stock\')"><b class="'+upc(dp)+'">'+(dp>0?'▲ ':dp<0?'▼ ':'')+money(Math.abs(Math.round(dp)))+'</b><small>今天漲跌</small></div><div onclick="go(\'stock\')"><b class="'+upc(un)+'">'+sgn(un)+'</b><small>帳面損益・市值 '+money(A.stock||0)+'</small></div></div>'+
+    '<div class="wfhs">持股・今天</div><div class="wfhh2"><span>股票</span><span>股價</span><span>漲跌</span><span>今天</span></div>'+
+    hold.map(function(x){var ch=x.p&&x.y?(x.p-x.y)/x.y*100:0,d=x.p&&x.y?x.q*(x.p-x.y):0;
+      return '<div class="wfhsr" onclick="go(\'stock\')"><span><b>'+esc(x.n||x.c)+'</b><small>'+esc(x.c)+'</small></span><span class="mono">'+(x.p||'—')+'</span><span class="mono '+upc(ch)+'">'+(ch>0?'+':ch<0?'−':'')+Math.abs(ch).toFixed(2)+'%</span><span class="mono '+upc(d)+'">'+sgn(d)+'</span></div>';}).join('')+
+    (BM?'<div class="wfhbm '+(BM.me>=BM.bm?'ok':'bad')+'">這個月 '+(BM.me>=BM.bm?'贏':'輸')+' 0050 <b class="mono">'+money(Math.abs(BM.me-BM.bm))+'</b><small>你 '+(BM.mp>=0?'+':'−')+Math.abs(BM.mp).toFixed(1)+'%・0050 '+(BM.bp>=0?'+':'−')+Math.abs(BM.bp).toFixed(1)+'%</small></div>':'')+
+    '<div class="wfhft">紅漲綠跌・股價跟著後台更新</div></section>';}
+function dashHtml(imp,rr,tips){
+  return '<div class="wfh"><div class="wfhtop"><div class="wfhclk" id="wfhclk">'+wfhClock()+'</div><div class="wfhsay"><img src="'+LING_IMG+'" alt=""><p>'+wfhSay()+'</p></div>'+destBox()+addBox()+'</div>'+
+    rr+imp+'<div class="wfhg">'+wfhWork()+wfhMoney()+wfhStock()+'</div><div class="ndg">'+themeCard()+'<div>'+tips+'</div></div></div>';}
 function homeHtml(){var WD=WIDE(),T=catTiles(false),ms=moneyTips(),op=U.hx==='tips';
   var tips=ms.length?'<div class="ntip'+(op?' op':'')+'"><div class="ntiph" onclick="U.hx=U.hx===\'tips\'?\'\':\'tips\';render()"><small>靈兒的記帳建議</small><b>'+ms.length+' 件</b><em>'+(op?'收起 ⌃':'看 ›')+'</em></div>'+(op?ms.join(''):'')+'</div>':'';
   var stats='<div class="nstats">'+statWork()+statMoneyTot()+statMoneyCat()+'</div>',nib=(D.inbox||[]).length,imp=U.imp?impHtml():nib?'<button class="nimpb inb" onclick="impInbox()"><span>📥</span><b>Claude 送來 '+nib+' 筆</b><small>等你確認才會寫進去</small><i>›</i></button>':'<button class="nimpb" onclick="impOpen()"><span>📥</span><b>貼上 Claude 紀錄</b><small>截圖整理好的記帳、股票、事項</small><i>›</i></button>';
   var rr=rReportHtml(true);
-  if(WD)return '<div class="nhome dsk">'+lingHero()+rr+'<div class="nrow">'+destBox()+addBox()+'</div>'+imp+stats+'<div class="ndg">'+themeCard()+'<div>'+tips+'</div></div></div>';
+  if(WD)return dashHtml(imp,rr,tips);
   return '<div class="nhome">'+lingHero()+rr+'<div class="nrow">'+destBox()+addBox()+'</div>'+imp+
     '<div class="ntiles">'+T.w+T.m+'</div>'+T.c+stats+tips+themeCard()+
     '<button class="nbrd" onclick="go(\'board\')">'+IC2.board+'完整董事會'+navBadge('board','nc')+'<b>›</b></button></div>';}
