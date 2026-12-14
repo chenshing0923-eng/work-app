@@ -2487,6 +2487,23 @@ function isFixedSpend(e) {
   return e.cat === '固定' || FIXED_ITEMS.indexOf(e.item) >= 0 || (e.item === '停車' && e.amount >= 1000) || (e.item === '訂閱' && e.amount >= 550 && e.amount <= 750);
 }
 
+/* 🚬 菸錢預留（跟 App 一樣）：SMOKE_START 起每月先撥 SMOKE_MON，買菸從預留扣、不算生活花費；不夠的差額才算進當月生活花費 */
+const SMOKE_MON = 4000, SMOKE_START = '2026-12';
+function isSmokeSpend(e) { return e.io === '支出' && /菸/.test(e.item || '') && e.date.slice(0, 7) >= SMOKE_START; }
+function smokeFund(ym, all) {
+  all = (all || ledgerRows()).filter(function (e) { return e.src !== LEDGER_FUEL_SRC && isSmokeSpend(e); });
+  if (ym < SMOKE_START) return { bal: 0, over: 0, used: 0, res: 0 };
+  let bal = 0, m = SMOKE_START, o = null;
+  while (m <= ym) {
+    const mm = m, u = all.filter(function (e) { return e.date.slice(0, 7) === mm; }).reduce(function (a, e) { return a + e.amount; }, 0), have = bal + SMOKE_MON;
+    bal = Math.max(0, have - u);
+    if (m === ym) o = { bal: bal, over: Math.max(0, u - have), used: u, res: SMOKE_MON };
+    const y = Number(m.slice(0, 4)), mo = Number(m.slice(5));
+    m = mo === 12 ? (y + 1) + '-01' : y + '-' + ('0' + (mo + 1)).slice(-2);
+  }
+  return o;
+}
+
 function moneyData(dateStr) {
   const d = parseYmd(String(dateStr || '').slice(0, 10)) || parseYmd(logDate());
   const key = ymd(d);
@@ -2525,11 +2542,12 @@ function moneyData(dateStr) {
   // 本月各類別、上個月同期
   // catSum＝本月各類別「不含固定支出」（App 首頁、Scriptable、LINE 的「花在哪」都看這個）；catAll＝含固定
   const catSum = {}, catAll = {};
-  let fixOut = 0;
+  let fixOut = 0, smokeOut = 0;
   monRows.forEach(function (e) {
     if (e.io !== '支出') return;
     catAll[e.cat] = (catAll[e.cat] || 0) + e.amount;
     if (isFixedSpend(e)) { fixOut += e.amount; return; }
+    if (isSmokeSpend(e)) { smokeOut += e.amount; return; } // 菸錢從預留出，不算「花在哪」
     catSum[e.cat] = (catSum[e.cat] || 0) + e.amount;
   });
   const lm = new Date(d.getFullYear(), d.getMonth() - 1, 1);
@@ -2544,7 +2562,7 @@ function moneyData(dateStr) {
   }
   return {
     recent: recent,
-    week: week, catSum: catSum, catAll: catAll, fixOut: fixOut, lastSame: lastSame, totalDays: total,
+    week: week, catSum: catSum, catAll: catAll, fixOut: fixOut, smokeOut: smokeOut, smoke: smokeFund(mon, all), lastSame: lastSame, totalDays: total,
     date: key, label: md(d), isToday: key === logDate(),
     prev: ymd(addDays(d, -1)), next: key < logDate() ? ymd(addDays(d, 1)) : '',
     cats: cats, top: top,
@@ -3066,7 +3084,7 @@ function menuCard(text) {
 }
 
 /* ============================== 📱 LINE 選單 v2（花費｜股票｜工作）：按了回卡片＝回覆訊息，不算推播額度 ============================== */
-const SALARY = 49773; // 跟 App 一樣
+const SALARY = 49773; // 跟 App 一樣（只拿來算，卡片不顯示）
 const UPC = function (v) { return v > 0 ? C.red : v < 0 ? '#16A34A' : C.gray; }; // 台股：漲紅跌綠
 const sgnM = function (v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + '$' + Math.abs(Math.round(v)).toLocaleString(); };
 const kvRow = function (l, v, col, o) { return fbox('horizontal', [fx(l, { size: 'sm', color: C.gray, flex: 5 }), fx(v, { size: 'sm', weight: 'bold', align: 'end', color: col || '#1F2D24', flex: 5 })], o || {}); };
@@ -3087,21 +3105,22 @@ function fixBillsB() {
 /* 本月還能花：薪水 − 固定清單 − 已花的生活花費，÷ 剩幾天（含今天） */
 function budgetB() {
   const m = moneyData(logDate()), F = fixBillsB();
-  const life = m.monthOut - m.fixOut, can = SALARY - F.tot, left = can - life, dl = m.daysInMonth - m.dayOfMonth + 1;
-  return { m: m, F: F, life: life, can: can, left: left, dl: dl, day: Math.floor(left / dl) };
+  const S = m.smoke, life = m.monthOut - m.fixOut - m.smokeOut + S.over, can = SALARY - F.tot - S.res, left = can - life, dl = m.daysInMonth - m.dayOfMonth + 1;
+  return { m: m, F: F, S: S, life: life, can: can, left: left, dl: dl, day: Math.floor(left / dl) };
 }
 function cardLeft() {
   const B = budgetB(), m = B.m, t = parseYmd(logDate());
   const pace = Math.round(B.life / m.dayOfMonth * m.daysInMonth), over = pace > B.can;
+  const dayLife = m.dayOut - m.list.filter(function (e) { return e.io === '支出' && /菸/.test(e.item || ''); }).reduce(function (a, e) { return a + e.amount; }, 0);
   const body = [
     fbox('vertical', [fx('每天還能花', { size: 'xs', color: C.gray }), fx(B.day > 0 ? '$' + B.day.toLocaleString() : '$0', { size: '3xl', weight: 'bold', color: B.day > 0 ? C.green : C.red })]),
     fstack([{ w: Math.min(B.life, B.can), color: B.left < 0 ? C.red : C.green }, { w: Math.max(0, B.left), color: C.line }], '12px'),
     fsep(),
-    kvRow('薪水', '$' + SALARY.toLocaleString(), null, { margin: 'md' }),
-    kvRow('− 本月固定', '$' + B.F.tot.toLocaleString()),
+    kvRow('本月可花', '$' + B.can.toLocaleString(), null, { margin: 'md' }),
     kvRow('− 已花生活費', '$' + B.life.toLocaleString()),
     kvRow('＝ 還能花', (B.left < 0 ? '−' : '') + '$' + Math.abs(B.left).toLocaleString(), B.left < 0 ? C.red : C.green),
-    kvRow('今天花了', '$' + m.dayOut.toLocaleString(), B.day > 0 && m.dayOut > B.day ? C.red : null),
+    kvRow('今天花了', '$' + m.dayOut.toLocaleString(), B.day > 0 && dayLife > B.day ? C.red : null),
+    fx('可花＝已扣固定 $' + B.F.tot.toLocaleString() + '、菸錢預留・🚬 預留還有 $' + B.S.bal.toLocaleString(), { size: 'xxs', color: C.gray, margin: 'sm', wrap: true }),
     fx(over ? '🧚 照這速度月底會花 $' + pace.toLocaleString() + '，比能花的多 $' + (pace - B.can).toLocaleString() + '，後面收一點' : '🧚 照這速度月底花 $' + pace.toLocaleString() + '，在範圍內 👍',
       { size: 'xs', color: over ? C.red : C.green, margin: 'md' }),
   ];
@@ -3126,18 +3145,18 @@ function cardSave() {
   const B = budgetB(), m = B.m;
   let goal = 10000;
   try { const g = JSON.parse(gameRaw() || '{}'); if (g && g.rgoal) goal = Number(g.rgoal) || goal; } catch (e) { /* ignore */ }
-  const now = SALARY - m.monthOut, proj = Math.round(SALARY - B.F.tot - B.life / m.dayOfMonth * m.daysInMonth), ok = proj >= goal;
+  const now = B.left, proj = Math.round(B.can - B.life / m.dayOfMonth * m.daysInMonth), ok = proj >= goal;
   const body = [
     fbox('vertical', [fx('月底預計存下', { size: 'xs', color: C.gray }), fx((proj < 0 ? '−' : '') + '$' + Math.abs(proj).toLocaleString(), { size: '3xl', weight: 'bold', color: ok ? C.green : C.red })]),
     fstack([{ w: Math.max(0, Math.min(proj, goal)), color: ok ? C.green : C.amber }, { w: Math.max(0, goal - Math.max(0, proj)), color: C.line }], '12px'),
     fx('目標 $' + goal.toLocaleString() + '・' + (ok ? '達標，城市可以蓋新地標 🏗️' : '還差 $' + (goal - proj).toLocaleString()), { size: 'xs', color: ok ? C.green : C.red, margin: 'sm' }),
     fsep(),
-    kvRow('薪水', '$' + SALARY.toLocaleString(), null, { margin: 'md' }),
-    kvRow('這個月已經花', '$' + m.monthOut.toLocaleString()),
+    kvRow('本月可花', '$' + B.can.toLocaleString(), null, { margin: 'md' }),
+    kvRow('已花生活費', '$' + B.life.toLocaleString()),
     kvRow('目前還留著', (now < 0 ? '−' : '') + '$' + Math.abs(now).toLocaleString()),
     fx(ok ? '🧚 每天照 $' + B.day.toLocaleString() + ' 以內花，就穩穩達標' : '🧚 每天少花 $' + Math.ceil((goal - proj) / B.dl).toLocaleString() + ' 就能追上目標', { size: 'xs', color: ok ? C.green : C.red, margin: 'md' }),
   ];
-  return fcard({ money: true, eyebrow: 'SAVING・存款進度', title: ok ? '這個月會達標 🎉' : '離目標還差一點', sub: '薪水 − 這個月全部支出（含固定）', body: body, alt: '月底預計存下 $' + proj, button: goBtn('打開城市', 'city') });
+  return fcard({ money: true, eyebrow: 'SAVING・存款進度', title: ok ? '這個月會達標 🎉' : '離目標還差一點', sub: '已扣固定和菸錢預留', body: body, alt: '月底預計存下 $' + proj, button: goBtn('打開城市', 'city') });
 }
 
 /* ---------- 📈 股票 ---------- */
