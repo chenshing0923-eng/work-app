@@ -858,6 +858,7 @@ function dashActCore(a) {
       assetSnap();
     } else if (a.act === 'stock_refresh') {
       stockRefresh();
+      try { stockInfoRefresh(); } catch (e) { console.warn('公司資料 ' + e); }
       assetSnap();
     } else if (a.act === 'inbox_done') {
       const sh = inboxSheet();
@@ -2216,9 +2217,62 @@ function assetInfo() {
   return { start: start, accts: ac.list, hold: hold, cash: Math.round(cash), save: save, saveSum: saveSum, stock: Math.round(stock),
     total: Math.round(cash + saveSum + stock), inSum: inSum, outSum: outSum, ownFuel: ownFuel, adv: adv, hist: hist, fuel: fuelSummary(),
     sellIn: sellIn, plYear: plYear, sells: sells.slice(-200).reverse(), buyOut: buyOut, buys: buys.slice(-200).reverse(),
+    info: stockInfoRead(),
     sq: (function () { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('STK_EXTRA') || '{}'); } catch (e) { return {}; } })(),
     b50: (function () { try { return px0050(hist.length ? hist[0][0] : ''); } catch (e) { return {}; } })() };
 }
+/* 📰 持股的公司資料（月營收、本益比、殖利率、股價淨值比）＋即時新聞（Google 新聞 RSS）
+ * 15:40 和按「⟳ 股價」時更新，存在「資產-公司資料」A1（JSON），快照只讀那一格 */
+function stockInfoSheet() { return assetSheet('資產-公司資料', ['JSON（股票頁用，自動更新）']); }
+function stockInfoRead() { try { const v = stockInfoSheet().getRange(2, 1).getValue(); return v ? JSON.parse(v) : {}; } catch (e) { return {}; } }
+function stockInfoRefresh() {
+  const hold = assetHold().filter(function (h) { return !/^AU\d{4}$/.test(h.c); });
+  if (!hold.length) return;
+  const codes = hold.map(function (h) { return h.c; }), out = { at: nowStr(), s: {} };
+  hold.forEach(function (h) { out.s[h.c] = { n: h.n, etf: /^00/.test(h.c) }; });
+  const pick = function (o, re, not) { const k = Object.keys(o).filter(function (x) { return re.test(x) && !(not && not.test(x)); })[0]; return k === undefined ? '' : o[k]; };
+  const num = function (v) { const x = Number(String(v == null ? '' : v).replace(/,/g, '').trim()); return isFinite(x) && String(v).trim() !== '' ? x : null; };
+  const codeOf = function (o) { return String(pick(o, /公司代號|SecuritiesCompanyCode|^Code$/) || '').trim().toUpperCase(); };
+  const reqs = [
+    { u: 'https://openapi.twse.com.tw/v1/opendata/t187ap05_L', t: 'rev' },
+    { u: 'https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O', t: 'rev' },
+    { u: 'https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL', t: 'pe' },
+    { u: 'https://www.tpex.org.tw/openapi/v1/tpex_mainboard_peratio_analysis', t: 'pe' },
+  ];
+  hold.forEach(function (h) {
+    const q = (h.n ? '"' + h.n + '"' : h.c) + ' ' + (/^00/.test(h.c) ? 'ETF' : '股價 OR 營收 OR 股票');
+    reqs.push({ u: 'https://news.google.com/rss/search?q=' + encodeURIComponent(q + ' when:7d') + '&hl=zh-TW&gl=TW&ceid=TW:zh-Hant', t: 'news', c: h.c });
+  });
+  let res = [];
+  try { res = UrlFetchApp.fetchAll(reqs.map(function (r) { return { url: r.u, muteHttpExceptions: true, headers: { 'User-Agent': 'Mozilla/5.0' } }; })); } catch (e) { console.warn('公司資料抓取 ' + e); return; }
+  res.forEach(function (r, i) {
+    const R = reqs[i];
+    if (!r || r.getResponseCode() !== 200) { console.warn(R.u + ' → ' + (r ? r.getResponseCode() : 'x')); return; }
+    try {
+      if (R.t === 'news') {
+        const items = XmlService.parse(r.getContentText()).getRootElement().getChild('channel').getChildren('item');
+        out.s[R.c].news = items.slice(0, 4).map(function (it) {
+          const t = it.getChildText('title') || '', src = it.getChildText('source') || '', d = new Date(it.getChildText('pubDate') || '');
+          return { t: src && t.slice(-(src.length + 3)) === ' - ' + src ? t.slice(0, -(src.length + 3)) : t, s: src, u: it.getChildText('link') || '', d: isNaN(d) ? '' : fmt(d, 'M/d HH:mm') };
+        });
+        return;
+      }
+      JSON.parse(r.getContentText()).forEach(function (o) {
+        const c = codeOf(o);
+        if (codes.indexOf(c) < 0) return;
+        const S = out.s[c];
+        if (R.t === 'rev') {
+          S.rev = { ym: String(pick(o, /資料年月/) || ''), m: num(pick(o, /當月營收/, /累計/)), mom: num(pick(o, /上月比較/)), yoy: num(pick(o, /去年同月/)), cum: num(pick(o, /前期比較/)) };
+        } else {
+          S.pe = num(pick(o, /PEratio|PriceEarningRatio|本益比/)); S.dy = num(pick(o, /DividendYield|YieldRatio|殖利率/)); S.pb = num(pick(o, /PBratio|PriceBookRatio|淨值比/));
+        }
+      });
+    } catch (e) { console.warn('解析失敗 ' + R.u + ' ' + e); }
+  });
+  stockInfoSheet().getRange(2, 1).setValue(JSON.stringify(out));
+  return out;
+}
+function testStockInfo() { console.log(JSON.stringify(stockInfoRefresh(), null, 1).slice(0, 3000)); }
 /* 0050 每天收盤（Yahoo 日線），股票頁拿來算「同樣的錢都買 0050 會怎樣」；快取 3 小時 */
 function px0050(from) {
   if (!from) return {};
@@ -2267,7 +2321,7 @@ function assetSnap() {
   const last = n > 1 ? cellYmd(sh.getRange(n, 1).getValue()) : '';
   if (last === key) sh.getRange(n, 1, 1, 5).setValues([row]); else sh.appendRow(row);
 }
-function assetDaily() { guard('15:40 股價', function () { stockRefresh(); assetSnap(); snapDirty(); if (isWorkday(today())) { const c = stockCard(); if (c) pushMessages([c]); } }); }
+function assetDaily() { guard('15:40 股價', function () { stockRefresh(); try { stockInfoRefresh(); } catch (e) { console.warn('公司資料 ' + e); } assetSnap(); snapDirty(); if (isWorkday(today())) { const c = stockCard(); if (c) pushMessages([c]); } }); }
 /* 今日股票損益卡（台股：漲紅跌綠） */
 function stockCard() {
   const a = assetInfo(), hold = a.hold.filter(function (h) { return h.p; });
