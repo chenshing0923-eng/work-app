@@ -982,7 +982,7 @@ body.mini .kpi .v{font-size:20px}
 .wkf{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.wkf::-webkit-scrollbar{display:none}.wkf button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:700;color:#5B4632;display:flex;align-items:center;gap:5px}
 .wkf button.on{background:#3B2F25;border-color:#3B2F25;color:#FFF8EC}.wkf button em{font-style:normal;font-size:11.5px;opacity:.7}.wkf .sp{flex:1;min-width:6px}.wkf .ic{padding:6px 10px}
 .wcd{width:9px;height:9px;border-radius:50%;background:hsl(var(--h,30),55%,55%);display:inline-block;flex:none}
-.wkbd{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.wkcol{background:rgba(255,251,244,.6);border:1px solid var(--line);border-radius:18px;padding:10px 10px 4px}.wkcol.me{background:#FBF1E2}.wkcol.wt{background:#F2EFE6}
+.wkbd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.wkcol{background:rgba(255,251,244,.6);border:1px solid var(--line);border-radius:18px;padding:10px 10px 4px}.wkcol{min-width:0}.wkcol.me{background:#FBF1E2}.wkcol.wt{background:#F2EFE6}
 .wkcol h3{margin:2px 4px 8px;font-size:15.5px;color:#3B2F25;display:flex;align-items:center;gap:8px}.wkcol h3 em{font-style:normal;background:#3B2F25;color:#fff;border-radius:999px;padding:0 8px;font-size:12px}
 .wkg{margin-bottom:8px}.wkgh{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:hsl(var(--h,30),40%,32%);margin:6px 4px 5px}.wkgh em{font-style:normal;color:var(--muted);font-weight:600}.wkgh.sub{color:#7A6A58}
 .wkc{background:var(--card);border:1px solid var(--line);border-left:4px solid hsl(var(--h,30),55%,62%);border-radius:12px;margin-bottom:6px;overflow:hidden}.wkc.red{border-left-color:#DC2626}
@@ -1446,7 +1446,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v154',APP_NAME='工作整理區';
+var APPV='v155',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
