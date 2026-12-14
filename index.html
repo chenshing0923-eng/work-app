@@ -1441,7 +1441,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v152',APP_NAME='工作整理區';
+var APPV='v153',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -5239,6 +5239,7 @@ var busyUI=function(){return OUT.length||U.modal||U.act||DR.on||(document.active
 function boot(){
   if(!CFG){openSetup();return;}
   U.tab='tree';U.home=!START_TAB;
+  if(START_TAB==='work')START_TAB='today';if(/^(rec|stock|asset|add|city)$/.test(START_TAB)){U.mode='money';if(START_TAB==='rec'){U.msub='ana';U.anaV='spend';}else if(START_TAB==='add')U.msub='rec';else if(START_TAB==='city')U.msub='city';else{U.msub='ana';U.anaV=START_TAB;}START_TAB='';}
   if(START_TAB){if(START_TAB==='money')U.mode='money';else if(START_TAB==='log'){U.mode='work';U.tab='tree';U.tbar='feed';U.log={cid:'other',status:'完成'};setTimeout(function(){var e=document.querySelector('.tfeed');if(e)e.scrollIntoView({block:'start'});},400);}else if(START_TAB==='wr'){U.mode='work';U.tab='tree';U.view='home';setTimeout(function(){if(D)openWr();},600);}else{U.mode='work';U.tab=START_TAB==='today'?'tree':START_TAB;}START_TAB='';}
   D=lsGet('wa_snap',null);
   if(D)render();else skeleton();     // 有存過就直接顯示，不用等
