@@ -843,6 +843,7 @@ function dashActCore(a) {
       assetSnap();
     } else if (a.act === 'stock_sell') {
       stockSell(a);
+      try { stockRefresh(); } catch (e) { /* 抓不到股價也沒關係 */ }
       assetSnap();
     } else if (a.act === 'stock_buy') {
       res = stockBuy(a);
@@ -1847,13 +1848,18 @@ function holdSheet() {
   return sh;
 }
 /* 賣股票紀錄：自己填賣幾股＋損益（手續費、稅都已經算在損益裡）→ 入帳現金＝股數×均價＋損益 */
-function sellSheet() { return assetSheet('資產-賣股', ['日期', '券商', '代號', '名稱', '股數', '均價', '損益', '入帳']); }
+function sellSheet() {
+  const sh = assetSheet('資產-賣股', ['日期', '券商', '代號', '名稱', '股數', '均價', '損益', '入帳', '賣價', '手續費', '交易稅', '理由']);
+  if (!sh.getRange(1, 9).getValue()) sh.getRange(1, 9, 1, 4).setValues([['賣價', '手續費', '交易稅', '理由']]).setFontWeight('bold');
+  return sh;
+}
 const BROKERS = ['國泰', 'LINE Bank'];
 function brokerName(v) { const s = String(v || '').trim(); if (/line/i.test(s)) return 'LINE Bank'; if (/國泰|cathay/i.test(s)) return '國泰'; return s; }
 function sellRows() {
   const sh = sellSheet(), n = sh.getLastRow();
-  const v = n > 1 ? sh.getRange(2, 1, n - 1, 8).getValues() : [];
-  return v.map(function (r, i) { return { row: i + 2, d: cellYmd(r[0]), b: brokerName(r[1]), c: stockCode(r[2]), n: String(r[3] || ''), q: Number(r[4]) || 0, cost: Number(r[5]) || 0, pl: Number(r[6]) || 0, inn: Number(r[7]) || 0 }; })
+  const v = n > 1 ? sh.getRange(2, 1, n - 1, 12).getValues() : [];
+  return v.map(function (r, i) { return { row: i + 2, d: cellYmd(r[0]), b: brokerName(r[1]), c: stockCode(r[2]), n: String(r[3] || ''), q: Number(r[4]) || 0, cost: Number(r[5]) || 0, pl: Number(r[6]) || 0, inn: Number(r[7]) || 0,
+    price: Number(r[8]) || 0, fee: Number(r[9]) || 0, tax: Number(r[10]) || 0, why: String(r[11] || '') }; })
     .filter(function (x) { return x.d && x.c; });
 }
 /* 賣股票：扣持股、記一筆入帳 */
@@ -1866,7 +1872,7 @@ function stockSell(a) {
   if (q > h.q + 1e-9) throw new Error(c + ' 只有 ' + h.q + '，不能賣 ' + q);
   const inn = Math.round(q * h.cost + pl);
   const sh = sellSheet();
-  sh.appendRow([parseYmd(d), h.b || b, c, h.n, q, h.cost, pl, inn]);
+  sh.appendRow([parseYmd(d), h.b || b, c, h.n, q, h.cost, pl, inn, Number(a.price) || '', a.price ? Math.round(Number(a.fee) || 0) : '', a.price ? Math.round(Number(a.tax) || 0) : '', String(a.why || '').slice(0, 200)]);
   sh.getRange(sh.getLastRow(), 3).setNumberFormat('@').setValue(c);
   const hs = holdSheet(), left = Math.round((h.q - q) * 10000) / 10000;
   if (left > 0) hs.getRange(h.row, 3).setValue(left); else hs.deleteRow(h.row);
@@ -1874,11 +1880,15 @@ function stockSell(a) {
 }
 /* 買股票紀錄：扣款（含手續費）從現金扣掉；持股加上去、均價重算（均價含手續費）
  * 「只扣現金」＝持股已經自己加好了，這筆只用來扣現金，不再加股數 */
-function buySheet() { return assetSheet('資產-買股', ['日期', '券商', '代號', '名稱', '股數', '成交價', '手續費', '扣款', '只扣現金']); }
+function buySheet() {
+  const sh = assetSheet('資產-買股', ['日期', '券商', '代號', '名稱', '股數', '成交價', '手續費', '扣款', '只扣現金', '理由']);
+  if (!sh.getRange(1, 10).getValue()) sh.getRange(1, 10).setValue('理由').setFontWeight('bold');
+  return sh;
+}
 function buyRows() {
   const sh = buySheet(), n = sh.getLastRow();
-  const v = n > 1 ? sh.getRange(2, 1, n - 1, 9).getValues() : [];
-  return v.map(function (r, i) { return { row: i + 2, d: cellYmd(r[0]), b: brokerName(r[1]), c: stockCode(r[2]), n: String(r[3] || ''), q: Number(r[4]) || 0, price: Number(r[5]) || 0, fee: Number(r[6]) || 0, amt: Number(r[7]) || 0, only: String(r[8] || '') === '是' }; })
+  const v = n > 1 ? sh.getRange(2, 1, n - 1, 10).getValues() : [];
+  return v.map(function (r, i) { return { row: i + 2, d: cellYmd(r[0]), b: brokerName(r[1]), c: stockCode(r[2]), n: String(r[3] || ''), q: Number(r[4]) || 0, price: Number(r[5]) || 0, fee: Number(r[6]) || 0, amt: Number(r[7]) || 0, only: String(r[8] || '') === '是', why: String(r[9] || '') }; })
     .filter(function (x) { return x.d && x.c; });
 }
 function stockBuy(a) {
@@ -1898,7 +1908,7 @@ function stockBuy(a) {
     }
   } else if (!h) throw new Error('持股裡找不到 ' + c + (b ? '（' + b + '）' : '') + '，取消「只扣現金」再存');
   const sh = buySheet();
-  sh.appendRow([parseYmd(d), b, c, h ? h.n : '', q, price, fee, amt, only ? '是' : '']);
+  sh.appendRow([parseYmd(d), b, c, h ? h.n : '', q, price, fee, amt, only ? '是' : '', String(a.why || '').slice(0, 200)]);
   sh.getRange(sh.getLastRow(), 3).setNumberFormat('@').setValue(c);
   return { amt: amt };
 }
@@ -2140,8 +2150,20 @@ function testGoldDebug() {
 
 function stockRefresh() {
   const hold = assetHold();
-  if (!hold.length) return 0;
-  const q = stockQuotes(hold.map(function (h) { return h.c; }));
+  const own = hold.map(function (h) { return h.c; });
+  // 賣掉的股票（近 60 筆）＋ 0050 也抓現價：股票頁「賣掉後又漲跌多少」、跟 0050 比
+  let extra = ['0050'];
+  try { sellRows().slice(-60).forEach(function (x) { if (extra.indexOf(x.c) < 0) extra.push(x.c); }); } catch (e) { /* ignore */ }
+  extra = extra.filter(function (c) { return own.indexOf(c) < 0; });
+  if (!hold.length && !extra.length) return 0;
+  const q = stockQuotes(own.concat(extra));
+  try {
+    const ex = {};
+    extra.forEach(function (c) { if (q[c]) ex[c] = { p: q[c].p, y: q[c].y, d: q[c].d || '', n: q[c].n || '' }; });
+    const old = JSON.parse(PropertiesService.getScriptProperties().getProperty('STK_EXTRA') || '{}');
+    Object.keys(ex).forEach(function (c) { old[c] = ex[c]; });
+    PropertiesService.getScriptProperties().setProperty('STK_EXTRA', JSON.stringify(old));
+  } catch (e) { console.warn('STK_EXTRA ' + e); }
   const sh = holdSheet(), now = new Date();
   let n = 0;
   hold.forEach(function (h) {
@@ -2191,8 +2213,28 @@ function assetInfo() {
     .filter(function (r) { return r[0]; }).map(function (r) { return [cellYmd(r[0]), Number(r[4]) || 0, Number(r[1]) || 0, Number(r[3]) || 0, Number(r[2]) || 0]; });
   return { start: start, accts: ac.list, hold: hold, cash: Math.round(cash), save: save, saveSum: saveSum, stock: Math.round(stock),
     total: Math.round(cash + saveSum + stock), inSum: inSum, outSum: outSum, ownFuel: ownFuel, adv: adv, hist: hist, fuel: fuelSummary(),
-    sellIn: sellIn, plYear: plYear, sells: sells.slice(-30).reverse(), buyOut: buyOut, buys: buys.slice(-30).reverse() };
+    sellIn: sellIn, plYear: plYear, sells: sells.slice(-200).reverse(), buyOut: buyOut, buys: buys.slice(-200).reverse(),
+    sq: (function () { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('STK_EXTRA') || '{}'); } catch (e) { return {}; } })(),
+    b50: (function () { try { return px0050(hist.length ? hist[0][0] : ''); } catch (e) { return {}; } })() };
 }
+/* 0050 每天收盤（Yahoo 日線），股票頁拿來算「同樣的錢都買 0050 會怎樣」；快取 3 小時 */
+function px0050(from) {
+  if (!from) return {};
+  const ch = CacheService.getScriptCache(), k = 'px0050_' + from, hit = ch.get(k);
+  if (hit) return JSON.parse(hit);
+  const days = Math.round((Date.now() - (parseYmd(from) || new Date()).getTime()) / 86400000) + 10;
+  const rng = days <= 85 ? '3mo' : days <= 360 ? '1y' : days <= 1800 ? '5y' : 'max';
+  const out = {};
+  const r = UrlFetchApp.fetch('https://query1.finance.yahoo.com/v8/finance/chart/0050.TW?range=' + rng + '&interval=1d', { muteHttpExceptions: true, headers: { 'User-Agent': 'Mozilla/5.0' } });
+  if (r.getResponseCode() === 200) {
+    const m = ((JSON.parse(r.getContentText()).chart || {}).result || [])[0] || {};
+    const ts = m.timestamp || [], cl = (((m.indicators || {}).quote || [])[0] || {}).close || [];
+    ts.forEach(function (t, i) { if (cl[i] > 0) { const d = Utilities.formatDate(new Date(t * 1000), CONFIG.TZ, 'yyyy-MM-dd'); if (d >= add0(from, -10)) out[d] = Math.round(cl[i] * 100) / 100; } });
+  }
+  if (Object.keys(out).length) ch.put(k, JSON.stringify(out), 10800);
+  return out;
+}
+function add0(ymdS, n) { const d = parseYmd(ymdS); return d ? ymd(addDays(d, n)) : ymdS; }
 /* 某一期油資表裡，起算日之後「本人」加了多少油 */
 function fuelOwnSince(p, start) {
   const days = Math.round((p.end - p.start) / 86400000) + 1;

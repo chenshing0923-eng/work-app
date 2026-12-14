@@ -1389,6 +1389,21 @@ body:not(.wide) .impb{flex-wrap:wrap}body:not(.wide) .impb .implk{flex:1 1 100%;
 .mtk b.ov{color:#DC2626}.mtk b.gd{color:#15803D}.mtk em b{color:#0F172A;font-size:13px;font-weight:800;white-space:normal}
 .fxdue{background:#FFFBEB;border:1px solid #FCD34D;color:#92400E;border-radius:14px;padding:9px 14px;margin:0 0 10px;font-size:14px}.fxdue b{color:#B45309}.fxdue small{display:block;font-size:11px;color:#B45309;opacity:.8}
 .fxb .fxl{grid-template-columns:1fr}
+/* v151 📈 股票分頁 */
+.mtabs .seg button{min-width:0;padding-left:12px;padding-right:12px}
+.shl{display:flex;flex-direction:column}.shr{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.7fr) minmax(0,1fr) 34px;gap:8px;padding:10px 0 10px 8px;border-top:1px solid #EEF2F6;align-items:center;border-left:3px solid transparent}
+.shr:first-child{border-top:0}.shr.bad{border-left-color:#DC2626}.shr b{display:block;font-size:14.5px}.shr small{display:block;font-size:12px;color:#64748B}.shr .sp,.shr .sv{text-align:right}
+.shr .sbad{color:#DC2626;font-weight:700}@media(max-width:600px){.shr{grid-template-columns:minmax(0,1fr) auto auto 30px;gap:6px}.shr .sv small{white-space:nowrap}}
+.shr small.au,.shr b.au{color:#DC2626}.shr small.ad,.shr b.ad{color:#16A34A}.ssell{padding:4px 0;min-width:0;width:34px;justify-content:center}
+.sform{background:#FFFBF5;border:1px solid #EAD7C3;border-radius:14px;padding:12px;margin:0 0 10px;display:flex;flex-direction:column;gap:8px}.sform h2{margin:0;font-size:17px}
+.swhy{width:100%}.sbm{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sbm>div{background:#F8FAFC;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.sbm small{font-size:12px;color:#64748B}.sbm b{font-size:18px}.sbm em{font-style:normal;font-size:12.5px}.sbm .au{color:#DC2626}.sbm .ad{color:#16A34A}
+.sbv{margin:10px 0 6px;font-size:15px;font-weight:700}.sbv.ok{color:#15803D}.sbv.bad{color:#B45309}
+.sobs{margin-top:10px;display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.5}.sobs>div{background:#FFF7ED;border-radius:10px;padding:8px 10px}
+.str{display:grid;grid-template-columns:44px minmax(0,1fr) auto 26px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #F1F5F9;font-size:13.5px}.str:first-of-type{border-top:0}
+.str small{display:block;font-size:11.5px;color:#64748B}.str>span:nth-child(3){text-align:right}.str .x{width:24px;height:24px}.str .au{color:#DC2626}.str .ad{color:#16A34A}.str .swy{color:#8A6A4A}
+.str i{font-style:normal;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;margin-right:2px}.str i.stb{background:#FEE2E2;color:#B91C1C}.str i.sts{background:#DCFCE7;color:#15803D}
+.sone{cursor:pointer}.stkp{display:flex;flex-direction:column;gap:14px}.stkp .mtop{margin:0}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -1409,7 +1424,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v150',APP_NAME='工作整理區';
+var APPV='v151',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1740,7 +1755,7 @@ function moneyTips(){var mo=D.money||{},rows=mo.rows||[],t=D.today,ym=t.slice(0,
   var up=Object.keys(a).map(function(k){return {k:k,d:a[k]-(b[k]||0)};}).filter(function(x){return x.d>=500;}).sort(function(x,y){return y.d-x.d;})[0];
   if(up)out.push(aprCard(CATI[up.k]||'📊','這個月'+esc(up.k)+' '+money(a[up.k]),'比上個月同期多 '+money(up.d),[['看分析',"U.anaV='spend';go('ana')",'']]));
   var A=D.asset||{},hold=A.hold||[],dp=hold.reduce(function(s,x){return s+(x.p&&x.y?x.q*(x.p-x.y):0);},0);
-  if(hold.length&&Math.abs(dp)>=1000)out.push(aprCard(dp>0?'📈':'📉','股票今天 '+sgn(dp),'總資產 '+money(A.total||0),[['看資產',"U.anaV='asset';go('ana')",'']]));
+  if(hold.length&&Math.abs(dp)>=1000)out.push(aprCard(dp>0?'📈':'📉','股票今天 '+sgn(dp),'總資產 '+money(A.total||0),[['看股票',"go('stock')",'']]));
 
   return out;}
 function fuelTip(){var f=((D.asset||{}).fuel||[]).filter(function(x){return x.now;})[0];return (f&&f.short>0?aprCard('⛽','油資發票還缺 '+money(f.short),'報帳前補齊',[['看油資',"U.home=true;U.hx='dest';U.tbar='gas';render()",'']]):'');}
@@ -4304,12 +4319,12 @@ function monTop(){var S=monStats(),mo=D.money||{},hold=(D.asset||{}).hold||[],dp
   return (dv.length?'<div class="fxdue">📌 '+dv.map(function(x){return (x.due===+D.today.slice(8)?'今天要繳 ':'還沒記 ')+'<b>'+esc(x.n)+' '+money(x.a)+'</b>';}).join('・')+'<small>繳完記一筆就會打勾</small></div>':'')+
     '<div class="mtop">'+k('今天花費',money(td),((mo.list||[]).length)+' 筆'+(B.day>0?'・今天能花 '+money(B.day):''),td>B.day&&B.day>=0?'ov':'')+
     k('本月還能花',money(B.left),'每天還能花 <b>'+money(Math.max(0,B.day))+'</b>・剩 '+B.dl+' 天',B.left<0?'ov':'gd')+
-    (hold.length?k('股票今日',(dp>0?'▲ ':dp<0?'▼ ':'')+money(Math.abs(dp)),up+' 漲・'+dn+' 跌',dp>0?'au':dp<0?'ad':''):'')+'</div>';}
+    (hold.length?k('股票今日',(dp>0?'▲ ':dp<0?'▼ ':'')+money(Math.abs(dp)),up+' 漲・'+dn+' 跌 ›',dp>0?'au':dp<0?'ad':'').replace('<div class="mtk">','<div class="mtk" style="cursor:pointer" onclick="go(\'stock\')">'):'')+'</div>';}
 function moneyPage(){
-  var sub=U.msub||'ana';if(sub==='asset'){sub=U.msub='ana';U.anaV='asset';}
+  var sub=U.msub||'ana';if(sub==='asset'||sub==='stock'){U.anaV=sub;sub=U.msub='ana';}
   var av=sub==='ana'?(U.anaV||'spend'):'',b=function(k,l,on){return '<button class="'+(on?'on':'')+'" onclick="'+k+';render();window.scrollTo(0,0)">'+l+'</button>';};
-  var mt=sub==='city'?'':'<div class="mtabs"><span class="seg">'+b("U.msub='ana';U.anaV='spend'",'📊 花費',av==='spend')+b("U.msub='ana';U.anaV='asset'",'💰 資產',av==='asset')+b("U.msub='rec'",'🧾 記一筆',sub==='rec')+'</span></div>';
-  return mt+(sub==='ana'?(av==='asset'?assetPage():monTop()+anaPage()):sub==='city'?cityPage():recPage());
+  var mt=sub==='city'?'':'<div class="mtabs"><span class="seg">'+b("U.msub='ana';U.anaV='spend'",'📊 花費',av==='spend')+b("U.msub='ana';U.anaV='stock'",'📈 股票',av==='stock')+b("U.msub='ana';U.anaV='asset'",'💰 資產',av==='asset')+b("U.msub='rec'",'🧾 記一筆',sub==='rec')+'</span></div>';
+  return mt+(sub==='ana'?(av==='asset'?assetPage():av==='stock'?stockPage():monTop()+anaPage()):sub==='city'?cityPage():recPage());
 }
 /* ================= 💰 資產：現金（起始金額＋記帳收支）＋存起來的＋台股 ================= */
 function sgn(n){return (n>0?'+':n<0?'−':'')+money(Math.abs(Math.round(n)));}
@@ -4340,31 +4355,8 @@ function assetPage(){
       '<text x="'+(W-8)+'" y="11" font-size="11" fill="#94A3B8" text-anchor="end">最高 '+esc(money(mx))+'</text></svg>';}
   var rb=function(v,l){return '<button class="'+((U.arng||90)===v?'on':'')+'" onclick="U.arng='+(v==='all'?'\'all\'':v)+';render()">'+l+'</button>';};
   var trend='<section class="mcard"><h3>📈 總資產走勢<span class="seg sm">'+rb(30,'30 天')+rb(90,'90 天')+rb('all','全部')+'</span></h3>'+chart+'</section>';
-  // 股票
-  var qdMax=hold.reduce(function(a,h){return h.qd&&h.qd>a?h.qd:a;},'');
-  var srow=function(x){var ch=x.p&&x.y?(x.p-x.y)/x.y*100:0,pl=x.p&&x.cost?x.q*(x.p-x.cost):0,old=x.qd&&qdMax&&x.qd<qdMax;
-      return '<div class="srow"><div class="sn2"><b>'+esc(x.n||x.c)+'</b><small>'+esc(x.c)+'・'+x.q.toLocaleString()+(/^AU\d{4}$/.test(x.c)?' 台錢':' 股')+'・均 '+x.cost+(old?' <span style="color:#B45309">（'+md(x.qd)+' 的價）</span>':'')+'</small></div>'+
-        '<div class="sp"><b class="mono '+upc(ch)+'">'+(x.p||'—')+'</b><small class="'+upc(ch)+'">'+(x.p&&x.y?(ch>0?'▲':ch<0?'▼':'')+Math.abs(ch).toFixed(2)+'%':'還沒抓到價格')+'</small></div>'+
-        '<div class="sv"><b class="mono">'+money(x.q*(x.p||x.cost))+'</b><small class="'+upc(pl)+'">'+(x.cost?'損益 '+sgn(pl):'')+'</small></div></div>';};
-  // 依券商分組（國泰、LINE Bank、還沒選）
-  var grp=BROKERS.concat(['']).map(function(b){return {b:b,l:hold.filter(function(x){return (x.b||'')===b;})};}).filter(function(g){return g.l.length;});
-  var multi=grp.length>1||(grp[0]&&grp[0].b==='');
-  var body=grp.map(function(g){var v=g.l.reduce(function(a,x){return a+x.q*(x.p||x.cost);},0),gp=g.l.reduce(function(a,x){return a+(x.p&&x.cost?x.q*(x.p-x.cost):0);},0);
-    return (multi?'<div class="sbk"><b>'+(g.b?'🏦 '+esc(g.b)+(g.b==='國泰'?' 證券':' 證券'):'❓ 還沒選券商')+'</b><span class="mono">'+money(v)+' <small class="'+upc(gp)+'">'+sgn(gp)+'</small></span></div>':'')+
-      (g.b===''?'<div class="lbl" style="margin:-2px 0 4px">按「✏️ 修正」選是國泰還是 LINE Bank</div>':'')+g.l.map(srow).join('');}).join('');
-  var sells=A.sells||[],buys=A.buys||[];
-  var st='<section class="mcard"><h3>📊 股票<small>'+(hold.length?'市值 '+money(A.stock):'')+'</small></h3>'+
-    (hold.length?'<div class="stk2">'+body+
-      '<div class="srow tot"><div class="sn2"><b>合計</b><small>'+(hold[0]&&hold[0].t?'股價 '+esc((hold.filter(function(h){return h.qd===qdMax;})[0]||hold[0]).t):'')+'</small></div><div class="sp"><small class="'+upc(dayPL)+'">今天 '+sgn(dayPL)+'</small></div><div class="sv"><b class="mono">'+money(A.stock)+'</b><small class="'+upc(unPL)+'">損益 '+sgn(unPL)+'</small></div></div></div>'
-      :'<div class="empty">還沒加股票</div>')+
-    '<div class="row stkbtn" style="margin-top:10px;flex-wrap:wrap"><button class="go" style="flex:1" onclick="openBuy()">🛒 買進</button>'+(hold.length?'<button class="go ghostbtn" style="flex:1" onclick="openSell()">💸 賣出</button>':'')+'<button class="go ghostbtn" style="flex:1" onclick="openHold()">✏️ 修正</button>'+(hold.length?'<button class="go ghostbtn" style="flex:1" onclick="send({act:\'stock_refresh\'},\'⟳ 更新股價中…\');">⟳ 股價</button>':'')+'</div>'+
-    (sells.length||A.plYear?'<div class="sellh"><div class="sbk"><b>💸 賣掉的</b><span>今年已實現 <b class="mono '+upc(A.plYear||0)+'">'+sgn(A.plYear||0)+'</b></span></div>'+
-      sells.slice(0,U.sellAll?30:4).map(function(x){return '<div class="sellr"><span>'+md(x.d)+'</span><span>'+esc(x.n||x.c)+'<small>'+esc(x.b||'')+'・'+x.q.toLocaleString()+(/^AU\d{4}$/.test(x.c)?' 台錢':' 股')+'</small></span><span class="mono '+upc(x.pl)+'">'+sgn(x.pl)+'<small>入帳 '+money(x.inn)+'</small></span><button class="x" title="刪掉（股數加回去）" onclick="delSell('+x.row+')">×</button></div>';}).join('')+
-      (sells.length>4&&!U.sellAll?'<button class="chip" style="margin-top:6px" onclick="U.sellAll=1;render()">看全部 '+sells.length+' 筆</button>':'')+'</div>':'')+
-    (buys.length?'<div class="sellh"><div class="sbk"><b>🛒 買進的</b><span>已從現金扣 <b class="mono">'+money(A.buyOut||0)+'</b></span></div>'+
-      buys.slice(0,U.buyAll?30:4).map(function(x){return '<div class="sellr"><span>'+md(x.d)+'</span><span>'+esc(x.n||x.c)+'<small>'+esc(x.b||'')+'・'+x.q.toLocaleString()+(/^AU\d{4}$/.test(x.c)?' 台錢':' 股')+(x.price?' @'+x.price:'')+(x.only?'・只扣現金':'')+'</small></span><span class="mono">−'+money(x.amt)+'<small>手續費 '+money(x.fee||0)+'</small></span><button class="x" title="刪掉（記錯了）" onclick="delBuy('+x.row+')">×</button></div>';}).join('')+
-      (buys.length>4&&!U.buyAll?'<button class="chip" style="margin-top:6px" onclick="U.buyAll=1;render()">看全部 '+buys.length+' 筆</button>':'')+'</div>':'')+
-    '</section>';
+  // 股票：細節都在「📈 股票」分頁，這裡只留一行
+  var st=hold.length?'<section class="mcard sone" onclick="go(\'stock\')"><h3>📈 股票<small>看股票 ›</small></h3><div class="kv2"><span>市值</span><b class="mono">'+money(A.stock)+'</b><span>帳面損益</span><b class="mono '+upc(unPL)+'">'+sgn(unPL)+'</b><span>今天</span><b class="mono '+upc(dayPL)+'">'+sgn(dayPL)+'</b></div></section>':'';
   // 現金
   var cs3=acctCard(A);
   var FS=A.fuel||[],cur=FS.filter(function(x){return x.now;})[0]||FS[0],fuel='';
@@ -4379,6 +4371,99 @@ function assetPage(){
       '<div class="lbl" style="margin-top:8px">發錢那天記一筆收入「油資＋代墊」，總資產就會加回來</div></section>';}
   if(!WIDE())return '<div class="assetp">'+head+st+fuel+trend+cs3+'</div>';
   return '<div class="assetp dk2"><div>'+head+trend+fuel+'</div><div>'+st+cs3+'</div></div>';
+}
+/* ================= 📈 股票分頁（v151）：數字、持股、頁內買賣、跟 0050 比、操作分析、交易紀錄 ================= */
+function stkName(x){if(x.n)return x.n;var A=D.asset||{},m=(A.hold||[]).concat(A.sells||[],A.buys||[]).filter(function(y){return y.c===x.c&&y.n;})[0]||(A.sq||{})[x.c];return (m&&m.n)||x.c;}
+function stkUnit(c){return /^AU\d{4}$/.test(c)?'台錢':'股';}
+function stkTaxR(c){return /^AU\d{4}$/.test(c)?0:/^00/.test(c)?0.001:0.003;} // ETF 0.1%、個股 0.3%、黃金現貨免
+function stkFee(g){return g>0?Math.max(1,Math.floor(g*0.001425)):0;}         // 兩家券商都是原價 0.1425%（無條件捨去）
+function stkPx(c){var A=D.asset||{},h=(A.hold||[]).filter(function(x){return x.c===c&&x.p;})[0];if(h)return h.p;var q=(A.sq||{})[c];return q&&q.p?q.p:0;}
+/* 賣出：有記賣價就用；舊紀錄只有入帳 → 反推大約賣價 */
+function stkSellInfo(x){if(x.price)return {price:x.price,fee:x.fee,tax:x.tax,est:false};
+  var r=stkTaxR(x.c),g=x.inn/(1-0.001425-r);return {price:Math.round(g/x.q*100)/100,fee:stkFee(g),tax:Math.floor(g*r),est:true};}
+/* 抱幾天：這天之前最近一次買進（同代號同券商）；沒紀錄＝記錄開始前就有 */
+function stkBuyBefore(c,b,d){var l=((D.asset||{}).buys||[]).filter(function(y){return y.c===c&&(y.b||'')===(b||'')&&y.d<=d;}).sort(function(a,b2){return a.d<b2.d?1:-1;});return l[0]||null;}
+function stkFirstDay(){var A=D.asset||{},h=A.hist||[],l=(A.buys||[]).concat(A.sells||[]).map(function(x){return x.d;}).concat(h.length?[h[0][0]]:[]).sort();return l[0]||D.today;}
+function stkDays(a,b){return Math.round((new Date(b)-new Date(a))/864e5);}
+function stkHoldDays(h){var by=stkBuyBefore(h.c,h.b,D.today);return by?{n:stkDays(by.d,D.today),known:true}:{n:stkDays(stkFirstDay(),D.today),known:false};}
+/* 跟 0050 比：同一段時間，同樣的錢（一開始的股票市值＋之後買進的錢、賣出拿回的錢）都放 0050 */
+function stkBench(rng){var A=D.asset||{},h=A.hist||[],b=A.b50||{},ks=Object.keys(b).sort();if(!h.length||!ks.length)return null;
+  var ms=D.today.slice(0,8)+'01',r0=rng==='mon'?(h.filter(function(r){return r[0]<ms;}).pop()||h.filter(function(r){return r[0]>=ms;})[0]):h[0];if(!r0)return null;
+  var d0=r0[0],V0=r0[3],px=function(d){var p=0;for(var i=0;i<ks.length&&ks[i]<=d;i++)p=b[ks[i]];return p||b[ks[0]];};
+  var pNow=stkPx('0050')||b[ks[ks.length-1]],p0=px(d0);if(!p0||!pNow)return null;
+  var u=V0/p0,bo=0,si=0;
+  (A.buys||[]).forEach(function(x){if(x.d>d0){u+=x.amt/px(x.d);bo+=x.amt;}});
+  (A.sells||[]).forEach(function(x){if(x.d>d0){u-=x.inn/px(x.d);si+=x.inn;}});
+  var cap=V0+bo,me=(A.stock||0)-V0-bo+si,bm=u*pNow-V0-bo+si;
+  return {d0:d0,me:Math.round(me),bm:Math.round(bm),cap:cap,mp:cap?me/cap*100:0,bp:cap?bm/cap*100:0};}
+/* 操作分析：賣出的勝率、平均賺賠、抱幾天、手續費＋稅、賣掉後又漲跌多少 */
+function stkStats(){var A=D.asset||{},S=A.sells||[],B=A.buys||[];
+  var w=S.filter(function(x){return x.pl>0;}),l=S.filter(function(x){return x.pl<=0;}),avg=function(a,f){return a.length?a.reduce(function(s,x){return s+f(x);},0)/a.length:0;};
+  var dd=function(x){var by=stkBuyBefore(x.c,x.b,x.d);return by?stkDays(by.d,x.d):null;},wd=w.map(dd).filter(function(v){return v!==null;}),ld=l.map(dd).filter(function(v){return v!==null;});
+  var fee=B.reduce(function(s,x){return s+(x.fee||0);},0),est=false;S.forEach(function(x){var i=stkSellInfo(x);fee+=i.fee+i.tax;if(i.est)est=true;});
+  var after=0,afterN=0,afterBase=0;S.forEach(function(x){var p=stkPx(x.c),i=stkSellInfo(x);if(p&&i.price){after+=(p-i.price)*x.q;afterBase+=i.price*x.q;afterN++;}});
+  return {n:S.length,win:w.length,pl:S.reduce(function(s,x){return s+x.pl;},0),aw:avg(w,function(x){return x.pl;}),al:avg(l,function(x){return x.pl;}),
+    wd:wd.length?avg(wd,function(v){return v;}):null,ld:ld.length?avg(ld,function(v){return v;}):null,fee:Math.round(fee),est:est,after:Math.round(after),afterP:afterBase?after/afterBase*100:0,afterN:afterN};}
+function stockPage(){
+  var A=D.asset||{},hold=(A.hold||[]).slice();
+  if(!D.asset||A.err)return '<div class="mcard"><h3>📈 股票</h3><div class="empty">後台還沒更新</div></div>';
+  var dayPL=hold.reduce(function(a,x){return a+(x.p&&x.y?x.q*(x.p-x.y):0);},0),unPL=hold.reduce(function(a,x){return a+(x.p&&x.cost?x.q*(x.p-x.cost):0);},0),
+    cost=hold.reduce(function(a,x){return a+x.q*x.cost;},0),mv=A.stock||0,up=hold.filter(function(h){return h.p&&h.y&&h.p>h.y;}).length,dn=hold.filter(function(h){return h.p&&h.y&&h.p<h.y;}).length;
+  var rng=U.sbr||'mon',BM=stkBench(rng),k=function(l,v,s,cl){return '<div class="mtk"><small>'+l+'</small><b class="mono '+(cl||'')+'">'+v+'</b><em>'+s+'</em></div>';};
+  var top='<div class="mtop">'+k('今天漲跌',(dayPL>0?'▲ ':dayPL<0?'▼ ':'')+money(Math.abs(Math.round(dayPL))),up+' 漲・'+dn+' 跌',upc(dayPL))+
+    k('帳面損益',sgn(unPL),cost?(unPL>=0?'+':'−')+Math.abs(unPL/cost*100).toFixed(1)+'%・市值 '+money(mv):'',upc(unPL))+
+    k('今年已實現',sgn(A.plYear||0),(A.sells||[]).filter(function(x){return x.d.slice(0,4)===D.today.slice(0,4);}).length+' 筆賣出',upc(A.plYear||0))+'</div>';
+  // 跟 0050 比
+  var rb=function(v,l){return '<button class="'+(rng===v?'on':'')+'" onclick="U.sbr=\''+v+'\';render()">'+l+'</button>';};
+  var bench='<section class="mcard"><h3>🆚 跟 0050 比<span class="seg sm">'+rb('mon','這個月')+rb('all','全部')+'</span></h3>'+
+    (BM?'<div class="sbm"><div><small>你的股票</small><b class="mono '+upc(BM.me)+'">'+sgn(BM.me)+'</b><em class="'+upc(BM.me)+'">'+(BM.mp>=0?'+':'−')+Math.abs(BM.mp).toFixed(1)+'%</em></div>'+
+      '<div><small>同樣的錢都放 0050</small><b class="mono '+upc(BM.bm)+'">'+sgn(BM.bm)+'</b><em class="'+upc(BM.bm)+'">'+(BM.bp>=0?'+':'−')+Math.abs(BM.bp).toFixed(1)+'%</em></div></div>'+
+      '<div class="sbv '+(BM.me>=BM.bm?'ok':'bad')+'">'+(BM.me>=BM.bm?'贏 0050 ':'輸 0050 ')+'<b class="mono">'+money(Math.abs(BM.me-BM.bm))+'</b></div>'+
+      '<div class="lbl">從 '+md(BM.d0)+' 算起：一開始的股票、之後買進和賣出的錢，都換成當天的 0050 來比</div>'
+      :'<div class="empty">0050 的價格還沒抓到，按「⟳ 股價」後再看</div>')+'</section>';
+  // 持股
+  hold.sort(function(a,b){return b.q*(b.p||b.cost)-a.q*(a.p||a.cost);});
+  var hrow=function(x){var ch=x.p&&x.y?(x.p-x.y)/x.y*100:0,pl=x.p&&x.cost?x.q*(x.p-x.cost):0,pp=x.cost?((x.p||x.cost)/x.cost-1)*100:0,v=x.q*(x.p||x.cost),hd=stkHoldDays(x),bad=pp<=-20,
+      i=(A.hold||[]).indexOf(x);
+    return '<div class="shr'+(bad?' bad':'')+'"><div class="sn2"><b>'+esc(x.n||x.c)+'</b><small>'+esc(x.c)+'・'+esc(x.b||'')+'</small><small>'+x.q.toLocaleString()+' '+stkUnit(x.c)+'・均 '+x.cost+'</small>'+
+      '<small>抱 '+hd.n+(hd.known?'':'+')+' 天・占 '+(mv?Math.round(v/mv*100):0)+'%</small>'+(bad?'<small class="sbad">賠超過 2 成</small>':'')+'</div>'+
+      '<div class="sp"><b class="mono '+upc(ch)+'">'+(x.p||'—')+'</b><small class="'+upc(ch)+'">'+(x.p&&x.y?(ch>0?'▲':ch<0?'▼':'')+Math.abs(ch).toFixed(2)+'%':'還沒抓到')+'</small></div>'+
+      '<div class="sv"><b class="mono '+upc(pl)+'">'+sgn(pl)+'</b><small class="'+upc(pp)+'">'+(pp>=0?'+':'−')+Math.abs(pp).toFixed(1)+'%・'+money(v)+'</small></div>'+
+      '<button class="chip ssell" onclick="openSell('+i+')">賣</button></div>';};
+  var qdMax=hold.reduce(function(a,h){return h.qd&&h.qd>a?h.qd:a;},''),t0=(hold.filter(function(h){return h.qd===qdMax;})[0]||hold[0]||{}).t;
+  var form=U.sform==='buy'?'<div class="sform">'+buyFormIn()+'</div>':U.sform==='sell'?'<div class="sform">'+sellFormIn()+'</div>':'';
+  var hl='<section class="mcard"><h3>📊 持股<small>'+(t0?'股價 '+esc(t0):'')+'</small></h3>'+
+    '<div class="row stkbtn" style="margin:0 0 8px;flex-wrap:wrap"><button class="go'+(U.sform==='buy'?'':'')+'" style="flex:1" onclick="openBuy()">🛒 買進</button>'+(hold.length?'<button class="go ghostbtn" style="flex:1" onclick="openSell()">💸 賣出</button>':'')+'<button class="go ghostbtn" style="flex:1" onclick="openHold()">✏️ 修正</button><button class="go ghostbtn" style="flex:1" onclick="send({act:\'stock_refresh\'},\'⟳ 更新股價中…\');">⟳ 股價</button></div>'+
+    form+(hold.length?'<div class="shl">'+hold.map(hrow).join('')+'</div>':'<div class="empty">還沒有持股</div>')+'</section>';
+  // 操作分析
+  var T=stkStats(),obs=[];
+  if(T.n){var big=hold.filter(function(x){return x.cost&&x.p&&(x.p/x.cost-1)<=-0.2;});
+    if(T.wd!==null&&big.length)obs.push('賺的平均抱 '+Math.round(T.wd)+' 天就賣，賠的還抱著：'+big.map(function(x){return esc(x.n||x.c)+' '+Math.round((x.p/x.cost-1)*100)+'%';}).join('、'));
+    else if(T.wd!==null&&T.ld!==null&&T.ld>T.wd)obs.push('賠的平均抱 '+Math.round(T.ld)+' 天，賺的只抱 '+Math.round(T.wd)+' 天：賺一點就跑、賠的抱著');
+    if(T.pl>0&&T.fee/T.pl>=0.25)obs.push('手續費＋稅 '+money(T.fee)+'，是已實現獲利的 '+Math.round(T.fee/T.pl*100)+'%：來回越多次扣越多');
+    if(T.afterN&&Math.abs(T.afterP)>=2)obs.push(T.after>0?'賣掉的那些後來又漲了 '+T.afterP.toFixed(1)+'%（沒賣會多 '+money(T.after)+'）':'賣掉的那些後來跌了 '+Math.abs(T.afterP).toFixed(1)+'%，賣得不錯');
+    if(BM)obs.push(BM.me>=BM.bm?'這段時間操作贏 0050':'這段時間操作輸 0050 '+money(Math.abs(BM.me-BM.bm))+'，什麼都不做放 0050 會比較多');}
+  var kv=function(l,v,c){return '<span>'+l+'</span><b class="mono '+(c||'')+'">'+v+'</b>';};
+  var ana='<section class="mcard"><h3>🧠 我的操作分析<small>'+md(stkFirstDay())+' 起・賣出 '+T.n+' 次</small></h3>'+
+    (T.n?'<div class="kv2">'+kv('勝率',Math.round(T.win/T.n*100)+'%（'+T.win+' 賺 '+(T.n-T.win)+' 賠）')+
+      kv('平均賺／平均賠','+'+money(Math.round(T.aw))+' ／ '+(T.n-T.win?'−'+money(Math.abs(Math.round(T.al))):'—'))+
+      kv('賺的抱幾天',T.wd===null?'—':Math.round(T.wd)+' 天')+kv('賠的抱幾天',T.ld===null?'—':Math.round(T.ld)+' 天')+
+      kv('手續費＋稅'+(T.est?'（約）':''),'−'+money(T.fee),'ad')+
+      (T.afterN?kv('賣掉後到現在',(T.after>=0?'又漲 ':'跌了 ')+money(Math.abs(T.after)),upc(T.after)):'')+'</div>'+
+      (obs.length?'<div class="sobs">'+obs.slice(0,3).map(function(o){return '<div>🧚 '+o+'</div>';}).join('')+'</div>':'')
+      :'<div class="empty">賣出一次之後就會開始分析</div>')+'</section>';
+  // 交易紀錄（買賣同一條時間線）
+  var tl=(A.buys||[]).map(function(x){return {t:'b',x:x};}).concat((A.sells||[]).map(function(x){return {t:'s',x:x};})).sort(function(a,b){return a.x.d<b.x.d?1:a.x.d>b.x.d?-1:(a.t==='s'?-1:1);});
+  var trow=function(o){var x=o.x,u=stkUnit(x.c);
+    if(o.t==='b')return '<div class="str"><span>'+md(x.d)+'</span><span><i class="stb">買</i> '+esc(stkName(x))+'<small>'+esc(x.b||'')+'・'+x.q.toLocaleString()+' '+u+(x.price?' @'+x.price:'')+(x.only?'・只扣現金':'')+'</small>'+(x.why?'<small class="swy">💭 '+esc(x.why)+'</small>':'')+'</span><span class="mono">−'+money(x.amt)+'<small>手續費 '+money(x.fee||0)+'</small></span><button class="x" title="刪掉（記錯了）" onclick="delBuy('+x.row+')">×</button></div>';
+    var I=stkSellInfo(x),by=stkBuyBefore(x.c,x.b,x.d),p=stkPx(x.c),af=p&&I.price?(p/I.price-1)*100:null;
+    return '<div class="str"><span>'+md(x.d)+'</span><span><i class="sts">賣</i> '+esc(stkName(x))+'<small>'+esc(x.b||'')+'・'+x.q.toLocaleString()+' '+u+' @'+(I.est?'約 ':'')+I.price+(by?'・抱 '+stkDays(by.d,x.d)+' 天':'')+'</small>'+
+      (af!==null?'<small>賣後 <b class="'+upc(af)+'">'+(af>0?'▲':af<0?'▼':'')+Math.abs(af).toFixed(1)+'%</b>（現在 '+p+'）</small>':'')+(x.why?'<small class="swy">💭 '+esc(x.why)+'</small>':'')+'</span>'+
+      '<span class="mono '+upc(x.pl)+'">'+sgn(x.pl)+'<small>入帳 '+money(x.inn)+'</small></span><button class="x" title="刪掉（股數加回去）" onclick="delSell('+x.row+')">×</button></div>';};
+  var tlh='<section class="mcard"><h3>🧾 交易紀錄<small>'+tl.length+' 筆</small></h3>'+(tl.length?tl.slice(0,U.stlAll?200:6).map(trow).join('')+
+    (tl.length>6&&!U.stlAll?'<button class="chip" style="margin-top:6px" onclick="U.stlAll=1;render()">看全部 '+tl.length+' 筆</button>':''):'<div class="empty">還沒有買賣紀錄</div>')+'</section>';
+  if(!WIDE())return '<div class="assetp stkp">'+top+hl+bench+ana+tlh+'</div>';
+  return '<div class="stkp">'+top+'<div class="assetp dk2"><div>'+hl+tlh+'</div><div>'+bench+ana+'</div></div></div>';
 }
 /* 💵 可用資金：各銀行帳戶直接在這裡改金額；之後記帳的收入、支出自動加減 */
 var ACC_DEF=['LINE BANK','Richart','國泰'];
@@ -4402,7 +4487,8 @@ function saveAcct2(){var l=(U.accE||[]).filter(function(x){return String(x.n).tr
 function openAcct(){U.modal='acct';U.form={date:D.today,a:''};render();focusLater('acA');}
 var BROKERS=['國泰','LINE Bank'];
 function openHold(){var A=D.asset||{};U.modal='hold';U.form={list:(A.hold||[]).map(function(x){return {c:x.c,n:x.n,q:x.q,cost:x.cost,b:x.b||'',p:x.t==='自己填'?x.p:''};})};if(!U.form.list.length)U.form.list.push({c:'',q:'',cost:'',b:''});render();}
-function openBuy(){U.modal='buy';U.form={date:D.today,c:'',b:'國泰',q:'',price:'',fee:'',amt:'',only:false,feeT:0,amtT:0};render();focusLater('byC');}
+function stkGo(){U.mode='money';U.home=false;U.msub='ana';U.anaV='stock';U.modal=false;}
+function openBuy(){stkGo();U.sform='buy';U.form={date:D.today,c:'',b:'國泰',q:'',price:'',fee:'',amt:'',only:false,feeT:0,amtT:0,why:''};saveUI();render();focusLater('byC');}
 function buyFeeEst(){var F=U.form,v=(Number(F.q)||0)*(Number(F.price)||0);return v>0?Math.max(1,Math.round(v*0.001425)):0;}
 function buyPrev(){var F=U.form,q=Number(F.q)||0,pr=Number(F.price)||0,fee=F.feeT?Math.round(Number(F.fee)||0):buyFeeEst(),amt=F.amtT?Math.round(Number(F.amt)||0):Math.round(q*pr)+fee;return {q:q,price:pr,fee:fee,amt:amt};}
 function buyCode(){var c=String(U.form.c||'').trim().toUpperCase();if(/^\d{1,3}$/.test(c))c=('0000'+c).slice(-4);return c;}
@@ -4419,23 +4505,28 @@ function saveBuy(){var F=U.form,c=buyCode(),p=buyPrev(),h=buyHave();
   var A=D.asset=D.asset||{};A.hold=A.hold||[];
   if(!F.only){if(h){var nq=h.q+p.q;h.cost=Math.round((h.q*h.cost+p.amt)/nq*100)/100;h.q=nq;}else A.hold.push({c:c,b:F.b,n:'',q:p.q,cost:Math.round(p.amt/p.q*100)/100,p:p.price,y:p.price,qd:'',t:''});}
   if(!A.start||F.date>A.start){A.cash=(A.cash||0)-p.amt;A.buyOut=(A.buyOut||0)+p.amt;}
-  (A.buys=A.buys||[]).unshift({row:0,d:F.date,b:F.b,c:c,n:h?h.n:'',q:p.q,price:p.price,fee:p.fee,amt:p.amt,only:!!F.only});
+  (A.buys=A.buys||[]).unshift({row:0,d:F.date,b:F.b,c:c,n:h?h.n:'',q:p.q,price:p.price,fee:p.fee,amt:p.amt,only:!!F.only,why:String(F.why||'').trim()});
   A.stock=A.hold.reduce(function(a,x){return a+x.q*(x.p||x.cost);},0);A.total=(A.cash||0)+(A.saveSum||0)+A.stock;
-  U.modal=false;U.form={};render();send({act:'stock_buy',date:F.date,c:c,b:F.b,q:p.q,price:p.price,fee:p.fee,amt:p.amt,only:!!F.only},'✓ 買進 '+((h&&h.n)||c)+' '+p.q.toLocaleString()+' 股，現金扣 '+money(p.amt));}
+  U.modal=false;U.sform=false;U.form={};render();send({act:'stock_buy',date:F.date,c:c,b:F.b,q:p.q,price:p.price,fee:p.fee,amt:p.amt,only:!!F.only,why:String(F.why||'').trim()},'✓ 買進 '+((h&&h.n)||c)+' '+p.q.toLocaleString()+' 股，現金扣 '+money(p.amt));}
 function delBuy(row){if(!row)return toast('還在寫進去，等一下再刪',true);var A=D.asset||{},x=(A.buys||[]).filter(function(y){return y.row===row;})[0];if(!x)return;
   if(!confirm('刪掉這筆買進？\n'+(x.n||x.c)+' '+x.q+' 股'+(x.only?'':'會從持股扣回')+'，現金加回 '+money(x.amt)))return;
   send({act:'stock_buy_del',row:row},'✓ 刪掉了，現金加回去');}
-function openSell(){var h=(D.asset||{}).hold||[];if(!h.length)return;U.modal='sell';U.form={i:0,date:D.today,q:'',pl:'',neg:false};render();}
-function sellPrev(){var F=U.form,h=((D.asset||{}).hold||[])[F.i],q=Number(F.q)||0,pl=(Number(F.pl)||0)*(F.neg?-1:1);if(!h)return null;return {h:h,q:q,pl:pl,inn:Math.round(q*h.cost+pl),left:Math.round((h.q-q)*10000)/10000};}
+function openSell(i){var h=(D.asset||{}).hold||[];if(!h.length)return;stkGo();U.sform='sell';U.form={i:i>=0?i:0,date:D.today,q:'',price:'',net:'',netT:0,why:''};saveUI();render();window.scrollTo(0,0);focusLater('slQ');}
+/* 賣出：填股數＋賣價 → 手續費 0.1425%、交易稅（ETF 0.1%、個股 0.3%）、實收、損益自動算；實收以券商 App 為準可以改 */
+function sellPrev(){var F=U.form,h=((D.asset||{}).hold||[])[F.i],q=Number(F.q)||0,pr=Number(F.price)||0;if(!h)return null;
+  var g=q*pr,fee=stkFee(g),tax=Math.floor(g*stkTaxR(h.c)),net=F.netT?Math.round(Number(F.net)||0):Math.round(g-fee-tax),pl=Math.round(net-q*h.cost);
+  if(F.netT&&g>0){var d=Math.round(g-fee-tax)-net;if(d!==0){tax=Math.max(0,tax+d);}} // 照實收調整稅費，讓 賣價−費−稅＝實收
+  return {h:h,q:q,price:pr,fee:fee,tax:tax,net:net,pl:pl,inn:net,left:Math.round((h.q-q)*10000)/10000};}
 function saveSell(){var F=U.form,p=sellPrev();if(!p)return;
-  if(!(p.q>0))return toast('要填賣幾股',true);if(p.q>p.h.q)return toast(p.h.n+' 只有 '+p.h.q.toLocaleString()+'，不能賣 '+p.q.toLocaleString(),true);if(F.pl===''||isNaN(Number(F.pl)))return toast('要填損益（賺多少／賠多少）',true);
+  if(!(p.q>0))return toast('要填賣幾股',true);if(p.q>p.h.q)return toast(p.h.n+' 只有 '+p.h.q.toLocaleString()+'，不能賣 '+p.q.toLocaleString(),true);if(!(p.price>0))return toast('要填賣價',true);if(!(p.net>0))return toast('實收金額不對',true);
   var A=D.asset,h=p.h;
   if(p.left>0)h.q=p.left;else A.hold.splice(F.i,1);
   if(!A.start||F.date>A.start){A.cash=(A.cash||0)+p.inn;A.sellIn=(A.sellIn||0)+p.inn;}
   if(F.date.slice(0,4)===D.today.slice(0,4))A.plYear=(A.plYear||0)+p.pl;
-  (A.sells=A.sells||[]).unshift({row:0,d:F.date,b:h.b||'',c:h.c,n:h.n,q:p.q,cost:h.cost,pl:p.pl,inn:p.inn});
+  (A.sells=A.sells||[]).unshift({row:0,d:F.date,b:h.b||'',c:h.c,n:h.n,q:p.q,cost:h.cost,pl:p.pl,inn:p.inn,price:p.price,fee:p.fee,tax:p.tax,why:String(F.why||'').trim()});
+  (A.sq=A.sq||{})[h.c]=A.sq[h.c]||{p:h.p,y:h.y,d:h.qd||'',n:h.n};
   A.stock=A.hold.reduce(function(a,x){return a+x.q*(x.p||x.cost);},0);A.total=(A.cash||0)+(A.saveSum||0)+A.stock;
-  U.modal=false;U.form={};render();send({act:'stock_sell',date:F.date,c:h.c,b:h.b||'',q:p.q,pl:p.pl},'✓ 賣掉 '+(h.n||h.c)+' '+p.q.toLocaleString()+' 股，'+money(p.inn)+' 進現金');}
+  U.modal=false;U.sform=false;U.form={};render();send({act:'stock_sell',date:F.date,c:h.c,b:h.b||'',q:p.q,pl:p.pl,price:p.price,fee:p.fee,tax:p.tax,why:String(F.why||'').trim()},'✓ 賣掉 '+(h.n||h.c)+' '+p.q.toLocaleString()+' 股，'+money(p.inn)+' 進現金');}
 function delSell(row){if(!row)return toast('還在寫進去，等一下再刪',true);var A=D.asset||{},x=(A.sells||[]).filter(function(y){return y.row===row;})[0];if(!x)return;
   if(!confirm('刪掉這筆賣股？\n'+(x.n||x.c)+' '+x.q+' 股會加回持股，現金扣回 '+money(x.inn)))return;
   send({act:'stock_sell_del',row:row},'✓ 刪掉了，股數加回去');}
@@ -4455,27 +4546,6 @@ function assetModal(){
       '<button class="go ghostbtn" style="width:100%;margin-top:8px" onclick="wrClaude()">💬 到 Claude 改（帶著這份週報過去）</button>'+
       (F.en?'<textarea id="wren" class="wrt" oninput="U.form.en=this.value">'+esc(F.en)+'</textarea><div class="row"><button class="go" style="flex:1" onclick="wrCopy(\'wren\')">📋 複製英文</button></div><div class="lbl">英文是 Google 翻譯的，專有名詞和語氣再看一下</div>':'')+
       '<button class="go ghostbtn" style="width:100%;margin-top:8px" onclick="closeModal()">關閉</button></div></div>';}
-  if(U.modal==='buy'){var h=buyHave(),p=buyPrev();
-    return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in"><h2>🛒 買股票</h2><div class="lbl">買進會從現金扣掉「扣款金額」，持股自動加上去、均價自動重算（含手續費）</div>'+
-      '<div class="row"><input id="byC" placeholder="代號 例 0050" style="flex:1" value="'+esc(F.c)+'" oninput="U.form.c=this.value.trim();buyPaint()"><span class="seg">'+BROKERS.map(function(b){return '<button class="'+(F.b===b?'on':'')+'" onclick="U.form.b=\''+b+'\';render()">'+b+'</button>';}).join('')+'</span></div>'+
-      '<div class="lbl" id="byH">'+buyHaveTxt()+'</div>'+
-      '<div class="row"><span class="lbl" style="flex:none">買進日</span><input type="date" max="'+D.today+'" value="'+esc(F.date)+'" onchange="U.form.date=this.value"></div>'+
-      '<div class="hr2"><label><small>股數</small><input class="num" type="number" inputmode="decimal" placeholder="1000" value="'+esc(F.q)+'" oninput="U.form.q=this.value;buyPaint()"></label><label><small>成交價</small><input class="num" type="number" inputmode="decimal" placeholder="每股" value="'+esc(F.price)+'" oninput="U.form.price=this.value;buyPaint()"></label><label><small>手續費</small><input id="byF" class="num" type="number" inputmode="numeric" placeholder="自動估" value="'+esc(F.feeT?F.fee:(p.fee||''))+'" oninput="U.form.fee=this.value;U.form.feeT=this.value!==\'\'?1:0;buyPaint()"></label></div>'+
-      '<div class="row"><span class="lbl" style="flex:none;width:72px"><b>實際扣款</b></span><input id="byA" class="num" style="flex:1" type="number" inputmode="numeric" placeholder="$ 0" value="'+esc(F.amtT?F.amt:(p.amt||''))+'" oninput="U.form.amt=this.value;U.form.amtT=this.value!==\'\'?1:0;buyPaint()"></div>'+
-      '<div class="lbl">手續費先用 0.1425% 估；以券商 App 顯示的「扣款金額」為準，直接改上面那格</div>'+
-      '<label class="row" style="gap:8px;align-items:center;cursor:pointer"><input type="checkbox" '+(F.only?'checked':'')+' onchange="U.form.only=this.checked;render()" style="width:20px;height:20px"><span>這檔我已經在「修正」裡加過了，<b>只扣現金</b>不要再加股數</span></label>'+
-      '<div id="byPrev" class="kv2">'+buyPrevHtml()+'</div>'+
-      '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="closeModal()">取消</button><button class="go" style="flex:2" onclick="saveBuy()">買進，從現金扣款</button></div></div></div>';
-  }
-  if(U.modal==='sell'){var H=(D.asset||{}).hold||[],p=sellPrev(),gold=p&&/^AU\d{4}$/.test(p.h.c);
-    return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in"><h2>💸 賣股票</h2><div class="lbl">損益填你看到的（手續費、稅都已經扣好的），會自動換成現金：入帳＝股數 × 均價 ＋ 損益</div>'+
-      '<select onchange="U.form.i=+this.value;render()">'+H.map(function(x,i){return '<option value="'+i+'"'+(i===F.i?' selected':'')+'>'+esc((x.b?x.b+'・':'')+(x.n||x.c)+' '+x.c+'（'+x.q.toLocaleString()+(/^AU\d{4}$/.test(x.c)?' 台錢':' 股')+'，均 '+x.cost+'）')+'</option>';}).join('')+'</select>'+
-      '<div class="row"><span class="lbl" style="flex:none">賣出日</span><input type="date" max="'+D.today+'" value="'+esc(F.date)+'" onchange="U.form.date=this.value"></div>'+
-      '<div class="row"><span class="lbl" style="flex:none;width:60px">賣幾'+(gold?'台錢':'股')+'</span><input id="slQ" class="num" style="flex:1" type="number" inputmode="decimal" placeholder="'+(p?p.h.q:'')+'" value="'+esc(F.q)+'" oninput="U.form.q=this.value;sellPaint()"><button class="chip" onclick="U.form.q=String(sellPrev().h.q);render()">全部</button></div>'+
-      '<div class="row"><span class="lbl" style="flex:none;width:60px">損益</span><span class="seg"><button class="'+(F.neg?'':'on')+'" onclick="U.form.neg=false;render()">賺</button><button class="'+(F.neg?'on':'')+'" onclick="U.form.neg=true;render()">賠</button></span><input id="slP" class="num" style="flex:1" type="number" inputmode="numeric" placeholder="$ 0" value="'+esc(F.pl)+'" oninput="U.form.pl=this.value.replace(\'-\',\'\');sellPaint()"></div>'+
-      '<div id="slPrev" class="kv2">'+sellPrevHtml()+'</div>'+
-      '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="closeModal()">取消</button><button class="go" style="flex:2" onclick="saveSell()">賣掉，換成現金</button></div></div></div>';
-  }
   if(U.modal==='hold'){
     return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in"><h2>✏️ 修正持股</h2><div class="lbl">台股代號、股數（1 張＝1000 股）、平均成本；名稱和股價會自動抓</div><div class="lbl" style="color:#B45309;font-weight:700">⚠ 這裡只是修正，不會動到現金。新買的股票請按「🛒 買進」，才會從現金扣款。</div>'+
       '<div class="hlist">'+F.list.map(function(x,i){return '<div class="hit"><div class="hr1"><input placeholder="代號 例 2330" value="'+esc(x.c)+'" oninput="U.form.list['+i+'].c=this.value.trim()"><span class="seg">'+BROKERS.map(function(b){return '<button class="'+(x.b===b?'on':'')+'" onclick="U.form.list['+i+'].b=\''+b+'\';render()">'+b+'</button>';}).join('')+'</span><button class="x" onclick="U.form.list.splice('+i+',1);render()">×</button></div>'+
@@ -4486,8 +4556,36 @@ function assetModal(){
   }
   return '';
 }
-function sellPrevHtml(){var p=sellPrev();if(!p)return '';return '<span>賣出成本（'+p.q.toLocaleString()+' × '+p.h.cost+'）</span><b class="mono">'+money(Math.round(p.q*p.h.cost))+'</b><span>損益</span><b class="mono '+upc(p.pl)+'">'+sgn(p.pl)+'</b><span><b>進現金</b></span><b class="mono">'+money(p.inn)+'</b><span>剩下</span><b class="mono">'+(p.left>0?p.left.toLocaleString():'全部賣掉')+'</b>';}
-function sellPaint(){var e=document.getElementById('slPrev');if(e)e.innerHTML=sellPrevHtml();}
+function buyFormIn(){var F=U.form,h=buyHave(),p=buyPrev();
+    return '<h2>🛒 買股票</h2><div class="lbl">買進會從現金扣掉「扣款金額」，持股自動加上去、均價自動重算（含手續費）</div>'+
+      '<div class="row"><input id="byC" placeholder="代號 例 0050" style="flex:1" value="'+esc(F.c)+'" oninput="U.form.c=this.value.trim();buyPaint()"><span class="seg">'+BROKERS.map(function(b){return '<button class="'+(F.b===b?'on':'')+'" onclick="U.form.b=\''+b+'\';render()">'+b+'</button>';}).join('')+'</span></div>'+
+      '<div class="lbl" id="byH">'+buyHaveTxt()+'</div>'+
+      '<div class="row"><span class="lbl" style="flex:none">買進日</span><input type="date" max="'+D.today+'" value="'+esc(F.date)+'" onchange="U.form.date=this.value"></div>'+
+      '<div class="hr2"><label><small>股數</small><input class="num" type="number" inputmode="decimal" placeholder="1000" value="'+esc(F.q)+'" oninput="U.form.q=this.value;buyPaint()"></label><label><small>成交價</small><input class="num" type="number" inputmode="decimal" placeholder="每股" value="'+esc(F.price)+'" oninput="U.form.price=this.value;buyPaint()"></label><label><small>手續費</small><input id="byF" class="num" type="number" inputmode="numeric" placeholder="自動估" value="'+esc(F.feeT?F.fee:(p.fee||''))+'" oninput="U.form.fee=this.value;U.form.feeT=this.value!==\'\'?1:0;buyPaint()"></label></div>'+
+      '<div class="row"><span class="lbl" style="flex:none;width:72px"><b>實際扣款</b></span><input id="byA" class="num" style="flex:1" type="number" inputmode="numeric" placeholder="$ 0" value="'+esc(F.amtT?F.amt:(p.amt||''))+'" oninput="U.form.amt=this.value;U.form.amtT=this.value!==\'\'?1:0;buyPaint()"></div>'+
+      '<div class="lbl">手續費先用 0.1425% 估；以券商 App 顯示的「扣款金額」為準，直接改上面那格</div>'+
+      '<label class="row" style="gap:8px;align-items:center;cursor:pointer"><input type="checkbox" '+(F.only?'checked':'')+' onchange="U.form.only=this.checked;render()" style="width:20px;height:20px"><span>這檔我已經在「修正」裡加過了，<b>只扣現金</b>不要再加股數</span></label>'+
+      '<div id="byPrev" class="kv2">'+buyPrevHtml()+'</div>'+
+      '<input class="swhy" placeholder="💭 為什麼買？（可以不填）" value="'+esc(F.why||'')+'" oninput="U.form.why=this.value">'+
+      '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="closeModal()">取消</button><button class="go" style="flex:2" onclick="saveBuy()">買進，從現金扣款</button></div>';
+}
+function sellFormIn(){var F=U.form,H=(D.asset||{}).hold||[],p=sellPrev(),u=p?stkUnit(p.h.c):'股';
+    return '<h2>💸 賣股票</h2><div class="lbl">填股數和賣價，手續費、稅、損益自動算；實收以券商 App 為準可以直接改</div>'+
+      '<select onchange="U.form.i=+this.value;U.form.netT=0;render()">'+H.map(function(x,i){return '<option value="'+i+'"'+(i===F.i?' selected':'')+'>'+esc((x.b?x.b+'・':'')+(x.n||x.c)+' '+x.c+'（'+x.q.toLocaleString()+' '+stkUnit(x.c)+'，均 '+x.cost+(x.p?'，現價 '+x.p:'')+'）')+'</option>';}).join('')+'</select>'+
+      '<div class="row"><span class="lbl" style="flex:none">賣出日</span><input type="date" max="'+D.today+'" value="'+esc(F.date)+'" onchange="U.form.date=this.value"></div>'+
+      '<div class="hr2"><label><small>賣幾'+u+'</small><input id="slQ" class="num" type="number" inputmode="decimal" placeholder="'+(p?p.h.q:'')+'" value="'+esc(F.q)+'" oninput="U.form.q=this.value;sellPaint()"></label>'+
+        '<label><small>賣價</small><input id="slPr" class="num" type="number" inputmode="decimal" placeholder="'+(p&&p.h.p?p.h.p:'每'+u)+'" value="'+esc(F.price)+'" oninput="U.form.price=this.value;sellPaint()"></label>'+
+        '<label><small>&nbsp;</small><button class="chip" onclick="U.form.q=String(sellPrev().h.q);render()">全部賣</button></label></div>'+
+      '<div class="row"><span class="lbl" style="flex:none;width:72px"><b>實收</b></span><input id="slN" class="num" style="flex:1;min-width:0" type="number" inputmode="numeric" placeholder="自動算" value="'+esc(F.netT?F.net:(p&&p.net>0?p.net:''))+'" oninput="U.form.net=this.value;U.form.netT=this.value!==\'\'?1:0;sellPaint()"></div>'+
+      '<div id="slPrev" class="kv2">'+sellPrevHtml()+'</div>'+
+      '<input class="swhy" placeholder="💭 為什麼賣？（可以不填）" value="'+esc(F.why||'')+'" oninput="U.form.why=this.value">'+
+      '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="closeModal()">取消</button><button class="go" style="flex:2" onclick="saveSell()">賣掉，換成現金</button></div>';
+}
+function sellPrevHtml(){var p=sellPrev();if(!p||!(p.q>0&&p.price>0))return '';var by=stkBuyBefore(p.h.c,p.h.b,U.form.date||D.today);
+  return '<span>手續費＋稅</span><b class="mono">−'+money(p.fee+p.tax)+'</b><span>成本（'+p.q.toLocaleString()+' × '+p.h.cost+'）</span><b class="mono">'+money(Math.round(p.q*p.h.cost))+'</b>'+
+    '<span><b>損益</b></span><b class="mono '+upc(p.pl)+'">'+sgn(p.pl)+' <small>'+(p.q*p.h.cost?((p.pl>=0?'+':'−')+Math.abs(p.pl/(p.q*p.h.cost)*100).toFixed(1)+'%'):'')+'</small></b><span><b>進現金</b></span><b class="mono">'+money(p.inn)+'</b>'+
+    '<span>剩下</span><b class="mono">'+(p.left>0?p.left.toLocaleString():'全部賣掉')+'</b>'+(by?'<span>抱了</span><b class="mono">'+stkDays(by.d,U.form.date||D.today)+' 天</b>':'');}
+function sellPaint(){var p=sellPrev(),e=document.getElementById('slPrev');if(e)e.innerHTML=sellPrevHtml();if(p&&!U.form.netT&&(e=document.getElementById('slN')))e.value=p.net>0?p.net:'';}
 function saveAcct(){var F=U.form;if(F.a===''||!(Number(F.a)>=0))return toast('要填金額',true);var l=[{n:'可用資金',a:Math.round(Number(F.a))}];if(!F.date)return toast('要選起算日',true);
   var A=D.asset=D.asset||{};A.start=F.date;A.accts=l;A.cash=l.reduce(function(a,x){return a+x.a;},0);A.inSum=0;A.outSum=0;A.saveSum=0;A.save={};A.total=A.cash+(A.stock||0);
   U.modal=false;U.form={};render();send({act:'asset_acct',date:F.date,list:l},'✓ 帳戶餘額存好了');}
@@ -4523,7 +4621,7 @@ function addIssue(cust,mi){openNew(cust,undefined,mi);}
 function addMachine(cust,model,brand){U.modal='machine';U.form={cust:cust||'',brand:brand||'',model:model||'',sn:'',loc:'',status:'作業中'};render();focusLater(model?'fSn':'fModel');}
 function addCompany(){U.modal='company';U.form={cust:'',brand:'',model:'',sn:'',loc:'',status:'作業中',title:''};render();focusLater('fCust');}
 function focusLater(id){setTimeout(function(){var e=document.getElementById(id);if(e)e.focus();},40);}
-function closeModal(){U.modal=false;U.form={};render();}
+function closeModal(){U.modal=false;U.sform=false;U.form={};render();}
 function machineFields(F,withCust){
   var brands=[],models=[];D.machines.forEach(function(m){if(m.brand&&brands.indexOf(m.brand)<0)brands.push(m.brand);var b=baseModel(m);if(models.indexOf(b)<0)models.push(b);});
   return (withCust?'<div class="lbl">公司</div><input id="fCust" list="dlCust" placeholder="例：美光、日月光" value="'+esc(F.cust)+'" oninput="U.form.cust=this.value"><datalist id="dlCust">'+D.customers.map(function(c){return '<option value="'+esc(c)+'">';}).join('')+'</datalist>':'')+
@@ -4872,7 +4970,7 @@ function catTiles(desk){var cn=curNav(),K=wkData(),wd=isWorkday(),mo=D.money||{}
       var S=monStats(),A=D.asset||{},hold=A.hold||[],dp=hold.reduce(function(x,h){return x+(h.p&&h.y?h.q*(h.p-h.y):0);},0);
       var mb=function(ic,t,sub,cl,on){return '<div class="ckb"><button class="ckm" onclick="event.stopPropagation();'+on+'">'+ic+'<span><b>'+t+'</b><small class="'+cl+'">'+sub+'</small></span><i>›</i></button></div>';};
       return '<div class="csep"></div><div class="ckbs">'+mb(IC2.chart,'本月生活花費',money(S.vtot)+'・不含固定','v',"U.anaV='spend';go('ana')")+
-        mb(IC2.trend,'股票今日',hold.length?(dp>0?'▲ ':dp<0?'▼ ':'')+money(Math.abs(Math.round(dp))):'沒有持股',dp>0?'su':dp<0?'sd':'m',"U.anaV='asset';go('ana')")+'</div>';})():'')+'</div></div>';
+        mb(IC2.trend,'股票今日',hold.length?(dp>0?'▲ ':dp<0?'▼ ':'')+money(Math.abs(Math.round(dp))):'沒有持股',dp>0?'su':dp<0?'sd':'m',"go('stock')")+'</div>';})():'')+'</div></div>';
   var c='<div class="ctile c'+(cn==='city'?' on':'')+'"><div class="cth" onclick="go(\'city\')"><span class="cib">'+IC2.city+'</span>城市'+navBadge('city','cbg')+'<i class="cgi">›</i></div></div>';
   return {w:w,m:m,c:c};}
 /* 📊 首頁數據：工作（件數、本週結案、近 7 天、各客戶）＋記帳（本月總花費另一格；花在哪＝不含固定） */
@@ -4914,7 +5012,7 @@ function go(d){U.home=d==='home';if(U.home){saveUI();render();window.scrollTo(0,
   if(d==='work'||d==='tasks'||d==='today'){U.mode='work';if(!WIDE())U.ws='';if(U.tab!=='cal'){U.tab='tree';U.view='home';}}
   else if(d==='tools'){U.mode='work';U.tab='tools';}
   else if(d==='board'){U.mode='work';U.tab='board';var bd=boardDay();if(bd)lsSet('wa_boardSeen',bd);boardFetch();}
-  else{U.mode='money';if(d==='rec'){U.msub='ana';U.anaV='spend';}else if(d==='add')U.msub='rec';else if(d==='asset'){U.msub='ana';U.anaV='asset';}else U.msub=d;} // 記帳＝一打開就是花費數據；記一筆＝add
+  else{U.mode='money';if(d==='rec'){U.msub='ana';U.anaV='spend';}else if(d==='add')U.msub='rec';else if(d==='asset'||d==='stock'){U.msub='ana';U.anaV=d;}else U.msub=d;} // 記帳＝一打開就是花費數據；記一筆＝add
   saveUI();render();window.scrollTo(0,0);}
 function navDot(){return '';}
 function bottomNav(){var c=curNav(),NV=NAVS.filter(function(n){return n[0]!=='tools';});return '<nav class="bnav">'+NV.map(function(n){return '<button class="'+(c===n[0]?'on':'')+'" onclick="go(\''+n[0]+'\')"><i>'+n[1]+'</i><span>'+n[2]+'</span>'+(n[0]==='home'?'':navBadge(n[0],'bb2'))+'</button>';}).join('')+'</nav>';}
