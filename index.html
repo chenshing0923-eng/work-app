@@ -1472,6 +1472,39 @@ body.themed.night .wfhc,body.themed.night .wfhclk,body.themed.night .wfhsay{back
 .wkup{display:none}
 .wkbda{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:18px;padding:4px 14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.wktr{display:grid;grid-template-columns:92px minmax(0,1fr) minmax(0,1fr);gap:12px;padding:10px 0 4px;border-bottom:1px solid rgba(255,255,255,.28)}.wktr:last-child{border-bottom:0}.wkth{padding:8px 0 4px}.wktr .wkcol{min-width:0}.wktr .wkcol h3{margin:2px 0 4px!important}.wktc{padding-top:6px}.wktc .wcu{display:inline-block!important;font-size:16px!important;font-weight:800;padding:3px 10px;border-radius:8px;background:hsl(var(--h),60%,92%);color:hsl(var(--h),45%,30%)}.wkno{font-size:14px;padding:8px 4px}.wkno{color:#8a7d6e}body.themed.night .wkno{color:rgba(255,255,255,.75)}.wkbda .wkc{margin-bottom:7px!important;background:rgba(255,255,255,.96)!important}.wkbda .wkc .wkl,.wkbda .wkc .wcu{display:none!important}.wkbda .wkc .wkt{padding:8px 13px!important}.wkbda .wkc .wkr1{align-items:center}.wkbda .wkc .wkrs{flex-direction:row;margin-top:0}.wkbda .wkc .wkr1t b{font-size:15.5px!important;color:#1F2933!important}.wkbda .wkc .wkr1t small{color:#5B6673!important;font-size:12.5px!important}.wkbda .wkc .wks{display:flex;align-items:center;gap:10px;margin-top:3px;font-size:14px!important;font-weight:500!important;color:#3F4A55!important}.wkbda .wkc .wkst{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.wkbda .wkc .wkst::before{content:'▸ ';color:#8A94A0}.wkbda .wkup{display:inline;flex:none;font-size:13px;font-weight:600;color:#4A5662}.wkbda .wkup.new{color:#15803D;font-weight:800}.wkbda .wkup.old{color:#B45309;font-weight:800}.wkbda .wkc .wka{display:none!important}.wkbda .wkc:hover .wka{display:flex!important}
 .wkc.upd,body.themed .wkc.upd,body.themed.night .wkc.upd,.wkbda .wkc.upd{background:#DCF1E3!important;border-color:#B5DDC2!important}.wkc.upd .wks,.wkc.upd .wkst{color:#2F4A3A!important}
+/* 🚗 我的里程 v166 */
+.mip{display:flex;flex-direction:column;gap:12px}
+.mihero{position:relative;height:300px;background:linear-gradient(#1B2B4B,#3B5578);border-radius:22px;overflow:hidden;color:#fff;box-shadow:0 6px 20px rgba(40,30,20,.18)}
+.mibg{position:absolute;inset:0}.mibg svg{width:100%;height:100%}
+.miin{position:relative;padding:18px}
+.mitag{font-size:12px;font-weight:700;background:rgba(0,0,0,.35);border-radius:99px;padding:4px 10px;display:inline-block}
+.miodo{display:flex;gap:3px;margin:14px 0 6px;align-items:flex-end}.miodo span{background:#141414;color:#F6E7C1;font:800 32px/1 ui-monospace,Menlo,monospace;padding:8px 6px;border-radius:6px;box-shadow:inset 0 -10px 12px rgba(255,255,255,.06)}
+.miodo span.cm{background:transparent;box-shadow:none;padding:8px 0;color:#fff}.miodo em{font-style:normal;font-size:16px;font-weight:700;margin-left:6px;text-shadow:0 1px 4px #000}
+.mihs{font-size:13px;text-shadow:0 1px 5px #000}
+.miroad{position:absolute;left:0;right:0;bottom:0;width:100%;height:70px}
+.midash{animation:midash 1.2s linear infinite}@keyframes midash{to{stroke-dashoffset:-26}}
+.micar{position:absolute;bottom:24px;left:48%;font-size:34px;transform:scaleX(-1);animation:mibob 1.6s ease-in-out infinite}@keyframes mibob{50%{margin-bottom:2px}}
+.miling{position:absolute;bottom:50px;left:calc(48% + 38px);width:30px;height:30px;border-radius:50%;border:2px solid #fff;object-fit:cover}
+.mip .mcard h3 small{font-size:12px;font-weight:500;color:#8A7766;margin-left:6px}
+.mipod{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px}.mipod>div{background:#FBF4EA;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.mipod .p1{background:linear-gradient(135deg,#F7E3C8,#EFCFA8)}.mipod em{font-style:normal;font-size:10px;color:#B5652B;font-weight:700}.mipod b{font-size:14px;color:#3A2E24;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mipod .n{font:800 26px/1.1 ui-monospace,Menlo,monospace;color:#3A2E24}.mipod .n small{font-size:12px;font-family:inherit;margin-left:2px;color:#8A7766}.mipod small{font-size:10px;color:#8A7766}
+.michips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.michips span{font-size:12px;background:#F3E8D8;border-radius:99px;padding:4px 10px;color:#3A2E24}.michips b{color:#B5652B}.michips .r{background:#fff;border:1px dashed #C9AE8B;color:#7A6A58}
+.miling1{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:#3A2E24;cursor:pointer;background:#FBF4EA;border-radius:12px;padding:8px 10px}.miling1 img{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}.miling1 small{display:block;font-size:11px;color:#8A7766;margin-top:1px}
+.mimt{display:flex;align-items:flex-end;gap:12px}.mimt small{font-size:12px;color:#7A6A58}
+.mibig{font-size:32px;font-weight:800;color:#2F6B4F;font-variant-numeric:tabular-nums}
+.mipk{margin-left:auto;text-align:right;background:#FBF4EA;border-radius:14px;padding:8px 12px}.mipk small{display:block;font-size:11px;color:#8A7766}.mipk b{font:800 24px/1.1 ui-monospace,Menlo,monospace;color:#B5652B}
+.mipk2{display:flex;gap:8px;margin-top:8px}.mipk2 span{flex:1;font-size:12px;background:#F3E8D8;border-radius:10px;padding:6px 8px;text-align:center;color:#5B4A3A}.mipk2 b{color:#B5652B}
+.mieq{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:14px;margin-top:10px;color:#3A2E24}.mieq b{text-align:right;font-variant-numeric:tabular-nums}.mieq i{grid-column:1/3;border-top:1px dashed #E0D2BE;margin:2px 0}.mieq .s{font-size:12px;color:#7A6A58;font-weight:500}
+.miper{position:relative}.mial{position:absolute;right:14px;top:14px;font-size:12px;border:1px solid #E0D2BE;background:#fff;border-radius:99px;padding:3px 10px;color:#7A6A58}
+.mimon{display:grid;grid-template-columns:44px 1fr 124px;align-items:center;gap:6px;font-size:12px;margin:7px 0;color:#3A2E24}
+.mimon i{display:block;height:12px;border-radius:6px;background:#B5652B}.mimon i.now{background:repeating-linear-gradient(45deg,#B5652B 0 6px,#D99A6A 6px 12px)}
+.mimon>span small{display:block;font-size:9px;color:#B5652B}.mimon b{text-align:right;color:#2F6B4F;font-variant-numeric:tabular-nums}.mimon small{color:#8A7766;display:block;font-size:10px;font-weight:500;white-space:nowrap}
+.misep{font-size:11px;color:#B5652B;margin:10px 0 2px;border-top:1px dashed #E0D2BE;padding-top:6px}
+.mioc,.mibk{align-self:center;font-size:12px;color:#8A7766;background:rgba(255,255,255,.7);border:1px solid #E0D2BE;border-radius:99px;padding:6px 14px;margin:4px 0 8px}
+.mibk{align-self:flex-start;margin:0 0 10px}
+.migrid{display:flex;flex-direction:column;gap:12px}.migrid>div{display:flex;flex-direction:column;gap:12px}
+@media(min-width:1200px){.migrid{display:grid;grid-template-columns:1fr 1fr;align-items:start}.mihero{height:260px}}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -1492,7 +1525,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v165',APP_NAME='工作整理區';
+var APPV='v166',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -3487,6 +3520,57 @@ function rAlbum(){var L=rMonths();
       return '<div class="ralb'+(op?' op':'')+'" onclick="G2.ralb=G2.ralb===\''+x.ym+'\'?\'\':\''+x.ym+'\';render()"><i>'+(d?d.ic:'🚧')+'</i><div><b>'+x.ym.slice(0,4)+' 年 '+rYmTxt(x.ym)+'</b><small>'+(d?esc(d.n):'休息')+'</small></div><em class="mono">'+(x.sv>0?money(x.sv):'—')+'</em></div>'+
         (op?'<div class="ralbd"><span>生活花費 <b>'+money(x.life)+'</b></span><span>固定 <b>'+money(x.fixed)+'</b></span>'+(x.top?'<span>花最多 <b>'+esc(x.top)+' '+money(x.topA)+'</b></span>':'')+(x.up?'<span>店升級 <b>'+x.up+'</b> 次</span>':'')+'<span>那個月目標 <b>'+money(x.goal)+'</b></span></div>':'');}).join(''):
       '<div class="empty">每個月 1 號結算後，那個月的地標會排在這裡</div>')+'</section>';}
+/* ======================= 🚗 我的里程 v166（取代城市分頁；舊城市資料留著，頁尾可以打開） =======================
+ * 資料：後台 milesData()（snapshot D.miles）＝油資各期摘要＋地點次數＋連續／最遠等。
+ * 多賺＝可領油資 − 本人加油（車補不算，融指定）。不給壓力：負的就照實寫，不用紅字。 */
+function miTot(M){var a={km:0,can:0,own:0,oth:0};(M.per||[]).forEach(function(p){a.km+=p.km;a.can+=p.can;a.own+=p.own;a.oth+=p.oth;});a.gain=a.can-a.own;a.pk=a.km?a.gain/a.km:0;return a;}
+function miMon(p){var y=+p.t.slice(0,4),m=+p.t.slice(5,7);return (y!==+D.today.slice(0,4)?y+'/':'')+m+'月';}
+function miTier(n){return n>=50?'第二個家':n>=30?'老朋友':n>=10?'熟面孔':n>=5?'常客':n>1?'初訪':'稀有';}
+function miNext(n){var L=[5,10,30,50,100,200,300,500,1000,2000,5000];for(var i=0;i<L.length;i++)if(L[i]>n)return L[i];return 0;}
+function miFacts(M){var o=[],pl=M.pl||[],S=M.streak,wdn=['週日','週一','週二','週三','週四','週五','週六'];
+  if(S&&S.n>=3)o.push(['<b>'+md(S.f)+'～'+md(S.t)+' 連續 '+S.n+' 個上班日都在'+esc(S.p)+'</b>','警衛應該已經不用看你的證件了']);
+  var reg=pl.filter(function(x){return x[1]>=5;}),byKm=pl.slice().sort(function(a,b){return b[2]-a[2];});
+  reg.forEach(function(x,i){var kr=byKm.indexOf(x);if(kr<i&&kr<=2&&!o.some(function(f){return f.k==='km';})){var f=['<b>'+esc(x[0])+' 去了 '+x[1]+' 次，里程卻排第 '+(kr+1)+'（'+Math.round(x[2]).toLocaleString()+' km）</b>','一趟約 '+Math.round(x[2]/x[1])+' km，最遠的常客'];f.k='km';o.push(f);}});
+  var nw=reg.slice().sort(function(a,b){return a[3]<b[3]?1:-1;})[0];if(nw&&nw!==pl[0]&&(pd(D.today)-pd(nw[3]))/864e5<150)o.push(['<b>'+esc(nw[0])+' '+md(nw[3])+' 才第一次去，已經 '+nw[1]+' 次</b>','成長最快的新面孔']);
+  if(M.pmax&&M.pmax.c>=8)o.push(['<b>'+miMon({t:M.pmax.per})+'那期，'+esc(M.pmax.p)+'去了 '+M.pmax.c+' 次</b>','那陣子你比較像'+esc(M.pmax.p)+'的員工']);
+  var w=(M.wd||[]).map(function(n,i){return [i,n];}).filter(function(x){return x[0]>0&&x[0]<6;}).sort(function(a,b){return b[1]-a[1];});
+  if(w.length&&w[0][1])o.push(['<b>'+wdn[w[0][0]]+'最常出門（'+w[0][1]+' 天）</b>',wdn[w[w.length-1][0]]+'最常待著（'+w[w.length-1][1]+' 天）']);
+  if(M.home)o.push(['<b>居家辦公 '+M.home+' 天、出門 '+M.work+' 天</b>','出門的日子是在家的 '+Math.round(M.work/M.home*10)/10+' 倍']);
+  return o;}
+function miPage(){var M=D.miles;
+  if(G2.oldCity)return '<div class="mip"><button class="mibk" onclick="G2.oldCity=false;render();window.scrollTo(0,0)">‹ 回我的里程</button></div>'+cityPage();
+  if(!M||M.err||!M.per)return '<div class="mip"><section class="mcard"><h3>🚗 我的里程</h3><div class="empty">'+(M&&M.err?'讀油資表時出了點問題：'+esc(M.err):'後台還在讀油資表，等一下重新整理就會出現')+'</div></section></div>';
+  var T=miTot(M),pl=M.pl||[],P=M.per,today=D.today;
+  var kmS=Math.floor(T.km).toString();while(kmS.length<6)kmS='0'+kmS;kmS=kmS.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  var dec=Math.round((T.km-Math.floor(T.km))*10)%10;
+  var Th=themeInfo(),bg='';try{bg=Th?THEME.svg(Th).replace('<svg','<svg preserveAspectRatio="xMidYMid slice" width="100%" height="100%"'):'';}catch(e){}
+  var hero='<section class="mihero"><div class="mibg">'+bg+'</div><div class="miin"><span class="mitag">🚗 我的里程・'+(P[0]?(+P[0].t.slice(0,4))+' 年 '+(+P[0].t.slice(5,7))+' 月':'')+'起</span>'+
+    '<div class="miodo">'+kmS.split('').map(function(c){return '<span'+(c===','?' class="cm"':'')+'>'+c+'</span>';}).join('')+'<em>.'+dec+' km</em></div>'+
+    (M.max?'<div class="mihs">最遠的一天：'+esc(M.max.p)+' '+M.max.km+' km（'+md(M.max.d)+'）</div>':'')+'</div>'+
+    '<svg class="miroad" viewBox="0 0 390 70" preserveAspectRatio="none"><path d="M0 70 L0 40 Q195 18 390 40 L390 70Z" fill="#2B2B2E"/><path class="midash" d="M0 52 Q195 32 390 52" stroke="#F6E7C1" stroke-width="2.5" stroke-dasharray="14 12" fill="none"/></svg>'+
+    '<div class="micar">🚙</div><img class="miling" src="'+LING_IMG+'" alt=""></section>';
+  // 📍 我去過哪裡
+  var top=pl.slice(0,3),rest=pl.slice(3),F=miFacts(M),fi=F.length?((G2.mif||0)+Math.floor(pd(today)/864e5))%F.length:0;
+  var places='<section class="mcard mipl"><h3>📍 我去過哪裡<small>'+M.work+' 個出勤日・'+pl.length+' 個地方</small></h3>'+
+    (top.length?'<div class="mipod">'+top.map(function(x,i){var nx=miNext(x[1]);return '<div class="'+(i?'':'p1')+'"><em>'+miTier(x[1])+'</em><b>'+esc(x[0])+'</b><span class="n">'+x[1]+'<small>次</small></span><small>'+(i===0&&nx?'再 '+(nx-x[1])+' 次 → '+nx+' 次':'累計 '+Math.round(x[2]).toLocaleString()+' km')+'</small></div>';}).join('')+'</div>':'<div class="empty">還沒有出門紀錄</div>')+
+    (rest.length?'<div class="michips">'+rest.map(function(x){return x[1]>1?'<span>'+esc(x[0])+' <b>'+x[1]+'</b></span>':'<span class="r">✦ '+esc(x[0])+'</span>';}).join('')+'</div>':'')+
+    (F.length?'<div class="miling1" onclick="G2.mif=(G2.mif||0)+1;render()"><img src="'+LING_IMG+'" alt=""><span>'+F[fi][0]+'<small>'+F[fi][1]+(F.length>1?'・點一下換一句':'')+'</small></span></div>':'')+'</section>';
+  // 💰 這台車幫我多賺
+  var grp=[];P.forEach(function(p,i){var g=grp[grp.length-1];if(g&&g.rate===p.rate){g.km+=p.km;g.gain+=p.can-p.own;g.to=p;}else grp.push({rate:p.rate,km:p.km,gain:p.can-p.own,from:p,to:p});});
+  var last=P[P.length-1];
+  var mo2='<section class="mcard mimo"><h3>💰 這台車幫我多賺</h3><div class="mimt"><div><div class="mibig">'+(T.gain<0?'−':'+')+money(Math.abs(T.gain))+'</div><small>公司給的油資 − 我自己加的油</small></div>'+
+    '<div class="mipk"><small>跑 1 公里賺</small><b>$'+T.pk.toFixed(2)+'</b></div></div>'+
+    (grp.length>1?'<div class="mipk2">'+grp.map(function(g){var a=miMon(g.from).replace('月',''),b=miMon(g.to).replace('月','');return '<span>'+(g.to===last?a+' 月起':a===b?a+' 月':a+'～'+b+' 月')+' <b>$'+(g.km?g.gain/g.km:0).toFixed(2)+'</b>/km</span>';}).join('')+'</div>':'')+
+    '<div class="mieq"><span>公司給的油資（里程 × 每公里）</span><b>'+money(T.can)+'</b><span>我自己加的油</span><b>− '+money(T.own)+'</b><i></i><span class="s">家人朋友幫加的油</span><b class="s">'+money(T.oth)+'</b></div></section>';
+  // 📅 每期多賺
+  var show=G2.miall?P:P.slice(-12),mx=Math.max.apply(null,show.map(function(p){return Math.max(0,p.can-p.own);}).concat([1])),pr=null;
+  var pers='<section class="mcard miper"><h3>📅 每期多賺</h3>'+(P.length>12?'<button class="mial" onclick="G2.miall=!G2.miall;render()">'+(G2.miall?'只看近 12 期':'看全部 '+P.length+' 期')+'</button>':'')+
+    show.map(function(p){var g=p.can-p.own,now=today>=p.f&&today<=p.t,h='';
+      if(pr!==null&&p.rate!==pr)h='<div class="misep">↓ '+miMon(p).replace(/^\d+\//,'')+'起每公里 '+pr+' → '+p.rate+' 元</div>';pr=p.rate;
+      return h+'<div class="mimon"><span>'+miMon(p)+(now?'<small>進行中</small>':'')+'</span><i class="'+(now?'now':'')+'" style="width:'+Math.max(2,Math.round(Math.max(0,g)/mx*100))+'%"></i><b>'+(g<0?'−':'+')+money(Math.abs(g))+'<small>'+Math.round(p.km).toLocaleString()+' km・$'+(p.km?(g/p.km).toFixed(2):'0')+'/km</small></b></div>';}).join('')+
+    '<div class="lbl">加油那天落在哪一期，油錢就算在哪一期，所以每期會跳；看長期平均比較準</div></section>';
+  return '<div class="mip">'+hero+'<div class="migrid"><div>'+places+'</div><div>'+mo2+pers+'</div></div>'+
+    '<button class="mioc" onclick="G2.oldCity=true;render();window.scrollTo(0,0)">🏙️ 以前的城市 ›</button></div>';}
 function cityPage(){if(!G2.synced&&!G2.gsBusy)setTimeout(gameSync,0);
   cTick();
   var R=cReal(),s=cs(),nw=cNW(),h=cHist(),prev=h.length>1?h[h.length-2][1]:null,news=cDis()?{txt:cDis().news}:cNews(),rec=cRecToday();
@@ -4499,7 +4583,7 @@ function moneyPage(){
   var sub=U.msub||'ana';if(sub==='asset'||sub==='stock'){U.anaV=sub;sub=U.msub='ana';}
   var av=sub==='ana'?(U.anaV||'spend'):'',b=function(k,l,on){return '<button class="'+(on?'on':'')+'" onclick="'+k+';render();window.scrollTo(0,0)">'+l+'</button>';};
   var mt=sub==='city'?'':'<div class="mtabs"><span class="seg">'+b("U.msub='ana';U.anaV='spend'",'📊 花費',av==='spend')+b("U.msub='ana';U.anaV='stock'",'📈 股票',av==='stock')+b("U.msub='ana';U.anaV='asset'",'💰 資產',av==='asset')+b("U.msub='rec'",'🧾 記一筆',sub==='rec')+'</span></div>';
-  return mt+(sub==='ana'?(av==='asset'?assetPage():av==='stock'?stockPage():monTop()+anaPage()):sub==='city'?cityPage():recPage());
+  return mt+(sub==='ana'?(av==='asset'?assetPage():av==='stock'?stockPage():monTop()+anaPage()):sub==='city'?miPage():recPage());
 }
 /* ================= 💰 資產：現金（起始金額＋記帳收支）＋存起來的＋台股 ================= */
 function sgn(n){return (n>0?'+':n<0?'−':'')+money(Math.abs(Math.round(n)));}
@@ -5041,7 +5125,7 @@ function deskHtml(M){
     '<button class="nhm'+(cn==='board'?' on':'')+'" onclick="go(\'board\')">'+IC2.board+'完整董事會'+navBadge('board','nc')+'</button>'+
     '<div class="sbsp"></div>'+(cn==='home'?'':themeCard())+
     '<div class="sbfoot"><span id="sync" onclick="saveNow()" style="cursor:pointer" title="按一下：馬上存到雲端＋同步">'+syncText()+'</span><button class="sbb" onclick="openSetup()" title="連線設定">'+IC.gear+'</button></div></nav>';
-  var head=brd?'靈兒的<em>晨報</em>':day?(lt?'今天記了 <em>'+lt+'</em> 筆工作':'今天做了什麼？'):mm?(U.msub==='city'?(cReal()?'這個月預計存 <em>'+money(rNow().proj)+'</em>':'融氏集團・<em>'+fm(cNW())+'</em>'):U.msub==='ana'?'錢花在哪裡':mo.recorded?(mo.zero?'今天沒花錢，<em>讚</em>':'今天花了 <em>'+money(mo.dayOut)+'</em>'):'記帳')+'':tree?(U.view==='home'?'💼 工作':U.view==='cust'?'🌳 全部事項':'📅 依日期')
+  var head=brd?'靈兒的<em>晨報</em>':day?(lt?'今天記了 <em>'+lt+'</em> 筆工作':'今天做了什麼？'):mm?(U.msub==='city'?(D.miles&&D.miles.per?'我的里程 <em>'+Math.floor(miTot(D.miles).km).toLocaleString()+' km</em>':'我的里程'):U.msub==='ana'?'錢花在哪裡':mo.recorded?(mo.zero?'今天沒花錢，<em>讚</em>':'今天花了 <em>'+money(mo.dayOut)+'</em>'):'記帳')+'':tree?(U.view==='home'?'💼 工作':U.view==='cust'?'🌳 全部事項':'📅 依日期')
     :'行程月曆';
   var hero='<div class="hero"><div class="ht"><div class="greet">'+greet+'・'+esc(mdw(t))+'</div><h1>'+head+'</h1></div><div class="ha">'+
     (tree&&U.view!=='home'?'<label class="sbox">'+IC.search+'<input id="q" placeholder="搜尋公司、機台、問題" value="'+esc(U.q)+'" oninput="U.q=this.value;render()"></label>':'')+
@@ -5124,7 +5208,7 @@ function boardPage(){var j=bpParse();if(!j||!j.res)return boardPageText();
   return '<div class="bdp">'+head+strip+legend+body+'</div>';}
 function boardSeen(keep){var bd=boardDay();if(bd)lsSet('wa_boardSeen',bd);U.modal=false;if(!keep)render();else setTimeout(render,300);}
 setTimeout(boardFetch,2500);setInterval(function(){if(!document.hidden)boardFetch();},20*60*1000);
-var NAVS=[['home','🏠','首頁'],['work','💼','工作'],['rec','💰','記帳'],['city','🏙️','城市']];
+var NAVS=[['home','🏠','首頁'],['work','💼','工作'],['rec','💰','記帳'],['city','🚗','里程']];
 /* 🏠 首頁：左（上）工作、右（下）記帳，兩區不同顏色，各看各的 */
 function ovCount(){if(!D)return 0;var K=wkData();return K.me.length+K.pdue.length;
 var T=D.tracking||[],n=needDest()?1:0;
@@ -5134,7 +5218,7 @@ function navInfo(k){var mo=D.money||{};
   if(k==='work'){var n=ovCount();return {n:n};}
   if(k==='board'){var bn=boardNew()?(Number(G2.board&&G2.board.n)||0):0;return {n:bn,tag:boardNew()&&!bn?'新':''};}
   if(k==='rec'){return {};}
-  if(k==='city'){if(cReal())return {tag:rReport()?'月報':''};var cp=cPend&&cs().box!==D.today&&mo.recorded;return {tag:cp?'領獎':''};}
+  if(k==='city'){return {tag:''};if(cReal())return {tag:rReport()?'月報':''};var cp=cPend&&cs().box!==D.today&&mo.recorded;return {tag:cp?'領獎':''};}
   return {};}
 function navBadge(k,cls){var i=navInfo(k);return i.n?'<b class="'+cls+'">'+i.n+'</b>':i.tag?'<b class="'+cls+' t">'+i.tag+'</b>':'';}
 /* 🌏 每日主題（theme.js 共用）：背景場景、晚上變暗；靈兒依主題說話 */
@@ -5157,7 +5241,7 @@ function destBox(on){var wd=isWorkday(),dc=D.curDest;
 function addBox(on){var K=wkData();return '<div class="nbx add" onclick="'+(on||'go(\'work\');openNew()')+'"><span class="nic">'+IC2.plus+'</span><div><b>有新的事要做？</b><small>廠商・機台・問題點</small></div><em>'+(K.newT.length?'今天新增 '+K.newT.length:'')+'</em></div>';}
 var IC2={pin:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
  brief:'<svg viewBox="0 0 24 24"><rect x="3.5" y="7" width="17" height="12.5" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/></svg>',wallet:'<svg viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v4"/><rect x="4" y="8" width="16" height="11" rx="2"/><circle cx="16" cy="13.5" r="1"/></svg>',
- city:'<svg viewBox="0 0 24 24"><path d="M4 20V9l5-3v14M9 20V4l6 3v13M15 20v-8l5 2v6M3 20h18"/></svg>',home:'<svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>',
+ city:'<svg viewBox="0 0 24 24"><path d="M3 16v-3l2-5h14l2 5v3z"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/><path d="M5 13h14"/></svg>',home:'<svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>',
  doc:'<svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20H7z"/><path d="M14 3.5V8h4M10 12h5M10 15.5h5"/></svg>',fuel:'<svg viewBox="0 0 24 24"><path d="M5 20V5.5A1.5 1.5 0 0 1 6.5 4h6A1.5 1.5 0 0 1 14 5.5V20M4 20h11M5 10h9M14 9l3 2v6.5a1.5 1.5 0 0 0 3 0V8l-2-2"/></svg>',rcpt:'<svg viewBox="0 0 24 24"><path d="M6 3.5h12V21l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3L6 21z"/><path d="M9 8h6M9 11.5h6"/></svg>',
  board:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 15v-3M12 15V9M16 15v-5"/></svg>',trend:'<svg viewBox="0 0 24 24"><path d="M3.5 17.5 9 12l4 4 7.5-8.5"/><path d="M15 7.5h5.5V13"/></svg>',chart:'<svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5H12z"/><path d="M15 3.8A8.5 8.5 0 0 1 20.2 9H15z"/></svg>'};
 /* 📥 貼上 Claude 紀錄：Claude（Duet 等）看截圖整理成「APP匯入」碼 → 這裡預覽、勾選、確認才寫（記帳、股票買賣、新增事項、更新事項） */
@@ -5263,7 +5347,7 @@ function catTiles(desk){var cn=curNav(),K=wkData(),wd=isWorkday(),mo=D.money||{}
       var mb=function(ic,t,sub,cl,on){return '<div class="ckb"><button class="ckm" onclick="event.stopPropagation();'+on+'">'+ic+'<span><b>'+t+'</b><small class="'+cl+'">'+sub+'</small></span><i>›</i></button></div>';};
       return '<div class="csep"></div><div class="ckbs">'+mb(IC2.chart,'本月生活花費',money(S.vtot)+'・不含固定','v',"U.anaV='spend';go('ana')")+
         mb(IC2.trend,'股票今日',hold.length?(dp>0?'▲ ':dp<0?'▼ ':'')+money(Math.abs(Math.round(dp))):'沒有持股',dp>0?'su':dp<0?'sd':'m',"go('stock')")+'</div>';})():'')+'</div></div>';
-  var c='<div class="ctile c'+(cn==='city'?' on':'')+'"><div class="cth" onclick="go(\'city\')"><span class="cib">'+IC2.city+'</span>城市'+navBadge('city','cbg')+'<i class="cgi">›</i></div></div>';
+  var c='<div class="ctile c'+(cn==='city'?' on':'')+'"><div class="cth" onclick="go(\'city\')"><span class="cib">'+IC2.city+'</span>里程'+navBadge('city','cbg')+'<i class="cgi">›</i></div></div>';
   return {w:w,m:m,c:c};}
 /* 📊 首頁數據：工作（件數、本週結案、近 7 天、各客戶）＋記帳（本月總花費另一格；花在哪＝不含固定） */
 function wkStats(){var K=wkData(),t=D.today,w=(pd(t).getDay()+6)%7,mon=add(t,-w),lg=D.logs||[];
@@ -5334,7 +5418,7 @@ function dashHtml(imp,rr,tips){
 function homeHtml(){var WD=WIDE(),T=catTiles(false),ms=moneyTips(),op=U.hx==='tips';
   var tips=ms.length?'<div class="ntip'+(op?' op':'')+'"><div class="ntiph" onclick="U.hx=U.hx===\'tips\'?\'\':\'tips\';render()"><small>靈兒的記帳建議</small><b>'+ms.length+' 件</b><em>'+(op?'收起 ⌃':'看 ›')+'</em></div>'+(op?ms.join(''):'')+'</div>':'';
   var stats='<div class="nstats">'+statWork()+statMoneyTot()+statMoneyCat()+'</div>',nib=(D.inbox||[]).length,imp=U.imp?impHtml():nib?'<button class="nimpb inb" onclick="impInbox()"><span>📥</span><b>Claude 送來 '+nib+' 筆</b><small>等你確認才會寫進去</small><i>›</i></button>':'<button class="nimpb" onclick="impOpen()"><span>📥</span><b>貼上 Claude 紀錄</b><small>截圖整理好的記帳、股票、事項</small><i>›</i></button>';
-  var rr=rReportHtml(true);
+  var rr='';
   if(WD)return dashHtml(imp,rr,tips);
   return '<div class="nhome">'+lingHero()+rr+'<div class="nrow">'+destBox()+addBox()+'</div>'+imp+
     '<div class="ntiles">'+T.w+T.m+'</div>'+T.c+stats+tips+themeCard()+
@@ -5480,7 +5564,7 @@ function backendCheck(){if(!CFG||!/github\.io$/.test(location.hostname))return;v
     return fetch(CFG.url+'?page=api&update='+encodeURIComponent(v)+'&k='+encodeURIComponent(CFG.k)+'&_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(res){
       if(res&&res.updated){cloudOk('後台自動更新好了','版本 '+res.ver);setTimeout(boardFetch,4000);}if(res&&res.wait)lsSet('wa_updAt',Date.now()-8*60000);});}).catch(function(){});}
 setTimeout(backendCheck,4000);
-setInterval(function(){if(!document.hidden&&D&&U.mode==='money'&&U.msub==='city'&&!busyUI())gameSync(false,true);},20000);
+setInterval(function(){if(!document.hidden&&D&&U.mode==='money'&&U.msub==='city'&&G2.oldCity&&!busyUI())gameSync(false,true);},20000);
 setInterval(function(){if(!document.hidden&&!busyUI()&&Date.now()-SYNC.at>2*60*1000)load();},30*1000);
 window.addEventListener('focus',function(){if(!busyUI()&&Date.now()-SYNC.at>20*1000)load();});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&D&&!busyUI()&&Date.now()-SYNC.at>20*1000)load();});

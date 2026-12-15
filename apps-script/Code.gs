@@ -711,6 +711,7 @@ function dashData() {
     fuel: fuel, fuelReady: !!loc, curDest: curDest, guess: curDest || (isWorkday(t0) ? fuelGuess(t0, destList) : ''),
     dests: destList.map(function (x) { return x.name; }), destKm: destList.reduce(function (o, x) { o[x.name] = x.km; return o; }, {}),
     gas: gas, payers: Object.keys(FUEL_PAYER_COL), advance: advanceInfo(key), money: money, game: game,
+    miles: (function () { try { return milesData(); } catch (e) { return { err: String(e) }; } })(),
     links: { quick: quickUrl() }, sites: CONFIG.SITES, asset: (function () { try { return assetInfo(); } catch (e) { return { err: String(e) }; } })(),
   };
 }
@@ -732,6 +733,7 @@ function dashActCore(a) {
       if (dest && !fuelDests().some(function (x) { return x.name === dest; })) throw new Error('「' + dest + '」不在目的地清單（設定分頁）');
       loc.sheet.getRange(loc.row, 2).setValue(dest);
       SpreadsheetApp.flush();
+      milesDirty();
       try { fuelViewRefresh(); } catch (e) { /* ignore */ }
     } else if (a.act === 'machine') {
       const sh = machineSheet();
@@ -824,6 +826,7 @@ function dashActCore(a) {
       const amt = Math.round(Number(String(a.amount || '').replace(/[^\d.]/g, ''))) || 0;
       loc.sheet.getRange(loc.row, FUEL_PAYER_COL[payer]).setValue(amt || '');
       SpreadsheetApp.flush();
+      milesDirty();
       try { fuelViewRefresh(); } catch (e) { /* ignore */ }
     } else if (a.act === 'advance') {
       advanceSave(String(a.date || logDate()).slice(0, 10), arr(a.list));
@@ -1693,6 +1696,7 @@ const FV_FIRST = 8, FV_LAST = 42, FV_EDIT_COLS = [2, 5, 6, 7, 8];
 function fuelViewSheet() { return fuelBook().getSheetByName(CONFIG.FUEL_VIEW_SHEET); }
 
 function fuelViewRefresh(e) {
+  milesDirty();
   // 打開試算表時（e 有值）：重抓月分頁清單，新開的月分頁先把假日填好 🌴🌴🌴
   if (e) {
     try { CacheService.getScriptCache().remove('fuel_periods'); fuelPrefillRest(fuelPeriods()); } catch (err) { console.warn('預填假日失敗：' + err); }
@@ -2380,6 +2384,62 @@ function fuelSummary() {
     const adv = advs.filter(function (x) { return x.date >= a0 && x.date <= a1; }).reduce(function (a, x) { return a + x.amount; }, 0);
     return { name: p.name, from: a0, to: a1, can: can, km: km, inv: inv, own: own, other: Math.max(0, inv - own), gain: can - own, short: Math.max(0, can - inv), adv: adv, now: logDate() >= a0 && logDate() <= a1 };
   });
+}
+/* 🚗 我的里程（v166）：讀全部油資月分頁 → 每期摘要＋地點次數＋小觀察。結果放 Script Cache 6 小時（寫油資／加油時清掉）。
+   只回摘要，不回每天的明細，跑幾十萬公里資料也很小。多賺＝可領油資 − 本人加油（車補不算，融指定） */
+function milesData() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('miles_v1');
+  if (hit) { try { return JSON.parse(hit); } catch (e) { /* 重算 */ } }
+  const out = milesCalc();
+  try { cache.put('miles_v1', JSON.stringify(out), 21600); } catch (e) { /* 太大就不快取 */ }
+  return out;
+}
+function milesDirty() { try { CacheService.getScriptCache().remove('miles_v1'); } catch (e) { /* ignore */ } }
+function milesCalc() {
+  const num = function (x) { return Number(String(x || '').replace(/[^\d.\-]/g, '')) || 0; };
+  const per = [], byDay = {};
+  fuelPeriods().slice().sort(function (a, b) { return a.start - b.start; }).forEach(function (p) {
+    const n = Math.round((p.end - p.start) / 86400000) + 1;
+    if (n < 1 || n > 35) return;
+    const top = p.sheet.getRange(4, 1, 3, 8).getDisplayValues(), rows = p.sheet.getRange(8, 1, n, 4).getDisplayValues();
+    let oth = 0; for (let c = 5; c < 8; c++) oth += num(top[2][c]);
+    per.push({ n: p.name, f: ymd(p.start), t: ymd(p.end), km: num(top[0][3]), can: num(top[0][1]), own: num(top[2][4]), oth: oth, rate: num(top[1][3]) });
+    rows.forEach(function (r, i) {
+      const d = ymd(addDays(p.start, i)), dest = String(r[1] || '').trim();
+      if (!dest || isRest(dest) || dest === FUEL_LEAVE) return;
+      byDay[d] = { dest: dest, km: num(r[3]), per: p.name };
+    });
+  });
+  const pl = {}, wd = [0, 0, 0, 0, 0, 0, 0], perTop = {};
+  let home = 0, work = 0, max = null, best = { n: 0 }, run = null;
+  Object.keys(byDay).sort().forEach(function (d) {
+    const x = byDay[d];
+    if (x.dest === FUEL_HOME) { home++; run = null; return; }
+    work++; wd[parseYmd(d).getDay()]++;
+    if (!max || x.km > max.km) max = { d: d, p: x.dest, km: x.km };
+    const parts = x.dest.split(/\s*[>➤→＞]\s*/).filter(function (q) { return q; });
+    parts.forEach(function (q) {
+      if (q === '其他') return;
+      const o = pl[q] = pl[q] || { c: 0, km: 0, f: d, l: d };
+      o.c++; o.km += x.km / parts.length; o.l = d;
+      const pt = perTop[x.per] = perTop[x.per] || {}; pt[q] = (pt[q] || 0) + 1;
+    });
+    // 連續上班日都在同一個地方（中間只隔週末才算連續）
+    const last = parts[parts.length - 1];
+    if (run && run.p === last) {
+      let ok = true;
+      for (let t = addDays(parseYmd(run.t), 1); ymd(t) < d; t = addDays(t, 1)) { const w = t.getDay(); if (w !== 0 && w !== 6) { ok = false; break; } }
+      if (ok) { run.n++; run.t = d; } else run = { p: last, n: 1, f: d, t: d };
+    } else run = { p: last, n: 1, f: d, t: d };
+    if (run.n > best.n) best = { p: run.p, n: run.n, f: run.f, t: run.t };
+  });
+  let pmax = null;
+  per.forEach(function (p) { const pt = perTop[p.n] || {}; Object.keys(pt).forEach(function (q) { if (!pmax || pt[q] > pmax.c) pmax = { per: p.t, p: q, c: pt[q] }; }); });
+  return {
+    at: nowStr(), per: per, home: home, work: work, wd: wd, max: max, streak: best, pmax: pmax,
+    pl: Object.keys(pl).map(function (q) { const o = pl[q]; return [q, o.c, Math.round(o.km * 10) / 10, o.f, o.l]; }).sort(function (a, b) { return b[1] - a[1] || b[2] - a[2]; }),
+  };
 }
 /* 每天記一筆總資產（同一天就覆蓋） */
 function assetSnap() {
