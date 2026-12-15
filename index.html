@@ -1466,6 +1466,7 @@ body.themed.night .wfhc,body.themed.night .wfhclk,body.themed.night .wfhsay{back
 .wfhft{font-size:11.5px;color:#9A8F85;margin-top:8px}
 @media (max-width:1500px){.wfhg{gap:10px}.wfhc{padding:12px 12px 14px}.wfht{padding:7px 8px;gap:6px}.wfhtm b{font-size:13.5px}.wfhta{flex-direction:column;gap:4px}.wfhta button{padding:3px 8px;font-size:12px}.wfhn{grid-template-columns:repeat(2,1fr)}.wfhn.two{grid-template-columns:1fr}.wfhh2,.wfhsr{grid-template-columns:minmax(0,1fr) auto auto auto;column-gap:10px;font-size:12.5px}.wfhcat>div{grid-template-columns:64px 1fr auto}.wfhtop{grid-template-columns:auto 1fr 1fr}.wfhtop .wfhsay{grid-column:1/-1;order:5}}
 .wkbda{row-gap:0!important;align-items:stretch!important}.wkbda .wkal{display:flex;flex-direction:column}.wkbda .wkal>.wkbox{flex:1}
+.wkbda .wkc .wks,.wkbda .wkc .wkl{display:none!important}.wkbda .wkc .wkt{padding:7px 12px!important}.wkbda .wkc .wkr1{align-items:center}.wkbda .wkc .wkrs{flex-direction:row;margin-top:0}.wkbda .wkc .wkr1t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wkbda .wkc .wkb{margin-top:2px}.wkbda .wkc .wka{display:none!important}.wkbda .wkc:hover .wka{display:flex!important}.wkbda .wkbox{padding:6px 8px 2px!important;margin-bottom:8px!important}.wkbda .wkbox .wkc{margin-bottom:5px!important}.wkbda .wkbh{margin-bottom:4px}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -1486,7 +1487,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v159',APP_NAME='工作整理區';
+var APPV='v160',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
