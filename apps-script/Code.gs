@@ -3027,8 +3027,8 @@ function cardMonthSpend() {
   if (m.budget) {
     const left = m.budget - total;
     body.push(fsep());
-    body.push(fstack([{ w: Math.min(total, m.budget), color: left < 0 ? C.amber : C.green }, { w: Math.max(0, left), color: C.line }]));
-    body.push(fx('預算 $' + m.budget.toLocaleString() + '・' + (left >= 0 ? '剩 $' + left.toLocaleString() : '超出 $' + (-left).toLocaleString()), { size: 'xs', color: C.gray, margin: 'sm' }));
+    body.push(fstack([{ w: Math.min(total, m.budget), color: C.green }, { w: Math.max(0, left), color: C.line }]));
+    body.push(fx('預算 $' + m.budget.toLocaleString() + '・' + '已用 $' + total.toLocaleString(), { size: 'xs', color: C.gray, margin: 'sm' }));
   }
   if (!cats.length) body.push(fempty('這個月還沒有支出紀錄'));
   const hero = cats.length ? { type: 'image', url: pieUrl(cats.map(function (c) { return m.catSum[c]; }), cats.map(function (c) { return CAT_COLOR[c] || '#94A3B8'; }), '$' + vTot.toLocaleString()), size: 'full', aspectRatio: '1:1', aspectMode: 'fit', backgroundColor: '#FFFFFF' } : null;
@@ -3178,22 +3178,19 @@ function budgetB() {
   return { m: m, F: F, S: S, life: life, can: can, left: left, dl: dl, day: Math.floor(left / dl) };
 }
 function cardLeft() {
+  // 融想花就花：只講數字，不警告、不預估月底、不用紅字（2026-12-16）
   const B = budgetB(), m = B.m, t = parseYmd(logDate());
-  const pace = Math.round(B.life / m.dayOfMonth * m.daysInMonth), over = pace > B.can;
-  const dayLife = m.dayOut - m.list.filter(function (e) { return e.io === '支出' && /菸/.test(e.item || ''); }).reduce(function (a, e) { return a + e.amount; }, 0);
   const body = [
-    fbox('vertical', [fx('每天還能花', { size: 'xs', color: C.gray }), fx(B.day > 0 ? '$' + B.day.toLocaleString() : '$0', { size: '3xl', weight: 'bold', color: B.day > 0 ? C.green : C.red })]),
-    fstack([{ w: Math.min(B.life, B.can), color: B.left < 0 ? C.red : C.green }, { w: Math.max(0, B.left), color: C.line }], '12px'),
+    fbox('vertical', [fx('本月還能花', { size: 'xs', color: C.gray }), fx((B.left < 0 ? '−' : '') + '$' + Math.abs(B.left).toLocaleString(), { size: '3xl', weight: 'bold', color: '#1F2D24' })]),
+    fstack([{ w: Math.min(B.life, B.can), color: C.green }, { w: Math.max(0, B.left), color: C.line }], '12px'),
     fsep(),
     kvRow('本月可花', '$' + B.can.toLocaleString(), null, { margin: 'md' }),
-    kvRow('− 已花生活費', '$' + B.life.toLocaleString()),
-    kvRow('＝ 還能花', (B.left < 0 ? '−' : '') + '$' + Math.abs(B.left).toLocaleString(), B.left < 0 ? C.red : C.green),
-    kvRow('今天花了', '$' + m.dayOut.toLocaleString(), B.day > 0 && dayLife > B.day ? C.red : null),
+    kvRow('已花生活費', '$' + B.life.toLocaleString()),
+    kvRow('今天花了', '$' + m.dayOut.toLocaleString()),
+    kvRow('平均每天可以用', '$' + Math.max(0, B.day).toLocaleString() + '・剩 ' + B.dl + ' 天'),
     fx('可花＝已扣固定 $' + B.F.tot.toLocaleString() + '、菸錢預留・🚬 預留還有 $' + B.S.bal.toLocaleString(), { size: 'xxs', color: C.gray, margin: 'sm', wrap: true }),
-    fx(over ? '🧚 照這速度月底會花 $' + pace.toLocaleString() + '，比能花的多 $' + (pace - B.can).toLocaleString() + '，後面收一點' : '🧚 照這速度月底花 $' + pace.toLocaleString() + '，在範圍內 👍',
-      { size: 'xs', color: over ? C.red : C.green, margin: 'md' }),
   ];
-  return fcard({ money: true, eyebrow: 'BUDGET・本月還能花', title: (B.left < 0 ? '超出 $' : '還能花 $') + Math.abs(B.left).toLocaleString(), sub: (t.getMonth() + 1) + ' 月・剩 ' + B.dl + ' 天（含今天）', body: body, alt: '本月還能花 $' + B.left, button: goBtn('打開花費頁', 'rec') });
+  return fcard({ money: true, eyebrow: 'BUDGET・本月還能花', title: B.left >= 0 ? '還能花 $' + B.left.toLocaleString() : '已花 $' + B.life.toLocaleString(), sub: (t.getMonth() + 1) + ' 月・剩 ' + B.dl + ' 天（含今天）', body: body, alt: '本月還能花 $' + B.left, button: goBtn('打開花費頁', 'rec') });
 }
 function cardFixed() {
   const F = fixBillsB(), dd = Number(logDate().slice(8));
@@ -3209,23 +3206,18 @@ function cardFixed() {
   else body.push(fx('金額照上個月抓，記帳時用一樣的名字就會自動打勾', { size: 'xxs', color: C.gray, margin: 'lg' }));
   return fcard({ money: true, eyebrow: 'FIXED・本月固定', title: F.left ? '還要繳 $' + F.left.toLocaleString() : '這個月都繳完了 👍', sub: '合計 $' + F.tot.toLocaleString() + '・' + F.list.filter(function (x) { return x.paid; }).length + '/' + F.list.length + ' 繳了', body: body, alt: '本月固定 還要繳 $' + F.left, button: goBtn('打開花費頁', 'rec') });
 }
-/* 🏙️ 存款進度：薪水 − 這個月全部支出；月底預估＝固定照清單＋生活費照目前速度。目標＝城市的 rgoal（預設 1 萬） */
+/* 🏙️ 存下的錢：只看已經過完的月份（薪水 − 那個月全部支出），不預估這個月、不設目標、不說差多少（融：不要壓力，2026-12-16） */
 function cardSave() {
-  const B = budgetB(), m = B.m;
-  let goal = 10000;
-  try { const g = JSON.parse(gameRaw() || '{}'); if (g && g.rgoal) goal = Number(g.rgoal) || goal; } catch (e) { /* ignore */ }
-  const now = B.left, proj = Math.round(B.can - B.life / m.dayOfMonth * m.daysInMonth), ok = proj >= goal;
-  const body = [
-    fbox('vertical', [fx('月底預計存下', { size: 'xs', color: C.gray }), fx((proj < 0 ? '−' : '') + '$' + Math.abs(proj).toLocaleString(), { size: '3xl', weight: 'bold', color: ok ? C.green : C.red })]),
-    fstack([{ w: Math.max(0, Math.min(proj, goal)), color: ok ? C.green : C.amber }, { w: Math.max(0, goal - Math.max(0, proj)), color: C.line }], '12px'),
-    fx('目標 $' + goal.toLocaleString() + '・' + (ok ? '達標，城市可以蓋新地標 🏗️' : '還差 $' + (goal - proj).toLocaleString()), { size: 'xs', color: ok ? C.green : C.red, margin: 'sm' }),
-    fsep(),
-    kvRow('本月可花', '$' + B.can.toLocaleString(), null, { margin: 'md' }),
-    kvRow('已花生活費', '$' + B.life.toLocaleString()),
-    kvRow('目前還留著', (now < 0 ? '−' : '') + '$' + Math.abs(now).toLocaleString()),
-    fx(ok ? '🧚 每天照 $' + B.day.toLocaleString() + ' 以內花，就穩穩達標' : '🧚 每天少花 $' + Math.ceil((goal - proj) / B.dl).toLocaleString() + ' 就能追上目標', { size: 'xs', color: ok ? C.green : C.red, margin: 'md' }),
-  ];
-  return fcard({ money: true, eyebrow: 'SAVING・存款進度', title: ok ? '這個月會達標 🎉' : '離目標還差一點', sub: '已扣固定和菸錢預留', body: body, alt: '月底預計存下 $' + proj, button: goBtn('打開城市', 'city') });
+  const all = ledgerRows(), cur = logDate().slice(0, 7), out = {};
+  all.forEach(function (e) { if (e.io !== '支出') return; const k = e.date.slice(0, 7); if (k < cur) out[k] = (out[k] || 0) + e.amount; });
+  const ms = Object.keys(out).sort().reverse().slice(0, 6);
+  const sv = function (k) { return Math.max(0, SALARY - out[k]); };
+  const tot = ms.reduce(function (a, k) { return a + sv(k); }, 0);
+  const body = ms.length ? ms.map(function (k) {
+    return kvRow(Number(k.slice(0, 4)) + ' 年 ' + Number(k.slice(5)) + ' 月', sv(k) ? '$' + sv(k).toLocaleString() : '—', sv(k) ? C.green : C.gray);
+  }) : [fempty('過完一個月就會出現在這裡')];
+  body.push(fx('只算過完的月份・這個月想花就花', { size: 'xxs', color: C.gray, margin: 'lg' }));
+  return fcard({ money: true, eyebrow: 'SAVING・存下的錢', title: '近 ' + ms.length + ' 個月存下 $' + tot.toLocaleString(), sub: '薪水 − 那個月全部支出', body: body, alt: '近幾個月存下 $' + tot, button: goBtn('打開城市', 'city') });
 }
 
 /* ---------- 📈 股票 ---------- */

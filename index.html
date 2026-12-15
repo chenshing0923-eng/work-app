@@ -1491,7 +1491,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v161',APP_NAME='工作整理區';
+var APPV='v162',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1833,7 +1833,6 @@ function mealsRow(){var M=meals(),c=function(k,ic){var v=M.o[k],ms=M.miss.indexO
 function moneyTips(){var mo=D.money||{},rows=mo.rows||[],t=D.today,ym=t.slice(0,7),dd=+t.slice(8),lm=add(ym+'-01',-1).slice(0,7),a={},b={},out=[];
   rows.forEach(function(r){if(r[1])return;var m=r[0].slice(0,7);if(m===ym)a[r[2]]=(a[r[2]]||0)+r[4];else if(m===lm&&+r[0].slice(8)<=dd)b[r[2]]=(b[r[2]]||0)+r[4];});
   var up=Object.keys(a).map(function(k){return {k:k,d:a[k]-(b[k]||0)};}).filter(function(x){return x.d>=500;}).sort(function(x,y){return y.d-x.d;})[0];
-  if(up)out.push(aprCard(CATI[up.k]||'📊','這個月'+esc(up.k)+' '+money(a[up.k]),'比上個月同期多 '+money(up.d),[['看分析',"U.anaV='spend';go('ana')",'']]));
   var A=D.asset||{},hold=A.hold||[],dp=hold.reduce(function(s,x){return s+(x.p&&x.y?x.q*(x.p-x.y):0);},0);
   if(hold.length&&Math.abs(dp)>=1000)out.push(aprCard(dp>0?'📈':'📉','股票今天 '+sgn(dp),'總資產 '+money(A.total||0),[['看股票',"go('stock')",'']]));
 
@@ -3445,7 +3444,7 @@ function rUpgrade(s,n){var L=Object.keys(s.b).map(function(k){return s.b[k];}).f
 function rSettleOne(s,ym,msgs){var R=rMonth(ym),G=rGoal(),rec={sv:R.sv,kept:R.kept,dim:R.dim,life:R.life,fixed:R.fixed,top:R.top?R.top[0]:'',topA:R.top?R.top[1]:0,goal:G,lm:'',up:0};
   if(R.sv>=G){var d=rNextMark(s);if(d){rec.lm=d.k;s.rq=(s.rq||[]).concat([d.k]);}rec.up=rUpgrade(s,Math.floor((R.sv-G)/rStep())).length;}
   s.rmon=s.rmon||{};s.rmon[ym]=rec;var d2=rec.lm&&cDef(rec.lm);
-  msgs.unshift('🏙️ '+rYmTxt(ym)+'存下 '+money(R.sv)+(d2?' → 蓋好 '+d2.ic+' '+d2.n+(rec.up?'，'+rec.up+' 間店升級':''):'，沒到目標，工地停工'));
+  msgs.unshift('🏙️ '+rYmTxt(ym)+(R.sv>0?'存下 '+money(R.sv):'結算好了')+(d2?' → 蓋好 '+d2.ic+' '+d2.n+(rec.up?'，'+rec.up+' 間店升級':''):''));
   if(d2)setTimeout(function(){burst(['🏗️',d2.ic,'🎉','✨'],30);},300);}
 function rTick(s,msgs){if(s._tmp)return;var ym=D.today.slice(0,7);s.rmon=s.rmon||{};
   if(!s.rstart){s.rstart=ym;var pm=rPrevYm(ym),R=anaRows();
@@ -3459,33 +3458,30 @@ function rMode(on){if(!cReady())return;var s=cs();if(on)delete s.rmode;else s.rm
 /* 月報（1～10 號在首頁出現，看過就收起來；每台裝置各自記） */
 function rReport(){if(!D||!D.game||!D.game.state||!cReal())return null;var s=cs();if(s._tmp)return null;var t=D.today;if(+t.slice(8)>10)return null;
   var pm=rPrevYm(t.slice(0,7));var seen='';try{seen=localStorage.getItem('wa_rseen')||'';}catch(e){}if(seen===pm)return null;
-  var rec=(s.rmon||{})[pm];if(rec)return {ym:pm,r:rec,done:1};
+  var rec=(s.rmon||{})[pm];if(rec)return rec.lm?{ym:pm,r:rec,done:1}:null;
   if(s.rstart&&pm<s.rstart)return null;var R=rMonth(pm);if(!R.life&&!R.fixed)return null;
-  var d=R.sv>=rGoal()?rNextMark(s):null;return {ym:pm,r:{sv:R.sv,kept:R.kept,dim:R.dim,life:R.life,lm:d?d.k:'',goal:rGoal()},done:0};}
+  var d=R.sv>=rGoal()?rNextMark(s):null;if(!d)return null;return {ym:pm,r:{sv:R.sv,kept:R.kept,dim:R.dim,life:R.life,lm:d?d.k:'',goal:rGoal()},done:0};}
 function rSeen(ym){try{localStorage.setItem('wa_rseen',ym);}catch(e){}render();}
 function rReportHtml(home){var P=rReport();if(!P)return '';var r=P.r,d=r.lm&&cDef(r.lm);
   return '<div class="rrep"><div class="rrh"><span>🏙️ '+rYmTxt(P.ym)+'城市月報</span><button onclick="rSeen(\''+P.ym+'\')">看過了</button></div>'+
-    '<div class="rrb"><i>'+(d?d.ic:'🚧')+'</i><div><b>'+(d?(P.done?'蓋好了 ':'可以蓋 ')+esc(d.n):'沒到目標，工地停工')+'</b>'+
-    '<small>存下 <em class="mono">'+money(r.sv)+'</em>・守住每天額度 '+r.kept+' / '+r.dim+' 天'+(r.up?'・'+r.up+' 間店升級':'')+'</small></div></div>'+
+    '<div class="rrb"><i>'+(d?d.ic:'🚧')+'</i><div><b>'+(d?(P.done?'蓋好了 ':'可以蓋 ')+esc(d.n):'這個月城市休息')+'</b>'+
+    '<small>'+(r.sv>0?'存下 <em class="mono">'+money(r.sv)+'</em>':'')+(r.up?'・'+r.up+' 間店升級':'')+'</small></div></div>'+
     (home?'<button class="rgo" onclick="go(\'city\')">'+(P.done?'去城市看 ›':'去城市蓋 ›')+'</button>':'')+'</div>';}
 /* 📅 本月 */
-function rMonCard(){var s=cs(),N=rNow(),G=rGoal(),d=rNextMark(s),p=Math.max(0,Math.min(100,Math.round(N.proj/G*100))),ex=Math.max(0,Math.floor((N.proj-G)/rStep()));
+function rMonCard(){var s=cs(),N=rNow(),G=rGoal();
   var row=function(l,v,sub,cl){return '<div class="rrow"><span>'+l+'</span><b class="mono '+(cl||'')+'">'+v+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>';};
+  // 融想花就花（2026-12-16）：這一頁只放事實，不預估月底存多少、不說超過額度、不倒數目標
   return rReportHtml(false)+'<section class="mcard rmon"><h3>📅 '+rYmTxt(N.ym)+'<small>還有 '+(N.dim-N.dd+1)+' 天</small></h3>'+
-    '<div class="rgoalb"><div class="rgt"><span>'+(d?d.ic+' 下一棟：'+esc(d.n):'🏙️ 地標都蓋完了，多存的全部拿去升級')+'</span><b>'+p+'%</b></div><div class="rbar"><i style="width:'+p+'%"></i></div>'+
-    '<small>照現在的速度，月底存下 <b class="mono">'+money(N.proj)+'</b>'+(N.proj>=G?(ex?'，另外 '+ex+' 間店升級':''):'，還差 '+money(G-N.proj))+'</small></div>'+
-    (N.over?'<div class="rwarn">今天超過額度 '+money(N.over)+'，月底會少存這些（地標進度 −'+Math.max(1,Math.round(N.over/G*100))+'%）</div>':N.today?'<div class="rok">今天花 '+money(N.today)+'，還在每天額度內 ✓</div>':'')+
     row('本月生活花費',money(N.sp),'可以花 '+money(N.can)+'（已扣固定和預留）')+
-    row('守住每天額度',N.kept+' / '+N.dd+' 天','每天 '+money(N.a))+
-    row('現在還剩',money(N.left),'一毛都不花，月底就是這個數',N.left<0?'dnc':'')+
+    row('現在還剩',money(N.left))+
     '<div class="rgset">'+(G2.rgEdit?'<input id="rgoal" inputmode="numeric" value="'+G+'"><button onclick="rSetGoal()">儲存</button><button class="gh" onclick="G2.rgEdit=false;render()">取消</button>':
-      '<span>每月存 '+money(G)+' 蓋一棟地標・多存 '+money(rStep())+' 升一間店</span><button class="gh" onclick="G2.rgEdit=true;render()">改目標</button>')+'</div></section>';}
+      '<span>月底結算有剩 '+money(G)+' 就送一棟地標</span><button class="gh" onclick="G2.rgEdit=true;render()">改</button>')+'</div></section>';}
 /* 🎁 收藏：每個月的地標排成一排 */
 function rAlbum(){var L=rMonths();
   return '<section class="mcard"><h3>🎁 收藏<small>累計存下 '+money(rTotal())+'・地標 '+rMarks()+' 棟</small></h3>'+
     (L.length?L.map(function(x){var d=x.lm&&cDef(x.lm),op=G2.ralb===x.ym;
-      return '<div class="ralb'+(op?' op':'')+'" onclick="G2.ralb=G2.ralb===\''+x.ym+'\'?\'\':\''+x.ym+'\';render()"><i>'+(d?d.ic:'🚧')+'</i><div><b>'+x.ym.slice(0,4)+' 年 '+rYmTxt(x.ym)+'</b><small>'+(d?esc(d.n):'停工')+'</small></div><em class="mono'+(x.sv<0?' dnc':'')+'">'+money(x.sv)+'</em></div>'+
-        (op?'<div class="ralbd"><span>守住每天額度 <b>'+x.kept+' / '+x.dim+'</b> 天</span><span>生活花費 <b>'+money(x.life)+'</b></span><span>固定 <b>'+money(x.fixed)+'</b></span>'+(x.top?'<span>花最多 <b>'+esc(x.top)+' '+money(x.topA)+'</b></span>':'')+(x.up?'<span>店升級 <b>'+x.up+'</b> 次</span>':'')+'<span>那個月目標 <b>'+money(x.goal)+'</b></span></div>':'');}).join(''):
+      return '<div class="ralb'+(op?' op':'')+'" onclick="G2.ralb=G2.ralb===\''+x.ym+'\'?\'\':\''+x.ym+'\';render()"><i>'+(d?d.ic:'🚧')+'</i><div><b>'+x.ym.slice(0,4)+' 年 '+rYmTxt(x.ym)+'</b><small>'+(d?esc(d.n):'休息')+'</small></div><em class="mono">'+(x.sv>0?money(x.sv):'—')+'</em></div>'+
+        (op?'<div class="ralbd"><span>生活花費 <b>'+money(x.life)+'</b></span><span>固定 <b>'+money(x.fixed)+'</b></span>'+(x.top?'<span>花最多 <b>'+esc(x.top)+' '+money(x.topA)+'</b></span>':'')+(x.up?'<span>店升級 <b>'+x.up+'</b> 次</span>':'')+'<span>那個月目標 <b>'+money(x.goal)+'</b></span></div>':'');}).join(''):
       '<div class="empty">每個月 1 號結算後，那個月的地標會排在這裡</div>')+'</section>';}
 function cityPage(){if(!G2.synced&&!G2.gsBusy)setTimeout(gameSync,0);
   cTick();
@@ -3498,7 +3494,7 @@ function cityPage(){if(!G2.synced&&!G2.gsBusy)setTimeout(gameSync,0);
   if(R){var RN=rNow(),RD=rNextMark(s),RP=Math.max(0,Math.min(100,Math.round(RN.proj/rGoal()*100)));
     head='<section class="mcard chead rhead"><div class="cav" onclick="openWardrobe()">'+avatarSvg(s.av,96)+'<span class="cavb">換裝</span></div>'+
     '<div class="cinfo"><div class="lbl">融氏集團・累計存下</div><div class="nw mono">'+money(rTotal())+'</div><div class="nwd">地標 '+rMarks()+' 棟・居民 '+cPop().toLocaleString()+' 人</div></div></section>';
-    var RL='<div class="rline" onclick="G2.rtab=\'mon\';render()"><span>'+(RD?RD.ic:'🏙️')+' 這個月預計存下 <b class="mono">'+money(RN.proj)+'</b></span><div class="rbar"><i style="width:'+RP+'%"></i></div><small>'+(RD?esc(RD.n)+' '+RP+'%':'')+' ›</small></div>';}
+    var RL='<div class="rline" onclick="G2.rtab=\'mon\';render()"><span>'+(RD?RD.ic:'🏙️')+' '+(RD?'下一棟：'+esc(RD.n):'地標都蓋完了')+'</span><small>本月 ›</small></div>';}
   var city='<section class="mcard ccard">'+(G2.warn?'<div class="cwarn">⚠️ '+esc(G2.warn)+'<br><small>你剛剛在這台的那幾下沒存到，現在顯示的是最新的城市，照這個再改一次就好</small><button onclick="G2.warn=\'\';render()">知道了</button></div>':'')+
     (cOldGs()?'<div class="cwarn">⚠️ 後台還是舊版，所以城市存檔、對資料會很慢（每次都要重算全部）<br><small>把最新的 Code.gs 貼到 程式碼.gs → 儲存 → 部署 → 管理部署 → 編輯 → 版本選「新版本」→ 部署</small></div>':'')+(!G2.synced||cs()._tmp?'<div class="csync">'+(cs()._tmp?'⚠️ 城市資料沒讀到，先不能改（保護你的城市）・按右上角 🔄 重新整理':'🔄 正在跟後台對最新的城市…對完才能改')+'</div>':'')+(R?'':'<div class="news">'+esc(news.txt)+'</div><div class="cfeed" id="cfeed">'+esc(cFeed()[0]||'')+'</div>')+(function(){cWx();var sk=skyHtml();return '<div class="cwrap '+sk.cls+'">'+sk.deco+'<div class="cbox" id="cbox">'+citySvg()+'</div></div>';})()+
     (R?RL:'<div class="cstats"><div><span class="lbl">每小時收入</span><b class="mono" style="color:#059669">+'+fm(cRate())+'</b></div><div><span class="lbl">加成</span><b class="mono">×'+cMul().toFixed(2)+'</b></div><div><span class="lbl">居民</span><b class="mono">'+cPop().toLocaleString()+' 人</b></div><div><span class="lbl">土地</span><b class="mono">'+cSW()+'×'+cSH()+'</b></div></div>')+
@@ -4492,8 +4488,8 @@ function monTop(){var S=monStats(),mo=D.money||{},hold=(D.asset||{}).hold||[],dp
   var k=function(l,v,s,cl){return '<div class="mtk"><small>'+l+'</small><b class="mono '+(cl||'')+'">'+v+'</b><em>'+s+'</em></div>';};
   var B=monBudget(),dv=fixDue(),td=mo.dayOut||0,tsk=todaySpend().filter(function(e){return /菸/.test(e.item||'');}).reduce(function(a,e){return a+e.amount;},0),tl=td-tsk;
   return (dv.length?'<div class="fxdue">📌 '+dv.map(function(x){return (x.due===+D.today.slice(8)?'今天要繳 ':'還沒記 ')+'<b>'+esc(x.n)+' '+money(x.a)+'</b>';}).join('・')+'<small>繳完記一筆就會打勾</small></div>':'')+
-    '<div class="mtop">'+k('今天花費',money(td),((mo.list||[]).length)+' 筆'+(tsk?'・菸錢從預留扣':B.day>0?'・今天能花 '+money(B.day):''),tl>B.day&&B.day>=0?'ov':'')+
-    k('本月還能花',money(B.left),'每天還能花 <b>'+money(Math.max(0,B.day))+'</b>・剩 '+B.dl+' 天',B.left<0?'ov':'gd')+
+    '<div class="mtop">'+k('今天花費',money(td),((mo.list||[]).length)+' 筆'+(tsk?'・菸錢從預留扣':''))+
+    k('本月還能花',money(B.left),'剩 '+B.dl+' 天')+
     (hold.length?k('股票今日',(dp>0?'▲ ':dp<0?'▼ ':'')+money(Math.abs(dp)),up+' 漲・'+dn+' 跌 ›',dp>0?'au':dp<0?'ad':'').replace('<div class="mtk">','<div class="mtk" style="cursor:pointer" onclick="go(\'stock\')">'):'')+'</div>';}
 function moneyPage(){
   var sub=U.msub||'ana';if(sub==='asset'||sub==='stock'){U.anaV=sub;sub=U.msub='ana';}
@@ -5278,7 +5274,7 @@ function statWork(){var S=wkStats(),mx=Math.max.apply(null,S.d7.map(function(x){
     (S.cc.length?'<div class="ssub">進行中・各客戶</div><div class="shb">'+S.cc.slice(0,5).map(function(c){return '<div onclick="U.cf=\''+jsq(c[0])+'\';go(\'work\')"><span>'+esc(c[0])+'</span><i><u style="width:'+Math.round(c[1]/cm*100)+'%;background:hsl('+hue(c[0])+',45%,55%)"></u></i><b>'+c[1]+'</b></div>';}).join('')+'</div>':'')+'</div>';}
 function statMoneyTot(){var S=monStats(),t=D.today,mo=D.money||{},df=S.last?Math.round((S.tot-S.last)/S.last*100):null;
   return '<div class="sbx m"><div class="sbh"><span class="sbi">'+IC2.wallet+'</span>本月總花費<button onclick="U.anaV=\'spend\';go(\'ana\')">分析 ›</button></div>'+
-    '<div class="sbig">'+money(S.tot)+(function(){var B=monBudget();return '<em class="'+(B.left<0?'up':'dn')+'">還能花 '+money(B.left)+'・每天 '+money(Math.max(0,B.day))+'</em>';})()+'</div>'+
+    '<div class="sbig">'+money(S.tot)+(function(){var B=monBudget();return '<em class="dn">還能花 '+money(B.left)+'</em>';})()+'</div>'+
     (S.tot?'<div class="ssplit"><i style="flex:'+S.fixed+';background:#5B6B7C"></i><i style="flex:'+S.life+';background:#25A36D"></i>'+(S.side?'<i style="flex:'+S.side+';background:#6366F1"></i>':'')+'</div>'+
     '<div class="slg"><span><i style="background:#5B6B7C"></i>固定 <b>'+money(S.fixed)+'</b></span><span><i style="background:#25A36D"></i>生活 <b>'+money(S.life)+'</b></span>'+(S.side?'<span><i style="background:#6366F1"></i>副業 <b>'+money(S.side)+'</b></span>':'')+'</div>':'<div class="sempty">這個月還沒有支出</div>')+
     (function(){var R=anaRows(),d7=[];for(var i=6;i>=0;i--){var k=add(t,-i);d7.push([k,R.filter(function(r){return r[0]===k&&!isOff(r);}).reduce(function(x,r){return x+r[4];},0)]);}var mx=Math.max.apply(null,d7.map(function(x){return x[1];}).concat([1]));
@@ -5306,7 +5302,7 @@ function wfhWork(){var K=wkData(),S=wkStats(),me=K.me.concat(K.pdue),top=me.slic
 function wfhMoney(){var mo=D.money||{},B=monBudget(),S=monStats(),dv=fixDue(),L=todaySpend(),td=mo.dayOut||0,tl=td-L.filter(function(e){return /菸/.test(e.item||'');}).reduce(function(a,e){return a+e.amount;},0),top=(mo.top||[]).slice(0,8),mx=S.cats.length?S.cats[0][1]:1;
   return '<section class="wfhc m"><div class="wfhh"><span>'+IC2.wallet+'</span><b>帳務</b><button onclick="go(\'rec\')">進入記帳頁 ›</button></div>'+
     (dv.length?'<div class="wfhdue">📌 '+dv.map(function(x){return (x.due===+D.today.slice(8)?'今天要繳 ':'還沒記 ')+'<b>'+esc(x.n)+' '+money(x.a)+'</b>';}).join('・')+'</div>':'')+
-    '<div class="wfhn two"><div onclick="go(\'rec\')"><b class="'+(B.day>=0&&tl>B.day?'ov':'')+'">'+money(td)+'</b><small>今天花費'+(B.day>0?'・能花 '+money(B.day):'')+'</small></div><div onclick="go(\'rec\')"><b class="'+(B.left<0?'ov':'gd')+'">'+money(B.left)+'</b><small>本月還能花・每天 '+money(Math.max(0,B.day))+'</small></div></div>'+
+    '<div class="wfhn two"><div onclick="go(\'rec\')"><b>'+money(td)+'</b><small>今天花費</small></div><div onclick="go(\'rec\')"><b>'+money(B.left)+'</b><small>本月還能花</small></div></div>'+
     '<div class="wfhs">今天記了'+(L.length?'<small>'+L.length+' 筆</small>':'')+'</div>'+(L.length?'<div class="wfhl">'+L.map(function(e){return '<span>'+(EMO[e.item]||'・')+' '+esc(e.item)+' <b>'+money(e.amount)+'</b></span>';}).join('')+'</div>':'')+
     '<div class="wfhadd"><input id="wfhamt" type="number" inputmode="numeric" placeholder="金額" value="'+esc(U.wfha||'')+'" oninput="U.wfha=this.value"><div>'+top.map(function(x){return '<button onclick="wfhAdd(\''+jsq(x[0])+'\',\''+jsq(x[1])+'\')">'+(EMO[x[1]]||'✏️')+' '+esc(x[1])+'</button>';}).join('')+'<button onclick="go(\'add\')">其他 ›</button></div><small>打金額 → 點項目就記好了</small></div>'+
     (S.cats.length?'<div class="wfhs">本月花在哪<small>不含固定 '+money(S.vtot)+'</small></div><div class="wfhcat">'+S.cats.slice(0,4).map(function(c){return '<div onclick="U.anaV=\'spend\';U.acat=\''+jsq(c[0])+'\';go(\'ana\')"><span>'+(CATI[c[0]]||'')+' '+esc(c[0])+'</span><i><u style="width:'+Math.round(c[1]/mx*100)+'%;background:'+(CATC[c[0]]||'#94A3B8')+'"></u></i><b>'+money(c[1])+'</b></div>';}).join('')+'</div>':'')+'</section>';}
