@@ -1492,7 +1492,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v164',APP_NAME='工作整理區';
+var APPV='v165',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -4924,16 +4924,21 @@ function ruleTidy(kind,text){
   var dd=[[/大後天/,3],[/後天/,2],[/明天|明早|明日/,1],[/今天|今日/,0]];
   for(var i=0;i<dd.length;i++)if(dd[i][0].test(t)){due=add(T,dd[i][1]);t=t.replace(dd[i][0],'');break;}
   if(!due&&(m=/(下)?(?:週|禮拜|星期)([一二三四五六日天])/.exec(t))){var want=wk.indexOf(m[2]==='天'?'日':m[2]),cur=new Date(T+'T00:00:00').getDay(),n=(want-cur+7)%7||7;if(m[1]&&n<7&&want>cur)n+=7;due=add(T,n);t=t.replace(m[0],'');}
-  if(!due&&(m=/(\d{1,2})[\/月](\d{1,2})[日號]?/.exec(t))){var y=+T.slice(0,4),c2=y+'-'+('0'+m[1]).slice(-2)+'-'+('0'+m[2]).slice(-2);if(c2<T)c2=(y+1)+c2.slice(4);due=c2;t=t.replace(m[0],'');}
+  if(!due&&(m=/(\d{1,2})[\/月](\d{1,2})[日號]?/.exec(t))){var y=+T.slice(0,4),c2=y+'-'+('0'+m[1]).slice(-2)+'-'+('0'+m[2]).slice(-2);if(c2<T)c2=(y+1)+c2.slice(4);if(c2<=add(T,60)){due=c2;t=t.replace(m[0],'');}}
+  if(due)t=t.replace(/^前|\s前(?=\S)|^\s*之前/,'').replace(/(^|[\s，,])前(?=[把要去給])/,'$1');
   var urg=/急|趕快|馬上|盡快|儘快|ASAP/i.test(t);if(urg)t=t.replace(/(很|非常|超)?(急件|緊急|很急|急|趕快|馬上|盡快|儘快)/g,'');
   var cust='';(D.customers||[]).forEach(function(c){if(c&&c!=='其他'&&t.indexOf(c)>=0&&c.length>cust.length)cust=c;});
   var mi=-1;(D.machines||[]).forEach(function(x,i){var sn=String(x.sn||'').trim();if(mi<0&&sn.length>=3&&!/無|待補/.test(sn)&&t.toUpperCase().indexOf(sn.toUpperCase())>=0)mi=i;});
   if(mi<0&&cust){var hit=(D.machines||[]).map(function(x,i){return {x:x,i:i};}).filter(function(o){var b=baseModel(o.x);return o.x.c===cust&&b.length>=2&&t.toUpperCase().indexOf(b.toUpperCase())>=0;});if(hit.length===1)mi=hit[0].i;}
-  var body=t;if(cust)body=body.replace(cust,'');body=body.replace(/^(那台|這台|我要|我得|要去|要|幫我|記得|去)/,'').replace(/^[，,。\s]+|[，,。\s]+$/g,'').replace(/[，,]{2,}/g,'，');
-  var parts=body.split(/[。；;！!？?\n]|，(?=.{6,})/).map(function(x){return x.trim();}).filter(Boolean),head=parts[0]||body;
-  if(head.length>22)head=head.slice(0,22)+'…';
-  var rest=parts.slice(1).join('，');
-  if(kind==='new'){r.title=head;r.note=rest?'・'+parts.slice(1).join('\n・'):'';r.customer=cust;r.machine=mi;r.due=due;r.urgent=urg;}
+  var body=t;if(cust)body=body.replace(cust,'');body=body.replace(/^[\s的]+/,'').replace(/^(那台|這台|我要|我得|要去|幫我記得|記得|幫我|要|去)/,'').replace(/^[\s的]+/,'').replace(/^[，,。\s]+|[，,。\s]+$/g,'').replace(/[，,]{2,}/g,'，').replace(/\s{2,}/g,' ');
+  if(mi<0&&cust){var dg=(body.match(/\b\d{3,}\b/)||[])[0];if(dg){var h2=(D.machines||[]).map(function(x,i){return {x:x,i:i};}).filter(function(o){return o.x.c===cust&&baseModel(o.x).indexOf(dg)>=0;});if(h2.length===1)mi=h2[0].i;}}
+  if(due)body=body.replace(/^前\s*/,'');
+  var idl=function(x){return /^[A-Za-z0-9#+\-\/.]*\d[A-Za-z0-9#+\-\/.]*$/.test(x)||custSites(cust).indexOf(x)>=0||/^(AATT2|MTB|梧棲|潭子|二林|彰化|中科)$/.test(x);},
+    segs=body.replace(/([A-Za-z0-9])\s+(?=[A-Za-z])/g,'$1\u0001').split(/[。；;！!？?\n，,]|\s+/).map(function(x){return x.replace(/\u0001/g,' ').trim();}).filter(Boolean),head='',k2=0,real=0;
+  while(k2<segs.length){var sg=segs[k2],nx=head?head+' '+sg:sg;if(real&&(nx.length>20||real>=6))break;head=nx;if(!idl(sg))real+=sg.length;k2++;}
+  if(head.length>24)head=head.slice(0,24)+'…';
+  var restA=segs.slice(k2),rest=restA.join('，');
+  if(kind==='new'){r.title=head;r.note=rest;r.customer=cust;r.machine=mi;r.due=due;r.urgent=urg;}
   else if(kind==='title')r.title=head;
   else if(kind==='work'){r.content=t0;r.due=due;r.done=/做完|修好|好了|OK了|ok了|搞定|解決了/.test(t);}
   else{r.note=t0;r.due=due;}
