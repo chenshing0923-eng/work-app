@@ -72,6 +72,7 @@ function doPost(e) {
   if (e && e.parameter && e.parameter.api === '1') return apiPost(e); // App 寫資料
   if (e && e.parameter && e.parameter.api === 'err') return errPost(e); // App 出錯回報
   if (e && e.parameter && e.parameter.api === 'tr') return trPost(e);
+  if (e && e.parameter && e.parameter.api === 'ai') return aiPost(e); // 🪄 AI 幫忙整理事項的標題／內容
   if (e && e.parameter && e.parameter.api === 'inbox') return inboxPut(e.parameter.ik, (e.postData && e.postData.contents) || e.parameter.d);   // 週報翻英文（Google 翻譯，免費）
   if (e && e.parameter && e.parameter.api === 'mail') { // 公司信箱 AI 祕書（Make → Gemini → 這裡；程式在 Apps Script 的 信件.gs，不放 GitHub）
     // 金鑰 MAIL_KEY 放在 Apps Script 的 信件.gs（不放 GitHub）；處理程式在下面的 mailHandle（會跟著自動更新）
@@ -1260,6 +1261,74 @@ function mailSentApply(body) {
   });
   TS.bust();
   return { ok: true, sent: lines.length, matched: hits.length, tasks: hits };
+}
+
+/* ---------- 🪄 AI 整理事項：融隨口講的話（可以用語音打）→ 標題＋內容＋客戶／機台／日期／急件 ----------
+   用 Google Gemini 的免費額度（AI Studio 的金鑰，沒開帳單就不會收錢）。金鑰存在 Script Property GEMINI_KEY，
+   從 App ⚙️ 設定貼（不放 GitHub）。沒金鑰或連不上時 App 會用自己的簡單規則整理。 */
+function aiPost(e) {
+  try {
+    const b = JSON.parse((e.postData && e.postData.contents) || '{}');
+    dailyCheckKey(b.k);
+    if (b.setkey !== undefined) {
+      const k = String(b.setkey || '').trim();
+      if (!k) { PropertiesService.getScriptProperties().deleteProperty('GEMINI_KEY'); return apiJson({ ok: true, has: false }); }
+      if (!/^[A-Za-z0-9_\-]{20,80}$/.test(k)) return apiJson({ ok: false, error: '金鑰看起來不對（應該是一串英數字，AIza 開頭）' });
+      PropertiesService.getScriptProperties().setProperty('GEMINI_KEY', k);
+      const t = aiTidy({ kind: 'title', text: '測試：菱生 Z軸馬達要換' });
+      if (!t.ok) { PropertiesService.getScriptProperties().deleteProperty('GEMINI_KEY'); return apiJson({ ok: false, error: '金鑰試不過：' + t.error }); }
+      return apiJson({ ok: true, has: true });
+    }
+    if (b.has) return apiJson({ ok: true, has: !!prop('GEMINI_KEY') });
+    return apiJson(aiTidy(b));
+  } catch (err) { return apiJson({ ok: false, error: String(err && err.message || err) }); }
+}
+
+function aiTidy(b) {
+  const key = prop('GEMINI_KEY');
+  if (!key) return { ok: false, nokey: 1, error: '還沒設定 AI 金鑰' };
+  const kind = String(b.kind || 'new'), text = String(b.text || '').slice(0, 2000).trim();
+  if (!text) return { ok: false, error: '沒有內容' };
+  const ctx = b.ctx || {}, today = logDate(), wd = WEEK[parseYmd(today).getDay()];
+  const head = '你是半導體設備客服工程師融的工作祕書。融用口語（常常是語音輸入，可能有錯字、贅字、重複）講一件工作上的事，' +
+    '請幫他整理成乾淨、專業、好讀的繁體中文。機台型號、零件、英文名詞保持原文（例如 Z軸、A300、SN0013、PM）。不要加他沒講的事，不要客套話。' +
+    '今天是 ' + today + '（週' + wd + '）。\n';
+  let ask;
+  if (kind === 'new') {
+    ask = '這是要「新增一件事項」。客戶清單：' + JSON.stringify(arr(ctx.customers).slice(0, 60)) + '\n' +
+      '機台清單（i｜客戶｜機種｜編號｜廠區）：\n' + arr(ctx.machines).slice(0, 200).map(function (m) { return [m.i, m.c, m.mo, m.sn, m.site].join('｜'); }).join('\n') + '\n' +
+      (ctx.cust ? '融已經選了客戶：' + ctx.cust + '\n' : '') +
+      '回傳 JSON：{"title":"事項標題，一眼看懂要做什麼，6～18 字，不要含客戶名","note":"細節（原因、現況、要注意的），沒有就空字串，條列用「・」","customer":"客戶清單裡的名字，對不到就空字串","machine":機台清單的 i（數字），對不到就 -1,"due":"他講了哪天要去或要做就填 YYYY-MM-DD，沒講就空字串","urgent":他有講急／趕／馬上就 true，否則 false}';
+  } else if (kind === 'title') {
+    ask = '這是要「改事項標題」' + (ctx.cur ? '（原本的標題：' + ctx.cur + '）' : '') + '。回傳 JSON：{"title":"6～18 字、一眼看懂要做什麼，不要含客戶名"}';
+  } else if (kind === 'work') {
+    ask = '這是「今天處理了什麼」的紀錄' + (ctx.cur ? '（事項：' + ctx.cur + '）' : '') + '。回傳 JSON：{"content":"今天做了什麼，簡潔完整","next":"下一步／在等什麼，沒有就空字串","due":"他講了下次哪天就填 YYYY-MM-DD，否則空字串","done":他有講做完了／好了／OK 了就 true}';
+  } else {
+    ask = '這是「' + (kind === 'done' ? '結案結果' : '事項進度') + '」' + (ctx.cur ? '（事項：' + ctx.cur + '）' : '') + '。回傳 JSON：{"note":"整理後的' + (kind === 'done' ? '結果' : '進度') + '，一兩句，重點先講","due":"他講了下次哪天就填 YYYY-MM-DD，否則空字串"}';
+  }
+  const prompt = head + ask + '\n只回 JSON。\n\n融講的話：\n' + text;
+  const cc = CacheService.getScriptCache(), models = [prop('GEMINI_MODEL'), cc.get('ai_model'), 'gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-2.5-flash-lite']
+    .filter(function (m, i, a) { return m && a.indexOf(m) === i; });
+  let last = '';
+  for (let i = 0; i < models.length; i++) {
+    const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + models[i] + ':generateContent', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
+      payload: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } })
+    });
+    const code = r.getResponseCode(), body = r.getContentText();
+    if (code === 404 || code === 400 && /not found|not supported/i.test(body)) { last = models[i] + ' 不能用'; continue; }
+    if (code === 429) return { ok: false, error: '今天的免費額度用完了，明天再試' };
+    if (code === 400 && /API key/i.test(body) || code === 403) return { ok: false, error: '金鑰不能用（' + code + '）' };
+    if (code !== 200) { last = 'Gemini 回 ' + code; continue; }
+    try {
+      const j = JSON.parse(body), t = (((j.candidates || [])[0] || {}).content || {}).parts || [];
+      const s = t.map(function (p) { return p.text || ''; }).join('').replace(/^```(?:json)?|```$/g, '').trim();
+      const out = JSON.parse(s);
+      cc.put('ai_model', models[i], 21600);
+      return { ok: true, r: Array.isArray(out) ? out[0] || {} : out, model: models[i] };
+    } catch (err) { last = '看不懂 AI 回的內容'; }
+  }
+  return { ok: false, error: last || 'AI 沒回應' };
 }
 
 function apiJson(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

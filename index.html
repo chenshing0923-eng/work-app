@@ -1467,6 +1467,10 @@ body.themed.night .wfhc,body.themed.night .wfhclk,body.themed.night .wfhsay{back
 @media (max-width:1500px){.wfhg{gap:10px}.wfhc{padding:12px 12px 14px}.wfht{padding:7px 8px;gap:6px}.wfhtm b{font-size:13.5px}.wfhta{flex-direction:column;gap:4px}.wfhta button{padding:3px 8px;font-size:12px}.wfhn{grid-template-columns:repeat(2,1fr)}.wfhn.two{grid-template-columns:1fr}.wfhh2,.wfhsr{grid-template-columns:minmax(0,1fr) auto auto auto;column-gap:10px;font-size:12.5px}.wfhcat>div{grid-template-columns:64px 1fr auto}.wfhtop{grid-template-columns:auto 1fr 1fr}.wfhtop .wfhsay{grid-column:1/-1;order:5}}
 .wkbda{row-gap:0!important;align-items:stretch!important}.wkbda .wkal{display:flex;flex-direction:column}.wkbda .wkal>.wkbox{flex:1}
 .wkbda .wkc .wks,.wkbda .wkc .wkl{display:none!important}.wkbda .wkc .wkt{padding:7px 12px!important}.wkbda .wkc .wkr1{align-items:center}.wkbda .wkc .wkrs{flex-direction:row;margin-top:0}.wkbda .wkc .wkr1t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wkbda .wkc .wkb{margin-top:2px}.wkbda .wkc .wka{display:none!important}.wkbda .wkc:hover .wka{display:flex!important}.wkbda .wkbox{padding:6px 8px 2px!important;margin-bottom:8px!important}.wkbda .wkbox .wkc{margin-bottom:5px!important}.wkbda .wkbh{margin-bottom:4px}
+.aibar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 2px}
+.aib{border:1px solid var(--acc,#B5652B);color:var(--acc,#B5652B);background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;cursor:pointer}
+.aib.on{opacity:.6}.aiu{border:1px solid #CBD5E1;background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;color:#475569}
+.aih{font-size:12px;color:#94A3B8}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -1487,7 +1491,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v160',APP_NAME='工作整理區';
+var APPV='v161',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1939,7 +1943,7 @@ function listByTime(M){
     (po?past.sort(caseCmp).map(function(c){return item(c,true,false);}).join(''):'')+'</div>';
   return filterBar(M)+'<div class="agenda">'+h+'</div>';
 }
-function editTitle(id){var t=caseById(id);if(!t)return;U.ttl={id:id,v:t.short||shortOf(t.title)};render();focusLater('ttlIn');}
+function editTitle(id){var t=caseById(id);if(!t)return;AI.raw={};U.ttl={id:id,v:t.short||shortOf(t.title)};render();focusLater('ttlIn');}
 function saveTitle(id){var t=caseById(id),v=String((U.ttl||{}).v||'').replace(/\s+/g,' ').trim();if(!t)return;
   if(!v)return toast('標題不能空白',true);var old=t.short||shortOf(t.title);U.ttl=null;if(v===old){render();return;}
   t.short=v;t.title=(t.red?'🔴 ':'')+(t.customer?'['+t.customer+'] ':'')+v;render();
@@ -2280,16 +2284,16 @@ function caseActs(t){
   var a=U.act&&U.act.id===t.id?U.act.k:'',F=U.form;
   var b=function(k,ic,l,cls){return '<button class="ab '+(cls||'')+(a===k?' on':'')+'" onclick="setAct(\''+t.id+'\',\''+k+'\')"><i>'+ic+'</i>'+l+'</button>';};
   var f='';
-  if(a==='work')f='<div class="form">'+typeChips(F,'U.form')+'<textarea id="fNote" placeholder="今天做了什麼（會記進工作紀錄）" oninput="U.form.content=this.value">'+esc(F.content||'')+'</textarea>'+stSeg(F,'U.form')+
+  if(a==='work')f='<div class="form">'+typeChips(F,'U.form')+'<textarea id="fNote" placeholder="今天做了什麼（會記進工作紀錄）" oninput="U.form.content=this.value">'+esc(F.content||'')+'</textarea>'+aiBar('work',''+t.id+'')+''+stSeg(F,'U.form')+
     (F.status==='完成'?'<div class="lbl">選完成 → 這件事會一起結案</div>':'<input placeholder="下一步／在等什麼（選填）" value="'+esc(F.next||'')+'" oninput="U.form.next=this.value"><div class="lbl">下次排哪天（選填）</div>'+dateChips(F,'due'))+
     '<button class="go" onclick="doAct(\''+t.id+'\',\'work\')">記下今天的處理</button></div>';
-  if(a==='progress')f='<div class="form"><textarea id="fNote" placeholder="有什麼進度？例：原廠已出貨，預計週四到" oninput="U.form.note=this.value">'+esc(F.note||'')+'</textarea><div class="lbl">下次排哪天（選填）</div>'+dateChips(F,'due')+'<button class="go" onclick="doAct(\''+t.id+'\',\'progress\')">記下進度</button></div>';
+  if(a==='progress')f='<div class="form"><textarea id="fNote" placeholder="有什麼進度？例：原廠已出貨，預計週四到" oninput="U.form.note=this.value">'+esc(F.note||'')+'</textarea>'+aiBar('progress',''+t.id+'')+'<div class="lbl">下次排哪天（選填）</div>'+dateChips(F,'due')+'<button class="go" onclick="doAct(\''+t.id+'\',\'progress\')">記下進度</button></div>';
   if(a==='move')f='<div class="form"><div class="lbl">排哪天去處理？（也可以在「依日期」直接拖到那一天）</div>'+dateChips(F,'due')+'<input placeholder="原因（選填）例：客戶延後" value="'+esc(F.note||'')+'" oninput="U.form.note=this.value"><button class="go" onclick="doAct(\''+t.id+'\',\'move\')">排這天</button></div>';
   if(a==='park')f=parkBox(t);
-  if(a==='done')f='<div class="form"><input id="fNote" placeholder="結果（選填）例：更換針頭後測試 OK" value="'+esc(F.note||'')+'" oninput="U.form.note=this.value"><button class="go ok" onclick="doAct(\''+t.id+'\',\'done\')">確定結案</button></div>';
+  if(a==='done')f='<div class="form"><textarea id="fNote" rows="2" placeholder="結果（選填）例：更換針頭後測試 OK" oninput="U.form.note=this.value">'+esc(F.note||'')+'</textarea>'+aiBar('done',''+t.id+'')+'<button class="go ok" onclick="doAct(\''+t.id+'\',\'done\')">確定結案</button></div>';
   return '<div class="acts">'+b('work','✍️','今天處理')+b('progress','💬','寫進度')+b('move','📅','排日期')+b('park','💤','擱置')+b('done','✓','結案','done')+'</div>'+f;
 }
-function setAct(id,k){if(U.act&&U.act.id===id&&U.act.k===k){U.act=null;}else{U.act={id:id,k:k};U.form=k==='work'?{status:'進行中',type:''}:k==='park'?{days:60}:{};}render();setTimeout(function(){var e=document.getElementById('fNote');if(e)e.focus();},30);}
+function setAct(id,k){AI.raw={};if(U.act&&U.act.id===id&&U.act.k===k){U.act=null;}else{U.act={id:id,k:k};U.form=k==='work'?{status:'進行中',type:''}:k==='park'?{days:60}:{};}render();setTimeout(function(){var e=document.getElementById('fNote');if(e)e.focus();},30);}
 function doAct(id,k){
   var F=U.form,a={act:k,id:id,note:F.note||'',due:F.due||'',content:F.content||'',type:F.type||'',status:F.status||'',next:F.next||''};
   if(k==='progress'&&!a.note.trim())return toast('要寫一下進度',true);
@@ -2313,7 +2317,7 @@ function detail(M){
   var close='<button class="xbtn" onclick="closeSide()" aria-label="關閉">×</button>';
   if(s.indexOf('t:')===0&&(x=caseById(s.slice(2)))){
     var di=dueInfo(x.due);
-    return '<div class="dh"><span class="ic">📌</span><div style="flex:1">'+(U.ttl&&U.ttl.id===x.id?'<div class="ttle"><textarea id="ttlIn" rows="2" oninput="U.ttl.v=this.value">'+esc(U.ttl.v)+'</textarea><div class="row"><button class="go ghostbtn" style="flex:1" onclick="U.ttl=null;render()">取消</button><button class="go" style="flex:2" onclick="saveTitle(\''+x.id+'\')">儲存標題</button></div></div>':'<h2 class="ttlh" onclick="editTitle(\''+x.id+'\')" title="點一下改標題">'+esc(x.short||x.title)+' <span class="pen">✏️</span></h2>')+'<div class="sub">'+(x.customer?'<span class="pill p-cy">'+esc(x.customer)+'</span>':'')+(x._m?'<span class="pill p-gray">⚙️ '+esc(x._m)+'</span>':'')+'<span class="pill '+di.c+'">📅 '+esc(di.t)+'</span>'+(x.age?'追蹤第 '+x.age+' 天':'')+'</div></div>'+close+'</div>'+
+    return '<div class="dh"><span class="ic">📌</span><div style="flex:1">'+(U.ttl&&U.ttl.id===x.id?'<div class="ttle"><textarea id="ttlIn" rows="2" oninput="U.ttl.v=this.value">'+esc(U.ttl.v)+'</textarea>'+aiBar('title',''+x.id+'')+'<div class="row"><button class="go ghostbtn" style="flex:1" onclick="U.ttl=null;render()">取消</button><button class="go" style="flex:2" onclick="saveTitle(\''+x.id+'\')">儲存標題</button></div></div>':'<h2 class="ttlh" onclick="editTitle(\''+x.id+'\')" title="點一下改標題">'+esc(x.short||x.title)+' <span class="pen">✏️</span></h2>')+'<div class="sub">'+(x.customer?'<span class="pill p-cy">'+esc(x.customer)+'</span>':'')+(x._m?'<span class="pill p-gray">⚙️ '+esc(x._m)+'</span>':'')+'<span class="pill '+di.c+'">📅 '+esc(di.t)+'</span>'+(x.age?'追蹤第 '+x.age+' 天':'')+'</div></div>'+close+'</div>'+
       '<div class="ballbar"><span>球在：</span><button class="'+(x.ball==='me'?'on me':'')+'" onclick="setBall(\''+x.id+'\','+(x.ball==='me'?'\'\'':'\'me\'')+')">▶ 我</button><button class="'+(x.ball==='wait'?'on wait':'')+'" onclick="setBall(\''+x.id+'\','+(x.ball==='wait'?'\'\'':'\'wait\'')+')">⏳ 對方</button><button class="'+(x.red?'on red':'')+'" onclick="setUrgent(\''+x.id+'\','+(!x.red)+')">🔴 急件</button></div>'+
       (x.ball==='park'?'<div class="pkban">💤 擱置中（'+esc(md(x.due))+' 回顧）・客戶來信會自動回來<div class="ovb"><button class="wt" onclick="doWake(\''+x.id+'\')">▶ 拿回來</button><button class="ok" onclick="parkDone(\''+x.id+'\')">✓ 結案</button></div></div>':caseActs(x))+replyBox(x,1)+(x.ball==='wait'?nudgeBox(x):'')+
       '<div class="sec"><h3>進度歷程</h3>'+histHtml(x)+'</div>'+
@@ -4822,7 +4826,7 @@ function recPage(){
 /* ---------- 新增：事項（問題）／機台／公司 ---------- */
 var MST=['作業中','正常','測試中','驗收中','異常','故障','閒置'];
 function custMachines(c){return D.machines.map(function(m,i){m.i=i;return m;}).filter(function(m){return m.c===c;});}
-function openNew(cust,due,mi){U.modal='issue';U.form={cust:cust||'',mp:mi>=0&&D.machines[mi]?{mo:baseModel(D.machines[mi]),sn:'m:'+mi}:{mo:'',sn:'any'},title:'',due:due===undefined?'':due,red:false};render();focusLater('nTitle');}
+function openNew(cust,due,mi){AI.raw={};U.modal='issue';U.form={cust:cust||'',mp:mi>=0&&D.machines[mi]?{mo:baseModel(D.machines[mi]),sn:'m:'+mi}:{mo:'',sn:'any'},title:'',due:due===undefined?'':due,red:false};render();focusLater('nTitle');}
 function addIssue(cust,mi){openNew(cust,undefined,mi);}
 function addMachine(cust,model,brand){U.modal='machine';U.form={cust:cust||'',brand:brand||'',model:model||'',sn:'',loc:'',status:'作業中'};render();focusLater(model?'fSn':'fModel');}
 function addCompany(){U.modal='company';U.form={cust:'',brand:'',model:'',sn:'',loc:'',status:'作業中',title:''};render();focusLater('fCust');}
@@ -4848,7 +4852,9 @@ function modalHtml(){
     h='<h2>📌 新增問題／事項</h2>'+
       '<div><div class="lbl">公司</div><select onchange="U.form.cust=this.value;U.form.mp={mo:U.form.mp.mo,sn:\'any\',nm:U.form.mp.nm};render()"><option value="">（不指定）</option>'+D.customers.map(function(c){return '<option'+(c===F.cust?' selected':'')+'>'+esc(c)+'</option>';}).join('')+'</select></div>'+
       '<div class="lbl">機台</div>'+machPicker(F.mp,'U.form.mp',F.cust)+
-      '<div class="lbl">問題／要做什麼</div><textarea id="nTitle" placeholder="例：畫面當機、更換 Z 軸馬達、寄報價單" oninput="U.form.title=this.value">'+esc(F.title)+'</textarea>'+
+      '<div class="lbl">問題／要做什麼</div><textarea id="nTitle" placeholder="直接講就好（可以用語音），例：菱生梧棲那台 A300 Z軸一直異音，明天去看，很急" oninput="U.form.title=this.value">'+esc(F.title)+'</textarea>'+
+      aiBar('new')+
+      (F.note||F.aiOk?'<div class="lbl">內容／細節</div><textarea placeholder="（選填）" oninput="U.form.note=this.value">'+esc(F.note||'')+'</textarea>':'')+
       (F.cust&&custSites(F.cust).length&&!(/^m:/.test(F.mp.sn||'')&&D.machines[+F.mp.sn.slice(2)]&&D.machines[+F.mp.sn.slice(2)].site)?'<div class="lbl">廠區</div><div class="chips">'+custSites(F.cust).map(function(v){return '<button type="button" class="chip'+(F.site===v?' on':'')+'" onclick="U.form.site=\''+jsq(v)+'\';render()">'+esc(v)+'</button>';}).join('')+'</div>':'')+
       '<div class="lbl">排哪天去？（選填）</div>'+dateChips(F,'due','不排日期')+
       '<button type="button" class="chip'+(F.red?' on':'')+'" style="align-self:flex-start'+(F.red?';background:var(--red);border-color:var(--red)':'')+'" onclick="U.form.red=!U.form.red;render()">🔴 急件</button>'+
@@ -4870,12 +4876,87 @@ function modalHtml(){
   }
   return '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in">'+h+'</div></div>';
 }
+/* ---------- 🪄 AI 幫忙整理：隨口講（可以用語音）→ 按一下變成乾淨的標題／內容，還會猜客戶、機台、日期、急件 ----------
+   後台 ?api=ai 用 Gemini 免費額度（金鑰在 ⚙️ 設定）；沒金鑰或連不上就用 ruleTidy 簡單規則整理 */
+var AI={busy:'',raw:{}};
+function aiBar(kind,id){
+  var on=AI.busy===kind+(id||''),k=kind+(id||''),undo=AI.raw[k]!==undefined;
+  return '<div class="aibar"><button type="button" class="aib'+(on?' on':'')+'" onclick="aiGo(\''+kind+'\',\''+(id||'')+'\')"'+(on?' disabled':'')+'>'+(on?'🪄 整理中…':'🪄 幫我整理')+'</button>'+
+    (undo?'<button type="button" class="aiu" onclick="aiUndo(\''+kind+'\',\''+(id||'')+'\')">↩ 用回我講的</button>':'<span class="aih">講完按一下，AI 幫你寫標題和內容</span>')+'</div>';
+}
+function aiSrc(kind){var F=U.form;
+  if(kind==='new')return [F.title,F.note].filter(Boolean).join('\n');
+  if(kind==='title')return (U.ttl||{}).v||'';
+  if(kind==='work')return [F.content,F.next].filter(Boolean).join('\n');
+  return F.note||'';}
+function aiSnap(kind){var F=U.form;return kind==='title'?{v:(U.ttl||{}).v}:JSON.parse(JSON.stringify(F));}
+function aiUndo(kind,id){var o=AI.raw[kind+id];if(o===undefined)return;if(kind==='title'){if(U.ttl)U.ttl.v=o.v;}else{U.form=o;}delete AI.raw[kind+id];render();}
+function aiGo(kind,id){
+  var text=String(aiSrc(kind)||'').trim();if(!text)return toast('先講一下（打字或語音都可以）',true);
+  if(AI.busy)return;var t=id?caseById(id):null,ctx={cur:t?(t.short||shortOf(t.title)):''},k=kind+id;
+  if(kind==='new'){var c=U.form.cust||'';ctx.cust=c;ctx.customers=D.customers;ctx.machines=[];D.machines.forEach(function(m,i){if(!c||m.c===c)ctx.machines.push({i:i,c:m.c,mo:baseModel(m),sn:String(m.sn||''),site:m.site||''});});}
+  var snap=aiSnap(kind);AI.busy=k;render();
+  var fin=function(r,how,msg){AI.busy='';if(!r){render();return toast(msg||'整理不出來',true);}if(AI.raw[k]===undefined)AI.raw[k]=snap;aiApply(kind,r);render();
+      toast(how==='ai'?'🪄 整理好了，看一下再存':'🪄 用簡單規則整理了'+(msg?'（'+msg+'）':''),how!=='ai'&&!!msg);},
+    ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort();},25000);
+  if(!CFG)return fin(ruleTidy(kind,text),'rule');
+  fetch(CFG.url+'?api=ai',{method:'POST',body:JSON.stringify({k:CFG.k,kind:kind,text:text,ctx:ctx}),signal:ac?ac.signal:undefined}).then(function(r){return r.json();}).then(function(j){clearTimeout(tm);
+    if(j&&j.ok)return fin(j.r||{},'ai');fin(ruleTidy(kind,text),'rule',j&&j.nokey?'':(j&&j.error)||'AI 沒回應');
+  }).catch(function(){clearTimeout(tm);fin(ruleTidy(kind,text),'rule','連不到 AI');});
+}
+function aiDate(v){v=String(v||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(v)&&v>=D.today?v:'';}
+function aiApply(kind,r){var F=U.form,s=function(v){return String(v==null?'':v).trim();};
+  if(kind==='title'){if(s(r.title)&&U.ttl)U.ttl.v=s(r.title);return;}
+  if(kind==='new'){
+    if(s(r.title))F.title=s(r.title);F.note=s(r.note);F.aiOk=1;
+    var mi=+r.machine,m=r.machine!==''&&r.machine!=null&&mi>=0?D.machines[mi]:null;
+    if(m&&(!F.cust||F.cust===m.c)){F.cust=m.c;F.mp={mo:baseModel(m),sn:'m:'+mi};}
+    else{var c=s(r.customer);if(c&&!F.cust&&D.customers.indexOf(c)>=0){F.cust=c;F.mp={mo:'',sn:'any'};}}
+    var d=aiDate(r.due);if(d)F.due=d;if(r.urgent===true)F.red=true;return;}
+  if(kind==='work'){if(s(r.content))F.content=s(r.content);if(r.done===true)F.status='完成';else{if(s(r.next))F.next=s(r.next);var d2=aiDate(r.due);if(d2)F.due=d2;}return;}
+  if(s(r.note))F.note=s(r.note);var d3=aiDate(r.due);if(d3&&kind==='progress')F.due=d3;
+}
+/* 沒有 AI 時的簡單整理：去贅字、抓客戶／機台／日期／急件，第一句當標題、其他當內容 */
+function ruleTidy(kind,text){
+  var t=String(text).replace(/\s+/g,' ').replace(/(嗯+|呃+|欸+|那個|然後呢?|就是說?|的話|基本上|反正|對啊|好像是說)/g,'').replace(/\s*([，,。．！!？?；;])\s*/g,'$1').replace(/[，,]{2,}/g,'，').replace(/^[，,。\s]+/,'').trim();
+  var r={},T=D.today,wk='日一二三四五六',due='',m;
+  var t0=t;
+  var dd=[[/大後天/,3],[/後天/,2],[/明天|明早|明日/,1],[/今天|今日/,0]];
+  for(var i=0;i<dd.length;i++)if(dd[i][0].test(t)){due=add(T,dd[i][1]);t=t.replace(dd[i][0],'');break;}
+  if(!due&&(m=/(下)?(?:週|禮拜|星期)([一二三四五六日天])/.exec(t))){var want=wk.indexOf(m[2]==='天'?'日':m[2]),cur=new Date(T+'T00:00:00').getDay(),n=(want-cur+7)%7||7;if(m[1]&&n<7&&want>cur)n+=7;due=add(T,n);t=t.replace(m[0],'');}
+  if(!due&&(m=/(\d{1,2})[\/月](\d{1,2})[日號]?/.exec(t))){var y=+T.slice(0,4),c2=y+'-'+('0'+m[1]).slice(-2)+'-'+('0'+m[2]).slice(-2);if(c2<T)c2=(y+1)+c2.slice(4);due=c2;t=t.replace(m[0],'');}
+  var urg=/急|趕快|馬上|盡快|儘快|ASAP/i.test(t);if(urg)t=t.replace(/(很|非常|超)?(急件|緊急|很急|急|趕快|馬上|盡快|儘快)/g,'');
+  var cust='';(D.customers||[]).forEach(function(c){if(c&&c!=='其他'&&t.indexOf(c)>=0&&c.length>cust.length)cust=c;});
+  var mi=-1;(D.machines||[]).forEach(function(x,i){var sn=String(x.sn||'').trim();if(mi<0&&sn.length>=3&&!/無|待補/.test(sn)&&t.toUpperCase().indexOf(sn.toUpperCase())>=0)mi=i;});
+  if(mi<0&&cust){var hit=(D.machines||[]).map(function(x,i){return {x:x,i:i};}).filter(function(o){var b=baseModel(o.x);return o.x.c===cust&&b.length>=2&&t.toUpperCase().indexOf(b.toUpperCase())>=0;});if(hit.length===1)mi=hit[0].i;}
+  var body=t;if(cust)body=body.replace(cust,'');body=body.replace(/^(那台|這台|我要|我得|要去|要|幫我|記得|去)/,'').replace(/^[，,。\s]+|[，,。\s]+$/g,'').replace(/[，,]{2,}/g,'，');
+  var parts=body.split(/[。；;！!？?\n]|，(?=.{6,})/).map(function(x){return x.trim();}).filter(Boolean),head=parts[0]||body;
+  if(head.length>22)head=head.slice(0,22)+'…';
+  var rest=parts.slice(1).join('，');
+  if(kind==='new'){r.title=head;r.note=rest?'・'+parts.slice(1).join('\n・'):'';r.customer=cust;r.machine=mi;r.due=due;r.urgent=urg;}
+  else if(kind==='title')r.title=head;
+  else if(kind==='work'){r.content=t0;r.due=due;r.done=/做完|修好|好了|OK了|ok了|搞定|解決了/.test(t);}
+  else{r.note=t0;r.due=due;}
+  return r;
+}
+function aiKeyBox(){return '<div class="pane" style="margin-top:14px"><h2>🪄 AI 幫忙整理（選填）</h2>'+
+  '<p class="lbl" style="line-height:1.6">新增事項、寫進度、改標題時按「🪄 幫我整理」，AI 會把你講的話整理成標題和內容。用 Google Gemini 的<b>免費額度</b>：到 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> 按「Create API key」，複製貼到下面。沒設定也能用，只是用簡單規則整理。</p>'+
+  '<div class="lbl" id="aiSt">'+(AI.has===true?'✓ 已經設定好了':AI.has===false?'還沒設定':'')+'</div>'+
+  '<input id="aik" class="fi" placeholder="AIza…" autocomplete="off">'+
+  '<div class="row" style="margin-top:10px"><button class="go" style="flex:2" onclick="aiKeySave()">儲存金鑰</button>'+(AI.has?'<button class="go ghostbtn" style="flex:1" onclick="aiKeySave(1)">拿掉</button>':'')+'</div></div>';}
+function aiKeyHas(){if(!CFG)return;fetch(CFG.url+'?api=ai',{method:'POST',body:JSON.stringify({k:CFG.k,has:1})}).then(function(r){return r.json();}).then(function(j){if(j&&j.ok){AI.has=!!j.has;var e=document.getElementById('aiSt');if(e)e.textContent=AI.has?'✓ 已經設定好了':'還沒設定';}}).catch(function(){});}
+function aiKeySave(del){if(!CFG)return toast('先連到後台',true);var v=del?'':String((document.getElementById('aik')||{}).value||'').trim();if(!del&&!v)return toast('先貼金鑰',true);
+  var e=document.getElementById('aiSt');if(e)e.textContent='試一下這把金鑰…';
+  fetch(CFG.url+'?api=ai',{method:'POST',body:JSON.stringify({k:CFG.k,setkey:v})}).then(function(r){return r.json();}).then(function(j){
+    if(!j||!j.ok){if(e)e.textContent='✗ '+((j&&j.error)||'沒存成功');return toast((j&&j.error)||'沒存成功',true);}
+    AI.has=!!j.has;if(e)e.textContent=AI.has?'✓ 已經設定好了':'還沒設定';var i=document.getElementById('aik');if(i)i.value='';toast(AI.has?'🪄 AI 可以用了':'拿掉了');openSetup();
+  }).catch(function(){if(e)e.textContent='連不到後台';toast('連不到後台',true);});}
 function doNew(){
   var F=U.form;if(!String(F.title||'').trim())return toast('要寫問題內容',true);
   var r=mpResolve(F.mp,F.cust,F.site);if(r.err)return toast(r.err,true);
   var cust=F.cust,title=F.title.trim();mpApply(r);
-  var a={act:'new',title:title,customer:cust,due:F.due||'',urgent:!!F.red,site:F.site||(r.m&&r.m.site)||'',mach:r.mach},tmp='tmp'+Date.now();a.tmp=tmp;
-  D.tracking.push({id:tmp,title:(F.red?'🔴 ':'')+(cust?'['+cust+'] ':'')+title,short:title,customer:cust,red:!!F.red,site:a.site,mach:a.mach,due:a.due,age:1,hist:[{d:D.today,t:'建立事項',k:'new'}]});
+  var nt=String(F.note||'').trim(),a={act:'new',title:title,customer:cust,due:F.due||'',urgent:!!F.red,site:F.site||(r.m&&r.m.site)||'',mach:r.mach,note:nt},tmp='tmp'+Date.now();a.tmp=tmp;
+  D.tracking.push({id:tmp,title:(F.red?'🔴 ':'')+(cust?'['+cust+'] ':'')+title,short:title,customer:cust,red:!!F.red,site:a.site,mach:a.mach,due:a.due,age:1,hist:[{d:D.today,t:'建立事項',k:'new'}].concat(nt?[{d:D.today,t:nt,k:'note'}]:[])});
   if(cust)U.open['c:'+cust]=true;
   U.modal=false;U.form={};render();
   send(a,'✓ 建好了');
@@ -5362,7 +5443,8 @@ function openSetup(msg){
     (msg?'<div class="hint" style="background:#FEF2F2;color:#B91C1C">'+esc(msg)+'</div>':'')+
     '<p class="lbl" style="line-height:1.6">在 LINE 傳任何一個字給小祕書，把它回的工作整理區連結整條複製貼到下面（只要做一次，之後打開就直接進來）。</p>'+
     '<textarea id="lk" class="fi" placeholder="https://script.google.com/macros/s/.../exec?page=dash&k=..." style="min-height:90px">'+(CFG?esc(CFG.url+'?page=dash&k='+CFG.k):'')+'</textarea>'+
-    '<div class="row" style="margin-top:10px">'+(CFG&&D?'<button class="go ghostbtn" style="flex:1" onclick="render()">取消</button>':'')+'<button class="go" style="flex:2" onclick="saveSetup()">連線</button></div></div></div>';
+    '<div class="row" style="margin-top:10px">'+(CFG&&D?'<button class="go ghostbtn" style="flex:1" onclick="render()">取消</button>':'')+'<button class="go" style="flex:2" onclick="saveSetup()">連線</button></div></div>'+(CFG?aiKeyBox():'')+'</div>';
+  if(CFG&&AI.has==null)aiKeyHas();
 }
 function saveSetup(){
   var v=String(document.getElementById('lk').value||'').trim(),u;
