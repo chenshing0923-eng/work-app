@@ -595,6 +595,21 @@ function fitRowHeight(sh, row, values) {
 }
 
 /* ============================== 機台清單 ============================== */
+/* 🗂️ 結案時把結果記到那台機台的備註（G 欄，用「；」接在後面）＋更新日期（H 欄）；只認得到某一台時才寫 */
+function machHistAdd(mach, line) {
+  mach = String(mach || '').trim();
+  if (!mach || mach === '-' || /^機種:/.test(mach)) return;
+  const sh = machineSheet();
+  if (!sh || sh.getLastRow() < 2) return;
+  const v = sh.getRange(2, 1, sh.getLastRow() - 1, 9).getDisplayValues();
+  for (let i = 0; i < v.length; i++) {
+    if (machineLabel(v[i]) !== mach) continue;
+    const cell = sh.getRange(i + 2, 7), old = String(cell.getValue() || '').trim();
+    cell.setValue(old ? old + '；' + line : line);
+    sh.getRange(i + 2, 8).setValue(ymd(today()));
+    return;
+  }
+}
 function machineSheet() { return SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID).getSheetByName(CONFIG.MACHINE_SHEET); }
 
 function machineRows() {
@@ -666,9 +681,12 @@ function dashData() {
     if (!d || !String(r[2] || '').trim()) return;
     const tid = String(r[LOG_TASK_COL - 1] || '');
     if (tid) (linked[tid] = linked[tid] || []).push({ d: d, t: String(r[2]), st: String(r[5] || ''), next: String(r[6] || '') });
-    if (d >= since) logs.push({ row: i + 2, d: d, c: normCustomer(String(r[1] || '')), t: String(r[2]), parts: String(r[4] || ''), st: String(r[5] || ''), next: String(r[6] || ''), type: String(r[7] || ''), src: String(r[8] || '') });
+    if (d >= since) logs.push({ row: i + 2, d: d, c: normCustomer(String(r[1] || '')), t: String(r[2]), parts: String(r[4] || ''), st: String(r[5] || ''), next: String(r[6] || ''), type: String(r[7] || ''), src: String(r[8] || ''), tid: tid });
   });
   logs.reverse(); // 舊 → 新
+  // 🗂️ 機台履歷：工作紀錄連到的事項掛在哪台機台（含已結案的）
+  const tmach = {};
+  try { const need = {}; logs.forEach(function (l) { if (l.tid) need[l.tid] = 1; }); TS.rows().forEach(function (r) { const k = String(r[10] || ''); if (r[0] && need[String(r[0])] && k && k !== '-') tmach[String(r[0])] = k; }); } catch (e) { /* ignore */ }
   // 追蹤中的事項
   const created = {};
   TS.rows().forEach(function (r) { if (r[0]) created[String(r[0])] = r[6]; });
@@ -707,7 +725,7 @@ function dashData() {
   } catch (e) { /* ignore */ }
   return {
     ver: 'gs-1204b', work: work,
-    today: key, now: nowStr(), tl: toolsDone(), inbox: inboxList(), ikey: inboxKey(), tracking: tracking, parked: parked, customers: custs.concat(['其他']), cal: [], machines: machines, logs: logs, types: DAILY_TYPES,
+    today: key, now: nowStr(), tl: toolsDone(), inbox: inboxList(), ikey: inboxKey(), tracking: tracking, parked: parked, customers: custs.concat(['其他']), cal: [], machines: machines, logs: logs, tmach: tmach, types: DAILY_TYPES,
     fuel: fuel, fuelReady: !!loc, curDest: curDest, guess: curDest || (isWorkday(t0) ? fuelGuess(t0, destList) : ''),
     dests: destList.map(function (x) { return x.name; }), destKm: destList.reduce(function (o, x) { o[x.name] = x.km; return o; }, {}),
     gas: gas, payers: Object.keys(FUEL_PAYER_COL), advance: advanceInfo(key), money: money, game: game,
@@ -900,6 +918,7 @@ function dashActCore(a) {
         addLogRow([logDate(), normCustomer(titleCustomer(title)), normalizeNo(shortTitle(title) + (note ? '：' + note : '')), '', '', '完成', '', '其他', DASH_SRC]);
         logSheet().getRange(LOG_TOP, LOG_TASK_COL).setValue(id);
         try { caseNote(id, title, dmd + ' 完成結案' + (note ? '：' + note : '')); } catch (e) { /* 已完成的也許不能改備註 */ }
+        try { machHistAdd(tk.mach, dmd + ' ' + shortTitle(title) + (note ? '：' + note : '')); } catch (e) { console.warn('機台履歷 ' + e); }
       } else if (a.act === 'histedit') {
         // ✏️ 改進度歷程的一行：o＝原文（N＝備註那一行／L＝工作紀錄內容），t＝改成的文字（日期不動）
         const o = String(a.o || ''), nt = String(a.t || '').replace(/\s*\n\s*/g, ' ').trim();
@@ -1025,6 +1044,7 @@ function dashActCore(a) {
           TS.patch(id, { status: 'completed' });
           syncTaskRow({ id: id, title: title }, { status: '已完成', done: true });
           dailyCloseLinkedLog(id);
+          try { machHistAdd(tk.mach, dmd + ' ' + shortTitle(title) + '：' + content); } catch (e) { console.warn('機台履歷 ' + e); }
         } else if (due) { TS.patch(id, { due: due }); syncTaskRow({ id: id, title: title }, { due: due }); }
       } else throw new Error('不認得的動作');
     }
