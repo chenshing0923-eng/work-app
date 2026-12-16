@@ -1512,6 +1512,12 @@ body.themed.night .wfhc,body.themed.night .wfhclk,body.themed.night .wfhsay{back
 .phb{margin:0 0 8px}.phl{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#5B6673;margin-bottom:6px}.phx{margin-left:auto;display:flex;gap:6px}.phx button{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid #D9CFC2;background:#fff;color:#6B5B4B;min-height:0}
 .phr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;align-items:center}.phr small{font-size:12px;color:#8A94A0;margin-right:2px}
 .phc{font-size:13.5px;padding:6px 11px;border-radius:999px;border:1px solid #E2D6C6;background:#FFFBF5;color:#3F4A55;min-height:0;line-height:1.2}.phc:active{background:#F5E6D6}.phc.my{border-color:#E0B98F;background:#FFF4E6}.phc.nm{background:#F2F5F8;border-color:#D5DDE6;color:#34506B}
+/* v169 🏷️ 卡到誰 */
+.stg{flex:none;display:inline-flex;align-items:center;gap:3px;font-size:12.5px;font-weight:800;padding:2px 8px;border-radius:7px;margin-right:6px;line-height:1.35;border:1px solid}
+.stg.s-公司{background:#E8F0FB;color:#1E4E8C;border-color:#BFD3EE}.stg.s-原廠{background:#F1EAFB;color:#5B2E91;border-color:#D7C6EF}.stg.s-客戶{background:#E3F4EE;color:#17644A;border-color:#B9E1D2}.stg.s-款項{background:#FBF0E1;color:#8A4B12;border-color:#EBCFA8}
+.wks{display:flex;align-items:center}.wks .wkst{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wkbda .wkc .wkst::before{content:''!important}
+.stgf{margin-top:-4px}.stgf small{white-space:nowrap;font-size:13px;color:#6B7580;font-weight:700;margin-right:2px}body.themed.night .stgf small{color:rgba(255,255,255,.85)}
+.stgf button.s-公司.on{background:#1E4E8C!important;color:#fff!important}.stgf button.s-原廠.on{background:#5B2E91!important;color:#fff!important}.stgf button.s-客戶.on{background:#17644A!important;color:#fff!important}.stgf button.s-款項.on{background:#8A4B12!important;color:#fff!important}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -1532,7 +1538,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v168',APP_NAME='工作整理區';
+var APPV='v169',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1801,7 +1807,7 @@ function wkCard(t,col){var WD=WIDE(),m=mailOf(t),wd=waitDays(t),di=dueInfo(t.due
   var J=lingJudge(t,col);
   var cu=t.customer||'其他';
   return '<div class="wkc lv'+J.lv+(wkUpN(t)===0?' upd':'')+'"><div class="wkt" onclick="pick(\'t:'+id+'\')"><div class="wkr1"><span class="wcu" style="--h:'+hue(cu)+'">'+esc(cu)+'</span><div class="wkr1t"><b>'+esc(t.short||shortOf(t.title))+'</b>'+wkMachSmall(t)+'</div>'+(rt.length?'<span class="wkrs">'+rt.join('')+'</span>':'')+'</div>'+
-    '<div class="wks"><span class="wkst">'+esc(String((lastHist(t)||{}).t||(m?m.sum||m.subj:'')||'').replace(/^(進度|處理)[：:]\s*/,'').split('\n')[0])+'</span>'+wkUp(t)+'</div>'+(b.length?'<div class="wkb">'+b.join('')+'</div>':'')+(J.say?'<div class="wkl">🧚 '+J.say+'</div>':'')+'</div>'+
+    '<div class="wks">'+wkStageTag(t,col)+'<span class="wkst">'+esc(String((lastHist(t)||{}).t||(m?m.sum||m.subj:'')||'').replace(/^(進度|處理)[：:]\s*/,'').split('\n')[0])+'</span>'+wkUp(t)+'</div>'+(b.length?'<div class="wkb">'+b.join('')+'</div>':'')+(J.say?'<div class="wkl">🧚 '+J.say+'</div>':'')+'</div>'+
     (acts.length?'<div class="wka">'+acts.map(function(a){return '<button class="'+a[2]+'" onclick="'+a[1]+'">'+a[0]+'</button>';}).join('')+'</div>':'')+'</div>';}
 /* ⚙ 機台分類：同一家客戶再分 原廠・機型（GIGA-690／GIGA690 視為同一種） */
 function mkNorm(s){return String(s||'').toUpperCase().replace(/（.*?）|\(.*?\)/g,'').replace(/[\s\-_]/g,'');}
@@ -1819,6 +1825,17 @@ function wkMh(m,n){return '<div class="wkmh"><span>'+(m.k==='~'?'<b>'+m.lab+'</b
 /* 卡片上的機台小字：已經在機型分組底下 → 只留編號 */
 function wkMachSmall(t){var k=String(t.mach||'');if(!k||k==='-')return '';var r=k.replace(/^機種:/,''),m=wkMk(t);
   if(m.k!=='~'){var p=r.split(/\s+/);if(mkNorm(p[0])===m.k)r=p.slice(1).join(' ');}return r?'<small>#'+esc(r)+'</small>':'';}
+/* 🏷️ 卡到誰：看最新一行進度，最後提到的是公司／原廠／客戶 → 卡片上標「等原廠」等；有款項字眼標「款項」 */
+var STG_WHO={'公司':/公司|業務|助理|Jasmine|Stephanie|瀚軒/gi,'原廠':/原廠|德國|日本|TEPLA|MUSASHI|SEC|Jan(?![a-z])|April|Mason|Timo|Anson/gi,'客戶':/客戶|Kim|Kenny|林崑章|阿喆/gi};
+function wkStage(t){var h=lastHist(t);if(!h||h.k==='new')return null;var tx=String(h.t||'').replace(/^(進度|處理)[：:]\s*/,'').split('\n')[0];
+  if(/款項|付款|匯款|請款|收款|發票|PO\b|訂單號/.test(tx))return {k:'款項',ic:'💰'};
+  var best='',at=-1,cu=t.customer&&t.customer!=='其他'?t.customer:'';
+  Object.keys(STG_WHO).forEach(function(k){var re=STG_WHO[k],m;re.lastIndex=0;while((m=re.exec(tx))){if(m.index>=at){at=m.index;best=k;}}});
+  if(cu){var i=tx.lastIndexOf(cu);if(i>at){at=i;best='客戶';}}
+  if(!best)return null;var both=best==='原廠'&&/公司(及|和|跟|、)原廠/.test(tx);
+  return {k:best,ic:best==='公司'?'🏢':best==='原廠'?'🏭':'👤',both:both};}
+function wkStageTag(t,col){var g=wkStage(t);if(!g)return '';var w=g.k==='款項'?'款項':(col==='wait'||col==='park0'?'等':'→ ')+(g.both?'公司・原廠':g.k);
+  return '<span class="stg s-'+g.k+'">'+g.ic+' '+w+'</span>';}
 /* 電腦版：同一家客戶左右對齊在同一列（換我處理｜等待中） */
 function wkGrp(list){var g={},order=[];list.forEach(function(t){var c=t.customer||'其他';if(!g[c]){g[c]=[];order.push(c);}g[c].push(t);});return {g:g,o:order};}
 function wkBoxH(c,L,col){return '<div class="wkg wkbox" style="--h:'+hue(c)+'"><div class="wkbh"><span class="wcu">'+esc(c)+'</span><em>'+L.length+' 件</em></div>'+L.map(function(t){return wkCard(t,col);}).join('')+'</div>';}
@@ -1844,7 +1861,7 @@ function wkGroups(list,col){var g={},order=[];list.forEach(function(t){var c=t.c
 function workPage(){var q=String(U.q||'').trim(),WD=WIDE(),K=wkData(),cf=U.cf||'';
   var srch='<div class="ovq"><span class="ic">'+IC.search+'</span><input id="q" type="search" enterkeyhint="search" placeholder="搜尋：公司、機台、問題、紀錄" value="'+esc(U.q||'')+'" oninput="U.q=this.value;render()">'+(q?'<button class="cl" onclick="U.q=\'\';render()">×</button>':'')+'</div>';
   if(q||U.ws==='q')return '<div class="ov wkp"><button class="wback" onclick="U.ws=\'\';U.q=\'\';render()">‹ 工作</button>'+srch+(q?ovSearch(q):'')+'</div>';
-  var fl=function(L){return cf?L.filter(function(t){return (t.customer||'其他')===cf;}):L;};
+  var sf=U.sf||'',fl=function(L){return L.filter(function(t){if(cf&&(t.customer||'其他')!==cf)return false;if(sf){var g=wkStage(t);if(!g||g.k!==sf)return false;}return true;});};
   // ① 今天去哪
   var wday=!!(D.work&&D.work[D.today]&&D.work[D.today].w);
   var dst=D.curDest?'<div class="wk1 ok good" onclick="U.hx=U.hx===\'dest\'?\'\':\'dest\';render()"><span>📍</span><div><small>今天去哪</small><b>✓ '+esc(D.curDest)+'</b></div><em>改 ›</em></div>'
@@ -1868,7 +1885,10 @@ function workPage(){var q=String(U.q||'').trim(),WD=WIDE(),K=wkData(),cf=U.cf||'
   if(WD)board=wkAlign(me,wt,colMe,colWt);
   else{var c=U.wcol||'me';board='<div class="seg wkseg"><button class="'+(c==='me'?'on':'')+'" onclick="U.wcol=\'me\';render()">換我處理 '+(me.length+pd.length)+'</button><button class="'+(c==='wt'?'on':'')+'" onclick="U.wcol=\'wt\';render()">等待中 '+wt.length+(late?' ・'+late+' 太久':'')+'</button></div>'+(c==='me'?colMe:colWt);}
   var lg='<div class="wklg"><span><i class="d2"></i>急／拖太久</span><span><i class="d1"></i>快拖了</span><span><i class="d0"></i>處理好・完成</span><span><i class="di"></i>複製去寄信</span></div>';
-  return '<div class="ov wkp">'+top+chips+lg+board+'</div>';}
+  var sc={};K.me.concat(K.wait).forEach(function(t){if(cf&&(t.customer||'其他')!==cf)return;var g=wkStage(t);if(g)sc[g.k]=(sc[g.k]||0)+1;});
+  var sk=['公司','原廠','客戶','款項'].filter(function(k){return sc[k]||sf===k;}),IC2={'公司':'🏢','原廠':'🏭','客戶':'👤','款項':'💰'};
+  var stg=sk.length?'<div class="wkf stgf"><small>卡在：</small><button class="'+(sf?'':'on')+'" onclick="U.sf=\'\';render()">全部</button>'+sk.map(function(k){return '<button class="s-'+k+(sf===k?' on':'')+'" onclick="U.sf=U.sf===\''+k+'\'?\'\':\''+k+'\';render()">'+IC2[k]+' '+k+' <em>'+(sc[k]||0)+'</em></button>';}).join('')+'</div>':'';
+  return '<div class="ov wkp">'+top+chips+stg+lg+board+'</div>';}
 function wsGo(k){U.ws=k;render();window.scrollTo(0,0);if(k==='qn')focusLater('qn');if(k==='q')focusLater('q');}
 /* ✏️ 記一下：打一句話 → 對到哪件的進度／記成今天的工作／新增事項，按一下才寫 */
 function bigr(s){s=String(s||'').toLowerCase().replace(/\s+/g,'');var o={};for(var i=0;i<s.length-1;i++)o[s.substr(i,2)]=1;return o;}
