@@ -1505,6 +1505,13 @@ body.themed.night .wfhc,body.themed.night .wfhclk,body.themed.night .wfhsay{back
 .mibk{align-self:flex-start;margin:0 0 10px}
 .migrid{display:flex;flex-direction:column;gap:12px}.migrid>div{display:flex;flex-direction:column;gap:12px}
 @media(min-width:1200px){.migrid{display:grid;grid-template-columns:1fr 1fr;align-items:start}.mihero{height:260px}}
+/* v167 ⚙ 機台分類＋💬 快捷片語 */
+.wkms{grid-column:2/4;min-width:0}.wkm2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.wkm+.wkm{margin-top:4px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.45)}
+.wkmh{padding:2px 0 6px}.wkmh span{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.88);border-radius:8px;padding:2px 10px;font-size:13px;color:#3F4A55;box-shadow:0 1px 3px rgba(20,30,50,.08)}.wkmh .mb{background:none!important;padding:0!important;font-size:11px;font-weight:700;letter-spacing:.5px;color:#8A94A0}.wkmh b{font-weight:800;color:#2A3440}.wkmh em{font-style:normal;font-size:12px;font-weight:700;color:#8A94A0}
+.wkbox .wkmh{padding:4px 2px 6px}.wkbox .wkmh:not(:first-of-type){margin-top:4px}
+.phb{margin:0 0 8px}.phl{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#5B6673;margin-bottom:6px}.phx{margin-left:auto;display:flex;gap:6px}.phx button{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid #D9CFC2;background:#fff;color:#6B5B4B;min-height:0}
+.phr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;align-items:center}.phr small{font-size:12px;color:#8A94A0;margin-right:2px}
+.phc{font-size:13.5px;padding:6px 11px;border-radius:999px;border:1px solid #E2D6C6;background:#FFFBF5;color:#3F4A55;min-height:0;line-height:1.2}.phc:active{background:#F5E6D6}.phc.my{border-color:#E0B98F;background:#FFF4E6}.phc.nm{background:#F2F5F8;border-color:#D5DDE6;color:#34506B}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -1525,7 +1532,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v166',APP_NAME='工作整理區';
+var APPV='v167',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1793,9 +1800,25 @@ function wkCard(t,col){var WD=WIDE(),m=mailOf(t),wd=waitDays(t),di=dueInfo(t.due
   else if(col==='park')acts.push(['▶ 問一下','doWake(\''+id+'\')',''],['再擱 1 個月','doPark(\''+id+'\',30)',''],['✓ 結案','parkDone(\''+id+'\')','g']);
   var J=lingJudge(t,col);
   var cu=t.customer||'其他';
-  return '<div class="wkc lv'+J.lv+(wkUpN(t)===0?' upd':'')+'"><div class="wkt" onclick="pick(\'t:'+id+'\')"><div class="wkr1"><span class="wcu" style="--h:'+hue(cu)+'">'+esc(cu)+'</span><div class="wkr1t"><b>'+esc(t.short||shortOf(t.title))+'</b>'+(t.mach&&t.mach!=='-'?'<small>⚙ '+esc(String(t.mach).replace(/^機種:/,''))+'</small>':'')+'</div>'+(rt.length?'<span class="wkrs">'+rt.join('')+'</span>':'')+'</div>'+
+  return '<div class="wkc lv'+J.lv+(wkUpN(t)===0?' upd':'')+'"><div class="wkt" onclick="pick(\'t:'+id+'\')"><div class="wkr1"><span class="wcu" style="--h:'+hue(cu)+'">'+esc(cu)+'</span><div class="wkr1t"><b>'+esc(t.short||shortOf(t.title))+'</b>'+wkMachSmall(t)+'</div>'+(rt.length?'<span class="wkrs">'+rt.join('')+'</span>':'')+'</div>'+
     '<div class="wks"><span class="wkst">'+esc(String((lastHist(t)||{}).t||(m?m.sum||m.subj:'')||'').replace(/^(進度|處理)[：:]\s*/,'').split('\n')[0])+'</span>'+wkUp(t)+'</div>'+(b.length?'<div class="wkb">'+b.join('')+'</div>':'')+(J.say?'<div class="wkl">🧚 '+J.say+'</div>':'')+'</div>'+
     (acts.length?'<div class="wka">'+acts.map(function(a){return '<button class="'+a[2]+'" onclick="'+a[1]+'">'+a[0]+'</button>';}).join('')+'</div>':'')+'</div>';}
+/* ⚙ 機台分類：同一家客戶再分 原廠・機型（GIGA-690／GIGA690 視為同一種） */
+function mkNorm(s){return String(s||'').toUpperCase().replace(/（.*?）|\(.*?\)/g,'').replace(/[\s\-_]/g,'');}
+function mkBrandGuess(k){return /^(GIGA|PS\d|A300)/.test(k)?'TEPLA':/^FAD/.test(k)?'MUSASHI':/^NF\d/.test(k)?'SEC':'';}
+function wkMk(t){var k=String(t.mach||'').trim(),mo='',ms=D.machines||[],m=null;
+  if(k&&k!=='-'){if(k.indexOf('機種:')===0)mo=k.slice(3);else{m=ms.filter(function(x){return x.label===k;})[0];mo=m?baseModel(m):k.split(/\s+/)[0];}}
+  if(!mo){var tx=mkNorm((t.short||'')+' '+t.title),hit=ms.filter(function(x){var b=mkNorm(baseModel(x));return x.c===t.customer&&b.length>=3&&tx.indexOf(b)>=0;})[0];if(hit){mo=baseModel(hit);m=hit;}}
+  var key=mkNorm(mo);if(!key)return {k:'~',mo:'',br:'',lab:'沒指定機台'};
+  var same=ms.filter(function(x){return mkNorm(baseModel(x))===key;}),br=(m&&m.brand)||(same.filter(function(x){return x.brand;})[0]||{}).brand||mkBrandGuess(key);
+  var disp=same.length?baseModel(same[0]):String(mo).replace(/\s+/g,'');
+  return {k:key,mo:disp,br:String(br||'').toUpperCase(),lab:disp};}
+function wkMkOrder(L){var g={},o=[];L.forEach(function(t){var m=wkMk(t);if(!g[m.k]){g[m.k]={m:m,L:[]};o.push(m.k);}g[m.k].L.push(t);});
+  o.sort(function(a,b){if(a==='~')return 1;if(b==='~')return -1;var A=g[a].m,B=g[b].m;return (A.br||'~')<(B.br||'~')?-1:(A.br||'~')>(B.br||'~')?1:A.mo<B.mo?-1:1;});return {g:g,o:o};}
+function wkMh(m,n){return '<div class="wkmh"><span>'+(m.k==='~'?'<b>'+m.lab+'</b>':(m.br?'<small class="mb">'+esc(m.br)+'</small>':'')+'<b>'+esc(m.mo)+'</b>')+(n!=null?'<em>'+n+'</em>':'')+'</span></div>';}
+/* 卡片上的機台小字：已經在機型分組底下 → 只留編號 */
+function wkMachSmall(t){var k=String(t.mach||'');if(!k||k==='-')return '';var r=k.replace(/^機種:/,''),m=wkMk(t);
+  if(m.k!=='~'){var p=r.split(/\s+/);if(mkNorm(p[0])===m.k)r=p.slice(1).join(' ');}return r?'<small>#'+esc(r)+'</small>':'';}
 /* 電腦版：同一家客戶左右對齊在同一列（換我處理｜等待中） */
 function wkGrp(list){var g={},order=[];list.forEach(function(t){var c=t.customer||'其他';if(!g[c]){g[c]=[];order.push(c);}g[c].push(t);});return {g:g,o:order};}
 function wkBoxH(c,L,col){return '<div class="wkg wkbox" style="--h:'+hue(c)+'"><div class="wkbh"><span class="wcu">'+esc(c)+'</span><em>'+L.length+' 件</em></div>'+L.map(function(t){return wkCard(t,col);}).join('')+'</div>';}
@@ -1807,14 +1830,17 @@ function wkAlign(me,wt,colMe,colWt){
     tail=function(h){return h.replace(/^<section class="wkcol (me|wt)"><h3>[\s\S]*?<\/h3>/,'').replace(/<\/section>$/,'');};
   var A=wkGrp(me),B=wkGrp(wt),order=A.o.concat(B.o.filter(function(c){return !A.g[c];}));
   var cards=function(L,col){return L&&L.length?L.map(function(t){return wkCard(t,col);}).join(''):'<div class="wkno">—</div>';};
-  var rows=order.map(function(c){return '<div class="wktr"><div class="wktc"><span class="wcu" style="--h:'+hue(c)+'">'+esc(c)+'</span></div><section class="wkcol me">'+cards(A.g[c],'me')+'</section><section class="wkcol wt">'+cards(B.g[c],'wait')+'</section></div>';}).join('');
+  var rows=order.map(function(c){var a=A.g[c]||[],b=B.g[c]||[],M=wkMkOrder(a.concat(b)),one=M.o.length===1&&M.o[0]==='~';
+    var sub=M.o.map(function(k){var inA=a.filter(function(t){return wkMk(t).k===k;}),inB=b.filter(function(t){return wkMk(t).k===k;});
+      return '<div class="wkm">'+(one?'':wkMh(M.g[k].m))+'<div class="wkm2"><section class="wkcol me">'+(inA.length||one?cards(inA,'me'):'')+'</section><section class="wkcol wt">'+(inB.length||one?cards(inB,'wait'):'')+'</section></div></div>';}).join('');
+    return '<div class="wktr"><div class="wktc"><span class="wcu" style="--h:'+hue(c)+'">'+esc(c)+'</span></div><div class="wkms">'+sub+'</div></div>';}).join('');
   var em=(!me.length?'<div class="wke">✓ 沒有換你的事</div>':''),ew=(!wt.length?'<div class="wke">沒有在等的事</div>':'');
   var tm=tail(colMe).replace(wkGroups(me,'me'),''),tw=tail(colWt).replace(wkGroups(wt,'wait'),'');
   return '<div class="wkbda"><div class="wktr wkth"><div></div><section class="wkcol me">'+hd(colMe)+em+'</section><section class="wkcol wt">'+hd(colWt)+ew+'</section></div>'+rows+
     ((tm||tw)?'<div class="wktr"><div></div><section class="wkcol me">'+tm+'</section><section class="wkcol wt">'+tw+'</section></div>':'')+'</div>';}
 function wkGroups(list,col){var g={},order=[];list.forEach(function(t){var c=t.customer||'其他';if(!g[c]){g[c]=[];order.push(c);}g[c].push(t);});
   if(!order.length)return '<div class="wke">'+(col==='me'?'✓ 沒有換你的事':'沒有在等的事')+'</div>';
-  return order.map(function(c){return '<div class="wkg wkbox" style="--h:'+hue(c)+'"><div class="wkbh"><span class="wcu">'+esc(c)+'</span><em>'+g[c].length+' 件</em></div>'+g[c].map(function(t){return wkCard(t,col);}).join('')+'</div>';}).join('');}
+  return order.map(function(c){var M=wkMkOrder(g[c]),one=M.o.length===1&&M.o[0]==='~';return '<div class="wkg wkbox" style="--h:'+hue(c)+'"><div class="wkbh"><span class="wcu">'+esc(c)+'</span><em>'+g[c].length+' 件</em></div>'+M.o.map(function(k){return (one?'':wkMh(M.g[k].m,M.g[k].L.length))+M.g[k].L.map(function(t){return wkCard(t,col);}).join('');}).join('')+'</div>';}).join('');}
 function workPage(){var q=String(U.q||'').trim(),WD=WIDE(),K=wkData(),cf=U.cf||'';
   var srch='<div class="ovq"><span class="ic">'+IC.search+'</span><input id="q" type="search" enterkeyhint="search" placeholder="搜尋：公司、機台、問題、紀錄" value="'+esc(U.q||'')+'" oninput="U.q=this.value;render()">'+(q?'<button class="cl" onclick="U.q=\'\';render()">×</button>':'')+'</div>';
   if(q||U.ws==='q')return '<div class="ov wkp"><button class="wback" onclick="U.ws=\'\';U.q=\'\';render()">‹ 工作</button>'+srch+(q?ovSearch(q):'')+'</div>';
@@ -2320,13 +2346,13 @@ function caseActs(t){
   var a=U.act&&U.act.id===t.id?U.act.k:'',F=U.form;
   var b=function(k,ic,l,cls){return '<button class="ab '+(cls||'')+(a===k?' on':'')+'" onclick="setAct(\''+t.id+'\',\''+k+'\')"><i>'+ic+'</i>'+l+'</button>';};
   var f='';
-  if(a==='work')f='<div class="form">'+typeChips(F,'U.form')+'<textarea id="fNote" placeholder="今天做了什麼（會記進工作紀錄）" oninput="U.form.content=this.value">'+esc(F.content||'')+'</textarea>'+aiBar('work',''+t.id+'')+''+stSeg(F,'U.form')+
+  if(a==='work')f='<div class="form">'+typeChips(F,'U.form')+phrBar('content',t)+'<textarea id="fNote" placeholder="今天做了什麼（會記進工作紀錄）" oninput="U.form.content=this.value">'+esc(F.content||'')+'</textarea>'+aiBar('work',''+t.id+'')+''+stSeg(F,'U.form')+
     (F.status==='完成'?'<div class="lbl">選完成 → 這件事會一起結案</div>':'<input placeholder="下一步／在等什麼（選填）" value="'+esc(F.next||'')+'" oninput="U.form.next=this.value"><div class="lbl">下次排哪天（選填）</div>'+dateChips(F,'due'))+
     '<button class="go" onclick="doAct(\''+t.id+'\',\'work\')">記下今天的處理</button></div>';
-  if(a==='progress')f='<div class="form"><textarea id="fNote" placeholder="有什麼進度？例：原廠已出貨，預計週四到" oninput="U.form.note=this.value">'+esc(F.note||'')+'</textarea>'+aiBar('progress',''+t.id+'')+'<div class="lbl">下次排哪天（選填）</div>'+dateChips(F,'due')+'<button class="go" onclick="doAct(\''+t.id+'\',\'progress\')">記下進度</button></div>';
+  if(a==='progress')f='<div class="form">'+phrBar('note',t)+'<textarea id="fNote" placeholder="有什麼進度？例：原廠已出貨，預計週四到" oninput="U.form.note=this.value">'+esc(F.note||'')+'</textarea>'+aiBar('progress',''+t.id+'')+'<div class="lbl">下次排哪天（選填）</div>'+dateChips(F,'due')+'<button class="go" onclick="doAct(\''+t.id+'\',\'progress\')">記下進度</button></div>';
   if(a==='move')f='<div class="form"><div class="lbl">排哪天去處理？（也可以在「依日期」直接拖到那一天）</div>'+dateChips(F,'due')+'<input placeholder="原因（選填）例：客戶延後" value="'+esc(F.note||'')+'" oninput="U.form.note=this.value"><button class="go" onclick="doAct(\''+t.id+'\',\'move\')">排這天</button></div>';
   if(a==='park')f=parkBox(t);
-  if(a==='done')f='<div class="form"><textarea id="fNote" rows="2" placeholder="結果（選填）例：更換針頭後測試 OK" oninput="U.form.note=this.value">'+esc(F.note||'')+'</textarea>'+aiBar('done',''+t.id+'')+'<button class="go ok" onclick="doAct(\''+t.id+'\',\'done\')">確定結案</button></div>';
+  if(a==='done')f='<div class="form">'+phrBar('note',t)+'<textarea id="fNote" rows="2" placeholder="結果（選填）例：更換針頭後測試 OK" oninput="U.form.note=this.value">'+esc(F.note||'')+'</textarea>'+aiBar('done',''+t.id+'')+'<button class="go ok" onclick="doAct(\''+t.id+'\',\'done\')">確定結案</button></div>';
   return '<div class="acts">'+b('work','✍️','今天處理')+b('progress','💬','寫進度')+b('move','📅','排日期')+b('park','💤','擱置')+b('done','✓','結案','done')+'</div>'+f;
 }
 function setAct(id,k){AI.raw={};if(U.act&&U.act.id===id&&U.act.k===k){U.act=null;}else{U.act={id:id,k:k};U.form=k==='work'?{status:'進行中',type:''}:k==='park'?{days:60}:{};}render();setTimeout(function(){var e=document.getElementById('fNote');if(e)e.focus();},30);}
@@ -4963,6 +4989,28 @@ function modalHtml(){
 /* ---------- 🪄 AI 幫忙整理：隨口講（可以用語音）→ 按一下變成乾淨的標題／內容，還會猜客戶、機台、日期、急件 ----------
    後台 ?api=ai 用 Gemini 免費額度（金鑰在 ⚙️ 設定）；沒金鑰或連不上就用 ruleTidy 簡單規則整理 */
 var AI={busy:'',raw:{}};
+/* 💬 快捷片語：寫進度時點一下就打好，每次寫法都一樣；「已詢問」＋人名可以接起來 */
+var PHR_DEF=['已發信給公司','已發信給原廠','收到公司來信，已轉傳給{客}','收到原廠回覆，已轉傳給{客}','已請公司開立報價單','已傳送報價單給{客}','款項：已詢問付款進度','已再次詢問進度','已詢問','已傳給','等待回覆'];
+var PHR_NOISE=/^(Log|Line|Service|Report|Sensor|Optical|Strip|Head|Demo|Quality|Acceptance|Certificate|Safe|Debug|Mode|Load|Uload|Superjet|Fab|Wafer|Host|Secs|Gem|Mucad|Troubleshooting|Uph|Vod|Pva|Tepla|Musashi|Gis)$/i;
+function phrNames(t){var cnt={},disp={},boost={},re=/(?:詢問|問|給|請|跟|和|叫|通知|告知)\s*([A-Za-z][A-Za-z]{1,11})/g;
+  D.tracking.concat(D.parked||[]).forEach(function(x){var tx=[x.title].concat((x.hist||[]).map(function(h){return h.t;})).join('\n'),r;re.lastIndex=0;
+    while((r=re.exec(tx))){var w=r[1],k=w.toLowerCase();if(PHR_NOISE.test(w))continue;cnt[k]=(cnt[k]||0)+1;if(x.customer&&t&&x.customer===t.customer)boost[k]=(boost[k]||0)+3;
+      var nice=/^[A-Z][a-z]+$/.test(w)||(/^[A-Z]{2,4}$/.test(w)&&w.length<=3&&k!=='kim');if(!disp[k]||nice)disp[k]=nice?w:w.charAt(0).toUpperCase()+w.slice(1).toLowerCase();}});
+  return Object.keys(cnt).sort(function(a,b){return (cnt[b]+(boost[b]||0))-(cnt[a]+(boost[a]||0));}).slice(0,9).map(function(k){return disp[k];});}
+function phrMine(){var v=lsGet('wa_phr',[]);return Array.isArray(v)?v:[];}
+function phrBar(fld,t){var cu=(t&&t.customer)||'客戶',ed=U.phrEd;
+  var fill=function(p){return p.replace(/\{客\}/g,cu);};
+  var mine=phrMine().map(function(p,i){return '<button type="button" class="phc my" onclick="'+(ed?'phrDel('+i+')':'phrAdd(\''+fld+'\',\''+jsq(p)+'\')')+'">'+(ed?'✕ ':'⭐ ')+esc(p)+'</button>';}).join('');
+  var def=PHR_DEF.map(function(p){var f=fill(p);return '<button type="button" class="phc" onclick="phrAdd(\''+fld+'\',\''+jsq(f)+'\')">'+esc(f)+'</button>';}).join('');
+  var nm=phrNames(t).map(function(n){return '<button type="button" class="phc nm" onclick="phrAdd(\''+fld+'\',\''+jsq(n)+'\',1)">'+esc(n)+'</button>';}).join('');
+  return '<div class="phb"><div class="phl">💬 快捷片語<span class="phx"><button type="button" onclick="phrSave(\''+fld+'\')">＋ 把我寫的存成片語</button>'+(phrMine().length?'<button type="button" onclick="U.phrEd=!U.phrEd;render()">'+(ed?'好了':'刪片語')+'</button>':'')+'</span></div>'+
+    '<div class="phr">'+mine+def+'</div>'+(nm?'<div class="phr"><small>對象</small>'+nm+'</div>':'')+'</div>';}
+function phrAdd(fld,p,isName){var F=U.form,cur=String(F[fld]||''),tail=cur.replace(/\s+$/,'');
+  var glue=!tail?'':/[給問請跟和叫知、，,：:]$/.test(tail)?'':isName?'、':'，';
+  F[fld]=tail+glue+p;render();setTimeout(function(){var e=document.getElementById('fNote');if(e){e.focus();var n=e.value.length;try{e.setSelectionRange(n,n);}catch(x){}}},30);}
+function phrSave(fld){var v=String((U.form||{})[fld]||'').trim().replace(/\s*\n\s*/g,' ');if(!v)return toast('先寫一句，再按存成片語',true);if(v.length>40)return toast('片語太長了（40 字內）',true);
+  var L=phrMine();if(L.indexOf(v)>=0)return toast('已經有這個片語了');L.unshift(v);lsSet('wa_phr',L.slice(0,20));render();toast('⭐ 存好了，下次點一下就打好');}
+function phrDel(i){var L=phrMine();L.splice(i,1);lsSet('wa_phr',L);if(!L.length)U.phrEd=false;render();}
 function aiBar(kind,id){
   var on=AI.busy===kind+(id||''),k=kind+(id||''),undo=AI.raw[k]!==undefined;
   return '<div class="aibar"><button type="button" class="aib'+(on?' on':'')+'" onclick="aiGo(\''+kind+'\',\''+(id||'')+'\')"'+(on?' disabled':'')+'>'+(on?'🪄 整理中…':'🪄 幫我整理')+'</button>'+
