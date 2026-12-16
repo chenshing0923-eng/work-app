@@ -1532,7 +1532,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v167',APP_NAME='工作整理區';
+var APPV='v168',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1832,7 +1832,7 @@ function wkAlign(me,wt,colMe,colWt){
   var cards=function(L,col){return L&&L.length?L.map(function(t){return wkCard(t,col);}).join(''):'<div class="wkno">—</div>';};
   var rows=order.map(function(c){var a=A.g[c]||[],b=B.g[c]||[],M=wkMkOrder(a.concat(b)),one=M.o.length===1&&M.o[0]==='~';
     var sub=M.o.map(function(k){var inA=a.filter(function(t){return wkMk(t).k===k;}),inB=b.filter(function(t){return wkMk(t).k===k;});
-      return '<div class="wkm">'+(one?'':wkMh(M.g[k].m))+'<div class="wkm2"><section class="wkcol me">'+(inA.length||one?cards(inA,'me'):'')+'</section><section class="wkcol wt">'+(inB.length||one?cards(inB,'wait'):'')+'</section></div></div>';}).join('');
+      return '<div class="wkm"><div class="wkm2"><section class="wkcol me">'+(inA.length&&!one?wkMh(M.g[k].m):'')+(inA.length||one?cards(inA,'me'):'')+'</section><section class="wkcol wt">'+(inB.length&&!one?wkMh(M.g[k].m):'')+(inB.length||one?cards(inB,'wait'):'')+'</section></div></div>';}).join('');
     return '<div class="wktr"><div class="wktc"><span class="wcu" style="--h:'+hue(c)+'">'+esc(c)+'</span></div><div class="wkms">'+sub+'</div></div>';}).join('');
   var em=(!me.length?'<div class="wke">✓ 沒有換你的事</div>':''),ew=(!wt.length?'<div class="wke">沒有在等的事</div>':'');
   var tm=tail(colMe).replace(wkGroups(me,'me'),''),tw=tail(colWt).replace(wkGroups(wt,'wait'),'');
