@@ -1514,10 +1514,10 @@ body.themed.night .wfhc,body.themed.night .wfhclk,body.themed.night .wfhsay{back
 .phc{font-size:13.5px;padding:6px 11px;border-radius:999px;border:1px solid #E2D6C6;background:#FFFBF5;color:#3F4A55;min-height:0;line-height:1.2}.phc:active{background:#F5E6D6}.phc.my{border-color:#E0B98F;background:#FFF4E6}.phc.nm{background:#F2F5F8;border-color:#D5DDE6;color:#34506B}
 /* v169 🏷️ 卡到誰 */
 .stg{flex:none;display:inline-flex;align-items:center;gap:3px;font-size:12.5px;font-weight:800;padding:2px 8px;border-radius:7px;margin-right:6px;line-height:1.35;border:1px solid}
-.stg.s-公司{background:#E8F0FB;color:#1E4E8C;border-color:#BFD3EE}.stg.s-原廠{background:#F1EAFB;color:#5B2E91;border-color:#D7C6EF}.stg.s-客戶{background:#E3F4EE;color:#17644A;border-color:#B9E1D2}.stg.s-款項{background:#FBF0E1;color:#8A4B12;border-color:#EBCFA8}
+.stg.s-公司{background:#E8F0FB;color:#1E4E8C;border-color:#BFD3EE}.stg.s-原廠{background:#F1EAFB;color:#5B2E91;border-color:#D7C6EF}.stg.s-客戶{background:#E3F4EE;color:#17644A;border-color:#B9E1D2}.stg.s-供應商{background:#EEF2F4;color:#36505E;border-color:#CBD6DC}.stg.s-款項{background:#FBF0E1;color:#8A4B12;border-color:#EBCFA8}
 .wks{display:flex;align-items:center}.wks .wkst{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wkbda .wkc .wkst::before{content:''!important}
 .stgf{margin-top:-4px}.stgf small{white-space:nowrap;font-size:13px;color:#6B7580;font-weight:700;margin-right:2px}body.themed.night .stgf small{color:rgba(255,255,255,.85)}
-.stgf button.s-公司.on{background:#1E4E8C!important;color:#fff!important}.stgf button.s-原廠.on{background:#5B2E91!important;color:#fff!important}.stgf button.s-客戶.on{background:#17644A!important;color:#fff!important}.stgf button.s-款項.on{background:#8A4B12!important;color:#fff!important}
+.stgf button.s-公司.on{background:#1E4E8C!important;color:#fff!important}.stgf button.s-原廠.on{background:#5B2E91!important;color:#fff!important}.stgf button.s-客戶.on{background:#17644A!important;color:#fff!important}.stgf button.s-供應商.on{background:#36505E!important;color:#fff!important}.stgf button.s-款項.on{background:#8A4B12!important;color:#fff!important}
 /* v170 廠商＝一條橫的標題列，往下捲會黏在上面 */
 .wkbda .wktr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;padding-top:0!important}
 .wkbda .wkth>div:first-child,.wkbda .wktr>div:first-child:empty{display:none}
@@ -1548,7 +1548,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v170',APP_NAME='工作整理區';
+var APPV='v171',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1836,14 +1836,14 @@ function wkMh(m,n){return '<div class="wkmh"><span>'+(m.k==='~'?'<b>'+m.lab+'</b
 function wkMachSmall(t){var k=String(t.mach||'');if(!k||k==='-')return '';var r=k.replace(/^機種:/,''),m=wkMk(t);
   if(m.k!=='~'){var p=r.split(/\s+/);if(mkNorm(p[0])===m.k)r=p.slice(1).join(' ');}return r?'<small>#'+esc(r)+'</small>':'';}
 /* 🏷️ 卡到誰：看最新一行進度，最後提到的是公司／原廠／客戶 → 卡片上標「等原廠」等；有款項字眼標「款項」 */
-var STG_WHO={'公司':/公司|業務|助理|主管|Jasmine|Stephanie|Eason|瀚軒/gi,'原廠':/原廠|德國|日本|TEPLA|MUSASHI|SEC|Jan(?![a-z])|April|Mason|Timo|Anson/gi,'客戶':/客戶|Kim|Kenny|林崑章|阿喆/gi};
+var STG_WHO={'公司':/公司|業務|助理|主管|Jasmine|Stephanie|Eason|瀚軒/gi,'原廠':/原廠|德國|日本|TEPLA|MUSASHI|SEC|Jan(?![a-z])|April|Mason|Timo|Anson/gi,'客戶':/客戶|Kim|Kenny|林崑章/gi,'供應商':/供應商|阿喆|馬達廠/gi};
 function wkStage(t){var h=lastHist(t);if(!h||h.k==='new')return null;var tx=String(h.t||'').replace(/^(進度|處理)[：:]\s*/,'').split('\n')[0];
   if(/款項|付款|匯款|請款|收款|發票|PO\b|訂單號/.test(tx))return {k:'款項',ic:'💰'};
   var best='',at=-1,cu=t.customer&&t.customer!=='其他'?t.customer:'';
   Object.keys(STG_WHO).forEach(function(k){var re=STG_WHO[k],m;re.lastIndex=0;while((m=re.exec(tx))){if(m.index>=at){at=m.index;best=k;}}});
   if(cu){var i=tx.lastIndexOf(cu);if(i>at){at=i;best='客戶';}}
   if(!best)return null;var both=best==='原廠'&&/公司(及|和|跟|、)原廠/.test(tx);
-  return {k:best,ic:best==='公司'?'🏢':best==='原廠'?'🏭':'👤',both:both};}
+  return {k:best,ic:best==='公司'?'🏢':best==='原廠'?'🏭':best==='供應商'?'🔧':'👤',both:both};}
 function wkStageTag(t,col){var g=wkStage(t);if(!g)return '';var w=g.k==='款項'?'款項':(col==='wait'||col==='park0'?'等':'→ ')+(g.both?'公司・原廠':g.k);
   return '<span class="stg s-'+g.k+'">'+g.ic+' '+w+'</span>';}
 /* 電腦版：同一家客戶左右對齊在同一列（換我處理｜等待中） */
@@ -1896,7 +1896,7 @@ function workPage(){var q=String(U.q||'').trim(),WD=WIDE(),K=wkData(),cf=U.cf||'
   else{var c=U.wcol||'me';board='<div class="seg wkseg"><button class="'+(c==='me'?'on':'')+'" onclick="U.wcol=\'me\';render()">換我處理 '+(me.length+pd.length)+'</button><button class="'+(c==='wt'?'on':'')+'" onclick="U.wcol=\'wt\';render()">等待中 '+wt.length+(late?' ・'+late+' 太久':'')+'</button></div>'+(c==='me'?colMe:colWt);}
   var lg='<div class="wklg"><span><i class="d2"></i>急／拖太久</span><span><i class="d1"></i>快拖了</span><span><i class="d0"></i>處理好・完成</span><span><i class="di"></i>複製去寄信</span></div>';
   var sc={};K.me.concat(K.wait).forEach(function(t){if(cf&&(t.customer||'其他')!==cf)return;var g=wkStage(t);if(g)sc[g.k]=(sc[g.k]||0)+1;});
-  var sk=['公司','原廠','客戶','款項'].filter(function(k){return sc[k]||sf===k;}),IC2={'公司':'🏢','原廠':'🏭','客戶':'👤','款項':'💰'};
+  var sk=['公司','原廠','供應商','客戶','款項'].filter(function(k){return sc[k]||sf===k;}),IC2={'公司':'🏢','原廠':'🏭','供應商':'🔧','客戶':'👤','款項':'💰'};
   var stg=sk.length?'<div class="wkf stgf"><small>卡在：</small><button class="'+(sf?'':'on')+'" onclick="U.sf=\'\';render()">全部</button>'+sk.map(function(k){return '<button class="s-'+k+(sf===k?' on':'')+'" onclick="U.sf=U.sf===\''+k+'\'?\'\':\''+k+'\';render()">'+IC2[k]+' '+k+' <em>'+(sc[k]||0)+'</em></button>';}).join('')+'</div>':'';
   return '<div class="ov wkp">'+top+chips+stg+lg+board+'</div>';}
 /* 手機上面的標題列會黏住 → 廠商標題黏在它下面 */
