@@ -1431,6 +1431,7 @@ function dashSnapGet() {
     const c = CacheService.getScriptCache();
     const n = Number(c.get('dsnap_n') || 0);
     if (!n) return null;
+    if ((c.get('dsnap_cv') || '') !== (prop('CODE_VER') || '')) return null; // 後台換了新版：舊快照少了新欄位，重算
     const keys = [];
     for (let i = 0; i < n; i++) keys.push('dsnap_' + i);
     const parts = c.getAll(keys);
@@ -1459,7 +1460,7 @@ function dashSnapRefresh(e) {
   const snap = dashData();
   snap.at = at; // 這份快照是什麼時候開始算的（App 用來判斷是不是比自己剛寫的舊）
   if ((c0.get('dsnap_w') || '') !== w0) return snap; // 算的途中又有人寫入：這份不存（下一分鐘會再算）
-  try { dashSnapPut(snap); c0.putAll({ dsnap_bw: w0, dsnap_at: String(at), dsnap_day: snap.today }, 21600); } catch (err) { console.warn('快照存不進快取：' + err); }
+  try { dashSnapPut(snap); c0.putAll({ dsnap_bw: w0, dsnap_at: String(at), dsnap_day: snap.today, dsnap_cv: prop('CODE_VER') || '' }, 21600); } catch (err) { console.warn('快照存不進快取：' + err); }
   return snap;
 }
 /* 每 5 分鐘：有新寫入、換日、或快照超過 1 小時才重算，沒事就馬上結束
@@ -1468,7 +1469,7 @@ function dashSnapTick() {
   try { menuEnsure(); } catch (e) { /* ignore */ }
   const c = CacheService.getScriptCache(), w = c.get('dsnap_w') || '', bw = c.get('dsnap_bw');
   const n = Number(c.get('dsnap_n') || 0), age = Date.now() - Number(c.get('dsnap_at') || 0), day = c.get('dsnap_day');
-  if (n && bw !== null && bw === w && age < 60 * 60000 && day === logDate()) return;
+  if (n && bw !== null && bw === w && age < 60 * 60000 && day === logDate() && (c.get('dsnap_cv') || '') === (prop('CODE_VER') || '')) return;
   dashSnapRefresh({ tick: 1 });
 }
 /* 第一次用到新版就自己把排程換成每分鐘（不用再手動執行 setupTriggers） */
