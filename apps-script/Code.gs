@@ -392,7 +392,9 @@ const TS = {
   },
 };
 /* 💤 擱置（J 欄＝擱置）：沒結案，但不在清單、提醒、等太久裡；B 欄＝回顧日。到回顧日或客戶來信會自動回來 */
-function listOpenTasks() { return TS.listOpen().filter(function (tk) { return tk.ball !== '擱置'; }); }
+function listOpenTasks() { return TS.listOpen().filter(function (tk) { return tk.ball !== '擱置' && tk.ball !== '旁觀'; }); }
+/* 👀 旁觀（J 欄＝旁觀）：不是自己的主要工作，只想跟進度；不在換我／等待中、提醒、等太久裡，App 工作頁最下面收起來 */
+function listWatch() { return TS.listOpen().filter(function (tk) { return tk.ball === '旁觀'; }); }
 function listParked() { return TS.listOpen().filter(function (tk) { return tk.ball === '擱置'; }); }
 function bigrams(t) { t = String(t || '').replace(/[\s\[\]［］（）()｜|:：,，、。.\-_0-9🔴📧]/g, '').toLowerCase(); const o = {}; for (let i = 0; i < t.length - 1; i++) o[t.slice(i, i + 2)] = 1; return o; }
 function textSim(a, b) { const A = bigrams(a), B = bigrams(b), ka = Object.keys(A), kb = Object.keys(B); if (!ka.length || !kb.length) return 0; let c = 0; ka.forEach(function (k) { if (B[k]) c++; }); return c / Math.min(ka.length, kb.length); }
@@ -706,6 +708,7 @@ function dashData() {
   };
   const tracking = listOpenTasks().map(function (tk) { return toCase(tk); }).sort(function (a, b) { return (a.due || '9999') < (b.due || '9999') ? -1 : 1; });
   const parked = listParked().map(function (tk) { const x = toCase(tk, true); x.ball = 'park'; return x; }).sort(function (a, b) { return (a.due || '9999') < (b.due || '9999') ? -1 : 1; });
+  let watch = []; try { watch = listWatch().map(function (tk) { const x = toCase(tk, true); x.ball = 'watch'; return x; }); } catch (e) { /* ignore */ }
   // 記帳（今天＋本月摘要）
   let money = null, game = null;
   try {
@@ -725,7 +728,7 @@ function dashData() {
   } catch (e) { /* ignore */ }
   return {
     ver: 'gs-1204b', work: work,
-    today: key, now: nowStr(), tl: toolsDone(), inbox: inboxList(), ikey: inboxKey(), tracking: tracking, parked: parked, customers: custs.concat(['其他']), cal: [], machines: machines, logs: logs, tmach: tmach, types: DAILY_TYPES,
+    today: key, now: nowStr(), tl: toolsDone(), inbox: inboxList(), ikey: inboxKey(), tracking: tracking, parked: parked, watch: watch, customers: custs.concat(['其他']), cal: [], machines: machines, logs: logs, tmach: tmach, types: DAILY_TYPES,
     fuel: fuel, fuelReady: !!loc, curDest: curDest, guess: curDest || (isWorkday(t0) ? fuelGuess(t0, destList) : ''),
     dests: destList.map(function (x) { return x.name; }), destKm: destList.reduce(function (o, x) { o[x.name] = x.km; return o; }, {}),
     gas: gas, payers: Object.keys(FUEL_PAYER_COL), advance: advanceInfo(key), money: money, game: game,
@@ -992,7 +995,7 @@ function dashActCore(a) {
       } else if (a.act === 'ball') {
         // 球在誰手上：換我處理＝我、等對方＝對方（只是標記，不寫進度）
         const row = findTaskRow(id);
-        if (row) taskSheet().getRange(row, 10).setValue(a.ball === 'me' ? '我' : a.ball === 'wait' ? '對方' : '');
+        if (row) taskSheet().getRange(row, 10).setValue(a.ball === 'me' ? '我' : a.ball === 'wait' ? '對方' : a.ball === 'watch' ? '旁觀' : '');
       } else if (a.act === 'rename') {
         // 改標題：保留 🔴 和 [客戶]，只換後面的內容
         const nt = String(a.title || '').replace(/^\s*(?:🔴\s*)?(?:[\[［][^\]］]*[\]］]\s*)?/, '').trim();
