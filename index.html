@@ -1557,7 +1557,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v172',APP_NAME='工作整理區';
+var APPV='v173',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -2439,8 +2439,10 @@ function doAct(id,k){
 /* 🎾 寫進度順便換球：看最後一句——發信／傳給／詢問／請…＝等對方；收到／對方回覆＝換我 */
 function ballAuto(txt){var c=String(txt||'').split(/[，,。；;\n]/).map(function(x){return x.trim().replace(/^(並|也|再來|然後)/,'');}).filter(Boolean),l=c[c.length-1]||'';if(!l)return '';
   if(/^(要|須|需|必須|明早|明天|待會|之後|後續|下次)/.test(l))return '';
-  if(/^(客戶|對方|原廠|公司|主管|[A-Za-z]+|[一-鿿]{2,3}(?=詢問|問|要求|來信|回覆))\s*(詢問|問|要求|來信|回覆)/.test(l)||(/收到|回覆了|有回覆|回信了/.test(l)&&!/轉傳|傳給|回覆給|寄給/.test(l)))return 'me';
-  if(/發信|寄給?|傳給|轉傳|傳送|詢問|請.{0,12}(開|確認|回|簽|提供)|催|通知|告知|提供給|回覆給|已回覆|^等|等待|^待|已傳/.test(l))return 'wait';
+  var who=/^(客戶|對方|原廠|公司|主管|[A-Za-z][A-Za-z.]*|[^已有再今剛待請等收\sA-Za-z0-9][一-鿿]{1,2}?)\s*(?=(已經?|有|今天|今日|剛|也)?(回覆|回信|回傳|來信|詢問|問|要求|回報|報價|寄|傳))/.test(l);
+  if(who&&!/(回覆|回傳|寄|傳)給(?!我)/.test(l))return 'me';
+  if(/給我|收到|回信了|回覆了|有回覆/.test(l)&&!/轉傳|傳給|回覆給|寄給/.test(l))return 'me';
+  if(/發信|寄給?|傳給|轉傳|傳送|詢問|請.{0,12}(開|確認|回|簽|提供)|催|通知|告知|提供給|回覆給?|回信|^等|等待|^待|已傳/.test(l))return 'wait';
   return '';}
 function logsFor(fn,n){return D.logs.filter(fn).slice(-(n||8)).reverse();}
 function logList(list,del){return list.length?list.map(function(l){return '<div class="li"><span class="d">'+esc(md(l.d))+'</span><span class="b">'+(l.c?'<span class="pill p-cy">'+esc(l.c)+'</span> ':'')+esc(l.t)+(l.st&&l.st!=='完成'?' <span class="pill p-amb">'+esc(l.st)+'</span>':'')+(l.type?' <span class="pill p-gray">'+esc(l.type)+'</span>':'')+'</span>'+(del?'<button class="x" title="刪除" onclick="delLog('+(l.row||0)+',\''+jsq(l.t)+'\')">×</button>':'')+'</div>';}).join(''):'<div class="empty">'+(del?'今天還沒記':'近 4 個月沒有紀錄')+'</div>';}
