@@ -736,7 +736,7 @@ function dashData() {
   } catch (e) { /* ignore */ }
   return {
     ver: 'gs-1204b', work: work,
-    today: key, now: nowStr(), tl: toolsDone(), inbox: inboxList(), ikey: inboxKey(), tracking: tracking, parked: parked, watch: watch, wmat: wmat, customers: custs.concat(['其他']), cal: [], machines: machines, logs: logs, tmach: tmach, types: DAILY_TYPES,
+    today: key, now: nowStr(), tl: toolsDone(), inbox: inboxList(), mread: mreadGet(), ikey: inboxKey(), tracking: tracking, parked: parked, watch: watch, wmat: wmat, customers: custs.concat(['其他']), cal: [], machines: machines, logs: logs, tmach: tmach, types: DAILY_TYPES,
     fuel: fuel, fuelReady: !!loc, curDest: curDest, guess: curDest || (isWorkday(t0) ? fuelGuess(t0, destList) : ''),
     dests: destList.map(function (x) { return x.name; }), destKm: destList.reduce(function (o, x) { o[x.name] = x.km; return o; }, {}),
     gas: gas, payers: Object.keys(FUEL_PAYER_COL), advance: advanceInfo(key), money: money, game: game,
@@ -896,6 +896,9 @@ function dashActCore(a) {
     } else if (a.act === 'inbox_done') {
       const sh = inboxSheet();
       arr(a.rows).filter(function (r, i, A) { return A.indexOf(r) === i; }).forEach(function (r) { r = Number(r) || 0; if (r >= 2 && r <= sh.getLastRow()) sh.getRange(r, 3).setValue(a.skip ? '略過' : '已處理 ' + nowStr()); });
+    } else if (a.act === 'mreq') {
+      // 📬 讀信：App 按了 → 記下要讀的時間，Claude 的排程（每小時）看到就去讀電腦上的 Outlook
+      mreadSheet().getRange(2, 1).setValue(nowStr());
     } else if (a.act === 'tl') {
       // 週報／BPM 報帳按了「✓ 完成」：存在後台，每台裝置都看得到
       const k = String(a.k || '');
@@ -1416,7 +1419,7 @@ function apiGet(p) {
     dailyCheckKey(p.k);
     try { ensureSnapTrigger(); ensureEveTrigger(); } catch (err) { /* ignore */ }
     if (p.update) return apiJson(autoUpdate(String(p.update)));
-    if (p.inbox === '1') { let url = ''; try { url = inboxUrl(); } catch (e) { /* ignore */ } return apiJson({ ok: true, ikey: inboxKey(), inbox: inboxList(), url: url }); } // 📥 送件金鑰＋待確認（不用等快照）
+    if (p.inbox === '1') { let url = ''; try { url = inboxUrl(); } catch (e) { /* ignore */ } return apiJson({ ok: true, ikey: inboxKey(), inbox: inboxList(), url: url, mread: mreadGet() }); } // 📥 送件金鑰＋待確認（不用等快照）
     if (p.board === '1') return apiJson(boardDigest()); // 🏢 董事會：靈兒的每日整理
     if (p.game === 'bak') { let lg = []; try { lg = JSON.parse(prop('GAME_LOG') || '[]').reverse(); } catch (e) { /* ignore */ } return apiJson({ ok: true, ver: 'gs-1204b', list: gameBakList(), log: lg }); }
     if (p.game === '1') {
@@ -2664,6 +2667,26 @@ function inboxPut(ik, data) {
   L.forEach(function (x) { sh.appendRow([now, JSON.stringify(x).slice(0, 4000), '']); });
   try { CacheService.getScriptCache().put('dsnap_w', String(Date.now()), 21600); } catch (e) { /* ignore */ }
   return apiJson({ ok: true, n: L.length, msg: '已放進融的 App「待確認」' + L.length + ' 筆' });
+}
+/* 📬 讀信（Claude 讀電腦版 Outlook）：工作紀錄試算表「讀信」分頁第 2 列
+   A 要讀（App 按鈕時間）｜B 讀完（Claude 寫）｜C 摘要 JSON [{t:'M/D HH:mm',who,sub,s,to}]｜D 狀態（例：電腦沒開） */
+function mreadSheet() {
+  const b = inboxBook();
+  let sh = b.getSheetByName('讀信');
+  if (sh) return sh;
+  sh = b.insertSheet('讀信');
+  sh.getRange(1, 1, 1, 4).setValues([['要讀（App 按的時間）', '讀完（Claude 寫）', '摘要 JSON（Claude 寫）', '狀態']]).setFontWeight('bold');
+  sh.setFrozenRows(1); sh.setColumnWidth(3, 700);
+  return sh;
+}
+function mreadGet() {
+  try {
+    const v = mreadSheet().getRange(2, 1, 1, 4).getValues()[0];
+    const f = function (x) { return x instanceof Date ? fmt(x, 'yyyy-MM-dd HH:mm') : String(x || '').trim(); };
+    let sum = [];
+    try { sum = JSON.parse(String(v[2] || '[]')); if (!Array.isArray(sum)) sum = []; } catch (e) { sum = []; }
+    return { req: f(v[0]), last: f(v[1]), sum: sum.slice(0, 30), st: String(v[3] || '').slice(0, 120) };
+  } catch (e) { return null; }
 }
 function inboxList() {
   try {
