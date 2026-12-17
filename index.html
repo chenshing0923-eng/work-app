@@ -1333,9 +1333,9 @@ body.themed.night .dp{background:rgba(255,255,255,.9)!important}
 .tl .ti.hed textarea{display:block;width:100%;margin-top:6px;border:1px solid #2F7DE1;border-radius:10px;padding:8px 10px;font:inherit;font-size:15px;resize:vertical;box-sizing:border-box}
 .hedb{display:flex;gap:8px;margin-top:6px}.hedb button{height:34px;padding:0 16px;border-radius:9px;border:1px solid #D5DCE4;background:#fff;font-weight:700;cursor:pointer;font-family:inherit}.hedb button.ok{background:#2F6B4F;border-color:#2F6B4F;color:#fff}.acts.a6{grid-template-columns:repeat(6,minmax(0,1fr))}.acts.a6 .ab{font-size:12px;white-space:nowrap;letter-spacing:-.3px}.wkmat .wkpk small{font-weight:400;opacity:.7;margin-left:8px;font-size:12px}.wkwi .mtd{font-style:normal;font-weight:400;font-size:12px;color:var(--acc);margin-left:8px}
 .flk{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.flk small{font-size:12px;color:#8a7d70;margin-right:2px}.flk button{font:inherit;font-size:13px;padding:5px 11px;border-radius:16px;border:1px solid #E3D6C4;background:#fff;color:#5B4630;cursor:pointer}.flk button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
-.flb0{margin:8px 0}.flh{display:flex;align-items:center;gap:8px;width:100%;font:inherit;font-size:13px;text-align:left;padding:8px 12px;border-radius:12px;border:1px solid #EBDCC8;background:#FFFBF5;color:#5B4630;cursor:pointer}.flh b{flex:none}.flh span{flex:1;color:#8a7d70;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.flh em{flex:none;font-style:normal;color:var(--acc);font-weight:700}.flb .flh{border:0;background:none;padding:0 0 8px}.flb{margin:8px 0}
-.fls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px;margin-top:8px}.fls button{display:flex;align-items:center;gap:7px;font:inherit;font-size:13px;text-align:left;padding:6px 8px;border-radius:10px;border:1px solid #EADFCE;background:#fff;color:#3a3129;cursor:pointer}
-.fls i{flex:none;width:18px;height:18px;border-radius:6px;border:2px solid #CDBFAE;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:800}.fls span{flex:1}.fls em{font-style:normal;font-size:12px;color:#2F6B4F;font-weight:700}
+.flb{margin:8px 0;padding:8px 10px}.flh{display:flex;align-items:center;gap:8px;font-size:13px;color:#5B4630;margin-bottom:6px}.flh span{flex:1}.flh em{font-style:normal;color:var(--acc);font-weight:700;cursor:pointer;font-size:12px}.flk{margin-bottom:6px}
+.fls{display:flex;flex-wrap:wrap;gap:5px}.fls button{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;padding:4px 9px 4px 5px;border-radius:14px;border:1px solid #E3D6C4;background:#fff;color:#3a3129;cursor:pointer}
+.fls i{flex:none;width:16px;height:16px;border-radius:5px;border:2px solid #CDBFAE;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:800}.fls span{flex:1}.fls em{font-style:normal;font-size:11px;color:#2F6B4F;font-weight:700}
 .fls button.on{background:#F1F7F2;border-color:#CFE3D4}.fls button.on i{background:#2F6B4F;border-color:#2F6B4F;color:#fff}.fls button.on span{color:#5d6f62}
 .hedb button.del{margin-left:auto;color:#B23B3B;border-color:#E3C2C2}.hedb button.del.on{background:#B23B3B;border-color:#B23B3B;color:#fff}
 /* v135：側欄「進入工作頁／記帳頁」改白底彩字，跟彩色標題分開 */
@@ -1584,7 +1584,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v180',APP_NAME='工作整理區';
+var APPV='v181',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -2458,12 +2458,11 @@ function flowSave(t,o,msg){t.fl=JSON.stringify(o);render();send({act:'flow',id:t
 function flowSet(id,f){var t=caseById(id);if(!t)return;var o=flowOf(t);o.f=o.f===f?'':f;flowSave(t,o,o.f?'這件改成 '+FLOWS[o.f].n:'不標流程');}
 function flowTick(id,i){var t=caseById(id);if(!t)return;var o=flowOf(t),c=o.c[o.f]=o.c[o.f]||{};if(c[i])delete c[i];else c[i]=D.today;flowSave(t,o,c[i]?'✓ 打勾了（'+md(D.today)+'）':'取消打勾');}
 function qPill(t){var o=flowOf(t),F=FLOWS[o.f];if(!F)return '';var c=o.c[o.f]||{},n=Object.keys(c).length;return '<span class="qst">'+F.n.split(' ')[0]+' '+n+'/'+F.s.length+'</span>';}
-function flowBar(t){var o=flowOf(t),F=FLOWS[o.f],c=(o.c[o.f]||{}),op=!!U.flx;
-  var n=F?Object.keys(c).length:0,nx=F?F.s.filter(function(x,i){return !c[i];})[0]:'';
-  var head='<button class="flh" onclick="U.flx=!U.flx;render()">'+(F?'<b>'+F.n+' '+n+'/'+F.s.length+'</b>'+(nx?'<span>下一個：'+esc(nx)+'</span>':'<span>都勾完了</span>'):'<b>☑️ 流程</b><span>還沒選</span>')+'<em>'+(op?'收起 ▴':'打勾 ▾')+'</em></button>';
-  if(!op)return '<div class="flb0">'+head+'</div>';
-  var h='<div class="qbar flb">'+head+'<div class="flk">'+FLOW_K.map(function(k){return '<button class="'+(o.f===k?'on':'')+'" onclick="flowSet(\''+t.id+'\',\''+k+'\')">'+FLOWS[k].n+'</button>';}).join('')+'</div>';
-  if(F)h+='<div class="fls">'+F.s.map(function(x,i){var d=c[i];return '<button class="'+(d?'on':'')+'" onclick="flowTick(\''+t.id+'\','+i+')"><i>'+(d?'✓':'')+'</i><span>'+esc(x)+'</span>'+(d?'<em>'+md(d)+'</em>':'')+'</button>';}).join('')+'</div>';
+function flowBar(t){var o=flowOf(t),F=FLOWS[o.f],c=(o.c[o.f]||{}),op=!!U.flx||!F;
+  var n=F?Object.keys(c).length:0;
+  var h='<div class="qbar flb"><div class="flh">'+(F?'<b>'+F.n+' '+n+'/'+F.s.length+'</b>':'<b>☑️ 這件現在是？</b>')+'<span></span>'+(F?'<em onclick="U.flx=!U.flx;render()">'+(U.flx?'收起 ▴':'換流程 ▾')+'</em>':'')+'</div>';
+  if(op)h+='<div class="flk">'+FLOW_K.map(function(k){return '<button class="'+(o.f===k?'on':'')+'" onclick="U.flx=0;flowSet(\''+t.id+'\',\''+k+'\')">'+FLOWS[k].n+'</button>';}).join('')+'</div>';
+  if(F)h+='<div class="fls">'+F.s.map(function(x,i){var d=c[i];return '<button class="'+(d?'on':'')+'" onclick="flowTick(\''+t.id+'\','+i+')"><i>'+(d?'✓':'')+'</i>'+esc(x)+(d?'<em>'+md(d)+'</em>':'')+'</button>';}).join('')+'</div>';
   return h+'</div>';}
 function quoteBar(t){if(!isQuote(t))return '';var n=qStep(t),cu=t.customer||'客戶',nx=QSTEP[n+1];
   return '<div class="qbar"><div class="qbh">💲 報價流程'+(nx?'<button class="qgo" onclick="qNext(\''+t.id+'\','+(n+1)+')">▶ 下一步：'+esc(nx[2].replace('{客}',cu))+'</button>':'<b class="qok">✓ 走完了</b>')+'</div><div class="qsteps">'+
