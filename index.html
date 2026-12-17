@@ -1345,6 +1345,7 @@ body.themed.night .dp{background:rgba(255,255,255,.9)!important}
 .wkxh{display:flex;flex-direction:column;align-items:center;padding:14px 0 6px}.wkxh span{font-size:26px;font-weight:900;letter-spacing:3px;color:#2b2623}.wkxh b{width:44px;height:4px;border-radius:2px;background:hsl(var(--h),35%,52%);margin-top:6px}
 .wkxs{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800;border-radius:10px;padding:7px 12px;margin:10px 0 8px}.wkxs em{font-style:normal;font-size:13px;background:#fff;border-radius:10px;padding:0 8px}
 .wkxs.me{background:#F7E3D0;color:#9A4E1C}.wkxs.wt{background:#E1E9EE;color:#3F5A68}
+.stgb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 2px}.stgb small{font-size:13px;font-weight:800;color:#5d5147;margin-right:2px}.stgb button{font:inherit;font-size:13px;padding:4px 11px;border-radius:999px;border:1px solid #ddd2c4;background:#fff;color:#4a4038;cursor:pointer}.stgb button.on{background:#2b2623;color:#fff;border-color:#2b2623;font-weight:700}
 .wkxs.fo,.wkxtop .fo{cursor:pointer;user-select:none}.wkxs .wtg{margin-left:auto;font-size:13px;font-weight:700;color:#5a7685}.wkxs .wlt{font-style:normal;font-size:13px;font-weight:800;color:#B4600F}.wkxtop .wt small{font-size:12.5px;font-weight:700;margin-left:8px;color:#5a7685}.wkf0{margin-bottom:4px}
 .wkx .wcu{display:none}.wkx .wkmh{margin:4px 0 4px}
 .wkfr{position:relative;border:1.5px solid #e0d3c2;border-radius:12px;padding:13px 7px 2px;margin:16px 0 8px;background:#faf6f0}.wkfr .wkc,.wkfr>div:not(.wkfl){margin-bottom:5px}
@@ -1598,7 +1599,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v189',APP_NAME='工作整理區';
+var APPV='v190',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1903,7 +1904,8 @@ function wkMachSmall(t){var k=String(t.mach||'');if(!k||k==='-')return '';var r=
   if(m.k!=='~'){var p=r.split(/\s+/);if(mkNorm(p[0])===m.k)r=p.slice(1).join(' ');}return r?'<small>#'+esc(r)+'</small>':'';}
 /* 🏷️ 卡到誰：看最新一行進度，最後提到的是公司／原廠／客戶 → 卡片上標「等原廠」等；有款項字眼標「款項」 */
 var STG_WHO={'公司':/公司|業務|助理|主管|Jasmine|Stephanie|Eason|瀚軒/gi,'原廠':/原廠|德國|日本|TEPLA|MUSASHI|SEC|Jan(?![a-z])|April|Mason|Timo|Anson/gi,'客戶':/客戶|Kim|Kenny|林崑章/gi,'供應商':/供應商|阿喆|馬達廠/gi};
-function wkStage(t){var h=lastHist(t);if(!h||h.k==='new')return null;var tx=String(h.t||'').replace(/^(進度|處理)[：:]\s*/,'').split('\n')[0];
+function wkStage(t){var o=flowOf(t);if(o.s&&STG_IC[o.s])return {k:o.s,ic:STG_IC[o.s],man:1};return wkStageAuto(t);}
+function wkStageAuto(t){var h=lastHist(t);if(!h||h.k==='new')return null;var tx=String(h.t||'').replace(/^(進度|處理)[：:]\s*/,'').split('\n')[0];
   if(/款項|付款|匯款|請款|收款|發票|PO\b|訂單號/.test(tx))return {k:'款項',ic:'💰'};
   var best='',at=-1,cu=t.customer&&t.customer!=='其他'?t.customer:'';
   Object.keys(STG_WHO).forEach(function(k){var re=STG_WHO[k],m;re.lastIndex=0;while((m=re.exec(tx))){if(m.index>=at){at=m.index;best=k;}}});
@@ -2505,7 +2507,12 @@ var FLOWS={quote:{n:'💲 報價',s:['問原廠報價','收到報價','問前購
   doc:{n:'📄 文件・交辦',s:['準備文件','傳出去','等回傳／簽名','收到回傳','回報公司']},
   lend:{n:'🔁 借・還',s:['跟供應商借','送到客戶換上','送修','修好拿回','換回來','寫 Service report','歸還供應商']}};
 var FLOW_K=['quote','fix','doc','lend'];
-function flowOf(t){var o={f:'',c:{}};try{if(t.fl){var x=JSON.parse(t.fl);o.f=x.f||'';o.c=x.c||{};}}catch(e){}return o;}
+function flowOf(t){var o={f:'',c:{}};try{if(t.fl){var x=JSON.parse(t.fl);o.f=x.f||'';o.c=x.c||{};if(x.s)o.s=x.s;}}catch(e){}return o;}
+/* 🏷️ 卡在：融自己選（存在 L 欄 JSON 的 s），沒選＝自動判斷 */
+var STG_K=['公司','原廠','客戶','供應商','款項'],STG_IC={'公司':'🏢','原廠':'🏭','客戶':'👤','供應商':'🔧','款項':'💰'};
+function stageSet(id,k){var t=caseById(id);if(!t)return;var o=flowOf(t);if(!k||o.s===k)delete o.s;else o.s=k;flowSave(t,o,o.s?'卡在：'+o.s:'卡在：改回自動判斷');}
+function stgPick(t){var o=flowOf(t),au=wkStageAuto(t);
+  return '<div class="stgb"><small>卡在</small><button class="'+(o.s?'':'on')+'" onclick="stageSet(\''+t.id+'\',\'\')">自動'+(au?'（'+au.k+'）':'')+'</button>'+STG_K.map(function(k){return '<button class="s-'+k+(o.s===k?' on':'')+'" onclick="stageSet(\''+t.id+'\',\''+k+'\')">'+STG_IC[k]+' '+k+'</button>';}).join('')+'</div>';}
 function flowSave(t,o,msg){t.fl=JSON.stringify(o);render();send({act:'flow',id:t.id,fl:t.fl},msg);}
 function flowSet(id,f){var t=caseById(id);if(!t)return;var o=flowOf(t);o.f=o.f===f?'':f;flowSave(t,o,o.f?'這件改成 '+FLOWS[o.f].n:'不標流程');}
 function flowTick(id,i){var t=caseById(id);if(!t)return;var o=flowOf(t),c=o.c[o.f]=o.c[o.f]||{};if(c[i])delete c[i];else c[i]=D.today;flowSave(t,o,c[i]?'✓ 打勾了（'+md(D.today)+'）':'取消打勾');}
@@ -2532,7 +2539,7 @@ function caseActs(t){
   if(a==='park')f=parkBox(t);
   if(a==='done')f='<div class="form">'+phrBar('note',t)+'<textarea id="fNote" rows="2" placeholder="結果（選填）例：更換針頭後測試 OK" oninput="U.form.note=this.value">'+esc(F.note||'')+'</textarea>'+aiBar('done',''+t.id+'')+'<button class="go ok" onclick="doAct(\''+t.id+'\',\'done\')">確定結案</button></div>';
   if(a==='mat')f=matBox(t);
-  return '<div class="acts a6">'+b('work','✍️','今天處理')+b('progress','💬','寫進度')+b('move','📅','排日期')+b('mat','📦','等料')+b('park','💤','擱置')+b('done','✓','結案','done')+'</div>'+f+flowBar(t);
+  return '<div class="acts a6">'+b('work','✍️','今天處理')+b('progress','💬','寫進度')+b('move','📅','排日期')+b('mat','📦','等料')+b('park','💤','擱置')+b('done','✓','結案','done')+'</div>'+f+stgPick(t)+flowBar(t);
 }
 function setAct(id,k){AI.raw={};if(U.act&&U.act.id===id&&U.act.k===k){U.act=null;}else{U.act={id:id,k:k};U.form=k==='work'?{status:'進行中',type:''}:k==='park'?{days:60}:k==='mat'?{weeks:4}:{};}render();setTimeout(function(){var e=document.getElementById('fNote');if(e)e.focus();},30);}
 function doAct(id,k){
