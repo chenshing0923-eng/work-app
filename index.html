@@ -1343,6 +1343,8 @@ body.themed.night .dp{background:rgba(255,255,255,.9)!important}
 .wkxs{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800;border-radius:10px;padding:7px 12px;margin:10px 0 8px}.wkxs em{font-style:normal;font-size:13px;background:#fff;border-radius:10px;padding:0 8px}
 .wkxs.me{background:#F7E3D0;color:#9A4E1C}.wkxs.wt{background:#E1E9EE;color:#3F5A68}
 .wkx .wcu{display:none}.wkx .wkmh{margin:4px 0 4px}
+.wkfr{position:relative;border:1.5px solid #e0d3c2;border-radius:12px;padding:13px 7px 2px;margin:16px 0 8px;background:#faf6f0}.wkfr .wkc,.wkfr>div:not(.wkfl){margin-bottom:5px}
+.wkfl{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#f8f4ee;padding:0 9px;font-size:12.5px;color:#9b8d7e;white-space:nowrap;letter-spacing:.3px;line-height:18px}.wkfl b{color:#5d5147;font-weight:800}.wkfl u{text-decoration:none;color:#3F5A68;background:#e6eef2;border-radius:6px;padding:0 6px;margin-left:6px;font-weight:700}
 .wkxf{display:flex;align-items:center;gap:14px;width:100%;margin:10px 0 0;padding:8px 12px;border:1px dashed #d8ccbc;border-radius:10px;background:#fbf8f3;color:#6b5f53;font:inherit;font-size:14px;cursor:pointer}.wkxf em{margin-left:auto;font-style:normal;color:var(--acc);font-weight:700;font-size:13px}.wkxf.op{border-style:solid;border-radius:10px 10px 0 0}
 .wkxl{border:1px solid #e6dccd;border-top:0;border-radius:0 0 10px 10px;background:#fff}.wkxl div{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;font-size:13.5px;border-top:1px solid #f0e8dc;cursor:pointer}.wkxl div:first-child{border-top:0}.wkxl small{color:var(--acc);flex:none}
 .hedb button.del{margin-left:auto;color:#B23B3B;border-color:#E3C2C2}.hedb button.del.on{background:#B23B3B;border-color:#B23B3B;color:#fff}
@@ -1592,7 +1594,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v186',APP_NAME='工作整理區';
+var APPV='v187',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1937,11 +1939,17 @@ function wkAlign(me,wt,colMe,colWt,nb){
   return '<div class="wkbda"><div class="wktr wkth"><div></div><section class="wkcol me">'+hd(colMe)+em+'</section><section class="wkcol wt">'+hd(colWt)+ew+'</section></div>'+rows+
     ((tm||tw)?'<div class="wktr"><div></div><section class="wkcol me">'+tm+'</section><section class="wkcol wt">'+tw+'</section></div>':'')+'</div>';}
 /* v183 電腦版：一家客戶一格（融選的 B6）：公司名置中、淡橘「換我處理」／淡藍灰「等待中」色帶，等料／擱置收在各家最下面點開才看 */
+/* 廠區：事項自己的 → 掛的機台的；短名（去掉「廠」） */
+function wkSite(t){var st=caseSite(t);if(!st){var k=String(t.mach||'').trim();if(k&&k!=='-'&&k.indexOf('機種:')!==0){var m=(D.machines||[]).filter(function(x){return x.label===k;})[0];if(m&&m.site)st=m.site;}}
+  return String(st||'').replace(/\s*廠$/,'').trim();}
 function wkBoxes(me,wt,pd,pk,nb){var cf=U.cf||'',g={},order=[];
   var put=function(L,k){L.forEach(function(t){var c=t.customer||'其他';if(!g[c]){g[c]={me:[],wt:[],pd:[],pk:[],mt:[]};order.push(c);}g[c][k].push(t);});};
   put(me,'me');put(pd,'pd');put(wt,'wt');put(pk,'pk');put((D.wmat||[]).filter(function(t){return !cf||(t.customer||'其他')===cf;}),'mt');
   order.sort(function(a,b){var A=g[a],B=g[b],x=A.me.length+A.pd.length,y=B.me.length+B.pd.length;if(!!x!==!!y)return y-x;return (B.me.length+B.wt.length)-(A.me.length+A.wt.length);});
-  var sec=function(L,col){var M=wkMkOrder(L),one=M.o.length===1&&M.o[0]==='~';return M.o.map(function(k){return (one?'':wkMh(M.g[k].m))+M.g[k].L.map(function(t){return wkCard(t,col);}).join('');}).join('');};
+  var sec=function(L,col){var gg={},o=[];L.forEach(function(t){var m=wkMk(t),st=wkSite(t),k=st+'|'+m.k;if(!gg[k]){gg[k]={m:m,st:st,L:[]};o.push(k);}gg[k].L.push(t);});
+    o.sort(function(a,b){var A=gg[a],B=gg[b];if((A.m.k==='~')!==(B.m.k==='~'))return A.m.k==='~'?1:-1;if(A.st!==B.st)return !A.st?1:!B.st?-1:A.st<B.st?-1:1;var x=(A.m.br||'~')+A.m.mo,y=(B.m.br||'~')+B.m.mo;return x<y?-1:x>y?1:0;});
+    if(o.length===1&&gg[o[0]].m.k==='~'&&!gg[o[0]].st)return gg[o[0]].L.map(function(t){return wkCard(t,col);}).join('');
+    return o.map(function(k){var G=gg[k],m=G.m;return '<div class="wkfr"><div class="wkfl">'+(m.k==='~'?'<b>沒指定機台</b>':(m.br?esc(m.br)+' ':'')+'<b>'+esc(m.mo)+'</b>')+(G.st?'<u>'+esc(G.st)+'</u>':'')+'</div>'+G.L.map(function(t){return wkCard(t,col);}).join('')+'</div>';}).join('');};
   var box=function(c){var x=g[c],nm=x.me.length+x.pd.length,h='<div class="wkx" style="--h:'+hue(c)+'"><div class="wkxh"><span>'+esc(c)+'</span><b></b></div>';
     if(nm)h+='<div class="wkxs me">▶ 換我處理<em>'+nm+'</em></div>'+sec(x.me,'me')+x.pd.map(function(t){return wkCard(t,'park');}).join('');
     if(x.wt.length)h+='<div class="wkxs wt">⏳ 等待中<em>'+x.wt.length+'</em></div>'+sec(x.wt,'wait');
