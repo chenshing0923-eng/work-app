@@ -952,6 +952,30 @@ function dashActCore(a) {
           if (hit < 0) throw new Error('找不到這一筆工作紀錄，重新整理看看');
           lsh.getRange(LOG_TOP + hit, 3).setValue(nt);
         } else throw new Error('這一行不能改');
+      } else if (a.act === 'histdel') {
+        // 🗑 刪掉進度歷程的一行：N＝備註那一行（整行拿掉）／L、W＝連到的工作紀錄（整列刪掉）
+        const o = String(a.o || ''), c = o.charAt(0), old = o.slice(1);
+        if (c === 'N') {
+          const row = findTaskRow(id);
+          const cell = taskSheet().getRange(row, 8), lines = String(cell.getValue() || '').split('\n');
+          const i = lines.map(function (x) { return x.trim(); }).indexOf(old);
+          if (i < 0) throw new Error('找不到這一行，重新整理看看');
+          lines.splice(i, 1);
+          cell.setValue(lines.join('\n'));
+          TS.bust();
+        } else if (c === 'L' || c === 'W') {
+          const lsh = logSheet(), ln = lsh.getLastRow();
+          if (ln < LOG_TOP) throw new Error('找不到這一筆');
+          const v = lsh.getRange(LOG_TOP, 1, ln - LOG_TOP + 1, LOG_TASK_COL).getValues();
+          let hit = -1;
+          for (let i = 0; i < v.length; i++) {
+            const cc = String(v[i][2] || '');
+            if (!cc || String(v[i][LOG_TASK_COL - 1]) !== id || (a.d && cellYmd(v[i][0]) !== a.d)) continue;
+            if (c === 'L' ? cc === old : old.indexOf(cc) === 0) { hit = i; break; }
+          }
+          if (hit < 0) throw new Error('找不到這一筆工作紀錄，重新整理看看');
+          lsh.deleteRow(LOG_TOP + hit);
+        } else throw new Error('這一行不能刪');
       } else if (a.act === 'progress') {
         if (!note) throw new Error('要寫一下進度');
         caseNote(id, title, dmd + ' 進度：' + note + (due ? '，下次 ' + fmt(parseYmd(due), 'M/d') : ''));

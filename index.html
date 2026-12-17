@@ -1331,7 +1331,7 @@ body.themed.night .dp{background:rgba(255,255,255,.9)!important}
 .tl .ti .hedit{margin-left:8px;border:1px solid #D5DCE4;background:#fff;border-radius:8px;padding:1px 8px;font-size:12.5px;font-weight:700;color:#3A4652;cursor:pointer;opacity:.55;vertical-align:1px}
 .tl .ti:hover .hedit{opacity:1}body:not(.wide) .tl .ti .hedit{opacity:.8}
 .tl .ti.hed textarea{display:block;width:100%;margin-top:6px;border:1px solid #2F7DE1;border-radius:10px;padding:8px 10px;font:inherit;font-size:15px;resize:vertical;box-sizing:border-box}
-.hedb{display:flex;gap:8px;margin-top:6px}.hedb button{height:34px;padding:0 16px;border-radius:9px;border:1px solid #D5DCE4;background:#fff;font-weight:700;cursor:pointer;font-family:inherit}.hedb button.ok{background:#2F6B4F;border-color:#2F6B4F;color:#fff}
+.hedb{display:flex;gap:8px;margin-top:6px}.hedb button{height:34px;padding:0 16px;border-radius:9px;border:1px solid #D5DCE4;background:#fff;font-weight:700;cursor:pointer;font-family:inherit}.hedb button.ok{background:#2F6B4F;border-color:#2F6B4F;color:#fff}.hedb button.del{margin-left:auto;color:#B23B3B;border-color:#E3C2C2}.hedb button.del.on{background:#B23B3B;border-color:#B23B3B;color:#fff}
 /* v135：側欄「進入工作頁／記帳頁」改白底彩字，跟彩色標題分開 */
 .ctile .cgo{background:#fff!important;border:1.5px solid currentColor;box-shadow:0 2px 8px rgba(20,40,80,.08)}
 .ctile.w .cgo{color:#2563C9}.ctile.m .cgo{color:#16895A}
@@ -1558,7 +1558,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v174',APP_NAME='工作整理區';
+var APPV='v175',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -2381,7 +2381,7 @@ function load(manual,quiet){
 function histHtml(t){
   var L=workHist(t).filter(function(x){return !RPL.test(String(x.t));});
   var h=L.map(function(x,i){var ed=U.he&&U.he.id===t.id&&U.he.i===i,can=x.k!=='new'&&!!String(x.t||'').trim();
-    if(ed)return '<div class="ti k-'+x.k+' hed"><span class="d">'+(x.d?esc(md(x.d)):'')+'</span><textarea id="hedt" rows="3" oninput="if(U.he)U.he.v=this.value">'+esc(U.he.v)+'</textarea><div class="hedb"><button class="ok" onclick="histSave(\''+t.id+'\','+i+')">儲存</button><button onclick="U.he=null;render()">取消</button></div></div>';
+    if(ed)return '<div class="ti k-'+x.k+' hed"><span class="d">'+(x.d?esc(md(x.d)):'')+'</span><textarea id="hedt" rows="3" oninput="if(U.he)U.he.v=this.value">'+esc(U.he.v)+'</textarea><div class="hedb"><button class="ok" onclick="histSave(\''+t.id+'\','+i+')">儲存</button><button onclick="U.he=null;render()">取消</button><button class="del'+(U.he.del?' on':'')+'" onclick="histDel(\''+t.id+'\','+i+')">'+(U.he.del?'確定刪掉這行？':'🗑 刪掉')+'</button></div></div>';
     return '<div class="ti k-'+x.k+'"><span class="d">'+(x.d?esc(md(x.d)):'')+'</span>'+esc(x.t)+(can?'<button class="hedit" title="改這一行" onclick="histEdit(\''+t.id+'\','+i+')">✏️ 改</button>':'')+'</div>';}).join('');
   return h?'<div class="tl">'+h+'</div>':'<div class="empty">還沒有進度紀錄</div>';
 }
@@ -2394,6 +2394,11 @@ function histSave(id,i){var x=histRow(id,i),el=document.getElementById('hedt'),v
   var old=hV(x),o=hO(x),c=o.charAt(0),raw=o.slice(1);U.he=null;if(v===old){render();return;}
   if(c==='N'){var pre=(/^(\d{1,2}\/\d{1,2}\s*)/.exec(raw)||['',''])[1];x.o='N'+pre+v;x.t=v;}else{x.t=v+String(x.t).slice(old.length);x.o='L'+v;}
   render();send({act:'histedit',id:id,d:x.d||'',o:o,t:v},'✓ 這行進度改好了');}
+/* 🗑 刪掉進度歷程的一行（打錯了）：按兩下才刪 */
+function histDel(id,i){var x=histRow(id,i),t=caseById(id);if(!x||!t)return;
+  if(!U.he||!U.he.del){U.he=U.he||{id:id,i:i,v:hV(x)};U.he.del=1;render();return;}
+  var o=hO(x),k=(t.hist||[]).indexOf(x);U.he=null;if(k>=0)t.hist.splice(k,1);
+  render();send({act:'histdel',id:id,d:x.d||'',o:o},'✓ 這行進度刪掉了');}
 function dateChips(obj,key,withNone){
   var cur=obj[key]||'',t=D.today,o=obj===U.form?'U.form':obj===U.log?'U.log':'U.form';
   var c=function(l,v){return '<button type="button" class="chip'+(cur===v?' on':'')+'" onclick="'+o+'.'+key+'=\''+v+'\';render()">'+l+'</button>';};

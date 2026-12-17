@@ -138,3 +138,4 @@
 - v173：`ballAuto` 修正：「已詢問SEC」以前被當成對方詢問（換我），現在＝等對方；「原廠已回信／SEC已回覆／Kim已回傳／Kenny已傳檔案給我」＝換我（前面有人名或原廠／客戶／公司＝對方做的動作）；沒主詞的「已回覆／已回信」＝我回的＝等對方。
 - v174：👀 旁觀追蹤（事項 J 欄＝「旁觀」）：不是融的主要工作、只想跟進度（例：美光 SEC 的信）。後台 `listOpenTasks()` 不含旁觀（提醒、等太久、晚安卡都看不到），`listWatch()` → snapshot `watch`（ball='watch'）。App 工作頁最下面 `watchFold()`「👀 旁觀追蹤 N 件」預設收起（`U.open.wa`），點開每件一行＝標題＋最後一行進度；詳細頁有旁觀橫幅，按「我／對方」就回看板（`watchMove`），⋯ 更多可「👀 改成旁觀追蹤」。寫進度不會自動換球。
 - 快照（dsnap）記下算的時候的後台版本 `dsnap_cv`（＝Script Property `CODE_VER`）；後台自動更新換了版本 → `dashSnapGet`／`dashSnapTick` 會丟掉舊快照重算（v174 新欄位 `watch` 之前要等 60 分鐘才出現）。Claude 直接用 Sheets 寫 Tasks 分頁不會標髒，App 要按手動更新（fresh=1）或等排程。
+- v175：進度歷程按「✏️ 改」後多一顆「🗑 刪掉」（按兩下才刪，`histDel`）→ 後台 `histdel`：N＝待辦履歷 H 欄拿掉那一行；L/W＝刪掉連到的工作紀錄那一列。
