@@ -1600,6 +1600,7 @@ body.themed.night .wfhc,body.themed.night .wfhclk,body.themed.night .wfhsay{back
 .nwr>span{font-size:17px;flex:none}.nwr>div{flex:1;min-width:0}.nwr b{display:block;font-size:14.5px;color:#3A332C;line-height:1.45}.nwr small{display:block;font-size:12.5px;color:#7A6E62;margin-top:2px}
 .nwr i{display:block;font-style:normal;font-size:12px;color:#9A8E82;margin-top:2px}.nwr em{font-style:normal;font-size:11.5px;color:#9A8E82;white-space:nowrap}
 .nwsub{font-size:13px;font-weight:700;color:#7A6E62;margin:10px 0 0;padding-top:8px;border-top:1px dashed #E3D6C4;display:flex;justify-content:space-between}.nwsub small{font-weight:400}
+.nws{margin:2px 0 0;font-size:14px;color:#4A4038;line-height:1.55}
 .nwe{font-size:13.5px;color:#9A8E82;padding:12px 0}.nwst{font-size:12.5px;color:#B7791F;margin:6px 0 0}
 .nwmore{font-size:12.5px;color:#8A5A33;text-align:right;padding:6px 0;cursor:pointer}
 .nwrev{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:#7A6E62;padding-top:8px;border-top:1px solid #F1E8DC}.nwrev .au{color:#C0392B}.nwrev .ad{color:#2F8F5B}
@@ -1623,7 +1624,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v192',APP_NAME='工作整理區';
+var APPV='v193',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -5730,7 +5731,7 @@ function nwWatch(x){var t=(x.who||'')+' '+(x.sub||'')+' '+(x.to||'');if(x.w||/\b
 function nwMail(){var S=mrState(),M=S.M,L=(M.sum||[]).slice(),ly=+String(M.last||D.today).slice(0,4);L.sort(function(a,b){return mrKey(b.t,ly)-mrKey(a.t,ly);});
   var mn=L.filter(function(x){return !nwWatch(x);}),wa=L.filter(nwWatch),op=U.hx==='nwm',sh=op?mn:mn.slice(0,6);
   var row=function(x){var to=x.to&&!/旁觀/.test(x.to)?'<i>↳ '+esc(x.to)+'</i>':'';var tm=String(x.t||'').replace(/^\d{1,2}\/\d{1,2}\s*/,'');
-    return '<div class="nwr"><span>📬</span><div><b>'+(x.who&&x.s?esc(x.who)+'：':'')+esc(x.s||x.sub||'')+'</b><small>'+esc(x.s?x.sub||'':x.who||'')+'</small>'+to+'</div><em>'+esc(tm||x.t||'')+'</em></div>';};
+    return '<div class="nwr"><span>📬</span><div><b>'+esc(x.who||'')+(x.who&&x.sub?'・':'')+esc(x.sub||'')+'</b>'+(x.s?'<p class="nws">'+esc(x.s)+'</p>':'')+to+'</div><em>'+esc(tm||x.t||'')+'</em></div>';};
   var st=S.pend?'等你在 Claude 送出「讀信」':M.last?mrShort(M.last)+' 讀的':'還沒讀過';
   return '<section class="nwc"><div class="nwh"><b>📬 新信件</b><small>'+(mn.length?mn.length+' 封・':'')+st+'</small><button onclick="mreq()"'+(S.due?' class="mrdue"':'')+'>'+(S.pend?'讀信排隊中':'讀信')+'</button></div>'+
     (M.st?'<p class="nwst">'+esc(M.st)+'</p>':'')+(mn.length?sh.map(row).join(''):'<div class="nwe">'+(M.last?'這次沒有新信':'按「讀信」，靈兒去看 Outlook')+'</div>')+
@@ -5753,7 +5754,9 @@ function nwStock(){var A=D.asset||{},I=(A.info||{}).s||{},out=[];
     (out.length?out.map(function(o){return '<a class="nwr" href="'+esc(o.n.u||'#')+'" target="_blank" rel="noopener"><span>📰</span><div><b>'+esc(o.n.t||'')+'</b><small>'+esc(o.h.n||o.h.c)+(o.n.s?'・'+esc(o.n.s):'')+'</small></div><em>'+esc(String(o.n.d||'').slice(5)||'')+'</em></a>';}).join(''):'<div class="nwe">這 7 天持股沒有新聞</div>')+
     (rev.length?'<div class="nwrev">'+rev.slice(0,4).join('')+'</div>':'')+'</section>';}
 function nwOne(){var M=mrState().M,L=M.sum||[];if(M.d)return esc(M.d);if(!L.length)return '';
-  var mn=L.filter(function(x){return !nwWatch(x);});return '上次讀信 '+L.length+' 封'+(mn.length?'，重點是：'+mn.slice(-2).map(function(x){return esc(x.s||x.sub||'');}).join('；'):'')+'。';}
+  var mn=L.filter(function(x){return !nwWatch(x);}),co=mn.filter(function(x){return x.who!=='公司';}).concat(mn.filter(function(x){return x.who==='公司';})).slice(0,4);
+  var one=function(x){return esc(x.who||'')+(x.sub?' 的「'+esc(x.sub)+'」':'')+(x.s?'，'+esc(x.s):'');};
+  return '上次讀了 '+L.length+' 封信'+(co.length?'：'+co.map(one).join('；'):'')+(mn.length>co.length?'；還有 '+(mn.length-co.length)+' 封':'')+'。';}
 function newsHome(){var WD=WIDE(),one=nwOne();
   return '<div class="nwtop"><img src="'+LING_IMG+'" alt=""><div><b>今天有什麼新的</b><small>'+esc(mdw(D.today))+(mrState().M.last?'・'+mrShort(mrState().M.last)+' 更新':'')+'</small></div></div>'+
     (one?'<div class="nwone"><span>✦ AI 一句話</span><p>'+one+'</p></div>':'')+
