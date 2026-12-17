@@ -1337,6 +1337,14 @@ body.themed.night .dp{background:rgba(255,255,255,.9)!important}
 .fls{display:flex;flex-wrap:wrap;gap:5px}.fls button{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;padding:4px 9px 4px 5px;border-radius:14px;border:1px solid #E3D6C4;background:#fff;color:#3a3129;cursor:pointer}
 .fls i{flex:none;width:16px;height:16px;border-radius:5px;border:2px solid #CDBFAE;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:800}.fls span{flex:1}.fls em{font-style:normal;font-size:11px;color:#2F6B4F;font-weight:700}
 .fls .fln{font-size:11px;font-weight:800;color:#B5652B;margin-right:-1px}.fls button.on .fln{color:#7d9a85}.fls button.on{background:#F1F7F2;border-color:#CFE3D4}.fls button.on i{background:#2F6B4F;border-color:#2F6B4F;color:#fff}.fls button.on span{color:#5d6f62}
+.wkxtop{display:flex;align-items:center;gap:14px;margin:6px 0 10px}.wkxtop span{font-size:20px;font-weight:800;padding:6px 14px;border-radius:12px}.wkxtop span b{font-size:15px;background:#fff;border-radius:10px;padding:0 8px;margin-left:4px}.wkxtop .me{background:#F7E3D0;color:#9A4E1C}.wkxtop .wt{background:#E1E9EE;color:#3F5A68}.wkxtop small{color:#5d6f62}
+.wkxm{columns:2;column-gap:16px}.wkx{break-inside:avoid;display:inline-block;width:100%;margin:0 0 16px;background:rgba(250,246,240,.96);border-radius:16px;border-top:4px solid hsl(var(--h),35%,52%);padding:0 16px 12px;box-shadow:0 2px 12px rgba(0,0,0,.12)}
+.wkxh{display:flex;flex-direction:column;align-items:center;padding:14px 0 6px}.wkxh span{font-size:26px;font-weight:900;letter-spacing:3px;color:#2b2623}.wkxh b{width:44px;height:4px;border-radius:2px;background:hsl(var(--h),35%,52%);margin-top:6px}
+.wkxs{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800;border-radius:10px;padding:7px 12px;margin:10px 0 8px}.wkxs em{font-style:normal;font-size:13px;background:#fff;border-radius:10px;padding:0 8px}
+.wkxs.me{background:#F7E3D0;color:#9A4E1C}.wkxs.wt{background:#E1E9EE;color:#3F5A68}
+.wkx .wcu{display:none}.wkx .wkmh{margin:4px 0 4px}
+.wkxf{display:flex;align-items:center;gap:14px;width:100%;margin:10px 0 0;padding:8px 12px;border:1px dashed #d8ccbc;border-radius:10px;background:#fbf8f3;color:#6b5f53;font:inherit;font-size:14px;cursor:pointer}.wkxf em{margin-left:auto;font-style:normal;color:var(--acc);font-weight:700;font-size:13px}.wkxf.op{border-style:solid;border-radius:10px 10px 0 0}
+.wkxl{border:1px solid #e6dccd;border-top:0;border-radius:0 0 10px 10px;background:#fff}.wkxl div{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;font-size:13.5px;border-top:1px solid #f0e8dc;cursor:pointer}.wkxl div:first-child{border-top:0}.wkxl small{color:var(--acc);flex:none}
 .hedb button.del{margin-left:auto;color:#B23B3B;border-color:#E3C2C2}.hedb button.del.on{background:#B23B3B;border-color:#B23B3B;color:#fff}
 /* v135：側欄「進入工作頁／記帳頁」改白底彩字，跟彩色標題分開 */
 .ctile .cgo{background:#fff!important;border:1.5px solid currentColor;box-shadow:0 2px 8px rgba(20,40,80,.08)}
@@ -1584,7 +1592,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v184',APP_NAME='工作整理區';
+var APPV='v185',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1642,7 +1650,7 @@ function doMat(id){var t=caseById(id);if(!t)return;var w=U.form.weeks||4,note=U.
   ['tracking','parked','watch','wmat'].forEach(function(k){D[k]=(D[k]||[]).filter(function(x){return x.id!==id;});});
   t.ball='mat';t.due=back;t.mat='';t.hist=(t.hist||[]).concat([{d:D.today,t:'📦 等料中，'+md(back)+' 回來看'+(note?'（'+note+'）':''),k:'note'}]);D.wmat.push(t);
   U.sel='root';U.panel=false;render();send({act:'mat',id:id,weeks:w,note:note},'📦 放進等料中，'+md(back)+' 回來');}
-function matFold(){var W=(D.wmat||[]).slice().sort(function(a,b){return a.due<b.due?-1:1;});if(!W.length)return '';var o=!!U.open.mt;
+function matFold(){if(WIDE())return '';var W=(D.wmat||[]).slice().sort(function(a,b){return a.due<b.due?-1:1;});if(!W.length)return '';var o=!!U.open.mt;
   return '<div class="wkwa wkmat"><button class="wkpk" onclick="U.open.mt=!U.open.mt;render()">📦 等料中 '+W.length+' 件<small>最近 '+md(W[0].due)+' 回來</small> '+(o?'▴':'▾')+'</button>'+(o?W.map(function(t){return '<div class="wkwi" onclick="pick(\'t:'+t.id+'\')"><b>'+(t.customer?'<span class="wcu">'+esc(t.customer)+'</span> ':'')+esc(t.short||t.title)+'<em class="mtd">'+md(t.due)+' 回來</em></b><small>'+esc(watchLast(t))+'</small></div>';}).join(''):'')+'</div>';}
 /* 💤 擱置：交給客戶審、要等很久、不一定有下文，但不想結案。不出現在清單和提醒；到回顧日或客戶來信會自己回來 */
 var PARK_OPT=[[30,'1 個月'],[60,'2 個月'],[90,'3 個月']];
@@ -1928,6 +1936,23 @@ function wkAlign(me,wt,colMe,colWt,nb){
   var tm=tail(colMe).replace(wkGroups(me,'me'),''),tw=tail(colWt).replace(wkGroups(wt,'wait'),'');
   return '<div class="wkbda"><div class="wktr wkth"><div></div><section class="wkcol me">'+hd(colMe)+em+'</section><section class="wkcol wt">'+hd(colWt)+ew+'</section></div>'+rows+
     ((tm||tw)?'<div class="wktr"><div></div><section class="wkcol me">'+tm+'</section><section class="wkcol wt">'+tw+'</section></div>':'')+'</div>';}
+/* v183 電腦版：一家客戶一格（融選的 B6）：公司名置中、淡橘「換我處理」／淡藍灰「等待中」色帶，等料／擱置收在各家最下面點開才看 */
+function wkBoxes(me,wt,pd,pk,nb){var cf=U.cf||'',g={},order=[];
+  var put=function(L,k){L.forEach(function(t){var c=t.customer||'其他';if(!g[c]){g[c]={me:[],wt:[],pd:[],pk:[],mt:[]};order.push(c);}g[c][k].push(t);});};
+  put(me,'me');put(pd,'pd');put(wt,'wt');put(pk,'pk');put((D.wmat||[]).filter(function(t){return !cf||(t.customer||'其他')===cf;}),'mt');
+  order.sort(function(a,b){var A=g[a],B=g[b],x=A.me.length+A.pd.length,y=B.me.length+B.pd.length;if(!!x!==!!y)return y-x;return (B.me.length+B.wt.length)-(A.me.length+A.wt.length);});
+  var sec=function(L,col){var M=wkMkOrder(L),one=M.o.length===1&&M.o[0]==='~';return M.o.map(function(k){return (one?'':wkMh(M.g[k].m))+M.g[k].L.map(function(t){return wkCard(t,col);}).join('');}).join('');};
+  var box=function(c){var x=g[c],nm=x.me.length+x.pd.length,h='<div class="wkx" style="--h:'+hue(c)+'"><div class="wkxh"><span>'+esc(c)+'</span><b></b></div>';
+    if(nm)h+='<div class="wkxs me">▶ 換我處理<em>'+nm+'</em></div>'+sec(x.me,'me')+x.pd.map(function(t){return wkCard(t,'park');}).join('');
+    if(x.wt.length)h+='<div class="wkxs wt">⏳ 等待中<em>'+x.wt.length+'</em></div>'+sec(x.wt,'wait');
+    if(x.mt.length||x.pk.length){var k='cx_'+c,o=!!U.open[k];
+      h+='<button class="wkxf'+(o?' op':'')+'" onclick="U.open[\''+jsq(k)+'\']=!U.open[\''+jsq(k)+'\'];render()">'+(x.mt.length?'<span>📦 等料中 '+x.mt.length+'</span>':'')+(x.pk.length?'<span>💤 擱置 '+x.pk.length+'</span>':'')+'<em>'+(o?'收起 ▴':'點開看 ▾')+'</em></button>';
+      if(o)h+='<div class="wkxl">'+x.mt.map(function(t){return '<div onclick="pick(\'t:'+t.id+'\')"><span>📦 '+esc(t.short||shortOf(t.title))+'</span><small>'+md(t.due)+' 回來</small></div>';}).join('')+
+        x.pk.map(function(t){return '<div onclick="pick(\'t:'+t.id+'\')"><span>💤 '+esc(t.short||shortOf(t.title))+'</span><small>'+(t.due?md(t.due)+' 回顧':'')+'</small></div>';}).join('')+'</div>';}
+    return h+'</div>';};
+  var meN=me.length+pd.length;
+  return '<div class="wkxtop"><span class="me">▶ 換我處理 <b>'+meN+'</b></span><span class="wt">⏳ 等待中 <b>'+wt.length+'</b></span>'+(meN?'':'<small>✓ 沒有換你的事</small>')+'</div>'+(nb||'')+
+    (order.length?'<div class="wkxm">'+order.map(box).join('')+'</div>':'<div class="wke">沒有事項</div>');}
 function wkGroups(list,col){var g={},order=[];list.forEach(function(t){var c=t.customer||'其他';if(!g[c]){g[c]=[];order.push(c);}g[c].push(t);});
   if(!order.length)return '<div class="wke">'+(col==='me'?'✓ 沒有換你的事':'沒有在等的事')+'</div>';
   return order.map(function(c){var M=wkMkOrder(g[c]),one=M.o.length===1&&M.o[0]==='~';return '<div class="wkg wkbox" style="--h:'+hue(c)+'"><div class="wkbh"><span class="wcu">'+esc(c)+'</span><em>'+g[c].length+' 件</em></div>'+M.o.map(function(k){return (one?'':wkMh(M.g[k].m,M.g[k].L.length))+M.g[k].L.map(function(t){return wkCard(t,col);}).join('');}).join('')+'</div>';}).join('');}
@@ -1955,7 +1980,7 @@ function workPage(){var q=String(U.q||'').trim(),WD=WIDE(),K=wkData(),cf=U.cf||'
   var colWt='<section class="wkcol wt"><h3><span class="hic wt">'+BALL_IC.wait+'</span>等待中<em>'+wt.length+'</em>'+(late?'<i class="wb '+(wtBad?'r':'w')+'">'+late+' 件等太久</i>':'')+'</h3>'+(WD?'':wkNudgeBar(wt))+wkGroups(wt,'wait')+
     (pk.length?'<button class="wkpk" onclick="U.open.pk=!U.open.pk;render()">💤 擱置中 '+pk.length+' 件 '+(U.open.pk?'▴':'▾')+'</button>'+(U.open.pk?pk.map(function(t){return wkCard(t,'park0');}).join(''):''):'')+'</section>';
   var board;
-  if(WD)board=wkAlign(me,wt,colMe,colWt,wkNudgeBar(wt));
+  if(WD)board=wkBoxes(me,wt,pd,pk,wkNudgeBar(wt));
   else{var c=U.wcol||'me';board='<div class="seg wkseg"><button class="'+(c==='me'?'on':'')+'" onclick="U.wcol=\'me\';render()">換我處理 '+(me.length+pd.length)+'</button><button class="'+(c==='wt'?'on':'')+'" onclick="U.wcol=\'wt\';render()">等待中 '+wt.length+(late?' ・'+late+' 太久':'')+'</button></div>'+(c==='me'?colMe:colWt);}
   var lg='<div class="wklg"><span><i class="d2"></i>急／拖太久</span><span><i class="d1"></i>快拖了</span><span><i class="d0"></i>處理好・完成</span><span><i class="di"></i>複製去寄信</span></div>';
   var sc={};K.me.concat(K.wait).forEach(function(t){if(cf&&(t.customer||'其他')!==cf)return;var g=wkStage(t);if(g)sc[g.k]=(sc[g.k]||0)+1;});
