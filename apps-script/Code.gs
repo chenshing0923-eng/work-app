@@ -2675,17 +2675,17 @@ function mreadSheet() {
   let sh = b.getSheetByName('讀信');
   if (sh) return sh;
   sh = b.insertSheet('讀信');
-  sh.getRange(1, 1, 1, 4).setValues([['要讀（App 按的時間）', '讀完（Claude 寫）', '摘要 JSON（Claude 寫）', '狀態']]).setFontWeight('bold');
+  sh.getRange(1, 1, 1, 5).setValues([['要讀（App 按的時間）', '讀完（Claude 寫）', '摘要 JSON（Claude 寫）', '狀態', 'AI 一句話（Claude 寫）']]).setFontWeight('bold');
   sh.setFrozenRows(1); sh.setColumnWidth(3, 700);
   return sh;
 }
 function mreadGet() {
   try {
-    const v = mreadSheet().getRange(2, 1, 1, 4).getValues()[0];
+    const v = mreadSheet().getRange(2, 1, 1, 5).getValues()[0];
     const f = function (x) { return x instanceof Date ? fmt(x, 'yyyy-MM-dd HH:mm') : String(x || '').trim(); };
     let sum = [];
     try { sum = JSON.parse(String(v[2] || '[]')); if (!Array.isArray(sum)) sum = []; } catch (e) { sum = []; }
-    return { req: f(v[0]), last: f(v[1]), sum: sum.slice(0, 30), st: String(v[3] || '').slice(0, 120) };
+    return { req: f(v[0]), last: f(v[1]), sum: sum.slice(0, 30), st: String(v[3] || '').slice(0, 120), d: String(v[4] || '').slice(0, 300) };
   } catch (e) { return null; }
 }
 function inboxList() {
