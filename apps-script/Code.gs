@@ -354,12 +354,12 @@ function withCustomer(customer, title, urgent) {
 const TS = {
   rows: function () {
     const sh = taskSheet(), n = sh.getLastRow();
-    return n > 1 ? sh.getRange(2, 1, n - 1, 11).getValues() : []; // I 欄＝廠區、J 欄＝球在誰（我／對方）、K 欄＝機台
+    return n > 1 ? sh.getRange(2, 1, n - 1, 12).getValues() : []; // I 欄＝廠區、J 欄＝球在誰（我／對方）、K 欄＝機台、L 欄＝流程勾選（JSON）
   },
   norm: function (r) {
     const done = /完成/.test(String(r[4] || ''));
     const due = anyYmd(r[1]);
-    return { id: String(r[0]), title: String(r[2] || ''), notes: String(r[7] || ''), due: due ? due + 'T00:00:00.000Z' : '', status: done ? 'completed' : 'needsAction', site: String(r[8] || ''), ball: String(r[9] || ''), mach: String(r[10] || '') };
+    return { id: String(r[0]), title: String(r[2] || ''), notes: String(r[7] || ''), due: due ? due + 'T00:00:00.000Z' : '', status: done ? 'completed' : 'needsAction', site: String(r[8] || ''), ball: String(r[9] || ''), mach: String(r[10] || ''), fl: String(r[11] || '') };
   },
   // 未完成清單快取 90 秒；有新增／修改就清掉
   listOpen: function () {
@@ -708,7 +708,7 @@ function dashData() {
     }
     return {
       id: tk.id, title: tk.title, due: due, customer: titleCustomer(tk.title), short: shortTitle(tk.title), red: /^🔴/.test(tk.title), site: tk.site || '', mach: tk.mach || '', ball: tk.ball === '我' ? 'me' : tk.ball === '對方' ? 'wait' : '',
-      mat: tk.mat || '',
+      mat: tk.mat || '', fl: tk.fl || '',
       age: since2 ? Math.max(0, Math.round((t0 - since2) / 86400000)) + 1 : 0,
       hist: caseHistory(tk, c, (linked[tk.id] || []).slice().reverse()),
     };
@@ -1022,6 +1022,14 @@ function dashActCore(a) {
         if (row) { taskSheet().getRange(row, 10).setValue('擱置'); taskSheet().getRange(row, 2).setValue(back); }
         TS.bust();
         caseNote(id, title, dmd + ' 💤 擱置，' + fmt(parseYmd(back), 'M/d') + ' 回顧' + (note ? '（' + note + '）' : ''));
+      } else if (a.act === 'flow') {
+        // ☑️ 流程勾選：這件現在是哪種流程＋每一步打勾的日期（App 手動勾），存 L 欄 JSON
+        const fl = String(a.fl || '');
+        if (fl.length > 3000) throw new Error('太長了');
+        if (fl) JSON.parse(fl);
+        const row = findTaskRow(id), sh = taskSheet();
+        if (row) { if (!String(sh.getRange(1, 12).getValue())) sh.getRange(1, 12).setValue('流程勾選'); sh.getRange(row, 12).setValue(fl); }
+        TS.bust();
       } else if (a.act === 'mat') {
         // 📦 等料中：選幾週後回來看 → J 欄＝等料、B 欄＝回來的日子
         const wk = Math.max(1, Math.min(26, Number(a.weeks) || 4)), back = ymd(addDays(today(), wk * 7));
