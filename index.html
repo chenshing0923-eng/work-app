@@ -1336,7 +1336,7 @@ body.themed.night .dp{background:rgba(255,255,255,.9)!important}
 .flb{margin:8px 0;padding:8px 10px}.flh{display:flex;align-items:center;gap:8px;font-size:13px;color:#5B4630;margin-bottom:6px}.flh span{flex:1}.flh em{font-style:normal;color:var(--acc);font-weight:700;cursor:pointer;font-size:12px}.flk{margin-bottom:6px}
 .fls{display:flex;flex-wrap:wrap;gap:5px}.fls button{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;padding:4px 9px 4px 5px;border-radius:14px;border:1px solid #E3D6C4;background:#fff;color:#3a3129;cursor:pointer}
 .fls i{flex:none;width:16px;height:16px;border-radius:5px;border:2px solid #CDBFAE;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:800}.fls span{flex:1}.fls em{font-style:normal;font-size:11px;color:#2F6B4F;font-weight:700}
-.fls button.on{background:#F1F7F2;border-color:#CFE3D4}.fls button.on i{background:#2F6B4F;border-color:#2F6B4F;color:#fff}.fls button.on span{color:#5d6f62}
+.fls .fln{font-size:11px;font-weight:800;color:#B5652B;margin-right:-1px}.fls button.on .fln{color:#7d9a85}.fls button.on{background:#F1F7F2;border-color:#CFE3D4}.fls button.on i{background:#2F6B4F;border-color:#2F6B4F;color:#fff}.fls button.on span{color:#5d6f62}
 .hedb button.del{margin-left:auto;color:#B23B3B;border-color:#E3C2C2}.hedb button.del.on{background:#B23B3B;border-color:#B23B3B;color:#fff}
 /* v135：側欄「進入工作頁／記帳頁」改白底彩字，跟彩色標題分開 */
 .ctile .cgo{background:#fff!important;border:1.5px solid currentColor;box-shadow:0 2px 8px rgba(20,40,80,.08)}
@@ -1584,7 +1584,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v181',APP_NAME='工作整理區';
+var APPV='v182',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -2462,7 +2462,7 @@ function flowBar(t){var o=flowOf(t),F=FLOWS[o.f],c=(o.c[o.f]||{}),op=!!U.flx||!F
   var n=F?Object.keys(c).length:0;
   var h='<div class="qbar flb"><div class="flh">'+(F?'<b>'+F.n+' '+n+'/'+F.s.length+'</b>':'<b>☑️ 這件現在是？</b>')+'<span></span>'+(F?'<em onclick="U.flx=!U.flx;render()">'+(U.flx?'收起 ▴':'換流程 ▾')+'</em>':'')+'</div>';
   if(op)h+='<div class="flk">'+FLOW_K.map(function(k){return '<button class="'+(o.f===k?'on':'')+'" onclick="U.flx=0;flowSet(\''+t.id+'\',\''+k+'\')">'+FLOWS[k].n+'</button>';}).join('')+'</div>';
-  if(F)h+='<div class="fls">'+F.s.map(function(x,i){var d=c[i];return '<button class="'+(d?'on':'')+'" onclick="flowTick(\''+t.id+'\','+i+')"><i>'+(d?'✓':'')+'</i>'+esc(x)+(d?'<em>'+md(d)+'</em>':'')+'</button>';}).join('')+'</div>';
+  if(F)h+='<div class="fls">'+F.s.map(function(x,i){var d=c[i];return '<button class="'+(d?'on':'')+'" onclick="flowTick(\''+t.id+'\','+i+')"><i>'+(d?'✓':'')+'</i><b class="fln">'+(i+1)+'</b>'+esc(x)+(d?'<em>'+md(d)+'</em>':'')+'</button>';}).join('')+'</div>';
   return h+'</div>';}
 function quoteBar(t){if(!isQuote(t))return '';var n=qStep(t),cu=t.customer||'客戶',nx=QSTEP[n+1];
   return '<div class="qbar"><div class="qbh">💲 報價流程'+(nx?'<button class="qgo" onclick="qNext(\''+t.id+'\','+(n+1)+')">▶ 下一步：'+esc(nx[2].replace('{客}',cu))+'</button>':'<b class="qok">✓ 走完了</b>')+'</div><div class="qsteps">'+
