@@ -1592,7 +1592,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v185',APP_NAME='工作整理區';
+var APPV='v186',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1795,7 +1795,7 @@ function ovRow(t,kind){var di=dueInfo(t.due),wd=waitDays(t),mo=mailOf(t),ch='';
   if(kind==='wait')ch='<span class="ch w">等 '+wd+' 天</span>';else if(t.due)ch='<span class="ch'+(di.k==='today'?' t':t.red?' r':'')+'">'+esc(di.t)+'</span>';
   var dot=t.red?'r':kind==='wait'?'w':t.ball==='me'?'me':mo?'m':'';
   return '<div class="ovr" onclick="pick(\'t:'+t.id+'\')"><span class="dot '+dot+'"></span><div class="tx"><div class="tt">'+newB(t)+(mo?'<span class="mtag">📧</span>':'')+esc(t.short||shortOf(t.title))+'</div><div class="ovsb">'+ovSub(t)+'</div></div>'+ch+
-    (kind==='wait'?'<button class="qa" onclick="event.stopPropagation();ndTog(\''+t.id+'\')">✉️ 催問信</button>':'')+'</div>'+(kind==='wait'&&U.open['nd:'+t.id]?nudgeBox(t):'');}
+    ''+'</div>'+(kind==='wait'&&U.open['nd:'+t.id]?nudgeBox(t):'');}
 function ovMail(t){var m=mailOf(t);
   return '<div class="ovm"><div class="tp" onclick="pick(\'t:'+t.id+'\')"><span class="dot '+(t.red?'r':'m')+'" style="width:8px;height:8px;border-radius:50%;background:'+(t.red?'var(--red)':'#0891B2')+'"></span><span class="tt">'+newB(t)+esc(t.short||shortOf(t.title))+'</span>'+(t.due?'<span class="pill '+(t.red?'p-red':'p-cy')+'">'+esc(dueInfo(t.due).t)+'</span>':'')+'</div>'+
     '<div class="fr">'+esc(m.from)+(m.subj?'｜'+esc(m.subj):'')+'</div>'+(m.sum?'<div class="sm">'+esc(m.sum)+'</div>':'')+replyBox(t)+
@@ -1871,7 +1871,7 @@ function wkCard(t,col){var WD=WIDE(),m=mailOf(t),wd=waitDays(t),di=dueInfo(t.due
   if(t.due)rt.push('<i class="wkr'+(t.due<D.today?' r':di.k==='today'?' t':' d')+'">'+(t.due<D.today?'逾期 ':'')+esc(di.t)+'</i>');if(col==='park'||col==='park0')rt.push('<i class="wkr">💤 '+parkDays(t)+' 天</i>');if(t.mat)rt.push('<i class="wkr t">📦 料該到了</i>');
   if(m&&m.fresh){if(WD&&m.reply)acts.push(['📋 複製回覆',"copyTxt(mailOf(caseById('"+id+"')).reply,'✓ 複製好了，到 Outlook 貼上寄出')",'i']);acts.push(['✓ 回了','ovMailWait(\''+id+'\')','g2'],['✓ 不用回','ovMailDone(\''+id+'\')','g']);}
   else if(looksDone(t))acts.push(['✓ 結案','U.form={note:\'\'};doAct(\''+id+'\',\'done\')','g'],['還沒','notDone(\''+id+'\')','']);
-  else if(col==='wait'&&wd>=WAIT_LIMIT){if(WD)acts.push(['📋 催問信',"copyTxt(nudgeText(caseById('"+id+"'),nudgeLang(caseById('"+id+"'))),'✓ 複製好了，寄出後按「寄了」')",'i'],['✓ 寄了','ovNudge(\''+id+'\')','g2']);acts.push(['💤 擱置','doPark(\''+id+'\',60)','']);}
+  else if(col==='wait'&&wd>=WAIT_LIMIT){if(WD)acts.push(['✓ 催過了','ovNudge(\''+id+'\')','g2']);acts.push(['💤 擱置','doPark(\''+id+'\',60)','']);}
   else if(col==='park')acts.push(['▶ 問一下','doWake(\''+id+'\')',''],['再擱 1 個月','doPark(\''+id+'\',30)',''],['✓ 結案','parkDone(\''+id+'\')','g']);
   var J=lingJudge(t,col);
   var cu=t.customer||'其他';
@@ -1919,7 +1919,7 @@ function wkWho(t){var h=lastHist(t);if(!h)return '';var tx=String(h.t||''),best=
   if(!best)return '';return /^[A-Z]{2,4}$/.test(best)&&best.length<=3&&best!=='KIM'?best:best.charAt(0).toUpperCase()+best.slice(1).toLowerCase();}
 function wkNudgeGroups(list){var g={},o=[];list.forEach(function(t){var w=wkWho(t);if(!w)return;if(!g[w]){g[w]=[];o.push(w);}g[w].push(t);});return o.filter(function(w){return g[w].length>=2;}).map(function(w){return {w:w,L:g[w]};});}
 function groupNudgeText(w,L){return w+' 您好：\n\n想跟您確認以下幾件目前的進度：\n'+L.map(function(t,i){return (i+1)+'. '+(t.customer?'['+t.customer+'] ':'')+(t.short||shortOf(t.title));}).join('\n')+'\n\n方便的話再麻煩您回覆，謝謝！';}
-function wkNudgeBar(list){var G=wkNudgeGroups(list);if(!G.length)return '';U.ngrp=G.map(function(x){return {w:x.w,ids:x.L.map(function(t){return t.id;})};});
+function wkNudgeBar(list){return '';/* v186 不用催問信 */}function wkNudgeBarOld(list){var G=wkNudgeGroups(list);if(!G.length)return '';U.ngrp=G.map(function(x){return {w:x.w,ids:x.L.map(function(t){return t.id;})};});
   return '<div class="ngb">'+G.map(function(x,i){return '<div class="ngr"><span>📨 一起催 <b>'+esc(x.w)+'</b>（'+x.L.length+' 件）</span><button class="i" onclick="ngCopy('+i+')">📋 複製催問信</button><button class="g2" onclick="ngSent('+i+')">✓ 寄了</button></div>';}).join('')+'</div>';}
 function ngCopy(i){var g=(U.ngrp||[])[i];if(!g)return;var L=g.ids.map(caseById).filter(Boolean);copyTxt(groupNudgeText(g.w,L),'✓ 複製好了：'+L.length+' 件一起問 '+g.w);}
 function ngSent(i){var g=(U.ngrp||[])[i];if(!g)return;g.ids.forEach(function(id){U.form={note:'再次詢問進度（跟 '+g.w+' 一起問）'};doAct(id,'progress');});toast('✓ '+g.ids.length+' 件都記下「再次詢問進度」');}
@@ -2074,8 +2074,8 @@ function aprDone(t){var h=(t.hist||[]).filter(function(x){return x.k==='progress
   return aprCard('✅',esc(t.short||shortOf(t.title))+' <i class="atg">好像做完了</i>',esc(md(h.d))+' '+esc(String(h.t).replace(/^(進度|處理)[：:]\s*/,'')),[['✓ 結案','U.form={note:\'\'};doAct(\''+id+'\',\'done\')','ok'],['還沒','notDone(\''+id+'\')','']],id);}
 function notDone(id){NOTDONE[id]=D.today;lsSet('wa_notdone',NOTDONE);render();toast('好，先不問這件');}
 function aprNudge(t){var id=t.id;
-  return aprCard('⏳',esc(t.short||shortOf(t.title))+' <i class="atg w">等 '+waitDays(t)+' 天</i>',(t.customer?esc(t.customer)+'・':'')+'催問信寫好了',
-    [['📋 複製催問信',"copyTxt(nudgeText(caseById('"+id+"'),nudgeLang(caseById('"+id+"'))),'✓ 複製好了，寄出後按「寄了」')",'cp'],['✓ 寄了','ovNudge(\''+id+'\')','wt'],['💤 擱置','doPark(\''+id+'\',60)','']],id);}
+  return aprCard('⏳',esc(t.short||shortOf(t.title))+' <i class="atg w">等 '+waitDays(t)+' 天</i>',(t.customer?esc(t.customer)+'・':'')+'等很久了，要催一下嗎？',
+    [['✓ 催過了','ovNudge(\''+id+'\')','wt'],['💤 擱置','doPark(\''+id+'\',60)','']],id);}
 function aprPark(t){var id=t.id;return aprCard('💤',esc(t.short||shortOf(t.title))+' <i class="atg">擱置到期</i>','擱置 '+parkDays(t)+' 天了，要問一下還是結案？',[['▶ 問一下','doWake(\''+id+'\')','wt'],['再擱 1 個月','doPark(\''+id+'\',30)',''],['✓ 結案','parkDone(\''+id+'\')','ok']],id);}
 /* 📍 今天去哪（油資）：依今天排的、今天有動的事項猜，按了才填 */
 function destAsk(){if(!needDest())return '';var keys=Object.keys(D.destKm||{});if(!keys.length)return '';var sc={};
@@ -2102,7 +2102,7 @@ function nudgeText(t,lang){var m=mailOf(t)||{},who=String(m.from||'').replace(/[
     return (en?'Hi '+en+',':'Hello,')+'\n\nI\'m following up on "'+subj+'"'+(last?' (last update '+last.slice(5).replace('-','/')+')':'')+'.\nCould you please share the current status and the expected timeline?\n\nThank you!';}
   return (who?who+' 您好：':'您好：')+'\n\n想跟您確認「'+subj+'」目前的進度'+(dd?'（上次聯絡是 '+dd+'）':'')+'。\n方便的話，再麻煩告知預計的時間，謝謝！';}
 function nudgeLang(t){var m=mailOf(t)||{},w=String(m.from||'')+String(m.subj||'');return /[\u4e00-\u9fff]/.test(w)||!m.from?'zh':'en';}
-function nudgeBox(t){var k='ndl:'+t.id,lang=U.open[k]||nudgeLang(t),v=nudgeText(t,lang),wd=waitDays(t);
+function nudgeBox(t){return '';/* v186 融：催問信寫得不好，不用了 */}function nudgeBoxOld(t){var k='ndl:'+t.id,lang=U.open[k]||nudgeLang(t),v=nudgeText(t,lang),wd=waitDays(t);
   return '<div class="rpl ndg" onclick="event.stopPropagation()"><div class="rh">✉️ 催問信寫好了<small>'+(wd?'等 '+wd+' 天了・':'')+'複製去 Outlook 寄</small><span class="lgs"><button class="'+(lang==='zh'?'on':'')+'" onclick="U.open[\''+k+'\']=\'zh\';render()">中</button><button class="'+(lang==='en'?'on':'')+'" onclick="U.open[\''+k+'\']=\'en\';render()">EN</button></span></div><div class="rb">'+esc(v)+'</div>'+
     '<div class="ovb"><button class="cp" onclick="copyTxt(nudgeText(caseById(\''+t.id+'\'),\''+lang+'\'),\'✓ 複製好了，寄出後按「寄了」\')">📋 複製</button><button class="wt" onclick="ovNudge(\''+t.id+'\');U.open[\'nd:'+t.id+'\']=false">✓ 寄了</button></div></div>';}
 /* 等太久：催過了→記一行進度，等的天數從今天重算 */
