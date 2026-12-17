@@ -1579,6 +1579,13 @@ body.themed.night .wfhc,body.themed.night .wfhclk,body.themed.night .wfhsay{back
 .mri{display:flex;gap:10px;padding:8px 0;border-top:1px solid #F0E9DE}.mri em{font-style:normal;font-size:12px;color:#8A7E70;min-width:74px;padding-top:2px}.mri b{display:block;font-size:14px;color:#2A2118;font-weight:600}.mri small{display:block;font-size:13px;color:#5A4E42;line-height:1.4}.mri i{display:block;font-style:normal;font-size:12px;color:#B5652B}
 .mrst{font-size:13px;color:#B7791F;margin:2px 0 4px}.mrmore{font-size:13px;color:#B5652B;padding:6px 0;cursor:pointer}
 .lbft button.mrdue{border-color:#B5652B;color:#B5652B;font-weight:700;background:#FFF6EC}
+
+/* v191 電腦版客戶格半透明，看得到背景 */
+.wkxtop .wkxbt{margin-left:auto;display:flex;gap:8px;align-items:center;background:none!important;padding:0!important}.wkxtop .wkxbt button{font:inherit;cursor:pointer}.wkxtop .wkxbt .ic{width:40px;height:40px;border-radius:50%;border:1px solid #e3d8c8;background:rgba(255,255,255,.85);font-size:16px}.wkxtop .wkxbt .tbig{font-size:15px;font-weight:800;padding:9px 18px;border-radius:999px;border:0;background:#2F7BE0;color:#fff;box-shadow:0 2px 8px rgba(47,123,224,.3)}
+.wkx{background:rgba(250,246,240,.6)!important;backdrop-filter:blur(10px) saturate(1.15);-webkit-backdrop-filter:blur(10px) saturate(1.15)}
+.wkx .wkc,body.themed .wkx .wkc,body.themed.night .wkx .wkc,.wkx .wkc.lv0,.wkx .wkc.lv1,.wkx .wkc.lv2{background:rgba(255,253,249,.74)!important}
+.wkx .wkfr{background:rgba(250,246,240,.28)!important;border-color:rgba(200,185,165,.7)!important}.wkx .wkfl{background:rgba(255,253,249,.92)!important;border-radius:8px;padding:0 9px}
+.wkxs.me{background:rgba(247,227,208,.85)!important}.wkxs.wt{background:rgba(225,233,238,.85)!important}.wkxf{background:rgba(251,248,243,.7)!important}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -1599,7 +1606,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v190',APP_NAME='工作整理區';
+var APPV='v191',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1974,7 +1981,7 @@ function wkBoxes(me,wt,pd,pk,nb){var cf=U.cf||'',g={},order=[];
         x.pk.map(function(t){return '<div onclick="pick(\'t:'+t.id+'\')"><span>💤 '+esc(t.short||shortOf(t.title))+'</span><small>'+(t.due?md(t.due)+' 回顧':'')+'</small></div>';}).join('')+'</div>';}
     return h+'</div>';};
   var meN=me.length+pd.length;
-  return '<div class="wkxtop"><span class="me">▶ 換我處理 <b>'+meN+'</b></span><span class="wt fo" onclick="wtFoldAll()" title="全部收起／打開">⏳ 等待中 <b>'+wt.length+'</b><small>'+(wtFoldAllOn()?'全部點開 ▾':'全部收起 ▴')+'</small></span>'+(meN?'':'<small>✓ 沒有換你的事</small>')+'</div>'+(nb||'')+
+  return '<div class="wkxtop"><span class="me">▶ 換我處理 <b>'+meN+'</b></span><span class="wt fo" onclick="wtFoldAll()" title="全部收起／打開">⏳ 等待中 <b>'+wt.length+'</b><small>'+(wtFoldAllOn()?'全部點開 ▾':'全部收起 ▴')+'</small></span>'+(meN?'':'<small>✓ 沒有換你的事</small>')+'<span class="wkxbt"><button class="ic" onclick="wsGo(\'q\')" title="搜尋">🔍</button><button class="tbig" onclick="setView(\'cust\')" title="全部事項：樹狀圖・日曆">🌳 樹狀圖</button></span></div>'+(nb||'')+
     (order.length?'<div class="wkxm">'+order.map(box).join('')+'</div>':'<div class="wke">沒有事項</div>');}
 function wkGroups(list,col){var g={},order=[];list.forEach(function(t){var c=t.customer||'其他';if(!g[c]){g[c]=[];order.push(c);}g[c].push(t);});
   if(!order.length)return '<div class="wke">'+(col==='me'?'✓ 沒有換你的事':'沒有在等的事')+'</div>';
@@ -1997,7 +2004,7 @@ function workPage(){var q=String(U.q||'').trim(),WD=WIDE(),K=wkData(),cf=U.cf||'
   var cs=Object.keys(cnt).sort(function(a,b){return a==='其他'?1:b==='其他'?-1:cnt[b]-cnt[a];});
   var chips='<div class="wkf"><button class="'+(cf?'':'on')+'" onclick="U.cf=\'\';render()">全部</button>'+cs.map(function(c){return '<button class="'+(cf===c?'on':'')+'" style="--h:'+hue(c)+'" onclick="U.cf=U.cf===\''+jsq(c)+'\'?\'\':\''+jsq(c)+'\';render()"><span class="wcd"></span>'+esc(c)+' <em>'+cnt[c]+'</em></button>';}).join('')+
     '<span class="sp"></span><button class="ic" onclick="wsGo(\'q\')" title="搜尋">🔍</button><button class="tbig" onclick="setView(\'cust\')" title="全部事項：樹狀圖・日曆">🌳 樹狀圖</button>'+'</div>';
-  if(WD){cf='';sf='';U.cf='';U.sf='';chips='<div class="wkf wkf0"><span class="sp"></span><button class="ic" onclick="wsGo(\'q\')" title="搜尋">🔍</button><button class="tbig" onclick="setView(\'cust\')" title="全部事項：樹狀圖・日曆">🌳 樹狀圖</button></div>';}
+  if(WD){cf='';sf='';U.cf='';U.sf='';chips='';}
   var me=fl(K.me),wt=fl(K.wait),pd=fl(K.pdue),pk=fl(K.park),late=wt.filter(function(t){return waitDays(t)>=WAIT_LIMIT;}).length;
   var bad=function(L,c){return L.filter(function(t){return lingJudge(t,c).lv===2;}).length;},meBad=bad(me,'me'),wtBad=bad(wt,'wait');
   var colMe='<section class="wkcol me"><h3><span class="hic me">'+BALL_IC.me+'</span>換我處理<em>'+(me.length+pd.length)+'</em>'+(meBad?'<i class="wb r">'+meBad+' 件要注意</i>':'')+'</h3>'+wkGroups(me,'me')+(pd.length?'<div class="wkgh sub">擱置到期</div>'+pd.map(function(t){return wkCard(t,'park');}).join(''):'')+'</section>';
