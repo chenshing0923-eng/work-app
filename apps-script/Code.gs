@@ -392,7 +392,13 @@ const TS = {
   },
 };
 /* 💤 擱置（J 欄＝擱置）：沒結案，但不在清單、提醒、等太久裡；B 欄＝回顧日。到回顧日或客戶來信會自動回來 */
-function listOpenTasks() { return TS.listOpen().filter(function (tk) { return tk.ball !== '擱置' && tk.ball !== '旁觀'; }); }
+function listOpenTasks() {
+  const k = ymd(today());
+  return TS.listOpen().filter(function (tk) { return tk.ball !== '擱置' && tk.ball !== '旁觀' && !(tk.ball === '等料' && taskDue(tk) > k); })
+    .map(function (tk) { return tk.ball === '等料' ? Object.assign({}, tk, { ball: '我', due: '', mat: taskDue(tk) || k }) : tk; });
+}
+/* 📦 等料中（J 欄＝等料，B 欄＝回來看的日子）：客戶下單、等料一個月這種。時間沒到不在換我／等待中、提醒裡；到了自動回換我處理 */
+function listMat() { const k = ymd(today()); return TS.listOpen().filter(function (tk) { return tk.ball === '等料' && taskDue(tk) > k; }); }
 /* 👀 旁觀（J 欄＝旁觀）：不是自己的主要工作，只想跟進度；不在換我／等待中、提醒、等太久裡，App 工作頁最下面收起來 */
 function listWatch() { return TS.listOpen().filter(function (tk) { return tk.ball === '旁觀'; }); }
 function listParked() { return TS.listOpen().filter(function (tk) { return tk.ball === '擱置'; }); }
@@ -702,12 +708,14 @@ function dashData() {
     }
     return {
       id: tk.id, title: tk.title, due: due, customer: titleCustomer(tk.title), short: shortTitle(tk.title), red: /^🔴/.test(tk.title), site: tk.site || '', mach: tk.mach || '', ball: tk.ball === '我' ? 'me' : tk.ball === '對方' ? 'wait' : '',
+      mat: tk.mat || '',
       age: since2 ? Math.max(0, Math.round((t0 - since2) / 86400000)) + 1 : 0,
       hist: caseHistory(tk, c, (linked[tk.id] || []).slice().reverse()),
     };
   };
   const tracking = listOpenTasks().map(function (tk) { return toCase(tk); }).sort(function (a, b) { return (a.due || '9999') < (b.due || '9999') ? -1 : 1; });
   const parked = listParked().map(function (tk) { const x = toCase(tk, true); x.ball = 'park'; return x; }).sort(function (a, b) { return (a.due || '9999') < (b.due || '9999') ? -1 : 1; });
+  let wmat = []; try { wmat = listMat().map(function (tk) { const x = toCase(tk, true); x.ball = 'mat'; return x; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; }); } catch (e) { /* ignore */ }
   let watch = []; try { watch = listWatch().map(function (tk) { const x = toCase(tk, true); x.ball = 'watch'; return x; }); } catch (e) { /* ignore */ }
   // 記帳（今天＋本月摘要）
   let money = null, game = null;
@@ -728,7 +736,7 @@ function dashData() {
   } catch (e) { /* ignore */ }
   return {
     ver: 'gs-1204b', work: work,
-    today: key, now: nowStr(), tl: toolsDone(), inbox: inboxList(), ikey: inboxKey(), tracking: tracking, parked: parked, watch: watch, customers: custs.concat(['其他']), cal: [], machines: machines, logs: logs, tmach: tmach, types: DAILY_TYPES,
+    today: key, now: nowStr(), tl: toolsDone(), inbox: inboxList(), ikey: inboxKey(), tracking: tracking, parked: parked, watch: watch, wmat: wmat, customers: custs.concat(['其他']), cal: [], machines: machines, logs: logs, tmach: tmach, types: DAILY_TYPES,
     fuel: fuel, fuelReady: !!loc, curDest: curDest, guess: curDest || (isWorkday(t0) ? fuelGuess(t0, destList) : ''),
     dests: destList.map(function (x) { return x.name; }), destKm: destList.reduce(function (o, x) { o[x.name] = x.km; return o; }, {}),
     gas: gas, payers: Object.keys(FUEL_PAYER_COL), advance: advanceInfo(key), money: money, game: game,
@@ -1014,12 +1022,24 @@ function dashActCore(a) {
         if (row) { taskSheet().getRange(row, 10).setValue('擱置'); taskSheet().getRange(row, 2).setValue(back); }
         TS.bust();
         caseNote(id, title, dmd + ' 💤 擱置，' + fmt(parseYmd(back), 'M/d') + ' 回顧' + (note ? '（' + note + '）' : ''));
+      } else if (a.act === 'mat') {
+        // 📦 等料中：選幾週後回來看 → J 欄＝等料、B 欄＝回來的日子
+        const wk = Math.max(1, Math.min(26, Number(a.weeks) || 4)), back = ymd(addDays(today(), wk * 7));
+        const row = findTaskRow(id);
+        if (row) { taskSheet().getRange(row, 10).setValue('等料'); taskSheet().getRange(row, 2).setValue(back); }
+        TS.bust();
+        caseNote(id, title, dmd + ' 📦 等料中，' + fmt(parseYmd(back), 'M/d') + ' 回來看' + (note ? '（' + note + '）' : ''));
       } else if (a.act === 'wake') {
         wakeTask(id, title, note);
       } else if (a.act === 'ball') {
         // 球在誰手上：換我處理＝我、等對方＝對方（只是標記，不寫進度）
         const row = findTaskRow(id);
-        if (row) taskSheet().getRange(row, 10).setValue(a.ball === 'me' ? '我' : a.ball === 'wait' ? '對方' : a.ball === 'watch' ? '旁觀' : '');
+        if (row) {
+          const sh = taskSheet();
+          if (String(sh.getRange(row, 10).getValue()) === '等料' && a.ball !== 'mat') sh.getRange(row, 2).setValue(''); // 料到了，回來日子清掉
+          sh.getRange(row, 10).setValue(a.ball === 'me' ? '我' : a.ball === 'wait' ? '對方' : a.ball === 'watch' ? '旁觀' : a.ball === 'mat' ? '等料' : '');
+          TS.bust();
+        }
       } else if (a.act === 'rename') {
         // 改標題：保留 🔴 和 [客戶]，只換後面的內容
         const nt = String(a.title || '').replace(/^\s*(?:🔴\s*)?(?:[\[［][^\]］]*[\]］]\s*)?/, '').trim();
@@ -3841,6 +3861,7 @@ function tomorrowBubble() {
   const me = take(function (tk) { return tk.ball === '我'; });
   let waits = []; try { waits = waitingTooLong(5); } catch (e) { /* ignore */ }
   let back = []; try { back = listParked().filter(function (tk) { const d = taskDue(tk); return d && d <= k; }); } catch (e) { /* ignore */ }
+  let matc = []; try { matc = listMat().filter(function (tk) { return taskDue(tk) <= k; }); } catch (e) { /* ignore */ }
   const rows = [];
   const wx = (function () { try { const off = Math.round((nx - t) / 86400000); return off <= 2 ? weatherFor(['台中'], off)[0] : null; } catch (e) { return null; } })();
   if (wx) rows.push(fx(wx.icon + ' ' + wx.lo + '–' + wx.hi + '°・降雨 ' + wx.rain + '%' + (wx.rain >= 50 ? '・帶傘' : ''), { size: 'xs', color: C.gray }));
@@ -3854,6 +3875,7 @@ function tomorrowBubble() {
   sec('📅 ' + md(nx).replace(/\(.\)/, '') + ' 排的', C.cyan, due, 5);
   sec('📬 信件還沒處理', '#0E7490', mail, 3);
   sec('▶ 換我處理', C.navy, me, 3);
+  sec('📦 料該到了，回來看', '#B5652B', matc, 4);
   if (waits.length) {
     rows.push(fbox('horizontal', [fx('⏳ 等太久，催問信寫好了', { size: 'xs', weight: 'bold', color: C.amber }), fx(String(waits.length), { size: 'xs', color: C.amber, align: 'end', flex: 0 })], { margin: 'lg' }));
     waits.slice(0, 3).forEach(function (w) { rows.push(fx('・' + w.title.replace(/^\s*🔴\s*/, '') + '（' + w.days + ' 天）', { size: 'xs', color: C.navy, margin: 'xs' })); });
