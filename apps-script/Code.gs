@@ -1431,6 +1431,7 @@ function apiGet(p) {
     let snap = p.fresh === '1' ? null : dashSnapGet();
     if (snap) { const c = CacheService.getScriptCache(), w = c.get('dsnap_w') || '', bw = c.get('dsnap_bw'); if (w && bw !== w && c.get('dsnap_mw') !== w && Date.now() - Number(w) > 60000) snap = null; }
     if (!snap) snap = dashSnapRefresh();
+    if (p.lite !== '1') { try { snap.mread = mreadGet(); snap.inbox = inboxList(); } catch (e) { /* ignore */ } } // 讀信摘要／📥：Claude 直接寫試算表不會讓快照重算 → 每次現讀
     return apiJson({ ok: true, snap: p.lite === '1' ? liteSnap(snap) : snap });
   } catch (err) { return apiJson({ ok: false, error: String(err && err.message || err) }); }
 }
