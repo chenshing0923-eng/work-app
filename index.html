@@ -1626,7 +1626,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v196',APP_NAME='工作整理區';
+var APPV='v197',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1638,6 +1638,31 @@ function reportErr(m,at,src){try{m=String(m||'').slice(0,200);if(!m||/^Script er
 window.addEventListener('error',function(e){var st=e.error&&e.error.stack?String(e.error.stack).split('\n').slice(0,2).join(' ← '):'';reportErr(e.message,((e.filename||'').split('/').pop()||'')+':'+e.lineno+':'+e.colno+(st?' '+st:''));});
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;reportErr(r&&r.message?r.message:String(r),r&&r.stack?String(r.stack).split('\n')[1]:'');});
 function errWhere(){try{return U.mode==='money'?'記帳/'+(U.msub||''):'工作/'+(U.tab||'');}catch(e){return '';}}
+/* 👣 操作紀錄（學習融的使用習慣用）：點哪裡、捲多少、每頁停多久。不記打的字。只送到融自己的試算表「操作紀錄」分頁 */
+var UL={sid:Math.random().toString(36).slice(2,8),t0:Date.now(),pg:'',pgAt:Date.now(),dw:{},ck:[],sc:{},n:0,first:true,src:''};
+function ulPage(){try{if(U.home)return 'home';if(U.modal)return 'modal';var p=U.mode==='money'?'m/'+(U.msub||'')+(U.msub==='ana'?'/'+(U.anaV||''):''):'w/'+(U.tab||'');if(U.mode!=='money'&&U.sel&&U.sel!=='root')p+='/詳細';return p;}catch(e){return '?';}}
+function ulTick(){var p=ulPage(),now=Date.now();if(document.visibilityState==='hidden'){UL.pgAt=now;return;}if(p!==UL.pg){if(UL.pg){UL.dw[UL.pg]=(UL.dw[UL.pg]||0)+Math.round((now-UL.pgAt)/1000);}UL.pg=p;UL.pgAt=now;UL.n++;}}
+function ulLabel(el){var b=el.closest?el.closest('button,a,[onclick],input,select,textarea,label,summary'):null;if(!b)return '';
+  if(/INPUT|TEXTAREA|SELECT/.test(b.tagName))return '輸入:'+(b.getAttribute('placeholder')||b.name||b.type||b.tagName.toLowerCase()).slice(0,16);
+  var t=(b.getAttribute('aria-label')||b.title||b.textContent||'').replace(/\s+/g,' ').trim().slice(0,24),f=(b.getAttribute('onclick')||'').replace(/^(?:event\.\w+\(\);?)?\s*/,'').slice(0,40);
+  return (t||'')+(f?' ⟨'+f+'⟩':'')||b.className||b.tagName;}
+document.addEventListener('click',function(e){try{ulTick();var W=window.innerWidth||1,H=window.innerHeight||1;
+  UL.ck.push([Math.round((Date.now()-UL.t0)/1000),UL.pg,ulLabel(e.target),Math.round(e.clientX/W*100),Math.round(e.clientY/H*100),Math.round(window.scrollY)]);
+  if(UL.ck.length>=40)ulSend();}catch(x){}},true);
+window.addEventListener('scroll',function(){try{var p=UL.pg||ulPage(),s=UL.sc[p]||(UL.sc[p]={n:0,px:0,max:0,y:window.scrollY}),y=window.scrollY,h=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+  if(!ulScroll.on){s.n++;ulScroll.on=1;}clearTimeout(ulScroll.tm);ulScroll.tm=setTimeout(function(){ulScroll.on=0;},400);
+  s.px+=Math.abs(y-s.y);s.y=y;s.max=Math.max(s.max,Math.round(y/h*100));}catch(x){}},{passive:true});
+function ulScroll(){}
+function ulSend(){try{if(UL.pg){UL.dw[UL.pg]=(UL.dw[UL.pg]||0)+Math.round((Date.now()-UL.pgAt)/1000);UL.pgAt=Date.now();}ulTick();
+  if(!CFG||(!UL.ck.length&&!Object.keys(UL.sc).length&&!Object.keys(UL.dw).some(function(k){return UL.dw[k]>0;})))return;
+  var sc={};Object.keys(UL.sc).forEach(function(k){var s=UL.sc[k];sc[k]=[s.n,Math.round(s.px),s.max];});
+  var r={sid:UL.sid,dev:devName(),wh:window.innerWidth+'x'+window.innerHeight,v:APPV,sec:Math.round((Date.now()-UL.t0)/1000),dw:UL.dw,ck:UL.ck,sc:sc,first:UL.first?1:0,src:UL.src};
+  UL.first=false;UL.dw={};UL.ck=[];UL.sc={};
+  fetch(CFG.url+'?api=ulog',{method:'POST',body:JSON.stringify({k:CFG.k,r:r}),keepalive:true}).catch(function(){});}catch(x){}}
+UL.src=(function(){try{var h=location.hash||'',m=/tab=(\w+)/.exec(h);return (window.navigator.standalone||matchMedia('(display-mode: standalone)').matches?'主畫面':'瀏覽器')+(m?' #'+m[1]:'')+(/[?&]from=line|line/i.test(document.referrer+location.search)?' LINE':'');}catch(e){return '';}})();
+setInterval(ulTick,1000);setInterval(function(){if(UL.ck.length)ulSend();},120000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){ulSend();UL.hid=Date.now();}else{if(UL.hid&&Date.now()-UL.hid>5*60*1000){UL.sid=Math.random().toString(36).slice(2,8);UL.t0=Date.now();UL.first=true;UL.src='回到前景';}UL.pgAt=Date.now();}});
+window.addEventListener('pagehide',ulSend);
 var OUT=lsGet('wa_outbox',[]),SEQ=lsGet('wa_seq',0),SYNC={busy:false,lb:false,at:lsGet('wa_syncat',0),wt:lsGet('wa_wt',0),wtn:lsGet('wa_wtn',0),err:''};
 var MONEY_ACT={money:1,moneydel:1,zero:1,budget:1,game:1}; // 這些寫入後台會馬上換進快照（不用等整份重算）
 var D=null,U={mode:'work',tab:'tree',view:'cust',hideIdle:false,panel:false,fab:false,showQ:false,showOpt:false,q:'',sel:'root',open:{},act:null,form:{},calM:'',modal:false,mopen:{},log:null,mon:{amt:'',note:''},pending:0};

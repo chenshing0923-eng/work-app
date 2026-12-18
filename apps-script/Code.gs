@@ -71,6 +71,7 @@ function doGet(e) {
 function doPost(e) {
   if (e && e.parameter && e.parameter.api === '1') return apiPost(e); // App 寫資料
   if (e && e.parameter && e.parameter.api === 'err') return errPost(e); // App 出錯回報
+  if (e && e.parameter && e.parameter.api === 'ulog') return ulogPost(e); // 👣 操作紀錄（學習使用習慣）
   if (e && e.parameter && e.parameter.api === 'tr') return trPost(e);
   if (e && e.parameter && e.parameter.api === 'ai') return aiPost(e); // 🪄 AI 幫忙整理事項的標題／內容
   if (e && e.parameter && e.parameter.api === 'inbox') return inboxPut(e.parameter.ik, (e.postData && e.postData.contents) || e.parameter.d);   // 週報翻英文（Google 翻譯，免費）
@@ -1624,6 +1625,33 @@ function trPost(e) {
     return apiJson({ ok: true, text: out.join('\n') });
   } catch (err) { return apiJson({ ok: false, error: String(err && err.message || err) }); }
 }
+/* 👣 操作紀錄：App 送來點哪裡／捲動／各頁停留，一段一列寫進「操作紀錄」分頁（Claude 每晚看這個學習融的習慣）。不碰快照、不用 script lock */
+function ulogSheet() {
+  const b = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
+  let sh = b.getSheetByName('操作紀錄');
+  if (sh) return sh;
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) throw new Error('忙碌中');
+  try {
+    sh = b.getSheetByName('操作紀錄');
+    if (sh) return sh;
+    sh = b.insertSheet('操作紀錄');
+    sh.getRange(1, 1, 1, 11).setValues([['時間', '工作階段', '裝置', '視窗', '版本', '開了幾秒', '怎麼打開', '各頁停留秒數 JSON', '點擊 JSON [秒,頁,按了什麼,x%,y%,捲到]', '捲動 JSON {頁:[次,px,最深%]}', '點擊數']]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    return sh;
+  } finally { lock.releaseLock(); }
+}
+function ulogPost(e) {
+  try {
+    const b = JSON.parse((e.postData && e.postData.contents) || '{}');
+    dailyCheckKey(b.k);
+    const r = b.r || {}, J = function (x, n) { const s = JSON.stringify(x || {}); return s.length > n ? s.slice(0, n) : s; };
+    ulogSheet().appendRow([nowStr(), String(r.sid || '').slice(0, 10), String(r.dev || '').slice(0, 20), String(r.wh || '').slice(0, 12), String(r.v || '').slice(0, 8),
+      Number(r.sec) || 0, (r.first ? '開啟 ' : '') + String(r.src || '').slice(0, 30), J(r.dw, 3000), J(arr(r.ck).slice(0, 60), 30000), J(r.sc, 3000), arr(r.ck).length]);
+    return apiJson({ ok: true });
+  } catch (err) { return apiJson({ ok: false }); }
+}
+
 function errPost(e) {
   try {
     const b = JSON.parse((e.postData && e.postData.contents) || '{}');

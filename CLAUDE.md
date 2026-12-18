@@ -157,3 +157,4 @@
 - v194：AI 一句話用 `nwLines` 依「；」和句號拆成一行一點；每封信右邊「收到 M/D HH:mm」（`.nwdt`，⚠️ `.nwd` 是舊城市的 class 別用）。C2 的 `t` 要寫完整收信時間「M/D HH:mm」，融拿來在 Outlook 找信。
 - v195：讀信摘要／📥 會「跳回舊的」：快照（最多舊 60 分鐘）套用時蓋掉 `inboxFetch` 拿到的新 `mread`／`inbox`。現在 `inboxFetch` 結果存 `IFR`，套快照前 `keepFresh(snap)` 用 30 分鐘內的 IFR 蓋回去；確認 📥、按讀信時 IFR 跟著改。
 - 後台（v195 後）：`?page=api` 回快照前現讀 `mread`／`inbox`（`mreadGet`/`inboxList`），Claude 寫試算表後 App 一更新就看得到，不會被舊快照蓋回去。
+- v197：👣 **操作紀錄**（學習融的使用習慣）：App `UL`/`ulSend`/`ulTick`/`ulPage` 記點擊（頁、按了什麼＝按鈕字＋onclick 函式、x/y%、捲到）、每頁停留秒數、捲動（次數／px／最深%），**不記打的字**；每 2 分鐘有點擊、切走（hidden/pagehide）、點滿 40 下時送 `?api=ulog` → 後台 `ulogPost` 一段一列 appendRow 到工作紀錄試算表「操作紀錄」分頁（不碰快照、不用 script lock）。切走超過 5 分鐘再回來＝新的工作階段。Claude 每晚排程讀這分頁學習，寫進專案記憶；每週整理建議，融同意才改正式版。
