@@ -1626,7 +1626,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v194',APP_NAME='工作整理區';
+var APPV='v195',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -2465,7 +2465,7 @@ function flush(){
       else if(x.conflict||/另一台裝置/.test(x.error||''))conflict=true;});
     if(conflict){OUT=OUT.filter(function(o){return o.act!=='game';});G2.synced=false;setTimeout(function(){gameSync(true);},30);}
     if(!OUT.length&&res.light&&!bad.length)G2.synced=true; // 只存城市：後台不重算整份，畫面上的就是最新的
-    var chg=!res.light;if(!OUT.length&&res.snap&&!DR.on){keepGame(res.snap);G2.synced=true;chg=snapSig(res.snap)!==snapSig(D);D=res.snap;SYNC.at=Date.now();lsSet('wa_syncat',SYNC.at);}
+    var chg=!res.light;if(!OUT.length&&res.snap&&!DR.on){keepGame(res.snap);keepFresh(res.snap);G2.synced=true;chg=snapSig(res.snap)!==snapSig(D);D=res.snap;SYNC.at=Date.now();lsSet('wa_syncat',SYNC.at);}
     saveLocal();if(chg)softRender();else paintSync();
     if(bad.length){toast('有 '+bad.length+' 筆沒寫進去：'+bad[0],true);bad.forEach(function(m){if(!/另一台裝置/.test(m))reportErr('寫入失敗：'+m,'',APP_NAME+' 寫入');});}
     if(!bad.length&&!OUT.length){var nG=batch.filter(function(o){return o.act==='game';}).length,nO=batch.length-nG,tm=new Date(),hm=('0'+tm.getHours()).slice(-2)+':'+('0'+tm.getMinutes()).slice(-2);
@@ -2491,7 +2491,7 @@ function load(manual,quiet){
     if(res.snap&&res.snap.at&&((SYNC.wtn&&res.snap.at<SYNC.wtn)||(SYNC.wt&&res.snap.at<SYNC.wt&&!((res.snap.mat||0)>=SYNC.wt)))){if(!G2.synced)gameSync();clearTimeout(load.tm);
       // 後台整理好的資料比這台剛寫的舊：15 秒後直接叫後台當場重算一份（不等背景排程）
       if(!manual)load.tm=setTimeout(function(){if(!busyUI())load(true,true);},15000);paintSync();return;}
-    keepGame(res.snap);G2.synced=true;var chg=snapSig(res.snap)!==snapSig(D);D=res.snap;SYNC.at=Date.now();lsSet('wa_syncat',SYNC.at);saveLocal();if(chg)softRender();else paintSync();if(manual&&!quiet)toast('✓ 已是最新');
+    keepGame(res.snap);keepFresh(res.snap);G2.synced=true;var chg=snapSig(res.snap)!==snapSig(D);D=res.snap;SYNC.at=Date.now();lsSet('wa_syncat',SYNC.at);saveLocal();if(chg)softRender();else paintSync();if(manual&&!quiet)toast('✓ 已是最新');
   }).catch(function(){SYNC.lb=false;SYNC.err='連不到後台';paintSync();});
 }
 /* ---------- 右側詳情 ---------- */
@@ -5519,7 +5519,10 @@ var IC2={pin:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 1
 function impOpen(){U.imp={txt:'',items:null};render();if(!D.ibook)inboxFetch(function(){render();});focusLater('impT');
   try{if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(t){if(U.imp&&/APP匯入|"type"\s*:/.test(t||'')){U.imp.txt=t;impParse();}}).catch(function(){});}catch(e){}}
 function impInbox(){var L=D.inbox||[];if(!L.length)return;U.imp={inbox:true,items:L.map(function(r){var o=impPrep(r.x);o.row=r.row;o.at=r.at;return o;})};render();window.scrollTo(0,0);}
-function inboxFetch(cb){if(!CFG)return;fetch(CFG.url+'?page=api&inbox=1&k='+encodeURIComponent(CFG.k)).then(function(r){return r.json();}).then(function(j){if(!j||!j.ok)return;var ch=D.ikey!==j.ikey||JSON.stringify((D.inbox||[]).map(function(x){return x.row;}))!==JSON.stringify((j.inbox||[]).map(function(x){return x.row;}));if(j.mread&&JSON.stringify(j.mread)!==JSON.stringify(D.mread||null)){D.mread=j.mread;ch=true;}D.ikey=j.ikey;D.inbox=j.inbox||[];if(j.url)D.ibook=j.url;if(cb)cb();else if(ch)render();}).catch(function(){});}
+/* 讀信摘要／📥 待確認：快照最多會舊 60 分鐘（Claude 直接寫試算表不會讓快照重算），所以用 inboxFetch 拿到的新資料蓋過快照裡的 */
+var IFR=null;
+function keepFresh(sn){if(!sn||!IFR||Date.now()-IFR.t>30*60000)return;if(IFR.mread)sn.mread=IFR.mread;sn.inbox=IFR.inbox;if(IFR.ikey)sn.ikey=IFR.ikey;}
+function inboxFetch(cb){if(!CFG)return;fetch(CFG.url+'?page=api&inbox=1&k='+encodeURIComponent(CFG.k)).then(function(r){return r.json();}).then(function(j){if(!j||!j.ok)return;var ch=D.ikey!==j.ikey||JSON.stringify((D.inbox||[]).map(function(x){return x.row;}))!==JSON.stringify((j.inbox||[]).map(function(x){return x.row;}));if(j.mread&&JSON.stringify(j.mread)!==JSON.stringify(D.mread||null)){D.mread=j.mread;ch=true;}D.ikey=j.ikey;D.inbox=j.inbox||[];IFR={t:Date.now(),mread:D.mread||null,inbox:D.inbox,ikey:j.ikey};if(j.url)D.ibook=j.url;if(cb)cb();else if(ch)render();}).catch(function(){});}
 function impCopyLink(){var go=function(){var l=impLink();if(l)copyTxt(l,'✓ 送件連結複製好了，貼給 Claude（只貼給 Claude，不要給別人）');else toast('拿不到送件連結，確認網路後再按一次',true);};if(D.ikey)go();else{toast('拿送件連結中…');inboxFetch(function(){render();go();});}}
 function impLink(){return CFG&&D.ikey?CFG.url+'?api=inbox&ik='+D.ikey:'';}
 function impLinkBtn(){return D.ibook?'<button class="implk" onclick="copyTxt(D.ibook,\'✓ 收件匣網址複製好了，貼到給 Duet 的說明裡\')">📄 複製 Claude 收件匣網址</button><a class="implk" href="'+esc(D.ibook)+'" target="_blank" rel="noopener">打開收件匣 ↗</a>':'';}
@@ -5590,7 +5593,7 @@ function impRun(){var I=U.imp,done=0,last='',fail=[];if(!I||I.busy)return;I.busy
       else{if(x.note){send({act:'progress',id:t.id,note:x.note,due:x.due||''},'');(t.hist=t.hist||[]).push({d:D.today,t:'進度：'+x.note,k:'progress'});if(x.due)t.due=x.due;}
         if(x.ball){t.ball=x.ball==='wait'?'wait':'me';send({act:'ball',id:t.id,ball:t.ball},'');}}
       done++;}}catch(e){fail.push((x.name||x.code||x.item||x.title||o.ty)+'：'+(e.message||e));}});
-  if(I.inbox){var rows=I.items.map(function(o){return o.row;}).filter(Boolean);if(rows.length){send({act:'inbox_done',rows:rows},'');D.inbox=(D.inbox||[]).filter(function(r){return rows.indexOf(r.row)<0;});}}
+  if(I.inbox){var rows=I.items.map(function(o){return o.row;}).filter(Boolean);if(rows.length){send({act:'inbox_done',rows:rows},'');D.inbox=(D.inbox||[]).filter(function(r){return rows.indexOf(r.row)<0;});if(IFR)IFR.inbox=D.inbox;}}
   render();if(fail.length)toast('⚠️ 有 '+fail.length+' 筆沒寫：'+fail.join('；'),true);else toast(done?'✓ 寫進去 '+done+' 筆':I.inbox?'✓ 清掉了':'沒有寫任何東西',!done&&!I.inbox);}
 /* 分類格子：工作（藍）／記帳（綠）／城市（紫）；標題只是標題，進去用專屬按鈕；desk＝側欄版（多週報・報帳） */
 function catTiles(desk){var cn=curNav(),K=wkData(),wd=isWorkday(),mo=D.money||{},L=todaySpend(),N=desk?6:4;
@@ -5696,7 +5699,7 @@ function mrUrl(){return lsGet('wa_mchat')||'';}
 function mrUrlSave(){var el=document.getElementById('mrurl'),v=el?el.value.trim():'';if(!/^https:\/\/claude\.ai\//.test(v)){toast('要貼 https://claude.ai/ 開頭的網址',true);return;}lsSet('wa_mchat',v);U.hx='';render();mreq();}
 function mreq(){var url=mrUrl();if(!url){U.hx='mrurl';render();return;}
   try{navigator.clipboard.writeText('讀信');}catch(e){}window.open(url,'claude_mail');
-  D.mread=D.mread||{};D.mread.req=mrNow();render();send({act:'mreq'},'📋 已複製「讀信」：在 Claude 按 Ctrl+V，再按 Enter');}
+  D.mread=D.mread||{};D.mread.req=mrNow();if(IFR)IFR.mread=D.mread;render();send({act:'mreq'},'📋 已複製「讀信」：在 Claude 按 Ctrl+V，再按 Enter');}
 function mrKey(t,ly){var m=String(t||'').match(/(\d{1,2})\/(\d{1,2})\s*(\d{1,2})?:?(\d{2})?/);if(!m)return 0;var mo=+m[1],y=ly;if(mo>(+String(D.mread.last||D.today).slice(5,7))+1)y--;return y*1e8+mo*1e6+(+m[2])*1e4+(+(m[3]||0))*100+(+(m[4]||0));}
 function mrCard(){var S=mrState(),M=S.M,L=(M.sum||[]).slice();
   if(U.hx==='mrurl')return '<div class="mrc"><div class="mrh"><b>📬 先設定 Claude 對話網址</b></div><p class="mrst" style="color:#5A4E42">打開 Claude「讀信」那個對話，複製網址列的網址貼在這裡（每台電腦設一次）。</p><input id="mrurl" placeholder="https://claude.ai/..." style="width:100%;padding:9px;border:1px solid #DCCFBF;border-radius:10px;font-size:14px;box-sizing:border-box"><div class="lbft" style="margin:8px 0 0"><button onclick="mrUrlSave()">存好，開始讀信</button><button onclick="U.hx=\'\';render()">取消</button></div></div>';
