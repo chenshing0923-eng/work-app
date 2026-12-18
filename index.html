@@ -1626,7 +1626,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v195',APP_NAME='工作整理區';
+var APPV='v196',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1930,7 +1930,7 @@ function wkMh(m,n){return '<div class="wkmh"><span>'+(m.k==='~'?'<b>'+m.lab+'</b
 function wkMachSmall(t){var k=String(t.mach||'');if(!k||k==='-')return '';var r=k.replace(/^機種:/,''),m=wkMk(t);
   if(m.k!=='~'){var p=r.split(/\s+/);if(mkNorm(p[0])===m.k)r=p.slice(1).join(' ');}return r?'<small>#'+esc(r)+'</small>':'';}
 /* 🏷️ 卡到誰：看最新一行進度，最後提到的是公司／原廠／客戶 → 卡片上標「等原廠」等；有款項字眼標「款項」 */
-var STG_WHO={'公司':/公司|業務|助理|主管|Jasmine|Stephanie|Eason|瀚軒/gi,'原廠':/原廠|德國|日本|TEPLA|MUSASHI|SEC|Jan(?![a-z])|April|Mason|Timo|Anson/gi,'客戶':/客戶|Kim|Kenny|林崑章/gi,'供應商':/供應商|阿喆|馬達廠/gi};
+var STG_WHO={'公司':/公司|業務|助理|主管|Jasmine|Stephanie|Eason|Jolie|瀚軒/gi,'原廠':/原廠|德國|日本|TEPLA|MUSASHI|SEC|Jan(?![a-z])|April|Mason|Timo|Anson/gi,'客戶':/客戶|Kim|Kenny|林崑章/gi,'供應商':/供應商|阿喆|馬達廠/gi};
 function wkStage(t){var o=flowOf(t);if(o.s&&STG_IC[o.s])return {k:o.s,ic:STG_IC[o.s],man:1};return wkStageAuto(t);}
 function wkStageAuto(t){var h=lastHist(t);if(!h||h.k==='new')return null;var tx=String(h.t||'').replace(/^(進度|處理)[：:]\s*/,'').split('\n')[0];
   if(/款項|付款|匯款|請款|收款|發票|PO\b|訂單號/.test(tx))return {k:'款項',ic:'💰'};
