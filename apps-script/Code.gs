@@ -3610,7 +3610,7 @@ function cardWeekDone() {
 
 /* ---------- 圖文選單 v2：花費｜股票｜工作（圖片在 GitHub Pages 的 line-menu/，不用再貼「選單圖片.gs」）----------
  * 改了選單（格子或圖片）就把 MENU_VER +1：後台下次跑 5 分鐘排程或 ?api=upd 時會自己重設（menuEnsure） */
-const MENU_VER = '2';
+const MENU_VER = '3';
 function menuEnsure() {
   if (prop('MENU_VER') === MENU_VER) return;
   const ps = PropertiesService.getScriptProperties(), tryKey = 'MENU_TRY_' + MENU_VER + '_' + logDate();
@@ -3666,7 +3666,7 @@ function setupRichMenu() {
   const ids = {};
   ORDER.forEach(function (k) {
     const m = menus[k];
-    const id = api('post', '/v2/bot/richmenu', { size: { width: W, height: H }, selected: true, name: m.name, chatBarText: m.chatBarText, areas: tabs.concat(grid(m.acts)) }).richMenuId;
+    const id = api('post', '/v2/bot/richmenu', { size: { width: W, height: H }, selected: false, name: m.name, chatBarText: m.chatBarText, areas: tabs.concat(grid(m.acts)) }).richMenuId;
     const up = UrlFetchApp.fetch('https://api-data.line.me/v2/bot/richmenu/' + id + '/content', {
       method: 'post', contentType: 'image/jpeg', headers: { Authorization: 'Bearer ' + prop('LINE_TOKEN') }, payload: imgs[k], muteHttpExceptions: true,
     });
