@@ -2419,7 +2419,10 @@ function stockInfoRefresh() {
     { u: 'https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O', t: 'rev' },
     { u: 'https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL', t: 'pe' },
     { u: 'https://www.tpex.org.tw/openapi/v1/tpex_mainboard_peratio_analysis', t: 'pe' },
+    { u: 'https://openapi.twse.com.tw/v1/exchangeReport/TWT48U_ALL', t: 'div' }, // 💵 除權除息預告（上市）
+    { u: 'https://www.tpex.org.tw/openapi/v1/tpex_exright_prepost', t: 'div' },  // 💵 除權除息預告（上櫃）
   ];
+  const divNew = {};
   hold.forEach(function (h) {
     const q = (h.n ? '"' + h.n + '"' : h.c) + ' ' + (/^00/.test(h.c) ? 'ETF' : '股價 OR 營收 OR 股票');
     reqs.push({ u: 'https://news.google.com/rss/search?q=' + encodeURIComponent(q + ' when:7d') + '&hl=zh-TW&gl=TW&ceid=TW:zh-Hant', t: 'news', c: h.c });
@@ -2442,6 +2445,12 @@ function stockInfoRefresh() {
         const c = codeOf(o);
         if (codes.indexOf(c) < 0) return;
         const S = out.s[c];
+        if (R.t === 'div') {
+          const d = divYmd(pick(o, /^Date$|除權除息日|除息日|日期/)), cash = num(pick(o, /CashDividend|現金股利|現金/, /增資/));
+          const kind = String(pick(o, /Exdividend|除權息|權息/) || '');
+          if (d && (!kind || /息/.test(kind))) divNew[c + '|' + d] = { c: c, n: S.n || String(pick(o, /^Name$|名稱/) || ''), d: d, cash: cash };
+          return;
+        }
         if (R.t === 'rev') {
           S.rev = { ym: String(pick(o, /資料年月/) || ''), m: num(pick(o, /當月營收/, /累計/)), mom: num(pick(o, /上月比較/)), yoy: num(pick(o, /去年同月/)), cum: num(pick(o, /前期比較/)) };
         } else {
@@ -2450,8 +2459,28 @@ function stockInfoRefresh() {
       });
     } catch (e) { console.warn('解析失敗 ' + R.u + ' ' + e); }
   });
+  out.div = divMerge(divNew, hold);
   stockInfoSheet().getRange(2, 1).setValue(JSON.stringify(out));
   return out;
+}
+/* 💵 接下來的股利：預告表只列最近的，舊的（除息過了、還沒領）從上次存的留著 60 天；
+ * 股數在除息日前照現在持股更新，除息日過了就凍結（之後賣掉也算當時的股數） */
+function divYmd(v) {
+  const t = String(v == null ? '' : v).replace(/[^\d]/g, '');
+  if (t.length === 7) return (1911 + Number(t.slice(0, 3))) + '-' + t.slice(3, 5) + '-' + t.slice(5, 7);
+  if (t.length === 8) return t.slice(0, 4) + '-' + t.slice(4, 6) + '-' + t.slice(6, 8);
+  return '';
+}
+function divMerge(divNew, hold) {
+  const today = logDate(), lim = add0(today, -60), q = {}, by = {};
+  hold.forEach(function (h) { q[h.c] = h.q; });
+  ((stockInfoRead().div) || []).forEach(function (x) { if (x.d >= lim) by[x.c + '|' + x.d] = x; });
+  Object.keys(divNew).forEach(function (k) {
+    const o = by[k] || {}, x = divNew[k];
+    by[k] = { c: x.c, n: x.n || o.n, d: x.d, cash: x.cash != null ? x.cash : (o.cash != null ? o.cash : null), q: x.d > today || !o.q ? (q[x.c] || o.q || 0) : o.q };
+  });
+  Object.keys(by).forEach(function (k) { const x = by[k]; if (x.d > today && q[x.c]) x.q = q[x.c]; if (x.d > today && !q[x.c]) delete by[k]; });
+  return Object.keys(by).map(function (k) { return by[k]; }).filter(function (x) { return x.q > 0; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; });
 }
 function testStockInfo() { console.log(JSON.stringify(stockInfoRefresh(), null, 1).slice(0, 3000)); }
 /* 0050 每天收盤（Yahoo 日線），股票頁拿來算「同樣的錢都買 0050 會怎樣」；快取 3 小時 */
