@@ -1616,6 +1616,15 @@ body.themed.night .wfhc,body.themed.night .wfhclk,body.themed.night .wfhsay{back
 .rpbox .rpi{padding:5px 0;font-size:14px;line-height:1.5}.rpbox .rpi small{display:block;color:#8a7a68;font-size:12px}.rpbox .ling{font-size:13px;color:#8a7a68;margin:6px 0}
 .mlgo{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#fff8f0;border:1px solid #f0d9bf;border-radius:12px;padding:10px 12px;margin:0 0 6px;font-weight:700;color:#B5652B;font-size:15px;flex-wrap:wrap}
 .mlgo small{flex:1 1 100%;order:3;font-weight:400;color:#8a7a68;font-size:12px}.mlgo i{margin-left:auto;font-style:normal}
+.rwgo{margin-top:6px;font-size:12.5px;border:1px solid #CDBFAE;border-radius:10px;padding:3px 10px;background:#fff;color:#5A4E42;cursor:pointer}
+.rwp{background:rgba(255,255,255,.92);border:1px solid #E5D9C9;border-radius:16px;padding:14px 16px;margin:0 0 14px}
+.rwph{display:flex;justify-content:space-between;align-items:center}.rwph b{font-size:18px}.rwph button{border:1px solid #CDBFAE;background:#fff;border-radius:10px;padding:4px 10px;color:#5A4E42}
+.rwpm{background:#FBF6EF;border-radius:12px;padding:10px 12px;margin:10px 0}.rwpm small{display:block;color:#8A7B6A;font-size:12px}.rwpm p{margin:4px 0 0;font-size:13.5px;color:#5A4E42}
+.rwpl{display:block;font-weight:700;font-size:14px;margin:10px 0 6px}
+.rwp textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #DCCFBF;border-radius:10px;font:inherit;font-size:15px;background:#fff}
+.rwpc{display:flex;flex-wrap:wrap;gap:6px}.rwpd{margin-top:10px}.rwpd summary{cursor:pointer;font-weight:700;font-size:14px;margin-bottom:6px}
+.rwpgo{display:block;width:100%;margin-top:12px;padding:12px;border:0;border-radius:12px;background:#B5652B;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.rwpn{font-size:12.5px;color:#8A7B6A;margin:8px 0 0}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -1636,7 +1645,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v199',APP_NAME='工作整理區';
+var APPV='v200',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -5862,15 +5871,48 @@ function lingBrief(){var hr=new Date().getHours(),hi=hr<5?'這麼晚還在忙':h
     '<div class="lbks">'+k(S.me,'換我處理',"U.wcol='me';go('work')",S.red?'r':'')+k(S.wt,'等待中',"U.wcol='wt';go('work')",S.late?'a':'')+k(S.wkDone,'本週結案',"go('work')",'g')+'</div></div>';}
 /* 📰 首頁＝今天新知（v192，融選 C）：AI 一句話＋📬 新信件（每封 AI 一句、美光 SEC 放旁觀區）＋✦ AI 建議記進事項（D.inbox，融審查按確認才寫）＋📈 持股新聞。不寫「該做什麼」 */
 function nwWatch(x){var t=(x.who||'')+' '+(x.sub||'')+' '+(x.to||'');if(x.w||/\bSEC\b|旁觀/i.test(t))return true;return !!(x.to&&(D.watch||[]).some(function(w){return simTxt(x.to,w.short||w.title||'')>=0.5;}));}
-function nwMail(){var S=mrState(),M=S.M,L=(M.sum||[]).slice(),ly=+String(M.last||D.today).slice(0,4);L.sort(function(a,b){return mrKey(b.t,ly)-mrKey(a.t,ly);});
+function nwMail(){RWL=[];var S=mrState(),M=S.M,L=(M.sum||[]).slice(),ly=+String(M.last||D.today).slice(0,4);L.sort(function(a,b){return mrKey(b.t,ly)-mrKey(a.t,ly);});
   var mn=L.filter(function(x){return !nwWatch(x);}),wa=L.filter(nwWatch),op=U.hx==='nwm',sh=op?mn:mn.slice(0,6);
   var row=function(x){var to=x.to&&!/旁觀/.test(x.to)?'<i>↳ '+esc(x.to)+'</i>':'';var tm=String(x.t||'');
-    return '<div class="nwr"><span>📬</span><div><b>'+esc(x.who||'')+(x.who&&x.sub?'・':'')+esc(x.sub||'')+'</b>'+(x.s?'<p class="nws">'+esc(x.s)+'</p>':'')+to+'</div><em class="nwdt">'+(tm?'收到<br>'+esc(tm).replace(' ','<br>'):'')+'</em></div>';};
+    var ri=RWL.push(x)-1;
+    return '<div class="nwr"><span>📬</span><div><b>'+esc(x.who||'')+(x.who&&x.sub?'・':'')+esc(x.sub||'')+'</b>'+(x.s?'<p class="nws">'+esc(x.s)+'</p>':'')+to+'<button class="rwgo" onclick="rwOpen('+ri+')">✍️ 回這封</button></div><em class="nwdt">'+(tm?'收到<br>'+esc(tm).replace(' ','<br>'):'')+'</em></div>';};
   var st=S.pend?'等你在 Claude 送出「讀信」':M.last?mrShort(M.last)+' 讀的':'還沒讀過';
   return '<section class="nwc"><div class="nwh"><b>📬 新信件</b><small>'+(mn.length?mn.length+' 封・':'')+st+'</small><button onclick="mreq()"'+(S.due?' class="mrdue"':'')+'>'+(S.pend?'讀信排隊中':'讀信')+'</button></div>'+
     (M.st?'<p class="nwst">'+esc(M.st)+'</p>':'')+(mn.length?sh.map(row).join(''):'<div class="nwe">'+(M.last?'這次沒有新信':'按「讀信」，靈兒去看 Outlook')+'</div>')+
     (mn.length>6?'<div class="nwmore" onclick="U.hx=U.hx===\'nwm\'?\'\':\'nwm\';render()">'+(op?'收起 ⌃':'還有 '+(mn.length-6)+' 封 ›')+'</div>':'')+
     (wa.length?'<div class="nwsub">👀 旁觀<small>'+wa.length+' 封</small></div>'+wa.map(row).join(''):'')+'</section>';}
+/* ✍️ 回信改寫（v200，原本的「我的 AI 改寫器」搬進 App）：首頁每封信「✍️ 回這封」→ 寫想回的意思＋選改寫方式 →
+   複製一段完整指示＋打開 Claude「讀信」對話；融貼上送出，Claude 改寫後用電腦版 Outlook 打開那封信、按「全部回覆」貼好，**傳送由融自己按** */
+var RWL=[],RW_MODES=[['潤飾','把語句修得通順自然，意思不變，修正錯字與標點'],['更有禮貌','改得更有禮貌、委婉，適合對客戶或主管'],['更簡短','縮短，只保留重點'],['正式書面','改成正式的商用 Email 寫法'],['跟原信同語言','用原信的語言回（原信是英文就寫英文、日文就寫日文）'],['翻成英文','用自然、道地的商用英文寫'],['中英對照','英文信下面附一份中文翻譯給我看（只給我看，不要貼進信裡）']];
+function rwOpen(i){var x=RWL[i];if(!x)return;U.rw={t:x.t||'',who:x.who||'',sub:x.sub||'',s:x.s||''};U.rwTxt='';render();window.scrollTo(0,0);}
+function rwSel(){var v=lsGet('wa_rwm',null);return Array.isArray(v)?v:['潤飾','正式書面','跟原信同語言'];}
+function rwTog(n,el){var v=rwSel(),k=v.indexOf(n);if(k>=0)v.splice(k,1);else v.push(n);lsSet('wa_rwm',v);if(el)el.classList.toggle('on',k<0);}
+function rwStyleSave(el){lsSet('wa_rwst',el.value);}
+function rwHtml(){var x=U.rw,v=rwSel(),st=lsGet('wa_rwst','')||'';
+  return '<section class="rwp"><div class="rwph"><b>✍️ 回信</b><button onclick="U.rw=null;render()">✕ 關掉</button></div>'+
+    '<div class="rwpm"><b>'+esc(x.who)+(x.who&&x.sub?'・':'')+esc(x.sub)+'</b>'+(x.t?'<small>收到 '+esc(x.t)+'</small>':'')+(x.s?'<p>'+esc(x.s)+'</p>':'')+'</div>'+
+    '<label class="rwpl">我想回什麼（隨便打、講重點就好）</label><textarea id="rwsrc" rows="5" placeholder="例：謝謝，零件下週二寄出，到貨後我再安排進廠更換" oninput="U.rwTxt=this.value">'+esc(U.rwTxt||'')+'</textarea>'+
+    '<label class="rwpl">改寫方式（可以選好幾個，會記住）</label><div class="rwpc">'+RW_MODES.map(function(m){return '<button class="chip'+(v.indexOf(m[0])>=0?' on':'')+'" title="'+esc(m[1])+'" onclick="rwTog(\''+m[0]+'\',this)">'+m[0]+'</button>';}).join('')+'</div>'+
+    '<details class="rwpd"'+(st?'':' open')+'><summary>我的風格'+(st?'（已設定）':'')+'</summary><textarea rows="3" placeholder="例：我是瀚軒的客服工程師；回客戶要專業但親切、短句；英文用簡單清楚的商用英文；結尾用 Best regards, Rowan" oninput="rwStyleSave(this)">'+esc(st)+'</textarea></details>'+
+    '<button class="rwpgo" onclick="rwGo()">📋 交給 Claude 改寫，並打開這封信按「全部回覆」</button>'+
+    '<p class="rwpn">會複製指示並打開 Claude，貼上（Ctrl+V）送出就好。Claude 會在 Outlook 打開這封信、按全部回覆、把改好的內容貼上，<b>停在那裡不會寄出</b>，你看過再自己按「傳送」。</p></section>';}
+function rwPrompt(){var x=U.rw,v=rwSel(),st=lsGet('wa_rwst','')||'',txt=(U.rwTxt||'').trim();
+  var how=RW_MODES.filter(function(m){return v.indexOf(m[0])>=0;}).map(function(m){return '・'+m[0]+'：'+m[1];});
+  return ['回信','請用我電腦上的電腦版 Outlook 幫我回一封信（全部回覆），最後不要按傳送，由我自己寄出。','',
+    '【要回的信】','收到時間：'+(x.t||'不確定'),'寄件人：'+(x.who||'不確定'),'主旨：'+(x.sub||'不確定'),x.s?'內容摘要：'+x.s:'','',
+    '【我想回的意思】',txt,'',
+    how.length?'【改寫方式】\n'+how.join('\n'):'【改寫方式】\n・潤飾成通順、得體的商用回信',
+    st?'\n【我的風格】\n'+st:'','',
+    '【步驟】',
+    '1. 先在 Outlook 找到這封信、看完原信內容，再依「我想回的意思」寫成要寄的回信。保留我給的事實、數字、人名、日期，不要捏造我沒說的承諾或資訊；資訊不夠的地方用［請填入］標出來。',
+    '2. 點開這封信，按「全部回覆」。',
+    '3. 把改好的內文貼在回覆視窗最上面（原本的簽名檔和引用的原信保留不動）。',
+    '4. 停在這裡，不要按傳送、不要改收件人。在對話裡回我「好了，請檢查後自己按傳送」，並把改好的內文也貼一份給我。',
+    '找信的方法：在 Outlook 搜尋寄件人或主旨（範圍選目前信箱），用收到時間對到同一封。找不到或有好幾封很像時，先停下來問我。'].filter(function(l,i,a){return !(l===''&&a[i-1]==='');}).join('\n');}
+function rwGo(){var el=document.getElementById('rwsrc');if(el)U.rwTxt=el.value;if(!(U.rwTxt||'').trim()){toast('先打你想回什麼',true);if(el)el.focus();return;}
+  var url=mrUrl();if(!url){toast('先設定 Claude 對話網址（跟讀信同一個）',true);U.hx='mrurl';render();window.scrollTo(0,0);return;}
+  var t=rwPrompt();try{navigator.clipboard.writeText(t);}catch(e){}window.open(url,'claude_mail');
+  toast('📋 已複製回信指示：在 Claude 按 Ctrl+V，再按 Enter');}
 function nwInbox(){var L=D.inbox||[];
   var lb=function(x){x=x||{};var t=String(x.type||'');
     if(t==='task_new')return ['➕','新增事項：'+(x.customer?x.customer+' ':'')+(x.title||''),x.note||''];
@@ -5903,7 +5945,7 @@ function newsHome(){var WD=WIDE(),one=nwOne();
     '<div class="nwg">'+nwMail()+nwInbox()+nwStock()+'</div>';}
 function homeHtml(){var WD=WIDE();
   var imp=U.imp?impHtml():'';
-  return '<div class="nhome nwh0'+(WD?' wide':'')+'">'+imp+(U.hx==='mrurl'?mrCard():'')+newsHome()+
+  return '<div class="nhome nwh0'+(WD?' wide':'')+'">'+imp+(U.hx==='mrurl'?mrCard():'')+(U.rw?rwHtml():'')+newsHome()+
     '<div class="lbft"><button onclick="go(\'work\');openNew()">＋ 新增事項</button><button onclick="impOpen()">📥 貼上 Claude 紀錄</button>'+(WD?'':'<button onclick="go(\'board\')">'+IC2.board+'董事會'+navBadge('board','nc')+'</button>')+'</div></div>';}
 function curNav(){return U.home?'home':U.mode==='money'?(U.msub==='city'?'city':'rec'):(U.tab==='board'?'board':U.tab==='tools'?'tools':'work');}
 function go(d){U.home=d==='home';if(U.home){saveUI();render();window.scrollTo(0,0);if(D)inboxFetch();return;}U.panel=false;U.modal=false;U.fab=false;G2.place=null;G2.move=null;G2.more=false;
