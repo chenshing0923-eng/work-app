@@ -1625,6 +1625,10 @@ body.themed.night .wfhc,body.themed.night .wfhclk,body.themed.night .wfhsay{back
 .rwpc{display:flex;flex-wrap:wrap;gap:6px}.rwpd{margin-top:10px}.rwpd summary{cursor:pointer;font-weight:700;font-size:14px;margin-bottom:6px}
 .rwpgo{display:block;width:100%;margin-top:12px;padding:12px;border:0;border-radius:12px;background:#B5652B;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
 .rwpn{font-size:12.5px;color:#8A7B6A;margin:8px 0 0}
+.rwtb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.rwtb button{border:1px solid #CDBFAE;background:#fff;border-radius:10px;padding:7px 12px;font-size:14px;color:#5A4E42;cursor:pointer}.rwtb button.o{border-color:#B5652B;color:#B5652B;font-weight:700}.rwtb small{flex-basis:100%;font-size:12px;color:#8A7B6A}
+.rwpsw{display:flex;gap:6px;margin-left:auto;margin-right:8px}.rwpsw .chip{height:30px}
+.rwpg{border-left:3px solid #E5D9C9;padding:2px 0 2px 10px;margin:0 0 6px;font-size:13px;color:#5A4E42}.rwpg small{display:block;color:#8A7B6A;font-size:12px}
+.rwpok{display:block;width:100%;margin-top:8px;padding:10px;border:1px solid #2F6B4F;border-radius:12px;background:#fff;color:#2F6B4F;font-size:14px;font-weight:700;cursor:pointer}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -1645,7 +1649,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v200',APP_NAME='工作整理區';
+var APPV='v201',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1950,7 +1954,7 @@ function wkCard(t,col){var WD=WIDE(),m=mailOf(t),wd=waitDays(t),di=dueInfo(t.due
   if(un===0)rt.push('<i class="wkr u0">✓ 今天填過</i>');else if(un>0&&col!=='park'&&col!=='park0')rt.push('<i class="wkr ux'+(un>=uw[1]?' r':un>=uw[0]?' w':'')+'">'+un+' 天沒更新</i>');if(col==='park'||col==='park0')rt.push('<i class="wkr">💤 '+parkDays(t)+' 天</i>');if(t.mat)rt.push('<i class="wkr t">📦 料該到了</i>');
   if(m&&m.fresh){if(WD&&m.reply)acts.push(['📋 複製回覆',"copyTxt(mailOf(caseById('"+id+"')).reply,'✓ 複製好了，到 Outlook 貼上寄出')",'i']);acts.push(['✓ 回了','ovMailWait(\''+id+'\')','g2'],['✓ 不用回','ovMailDone(\''+id+'\')','g']);}
   else if(looksDone(t))acts.push(['✓ 結案','U.form={note:\'\'};doAct(\''+id+'\',\'done\')','g'],['還沒','notDone(\''+id+'\')','']);
-  else if(col==='wait'&&wd>=WAIT_LIMIT){if(WD)acts.push(['✓ 催過了','ovNudge(\''+id+'\')','g2']);acts.push(['💤 擱置','doPark(\''+id+'\',60)','']);}
+  else if(col==='wait'&&wd>=WAIT_LIMIT){acts.push(['✉️ 寫催問信','rwTask(\''+id+'\',\'nudge\')','i']);if(WD)acts.push(['✓ 催過了','ovNudge(\''+id+'\')','g2']);acts.push(['💤 擱置','doPark(\''+id+'\',60)','']);}
   else if(col==='park')acts.push(['▶ 問一下','doWake(\''+id+'\')',''],['再擱 1 個月','doPark(\''+id+'\',30)',''],['✓ 結案','parkDone(\''+id+'\')','g']);
   var J=lingJudge(t,col);
   var cu=t.customer||'其他';
@@ -2201,7 +2205,7 @@ function aprDone(t){var h=(t.hist||[]).filter(function(x){return x.k==='progress
 function notDone(id){NOTDONE[id]=D.today;lsSet('wa_notdone',NOTDONE);render();toast('好，先不問這件');}
 function aprNudge(t){var id=t.id;
   return aprCard('⏳',esc(t.short||shortOf(t.title))+' <i class="atg w">等 '+waitDays(t)+' 天</i>',(t.customer?esc(t.customer)+'・':'')+'等很久了，要催一下嗎？',
-    [['✓ 催過了','ovNudge(\''+id+'\')','wt'],['💤 擱置','doPark(\''+id+'\',60)','']],id);}
+    [['✉️ 寫催問信','rwTask(\''+id+'\',\'nudge\')','wt'],['✓ 催過了','ovNudge(\''+id+'\')',''],['💤 擱置','doPark(\''+id+'\',60)','']],id);}
 function aprPark(t){var id=t.id;return aprCard('💤',esc(t.short||shortOf(t.title))+' <i class="atg">擱置到期</i>','擱置 '+parkDays(t)+' 天了，要問一下還是結案？',[['▶ 問一下','doWake(\''+id+'\')','wt'],['再擱 1 個月','doPark(\''+id+'\',30)',''],['✓ 結案','parkDone(\''+id+'\')','ok']],id);}
 /* 📍 今天去哪（油資）：依今天排的、今天有動的事項猜，按了才填 */
 function destAsk(){if(!needDest())return '';var keys=Object.keys(D.destKm||{});if(!keys.length)return '';var sc={};
@@ -2679,7 +2683,7 @@ function detail(M){
     return '<div class="dh"><span class="ic">📌</span><div style="flex:1">'+(U.ttl&&U.ttl.id===x.id?'<div class="ttle"><textarea id="ttlIn" rows="2" oninput="U.ttl.v=this.value">'+esc(U.ttl.v)+'</textarea>'+aiBar('title',''+x.id+'')+'<div class="row"><button class="go ghostbtn" style="flex:1" onclick="U.ttl=null;render()">取消</button><button class="go" style="flex:2" onclick="saveTitle(\''+x.id+'\')">儲存標題</button></div></div>':'<h2 class="ttlh" onclick="editTitle(\''+x.id+'\')" title="點一下改標題">'+esc(x.short||x.title)+' <span class="pen">✏️</span></h2>')+'<div class="sub">'+(x.customer?'<span class="pill p-cy">'+esc(x.customer)+'</span>':'')+(x._m?'<span class="pill p-gray">⚙️ '+esc(x._m)+'</span>':'')+'<span class="pill '+di.c+'">📅 '+esc(di.t)+'</span>'+(x.age?'追蹤第 '+x.age+' 天':'')+'</div></div>'+close+'</div>'+
       '<div class="ballbar"><span>球在：</span><button class="'+(x.ball==='me'?'on me':'')+'" onclick="setBall(\''+x.id+'\','+(x.ball==='me'?'\'\'':'\'me\'')+')">▶ 我</button><button class="'+(x.ball==='wait'?'on wait':'')+'" onclick="setBall(\''+x.id+'\','+(x.ball==='wait'?'\'\'':'\'wait\'')+')">⏳ 對方</button><button class="'+(x.red?'on red':'')+'" onclick="setUrgent(\''+x.id+'\','+(!x.red)+')">🔴 急件</button></div>'+
       repBox(x)+(x.ball==='mat'?'<div class="pkban">📦 等料中（'+esc(md(x.due))+' 回來看）・時間到會自己回到換我處理<div class="ovb"><button class="wt" onclick="setBall(\''+x.id+'\',\'me\')">▶ 料到了，拿回來</button></div></div>':'')+(x.ball==='watch'?'<div class="pkban">👀 旁觀追蹤（不是我的主要工作，不佔換我／等待中）・按上面「我／對方」就回到看板</div>':'')+(x.ball==='park'?'<div class="pkban">💤 擱置中（'+esc(md(x.due))+' 回顧）・客戶來信會自動回來<div class="ovb"><button class="wt" onclick="doWake(\''+x.id+'\')">▶ 拿回來</button><button class="ok" onclick="parkDone(\''+x.id+'\')">✓ 結案</button></div></div>':caseActs(x))+replyBox(x,1)+(x.ball==='wait'?nudgeBox(x):'')+
-      '<div class="sec"><h3>進度歷程</h3>'+histHtml(x)+'</div>'+
+      rwTaskBar(x)+'<div class="sec"><h3>進度歷程</h3>'+histHtml(x)+'</div>'+
       '<details class="dmore"><summary>⋯ 更多（機台、廠區、合併、刪除）</summary>'+caseMach(x)+(custSites(x.customer).length?siteChips(caseSite(x),custSites(x.customer),function(v){return 'setCaseSite(\''+x.id+'\',\''+jsq(v)+'\')';},!x.site&&x._mo&&x._mo.site?'（跟著機台）':''):'')+
       (x.ball!=='watch'&&x.ball!=='park'?'<button class="go ghostbtn" style="width:100%;margin:8px 0 0" onclick="setBall(\''+x.id+'\',\'watch\')">👀 改成旁觀追蹤（收到工作頁最下面）</button>':'')+'<button class="go ghostbtn" style="width:100%;margin:8px 0" onclick="openMerge(\''+x.id+'\')">🔗 跟別件合併</button><button class="delbtn" onclick="delCase(\''+x.id+'\')">🗑 刪除這件（重複／不用做了）</button></details>';
   }
@@ -5888,31 +5892,45 @@ function rwOpen(i){var x=RWL[i];if(!x)return;U.rw={t:x.t||'',who:x.who||'',sub:x
 function rwSel(){var v=lsGet('wa_rwm',null);return Array.isArray(v)?v:['潤飾','正式書面','跟原信同語言'];}
 function rwTog(n,el){var v=rwSel(),k=v.indexOf(n);if(k>=0)v.splice(k,1);else v.push(n);lsSet('wa_rwm',v);if(el)el.classList.toggle('on',k<0);}
 function rwStyleSave(el){lsSet('wa_rwst',el.value);}
-function rwHtml(){var x=U.rw,v=rwSel(),st=lsGet('wa_rwst','')||'';
-  return '<section class="rwp"><div class="rwph"><b>✍️ 回信</b><button onclick="U.rw=null;render()">✕ 關掉</button></div>'+
-    '<div class="rwpm"><b>'+esc(x.who)+(x.who&&x.sub?'・':'')+esc(x.sub)+'</b>'+(x.t?'<small>收到 '+esc(x.t)+'</small>':'')+(x.s?'<p>'+esc(x.s)+'</p>':'')+'</div>'+
-    '<label class="rwpl">我想回什麼（隨便打、講重點就好）</label><textarea id="rwsrc" rows="5" placeholder="例：謝謝，零件下週二寄出，到貨後我再安排進廠更換" oninput="U.rwTxt=this.value">'+esc(U.rwTxt||'')+'</textarea>'+
+function rwMail(t){var L=D.mlink||{},m=(L.id||{})[t.id]||(L.ti||{})[t.title]||(t.short&&(L.ti||{})[t.short]);if(m)return m;var o=mailOf(t);return o?{t:o.d?md(o.d):'',who:o.from,sub:o.subj}:null;}
+function rwTask(id,mode){var t=caseById(id);if(!t)return;var m=rwMail(t)||{},h=(t.hist||[]).slice(-4).map(function(x){return (x.d?md(x.d)+' ':'')+String(x.t||'').replace(/^(進度|處理)[：:]\s*/,'');});
+  U.rw={tid:id,mode:mode||(t.ball==='wait'?'nudge':'reply'),t:m.t||'',who:m.who||'',from:m.from||'',sub:m.sub||'',s:'',title:t.short||t.title,cust:t.customer||'',mach:String(t.mach||'').replace(/^機種:/,'').replace(/^-$/,''),prog:h,wd:waitDays(t),ok:!!m.sub};U.rwTxt='';
+  if(U.sel!=='t:'+id)pick('t:'+id);else render();setTimeout(function(){var e=document.querySelector('.rwp');if(e)e.scrollIntoView({block:'start',behavior:'smooth'});},60);}
+function rwTaskBar(x){if(U.rw&&U.rw.tid===x.id)return rwHtml();var m=rwMail(x),nd=x.ball==='wait';
+  return '<div class="rwtb"><button onclick="rwTask(\''+x.id+'\',\'nudge\')"'+(nd?' class="o"':'')+'>✉️ 寫催問信</button><button onclick="rwTask(\''+x.id+'\',\'reply\')">✍️ 回信</button><small>'+(m&&m.sub?'對到：'+esc(m.who||'')+(m.who?'・':'')+esc(m.sub)+(m.t?'（'+esc(m.t)+'）':''):'還沒對到信，Claude 會幫你找')+'</small></div>';}
+function rwHtml(){var x=U.rw,v=rwSel(),st=lsGet('wa_rwst','')||'',tk=!!x.tid,nd=x.mode==='nudge';
+  var mail=x.sub?'<b>'+esc(x.who)+(x.who&&x.sub?'・':'')+esc(x.sub)+'</b>'+(x.t?'<small>收到 '+esc(x.t)+'</small>':'')+(x.s?'<p>'+esc(x.s)+'</p>':''):'<b>還沒對到是哪封信</b><small>Claude 會用客戶、機台、標題去讀信紀錄和 Outlook 找，找到會先問你是不是這封</small>';
+  return '<section class="rwp"><div class="rwph"><b>'+(nd?'✉️ 催問信':'✍️ 回信')+'</b>'+(tk?'<span class="rwpsw"><button class="chip'+(nd?' on':'')+'" onclick="U.rw.mode=\'nudge\';render()">催問</button><button class="chip'+(nd?'':' on')+'" onclick="U.rw.mode=\'reply\';render()">回信</button></span>':'')+'<button onclick="U.rw=null;render()">✕ 關掉</button></div>'+
+    '<div class="rwpm">'+mail+'</div>'+
+    (tk&&x.prog.length?'<div class="rwpg"><small>最近進度'+(x.wd?'・等了 '+x.wd+' 天':'')+'</small>'+x.prog.map(function(l){return '<div>'+esc(l)+'</div>';}).join('')+'</div>':'')+
+    '<label class="rwpl">'+(nd?'想補充什麼（可以空白，Claude 會照最近進度寫催問）':'我想回什麼（隨便打、講重點就好）')+'</label><textarea id="rwsrc" rows="'+(nd?3:5)+'" placeholder="'+(nd?'例：順便問左右兩邊是不是同一批':'例：謝謝，零件下週二寄出，到貨後我再安排進廠更換')+'" oninput="U.rwTxt=this.value">'+esc(U.rwTxt||'')+'</textarea>'+
     '<label class="rwpl">改寫方式（可以選好幾個，會記住）</label><div class="rwpc">'+RW_MODES.map(function(m){return '<button class="chip'+(v.indexOf(m[0])>=0?' on':'')+'" title="'+esc(m[1])+'" onclick="rwTog(\''+m[0]+'\',this)">'+m[0]+'</button>';}).join('')+'</div>'+
-    '<details class="rwpd"'+(st?'':' open')+'><summary>我的風格'+(st?'（已設定）':'')+'</summary><textarea rows="3" placeholder="例：我是瀚軒的客服工程師；回客戶要專業但親切、短句；英文用簡單清楚的商用英文；結尾用 Best regards, Rowan" oninput="rwStyleSave(this)">'+esc(st)+'</textarea></details>'+
-    '<button class="rwpgo" onclick="rwGo()">📋 交給 Claude 改寫，並打開這封信按「全部回覆」</button>'+
-    '<p class="rwpn">會複製指示並打開 Claude，貼上（Ctrl+V）送出就好。Claude 會在 Outlook 打開這封信、按全部回覆、把改好的內容貼上，<b>停在那裡不會寄出</b>，你看過再自己按「傳送」。</p></section>';}
-function rwPrompt(){var x=U.rw,v=rwSel(),st=lsGet('wa_rwst','')||'',txt=(U.rwTxt||'').trim();
+    '<details class="rwpd"'+(st?'':' open')+'><summary>我的風格'+(st?'（已設定）':'')+'</summary><textarea rows="3" placeholder="例：我是瀚軒的客服工程師；回客戶要專業但親切、短句；英文用簡單清楚的商用英文" oninput="rwStyleSave(this)">'+esc(st)+'</textarea></details>'+
+    '<button class="rwpgo" onclick="rwGo()">📋 交給 Claude '+(nd?'寫催問信':'改寫')+'，並打開那封信按「全部回覆」</button>'+
+    (tk&&x.sent?'<button class="rwpok" onclick="rwDone()">✓ 我寄出了（記一行「'+(nd?'再次詢問進度':'已回信')+'」）</button>':'')+
+    '<p class="rwpn">會複製指示並打開 Claude，貼上（Ctrl+V）送出就好。Claude 會在 Outlook 打開那封信、按全部回覆、貼好內容和簽名，<b>停在那裡不會寄出</b>，你看過再自己按「傳送」。</p></section>';}
+function rwPrompt(){var x=U.rw,v=rwSel(),st=lsGet('wa_rwst','')||'',txt=(U.rwTxt||'').trim(),tk=!!x.tid,nd=x.mode==='nudge';
   var how=RW_MODES.filter(function(m){return v.indexOf(m[0])>=0;}).map(function(m){return '・'+m[0]+'：'+m[1];});
-  return ['回信','請用我電腦上的電腦版 Outlook 幫我回一封信（全部回覆），最後不要按傳送，由我自己寄出。','',
-    '【要回的信】','收到時間：'+(x.t||'不確定'),'寄件人：'+(x.who||'不確定'),'主旨：'+(x.sub||'不確定'),x.s?'內容摘要：'+x.s:'','',
-    '【我想回的意思】',txt,'',
-    how.length?'【改寫方式】\n'+how.join('\n'):'【改寫方式】\n・潤飾成通順、得體的商用回信',
-    st?'\n【我的風格】\n'+st:'','',
+  var L=['回信','請用我電腦上的電腦版 Outlook 幫我'+(nd?'寫一封催問信（對那封信按全部回覆）':'回一封信（全部回覆）')+'，最後不要按傳送，由我自己寄出。',''];
+  if(tk)L.push('【這件事（App 事項）】','事項 ID：'+x.tid,'客戶：'+(x.cust||'—')+(x.mach?'　機台：'+x.mach:''),'標題：'+x.title,x.prog.length?'最近進度：\n'+x.prog.map(function(l){return '・'+l;}).join('\n'):'',x.wd?'已經等了 '+x.wd+' 天':'','');
+  if(x.sub)L.push('【要回的信】','收到時間：'+(x.t||'不確定'),'寄件人：'+(x.who||'不確定')+(x.from?'（'+x.from+'）':''),'主旨：'+x.sub,x.s?'內容摘要：'+x.s:'','');
+  else L.push('【要回的信】','還沒對到。請先看工作紀錄試算表「信件紀錄」分頁：F 欄＝事項 ID '+(x.tid||'')+'，或 G 欄＝事項標題的最新一封；再找不到就用客戶、機台、標題關鍵字在 Outlook 搜尋。找到後先跟我確認是不是這封再繼續。','');
+  if(tk)L.push('對方之前講了什麼，可以看「信件紀錄」E 欄，和 Outlook 裡這串信的內容。','');
+  L.push(nd?'【這封要做的事】\n禮貌地再次詢問對方進度：根據最近進度和原信，說明我們在等什麼、請對方回覆目前狀況或預計時間。'+(txt?'\n另外要補充：'+txt:''):'【我想回的意思】\n'+txt,'',
+    how.length?'【改寫方式】\n'+how.join('\n'):'【改寫方式】\n・潤飾成通順、得體的商用回信',st?'\n【我的風格】\n'+st:'','',
     '【步驟】',
-    '1. 先在 Outlook 找到這封信、看完原信內容，再依「我想回的意思」寫成要寄的回信。保留我給的事實、數字、人名、日期，不要捏造我沒說的承諾或資訊；資訊不夠的地方用［請填入］標出來。',
+    '1. 先在 Outlook 找到這封信、看完原信（和這串往來），再寫成要寄的內文。保留我給的事實、數字、人名、日期，不要捏造我沒說的承諾或資訊；資訊不夠的地方用［請填入］標出來。',
     '2. 點開這封信，按「全部回覆」。',
-    '3. 把改好的內文貼在回覆視窗最上面（原本的簽名檔和引用的原信保留不動）。',
-    '4. 停在這裡，不要按傳送、不要改收件人。在對話裡回我「好了，請檢查後自己按傳送」，並把改好的內文也貼一份給我。',
-    '找信的方法：在 Outlook 搜尋寄件人或主旨（範圍選目前信箱），用收到時間對到同一封。找不到或有好幾封很像時，先停下來問我。'].filter(function(l,i,a){return !(l===''&&a[i-1]==='');}).join('\n');}
-function rwGo(){var el=document.getElementById('rwsrc');if(el)U.rwTxt=el.value;if(!(U.rwTxt||'').trim()){toast('先打你想回什麼',true);if(el)el.focus();return;}
-  var url=mrUrl();if(!url){toast('先設定 Claude 對話網址（跟讀信同一個）',true);U.hx='mrurl';render();window.scrollTo(0,0);return;}
+    '3. 把內文貼在回覆視窗最上面，從「訊息 > 簽名」插入「Rowan」簽名檔；引用的原信保留不動。',
+    '4. 停在這裡，不要按傳送、不要改收件人。在對話裡回我「好了，請檢查後自己按傳送」，並把內文也貼一份給我。',
+    '找信的方法：在 Outlook 搜尋寄件人或主旨（範圍選目前信箱），用收到時間對到同一封；同一串有更新的信就回最新那封。找不到或有好幾封很像時，先停下來問我。');
+  return L.filter(function(l,i,a){return !(l===''&&a[i-1]==='');}).join('\n');}
+function rwGo(){var el=document.getElementById('rwsrc');if(el)U.rwTxt=el.value;if(U.rw.mode!=='nudge'&&!(U.rwTxt||'').trim()){toast('先打你想回什麼',true);if(el)el.focus();return;}
+  var url=mrUrl();if(!url){toast('先設定 Claude 對話網址（跟讀信同一個）',true);U.rw=null;go('home');U.hx='mrurl';render();return;}
   var t=rwPrompt();try{navigator.clipboard.writeText(t);}catch(e){}window.open(url,'claude_mail');
-  toast('📋 已複製回信指示：在 Claude 按 Ctrl+V，再按 Enter');}
+  if(U.rw.tid){U.rw.sent=true;render();}
+  toast('📋 已複製'+(U.rw.mode==='nudge'?'催問信':'回信')+'指示：在 Claude 按 Ctrl+V，再按 Enter');}
+function rwDone(){var x=U.rw;if(!x||!x.tid)return;var id=x.tid,nd=x.mode==='nudge';U.rw=null;if(nd)ovNudge(id);else{U.form={note:'已回信'+(x.sub?'：'+x.sub:'')};doAct(id,'progress');}}
 function nwInbox(){var L=D.inbox||[];
   var lb=function(x){x=x||{};var t=String(x.type||'');
     if(t==='task_new')return ['➕','新增事項：'+(x.customer?x.customer+' ':'')+(x.title||''),x.note||''];
@@ -5945,7 +5963,7 @@ function newsHome(){var WD=WIDE(),one=nwOne();
     '<div class="nwg">'+nwMail()+nwInbox()+nwStock()+'</div>';}
 function homeHtml(){var WD=WIDE();
   var imp=U.imp?impHtml():'';
-  return '<div class="nhome nwh0'+(WD?' wide':'')+'">'+imp+(U.hx==='mrurl'?mrCard():'')+(U.rw?rwHtml():'')+newsHome()+
+  return '<div class="nhome nwh0'+(WD?' wide':'')+'">'+imp+(U.hx==='mrurl'?mrCard():'')+(U.rw&&!U.rw.tid?rwHtml():'')+newsHome()+
     '<div class="lbft"><button onclick="go(\'work\');openNew()">＋ 新增事項</button><button onclick="impOpen()">📥 貼上 Claude 紀錄</button>'+(WD?'':'<button onclick="go(\'board\')">'+IC2.board+'董事會'+navBadge('board','nc')+'</button>')+'</div></div>';}
 function curNav(){return U.home?'home':U.mode==='money'?(U.msub==='city'?'city':'rec'):(U.tab==='board'?'board':U.tab==='tools'?'tools':'work');}
 function go(d){U.home=d==='home';if(U.home){saveUI();render();window.scrollTo(0,0);if(D)inboxFetch();return;}U.panel=false;U.modal=false;U.fab=false;G2.place=null;G2.move=null;G2.more=false;

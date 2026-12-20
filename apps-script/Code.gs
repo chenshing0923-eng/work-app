@@ -1436,7 +1436,7 @@ function apiGet(p) {
     let snap = p.fresh === '1' ? null : dashSnapGet();
     if (snap) { const c = CacheService.getScriptCache(), w = c.get('dsnap_w') || '', bw = c.get('dsnap_bw'); if (w && bw !== w && c.get('dsnap_mw') !== w && Date.now() - Number(w) > 60000) snap = null; }
     if (!snap) snap = dashSnapRefresh();
-    if (p.lite !== '1') { try { snap.mread = mreadGet(); snap.inbox = inboxList(); } catch (e) { /* ignore */ } } // 讀信摘要／📥：Claude 直接寫試算表不會讓快照重算 → 每次現讀
+    if (p.lite !== '1') { try { snap.mread = mreadGet(); snap.inbox = inboxList(); snap.mlink = mlinkGet(); } catch (e) { /* ignore */ } } // 讀信摘要／📥：Claude 直接寫試算表不會讓快照重算 → 每次現讀
     return apiJson({ ok: true, snap: p.lite === '1' ? liteSnap(snap) : snap });
   } catch (err) { return apiJson({ ok: false, error: String(err && err.message || err) }); }
 }
@@ -2748,6 +2748,27 @@ function mreadGet() {
     let sum = [];
     try { sum = JSON.parse(String(v[2] || '[]')); if (!Array.isArray(sum)) sum = []; } catch (e) { sum = []; }
     return { req: f(v[0]), last: f(v[1]), sum: sum.slice(0, 30), st: String(v[3] || '').slice(0, 120), d: String(v[4] || '').slice(0, 300) };
+  } catch (e) { return null; }
+}
+/* ✉️ 信件紀錄（v201，讀信的 Claude 每封信 append 一列）：A 收信時間｜B 寄件人｜C 寄件人信箱｜D 主旨｜E 對方講了什麼｜F 對到的事項 ID｜G 事項標題｜H 讀信時間｜I 資料夾
+   App 只拿「哪封信」（時間／寄件人／主旨），E 欄內容留在後台給 Claude 寫回信用 */
+function mlinkGet() {
+  try {
+    const sh = inboxBook().getSheetByName('信件紀錄');
+    if (!sh) return null;
+    const n = sh.getLastRow();
+    if (n < 2) return { id: {}, ti: {} };
+    const k = Math.min(600, n - 1), v = sh.getRange(n - k + 1, 1, k, 9).getValues(), id = {}, ti = {};
+    v.forEach(function (r) {
+      const t = r[0] instanceof Date ? fmt(r[0], 'yyyy-MM-dd HH:mm') : String(r[0] || '').trim();
+      const sub = String(r[3] || '').trim();
+      if (!sub) return;
+      const m = { t: t.replace(/^\d{4}-0?(\d+)-0?(\d+)/, '$1/$2'), k: t, who: String(r[1] || '').trim().slice(0, 40), from: String(r[2] || '').trim().slice(0, 80), sub: sub.slice(0, 160) };
+      const a = String(r[5] || '').trim(), g = String(r[6] || '').trim();
+      if (a && (!id[a] || id[a].k <= t)) id[a] = m;
+      if (g && (!ti[g] || ti[g].k <= t)) ti[g] = m;
+    });
+    return { id: id, ti: ti };
   } catch (e) { return null; }
 }
 function inboxList() {
