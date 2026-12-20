@@ -1914,8 +1914,10 @@ function fuelAutoRest(periods) {
   return holidays;
 }
 
+const TWCAL_MEMO = {}; // 這次執行內記住已解析的行事曆（工作日天數會一天一天問）
 function holidayInfo(d) {
-  const y = fmt(d, 'yyyy');
+  const y = fmt(d, 'yyyy'), key0 = fmt(d, 'yyyyMMdd');
+  if (TWCAL_MEMO[y]) return TWCAL_MEMO[y][key0] || null;
   const cache = CacheService.getScriptCache();
   let json = cache.get('twcal_' + y);
   if (!json) {
@@ -1930,8 +1932,10 @@ function holidayInfo(d) {
     }
   }
   if (!json) return null;
-  const key = fmt(d, 'yyyyMMdd');
-  return JSON.parse(json).filter(function (x) { return x.date === key; })[0] || null;
+  const map = {};
+  try { JSON.parse(json).forEach(function (x) { map[x.date] = x; }); } catch (e) { return null; }
+  TWCAL_MEMO[y] = map;
+  return map[key0] || null;
 }
 
 function isWorkday(d) {
@@ -3593,7 +3597,15 @@ function taskLastDay(tk, created) {
   let last = '';
   String(tk.notes || '').split('\n').forEach(function (line) { const m = /^(\d{1,2})\/(\d{1,2})\s/.exec(line.trim()); if (m) { const k = mdYmd(+m[1], +m[2]); if (k > last) last = k; } });
   if (!last && created) last = anyYmd(created) || '';
-  return last ? Math.max(0, Math.round((today() - parseYmd(last)) / 86400000)) : 0;
+  return last ? wdSince(last) : 0;
+}
+/* 只算工作日：從 last 隔天算到今天（國定假日、補班照台灣行事曆）。融：週五傳的到週一＝1 天 */
+function wdSince(last) {
+  const t = today();
+  let d = parseYmd(last), n = 0, g = 0;
+  if (!d) return 0;
+  while (ymd(d) < ymd(t) && g < 400) { d = addDays(d, 1); g++; if (isWorkday(d)) n++; }
+  return n;
 }
 function taskCardB(mine) {
   const created = {};
@@ -4073,7 +4085,7 @@ function waitingTooLong(days) {
     let last = '';
     String(tk.notes || '').split('\n').forEach(function (line) { const m = /^(\d{1,2})\/(\d{1,2})\s/.exec(line.trim()); if (m) { const k = mdYmd(+m[1], +m[2]); if (k > last) last = k; } });
     if (!last) return;
-    const d = Math.round((t - parseYmd(last)) / 86400000);
+    const d = wdSince(last);
     if (d < days) return;
     const m = machines.filter(function (x) { return machineLabel(x) === tk.mach; })[0], brand = m ? String(m[1] || '').toUpperCase() : '';
     const who = brand ? contacts.filter(function (c) { return c.src === 'c' && String(c.brand || '').toUpperCase() === brand && /原廠/.test(c.kind + c.org); }).slice(0, 2).map(function (c) { return c.name + (c.mail ? ' ' + c.mail : c.tel ? ' ' + c.tel : ''); }).join('、') : '';

@@ -1649,7 +1649,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v201',APP_NAME='工作整理區';
+var APPV='v202',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1701,6 +1701,9 @@ if(MODE==='mini')document.body.classList.add('mini');
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function jsq(s){return esc(String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"));}
 function pd(y){var p=y.split('-');return new Date(+p[0],p[1]-1,+p[2]);}
+/* 只算工作日（融：週五傳的到週一＝1 天，不是 3 天）：從 a 的隔天算到 b，D.work 有那天就照它（國定假日／補班），沒有就看週一～五 */
+function isWd(k){var w=D.work&&D.work[k];if(w)return !!w.w;var x=pd(k).getDay();return x>0&&x<6;}
+function wdDays(a,b){if(!a||!b||a>=b)return 0;var d=pd(a),e=pd(b),n=0,g=0;while(d<e&&g<800){d.setDate(d.getDate()+1);g++;var k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(isWd(k))n++;}return n;}
 function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function add(y,n){var d=pd(y);d.setDate(d.getDate()+n);return ymd(d);}
 function md(y){var p=y.split('-');return (+p[1])+'/'+(+p[2]);}
@@ -1826,7 +1829,7 @@ function watchLast(t){var h=(t.hist||[]).slice().sort(function(a,b){return a.d<b
 function watchFold(){var W=D.watch||[];if(!W.length)return '';var o=!!U.open.wa;
   return '<div class="wkwa"><button class="wkpk" onclick="U.open.wa=!U.open.wa;render()">👀 旁觀追蹤 '+W.length+' 件 '+(o?'▴':'▾')+'</button>'+(o?W.map(function(t){return '<div class="wkwi" onclick="pick(\'t:'+t.id+'\')"><b>'+(t.customer?'<span class="wcu">'+esc(t.customer)+'</span> ':'')+esc(t.short||t.title)+'</b><small>'+esc(watchLast(t))+'</small></div>';}).join(''):'')+'</div>';}
 /* 等對方：最後一次有進度到今天幾天 */
-function waitDays(t){if(t.ball!=='wait')return 0;var last='';(t.hist||[]).forEach(function(h){if(h.d&&h.d>last)last=h.d;});if(!last)return 0;return Math.round((pd(D.today)-pd(last))/86400000);}
+function waitDays(t){if(t.ball!=='wait')return 0;var last='';(t.hist||[]).forEach(function(h){if(h.d&&h.d>last)last=h.d;});if(!last)return 0;return wdDays(last,D.today);}
 var WAIT_LIMIT=5;
 /* 🗂️ 機台履歷：這台近 4 個月做過的全部事（依月份），加上還沒結的事 */
 function machHistory(x,sn,mc){var TM=D.tmach||{},L=D.logs.filter(function(l){return l.t.indexOf(sn)>=0||(l.tid&&TM[l.tid]===x.label);}).slice().sort(function(a,b){return a.d<b.d?1:-1;});
@@ -1937,7 +1940,7 @@ function wkData(){var me=[],wait=[],newT=[];
   wait.sort(function(a,b){return waitDays(b)-waitDays(a);});
   return {me:me,wait:wait,pdue:pdue,park:(D.parked||[]).filter(function(t){return pdue.indexOf(t)<0;}),newT:newT};}
 /* 🧚 靈兒判斷拖多久：0 正常／1 快拖了（琥珀）／2 拖太久或急件（紅）＋一句話 */
-function idleDays(t){var last='';(t.hist||[]).forEach(function(x){if(x.d&&x.d>last)last=x.d;});return last?Math.round((pd(D.today)-pd(last))/86400000):0;}
+function idleDays(t){var last='';(t.hist||[]).forEach(function(x){if(x.d&&x.d>last)last=x.d;});return last?wdDays(last,D.today):0;}
 function lingJudge(t,col){var wd=waitDays(t),id=idleDays(t),od=t.due&&t.due<D.today?Math.round((pd(D.today)-pd(t.due))/86400000):0;
   if(t.red)return {lv:2,say:'急件，先處理這件'};
   if(od)return {lv:2,say:'超過期限 '+od+' 天了'};
@@ -2022,8 +2025,8 @@ function wkStageTag(t,col){var g=wkStage(t);if(!g)return '';var w=g.k==='款項'
 /* 電腦版：同一家客戶左右對齊在同一列（換我處理｜等待中） */
 function wkGrp(list){var g={},order=[];list.forEach(function(t){var c=t.customer||'其他';if(!g[c]){g[c]=[];order.push(c);}g[c].push(t);});return {g:g,o:order};}
 function wkBoxH(c,L,col){return '<div class="wkg wkbox" style="--h:'+hue(c)+'"><div class="wkbh"><span class="wcu">'+esc(c)+'</span><em>'+L.length+' 件</em></div>'+L.map(function(t){return wkCard(t,col);}).join('')+'</div>';}
-function wkUpN(t){var l='';(t.hist||[]).forEach(function(h){if(h.d&&h.d>l)l=h.d;});return l?Math.round((pd(D.today)-pd(l))/86400000):-1;}
-function wkUp(t){var l='';(t.hist||[]).forEach(function(h){if(h.d&&h.d>l)l=h.d;});if(!l)return '';var n=Math.round((pd(D.today)-pd(l))/86400000);
+function wkUpN(t){var l='';(t.hist||[]).forEach(function(h){if(h.d&&h.d>l)l=h.d;});if(!l)return -1;if(l>=D.today)return 0;return wdDays(l,D.today)||-1;}
+function wkUp(t){var l='';(t.hist||[]).forEach(function(h){if(h.d&&h.d>l)l=h.d;});if(!l)return '';var n=l>=D.today?0:Math.max(1,wdDays(l,D.today));
   return '<span class="wkup'+(n<=0?' new':n>=7?' old':'')+'">'+(n<=0?'今天更新':n+' 天前')+'</span>';}
 /* 📨 同一個人一起催：等待中最後一行進度提到同一個人（Kim、Jan…）有 2 件以上 → 一封信一起問 */
 var WHO_CN=['林崑章','阿喆'];
