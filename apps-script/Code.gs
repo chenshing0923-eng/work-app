@@ -1381,6 +1381,10 @@ function aiTidy(b) {
       '機台清單（i｜客戶｜機種｜編號｜廠區）：\n' + arr(ctx.machines).slice(0, 200).map(function (m) { return [m.i, m.c, m.mo, m.sn, m.site].join('｜'); }).join('\n') + '\n' +
       (ctx.cust ? '融已經選了客戶：' + ctx.cust + '\n' : '') +
       '回傳 JSON：{"title":"事項標題，一眼看懂要做什麼，6～18 字，不要含客戶名","note":"細節（原因、現況、要注意的），沒有就空字串，條列用「・」","customer":"客戶清單裡的名字，對不到就空字串","machine":機台清單的 i（數字），對不到就 -1,"due":"他講了哪天要去或要做就填 YYYY-MM-DD，沒講就空字串","urgent":他有講急／趕／馬上就 true，否則 false}';
+  } else if (kind === 'multi') {
+    ask = '這段話裡融「一次講了好幾件事」（例如跑完現場回來一次交代）。請拆成一件一件，每件先對到他現有的事項。\n客戶清單：' + JSON.stringify(arr(ctx.customers).slice(0, 60)) + '\n' +
+      '現有事項（id｜客戶｜標題｜機台）：\n' + arr(ctx.tasks).slice(0, 150).map(function (t) { return [t.id, t.c, t.t, t.m].join('｜'); }).join('\n') + '\n' +
+      '回傳 JSON：{"items":[{"id":"對到的現有事項 id，對不到（是新的事）就空字串","customer":"客戶清單裡的名字","title":"這件事的標題，6～18 字，不含客戶名","note":"這次的進度或結果，一兩句","done":他說這件做完了／好了／OK 了就 true,"ball":"wait（他已經詢問／寄出／在等別人回）或 me（別人回了、換他做）或空字串","due":"他講了哪天要做就填 YYYY-MM-DD，否則空字串","urgent":很急就 true}]}。一件事只出現一次，不要編他沒講的事。';
   } else if (kind === 'title') {
     ask = '這是要「改事項標題」' + (ctx.cur ? '（原本的標題：' + ctx.cur + '）' : '') + '。回傳 JSON：{"title":"6～18 字、一眼看懂要做什麼，不要含客戶名"}';
   } else if (kind === 'work') {

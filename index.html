@@ -1614,6 +1614,8 @@ body.themed.night .wfhc,body.themed.night .wfhclk,body.themed.night .wfhsay{back
 .rpt{display:inline-block;font-size:12px;background:#fff3e6;color:#B5652B;border-radius:6px;padding:1px 7px;margin:2px 4px 0 0;font-weight:600}
 .rpbox{background:#fffaf3;border:1px solid #f0d9bf;border-radius:14px;padding:12px 14px;margin:0 0 12px}.rpbox h4{margin:0 0 6px;font-size:16px}
 .rpbox .rpi{padding:5px 0;font-size:14px;line-height:1.5}.rpbox .rpi small{display:block;color:#8a7a68;font-size:12px}.rpbox .ling{font-size:13px;color:#8a7a68;margin:6px 0}
+.mlgo{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#fff8f0;border:1px solid #f0d9bf;border-radius:12px;padding:10px 12px;margin:0 0 6px;font-weight:700;color:#B5652B;font-size:15px;flex-wrap:wrap}
+.mlgo small{flex:1 1 100%;order:3;font-weight:400;color:#8a7a68;font-size:12px}.mlgo i{margin-left:auto;font-style:normal}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -1634,7 +1636,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v198',APP_NAME='工作整理區';
+var APPV='v199',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -5272,6 +5274,7 @@ function modalHtml(){
   if(U.modal==='issue'){
     var ms=F.cust?custMachines(F.cust):[];
     h='<h2>📌 新增問題／事項</h2>'+
+      '<button type="button" class="mlgo" onclick="multiOpen()">🎙️ 一次講很多件<small>跑完現場一次講完，幫你拆開、對到原本的事項</small><i>›</i></button>'+
       '<div><div class="lbl">公司</div><select onchange="U.form.cust=this.value;U.form.mp={mo:U.form.mp.mo,sn:\'any\',nm:U.form.mp.nm};render()"><option value="">（不指定）</option>'+D.customers.map(function(c){return '<option'+(c===F.cust?' selected':'')+'>'+esc(c)+'</option>';}).join('')+'</select></div>'+
       '<div class="lbl">機台</div>'+machPicker(F.mp,'U.form.mp',F.cust)+
       '<div class="lbl">問題／要做什麼</div><textarea id="nTitle" placeholder="直接講就好（可以用語音），例：菱生梧棲那台 A300 Z軸一直異音，明天去看，很急" oninput="U.form.title=this.value">'+esc(F.title)+'</textarea>'+
@@ -5281,6 +5284,11 @@ function modalHtml(){
       '<div class="lbl">排哪天去？（選填）</div>'+dateChips(F,'due','不排日期')+
       '<button type="button" class="chip'+(F.red?' on':'')+'" style="align-self:flex-start'+(F.red?';background:var(--red);border-color:var(--red)':'')+'" onclick="U.form.red=!U.form.red;render()">🔴 急件</button>'+
       '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="closeModal()">取消</button><button class="go" style="flex:2" onclick="doNew()">建立</button></div>';
+  } else if(U.modal==='multi'){
+    if(U.imp&&U.imp.multi)h=impHtml();
+    else h='<h2>🎙️ 一次講很多件</h2><div class="lbl">今天跑了哪些、每件怎麼了，一次講完（語音就好），用「，」「。」或換行隔開都可以</div>'+
+      '<textarea id="mlT" rows="6" placeholder="例：菱生 Z軸皮帶換好了測試OK，GIS 那個 EEF 報價 Jan 還沒回，力成明天下午要過去看 A300 漏氣" oninput="U.form.txt=this.value">'+esc(F.txt||'')+'</textarea>'+
+      '<div class="row"><button class="go ghostbtn" style="flex:1" onclick="closeModal()">取消</button><button class="go" style="flex:2" onclick="multiGo()"'+(AI.busy==='multi'?' disabled':'')+'>'+(AI.busy==='multi'?'🧚 拆開中…':'🧚 幫我拆開 ›')+'</button></div>';
   } else if(U.modal==='merge'){
     var a=caseById(F.id);if(!a){U.modal=false;return '';}
     var others=D.tracking.filter(function(o){return o!==a&&!o.locked;}).sort(function(p,q){var sp=p.customer===a.customer?0:1,sq=q.customer===a.customer?0:1;return (sp-sq)||caseCmp(p,q);});
@@ -5605,6 +5613,38 @@ var IC2={pin:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 1
  doc:'<svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20H7z"/><path d="M14 3.5V8h4M10 12h5M10 15.5h5"/></svg>',fuel:'<svg viewBox="0 0 24 24"><path d="M5 20V5.5A1.5 1.5 0 0 1 6.5 4h6A1.5 1.5 0 0 1 14 5.5V20M4 20h11M5 10h9M14 9l3 2v6.5a1.5 1.5 0 0 0 3 0V8l-2-2"/></svg>',rcpt:'<svg viewBox="0 0 24 24"><path d="M6 3.5h12V21l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3L6 21z"/><path d="M9 8h6M9 11.5h6"/></svg>',
  board:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 15v-3M12 15V9M16 15v-5"/></svg>',trend:'<svg viewBox="0 0 24 24"><path d="M3.5 17.5 9 12l4 4 7.5-8.5"/><path d="M15 7.5h5.5V13"/></svg>',chart:'<svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5H12z"/><path d="M15 3.8A8.5 8.5 0 0 1 20.2 9H15z"/></svg>'};
 /* 📥 貼上 Claude 紀錄：Claude（Duet 等）看截圖整理成「APP匯入」碼 → 這裡預覽、勾選、確認才寫（記帳、股票買賣、新增事項、更新事項） */
+/* 🎙️ 一次講很多件（v199，Todoist Multi-task capture 的點子）：一段話 → 拆成好幾件 → 先對原本的事項（記進度／換球／結案），對不到才新增
+ * 拆好用 📥 審查那套畫面（impPrep/impLine/impRun），融勾完才寫。有 Gemini 金鑰走 ?api=ai kind=multi，沒有就 multiRule 規則拆 */
+function multiOpen(){var t=String((U.form||{}).title||'').trim();U.modal='multi';U.imp=null;U.form={txt:t};render();focusLater('mlT');}
+function multiGo(){var el=document.getElementById('mlT');if(el)U.form.txt=el.value;var text=String(U.form.txt||'').trim();if(!text)return toast('先講一下今天的事',true);if(AI.busy)return;
+  var fin=function(L,how,msg){AI.busy='';if(!L||!L.length){render();return toast(msg||'拆不出來，換個說法試試',true);}
+      U.imp={multi:true,items:L.map(function(x){var o=impPrep(x);if(x.pick&&caseById(x.pick)){if(o.c&&o.c.indexOf(x.pick)<0)o.c.unshift(x.pick);o.pick=x.pick;}return o;})};render();
+      toast(how==='ai'?'🧚 拆成 '+L.length+' 件，看一下再寫':'🧚 用簡單規則拆成 '+L.length+' 件，看一下再寫');},
+    ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort();},25000);
+  AI.busy='multi';render();
+  if(!CFG||AI.has===false)return fin(multiRule(text),'rule');
+  var tasks=D.tracking.concat(D.parked||[]).map(function(t){return {id:t.id,c:t.customer||'',t:t.short||shortOf(t.title),m:t.mach||''};});
+  fetch(CFG.url+'?api=ai',{method:'POST',body:JSON.stringify({k:CFG.k,kind:'multi',text:text,ctx:{customers:D.customers,tasks:tasks}}),signal:ac?ac.signal:undefined}).then(function(r){return r.json();}).then(function(j){clearTimeout(tm);
+    if(j&&j.ok&&j.r&&Array.isArray(j.r.items)&&j.r.items.length)return fin(multiFromAi(j.r.items),'ai');if(j&&j.nokey)AI.has=false;fin(multiRule(text),'rule');
+  }).catch(function(){clearTimeout(tm);fin(multiRule(text),'rule');});}
+function multiFromAi(L){return L.map(function(x){var y={type:x.id&&caseById(x.id)?'task_update':'task_new',find:x.title||'',title:x.title||'',customer:x.customer||'',note:x.note||'',due:aiDate(x.due),done:x.done===true,ball:x.ball==='wait'||x.ball==='me'?x.ball:'',urgent:x.urgent===true};if(y.type==='task_update')y.pick=x.id;else delete y.done;return y;});}
+var ML_DONE=/做完|修好|弄好|換好|裝好|好了|OK了|ok了|測試OK|測試ok|沒問題了|搞定|解決了|結案/,ML_WAIT=/還沒回|沒回|等.{0,6}(回|報價|料|消息|確認)|已(詢問|傳|寄|發|送|回覆|回信)|請.{1,8}(回|確認|報價|處理)|問了/,ML_ME=/回了|回覆了|收到了|已收到|來信|回信說|要我/;
+function multiRule(text){
+  var t=String(text).replace(/\r/g,'').replace(/(嗯+|呃+|欸+|然後呢?|就是說?|基本上|反正|對啊)/g,''),cs=(D.customers||[]).filter(function(c){return c&&c!=='其他';}).sort(function(a,b){return b.length-a.length;});
+  var custOf=function(x){for(var i=0;i<cs.length;i++)if(x.indexOf(cs[i])>=0)return cs[i];return '';};
+  var snOf=function(x){var u=x.toUpperCase(),hit=null;(D.machines||[]).forEach(function(m){var sn=String(m.sn||'').replace(/^\d+-/,'').trim();if(!hit&&sn.length>=3&&!/無|待補/.test(sn)&&u.indexOf(sn.toUpperCase())>=0)hit=m;});return hit;};
+  // 先照句號／換行／分號切，再把逗號切開的小句裡「講到另一家客戶或另一台機台」的地方當成新的一件
+  var parts=[];t.split(/[。；;！!？?\n]+/).forEach(function(sen){var cur='',cc='';sen.split(/[，,、]|\s{2,}|(?:另外|還有|接著|然後)(?=\S)/).forEach(function(cl){cl=cl.trim();if(!cl)return;var c=custOf(cl)||((snOf(cl)||{}).c||'');
+      if(cur&&c&&cc&&c!==cc){parts.push(cur);cur='';cc='';}cur=cur?cur+'，'+cl:cl;if(c&&!cc)cc=c;});if(cur)parts.push(cur);});
+  // 沒講客戶的小段（例：「另外那台也要換」）接到上一件
+  var g=[];parts.forEach(function(p){if(g.length&&!custOf(p)&&!snOf(p)&&p.length<10)g[g.length-1]+='，'+p;else g.push(p);});
+  var lead=/^(那個|那台|這個|這台|要|得|再|過去|過來|去|來|幫忙|幫|看一下|看看|看|處理|一下|的)+/;
+  return g.map(function(p){var cu=custOf(p)||((snOf(p)||{}).c||''),rt=ruleTidy('new',p),note=p.replace(cu,'').replace(/^[\s，,]+/,'').replace(lead,'').trim(),
+      done=ML_DONE.test(p),ball=done?'':ML_WAIT.test(p)?'wait':ML_ME.test(p)?'me':'',m=snOf(p)||(rt.machine>=0?D.machines[rt.machine]:null),
+      tt=note.replace(/(大後天|後天|明天|明早|今天|今晚|早上|上午|中午|下午|晚上|(下)?(週|禮拜|星期)[一二三四五六日天]|\d{1,2}[\/月]\d{1,2}[日號]?)(前)?/g,' ').replace(/\s+/g,' ').trim().replace(lead,'').replace(/^[\s，,]+|[\s，,]+$/g,'').trim(),
+      x={find:note||p,title:(tt.length>20?tt.slice(0,20)+'…':tt)||rt.title,customer:cu,machine:m?m.label:'',note:note,due:rt.due||'',urgent:!!rt.urgent};
+    var c=impCands(x);if(c.length){x.type='task_update';x.done=done;x.ball=ball;}else{x.type='task_new';x.ball=ball==='wait'?'wait':'';x.note=note!==x.title?note:'';}
+    return x;}).filter(function(x){return x.find.replace(/[，,\s]/g,'').length>=2;});}
 function impOpen(){U.imp={txt:'',items:null};render();if(!D.ibook)inboxFetch(function(){render();});focusLater('impT');
   try{if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(t){if(U.imp&&/APP匯入|"type"\s*:/.test(t||'')){U.imp.txt=t;impParse();}}).catch(function(){});}catch(e){}}
 function impInbox(){var L=D.inbox||[];if(!L.length)return;U.imp={inbox:true,items:L.map(function(r){var o=impPrep(r.x);o.row=r.row;o.at=r.at;return o;})};render();window.scrollTo(0,0);}
@@ -5651,10 +5691,10 @@ function impLine(o,i){var x=o.x,B=function(s){return '<b>'+s+'</b>';},ic,tx;
 function impHtml(){var I=U.imp;if(!I)return '';
   if(!I.items)return '<div class="imp"><div class="imph"><b>📥 貼上 Claude 紀錄</b><button onclick="U.imp=null;render()">×</button></div><div class="lbl" style="margin:0 0 6px">把 Claude 給的「APP匯入」整段貼在下面</div><textarea id="impT" rows="5" placeholder="APP匯入\n[ ... ]">'+esc(I.txt||'')+'</textarea><div class="impb">'+impLinkBtn()+'<button class="go" onclick="impParse()">看一下要寫什麼 ›</button></div></div>';
   var n=I.items.filter(function(o){return o.on;}).length;
-  return '<div class="imp"><div class="imph"><b>📥 '+(I.inbox?'Claude 送來的，確認一下':'確認要寫進去的')+'</b><button onclick="U.imp=null;render()">×</button></div>'+I.items.map(impLine).join('')+
+  return '<div class="imp"><div class="imph"><b>'+(I.multi?'🧚 拆成 '+I.items.length+' 件，對到你的事項':'📥 '+(I.inbox?'Claude 送來的，確認一下':'確認要寫進去的'))+'</b><button onclick="U.imp=null;render()">×</button></div>'+I.items.map(impLine).join('')+
     (I.inbox&&n<I.items.length?'<div class="lbl" style="margin:8px 0 0">沒勾的會丟掉（不寫進去）</div>':'')+
-    '<div class="impb">'+(I.inbox?'<button onclick="U.imp=null;render()">晚點再看</button>':'<button onclick="U.imp.items=null;render()">‹ 重貼</button>')+'<button class="go" onclick="impRun()"'+(n||I.inbox?'':' disabled')+'>'+(n?'✓ 寫進去（'+n+' 筆）':'全部丟掉')+'</button></div></div>';}
-function impRun(){var I=U.imp,done=0,last='',fail=[];if(!I||I.busy)return;I.busy=true;U.imp=null;render(); // 先關面板：不會卡在畫面上被按第二次
+    '<div class="impb">'+(I.inbox?'<button onclick="U.imp=null;render()">晚點再看</button>':I.multi?'<button onclick="U.imp=null;render()">‹ 重講</button>':'<button onclick="U.imp.items=null;render()">‹ 重貼</button>')+'<button class="go" onclick="impRun()"'+(n||I.inbox?'':' disabled')+'>'+(n?'✓ 寫進去（'+n+' 筆）':'全部丟掉')+'</button></div></div>';}
+function impRun(){var I=U.imp,done=0,last='',fail=[];if(!I||I.busy)return;I.busy=true;U.imp=null;if(I.multi){U.modal=false;U.form={};}render(); // 先關面板：不會卡在畫面上被按第二次
   I.items.forEach(function(o){if(!o.on||o.err)return;var x=o.x,d=String(x.date||D.today).slice(0,10);try{
     if(o.ty==='money'){var e={date:d,cat:x.cat||'其他',item:x.item,amount:Math.round(Number(x.amount)),note:x.note||''};send({act:'money',date:e.date,cat:e.cat,item:e.item,amount:e.amount,note:e.note},'');
       if(d===D.today&&D.money){(D.money.list=D.money.list||[]).push({io:e.cat==='收入'?'收入':'支出',cat:e.cat,item:e.item,amount:e.amount,note:e.note});if(e.cat!=='收入')D.money.dayOut=(D.money.dayOut||0)+e.amount;}
