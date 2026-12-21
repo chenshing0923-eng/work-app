@@ -1629,6 +1629,7 @@ body.themed.night .wfhc,body.themed.night .wfhclk,body.themed.night .wfhsay{back
 .rwpsw{display:flex;gap:6px;margin-left:auto;margin-right:8px}.rwpsw .chip{height:30px}
 .rwpg{border-left:3px solid #E5D9C9;padding:2px 0 2px 10px;margin:0 0 6px;font-size:13px;color:#5A4E42}.rwpg small{display:block;color:#8A7B6A;font-size:12px}
 .rwpok{display:block;width:100%;margin-top:8px;padding:10px;border:1px solid #2F6B4F;border-radius:12px;background:#fff;color:#2F6B4F;font-size:14px;font-weight:700;cursor:pointer}
+.smbox{background:#f6f9f7;border-color:#cfe3d6}.smbox h4 small{font-size:12px;color:#8a7a68;font-weight:400;margin-left:8px}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -1649,7 +1650,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v202',APP_NAME='工作整理區';
+var APPV='v203',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1989,6 +1990,25 @@ function rpAgo(d){var n=Math.round((pd(D.today)-pd(d))/86400000);return n<45?n+'
 function rpTag(t){var r=rpOf(t);return r?'<i class="wb rpt">🔁 這台 '+md(r.list[0].d)+' 也是 '+esc(r.part)+'</i>':'';}
 function rpText(t){var r=rpOf(t);if(!r)return '';
   return (t.customer?t.customer+' ':'')+t._m+' 的 '+r.part+' 問題，這是第 '+(r.list.length+1)+' 次：\n'+r.list.map(function(x){return '・'+x.d.replace(/-/g,'/')+' '+x.t;}).join('\n')+'\n・'+D.today.replace(/-/g,'/')+' '+(t.short||shortOf(t.title));}
+/* 💡 同機型別台也遇過（v203，Zendesk 相似工單的點子）：同機型（GIGA-690＝GIGA690）的其他台，履歷（機台清單 G 欄）＋近 4 個月工作紀錄
+ * 講到跟這件同一個部位才列，直接寫上次的解法（「標題：結果」冒號後面）；有才出現 */
+function smKey(m){return baseModel(m).toUpperCase().replace(/[-_.]/g,'');}
+function smOf(t){if(!t||!t._m)return null;var me0=(D.machines||[]).filter(function(x){return x.label===t._m;})[0];if(!me0)return null;
+  var key=smKey(me0),me=rpParts((t.title||'')+' '+(t.short||'')+' '+workHist(t).map(function(h){return h.t||'';}).join(' '));if(!me.length||!key||key==='其他')return null;
+  var TM=D.tmach||{},out=[],seen={};
+  (D.machines||[]).forEach(function(x,mi){if(x===me0||x.label===t._m||smKey(x)!==key)return;var sn=snKey(x.label)||x.label,who=(x.c||'')+(snText(x)?' #'+snText(x):'');
+    String(x.note||'').split(/[；;]/).forEach(function(ln){ln=ln.trim();var mm=/^(\d{1,2}\/\d{1,2})\s+(.+)$/.exec(ln);if(!mm)return;var ps=rpParts(mm[2]).filter(function(p){return me.indexOf(p)>=0;});if(!ps.length)return;
+      var d=rpYmd(mm[1]);if(!d)return;var k=x.label+d;if(seen[k])return;seen[k]=1;var i=mm[2].search(/[：:]/);out.push({who:who,mi:mi,d:d,t:i>0?mm[2].slice(0,i):mm[2],fix:i>0?mm[2].slice(i+1).trim():'',ps:ps});});
+    (D.logs||[]).forEach(function(l){if(l.tid&&l.tid===t.id)return;if(!(String(l.t||'').indexOf(sn)>=0||(l.tid&&TM[l.tid]===x.label)))return;
+      var tx=String(l.t||'').replace(x.label,'').replace(sn,'').trim(),ps=rpParts(tx+' '+(l.parts||'')).filter(function(p){return me.indexOf(p)>=0;});if(!ps.length)return;
+      var k=x.label+l.d;if(seen[k])return;seen[k]=1;out.push({who:who,mi:mi,d:l.d,t:tx,fix:[l.parts?'換 '+l.parts:'',l.st&&l.st!=='完成'?l.st:''].filter(Boolean).join('・'),ps:ps});});});
+  out=out.filter(function(x){return x.d<=D.today;}).sort(function(a,b){return a.d<b.d?1:-1;});return out.length?{list:out,key:baseModel(me0)}:null;}
+function smText(t){var r=smOf(t);if(!r)return '';return r.key+' 同機型其他台以前遇過類似問題：\n'+r.list.slice(0,6).map(function(x){return '・'+x.d.replace(/-/g,'/')+' '+x.who+' '+x.t+(x.fix?' → '+x.fix:'');}).join('\n');}
+function smBox(t){var r=smOf(t);if(!r)return '';var L=r.list,ps={};L.forEach(function(x){x.ps.forEach(function(p){ps[p]=(ps[p]||0)+1;});});var top=Object.keys(ps).sort(function(a,b){return ps[b]-ps[a];})[0];
+  return '<div class="rpbox smbox"><h4>💡 同機型別台也遇過<small>'+esc(r.key)+'</small></h4>'+L.slice(0,4).map(function(x){return '<div class="rpi"><b>'+esc(x.who)+'</b>・'+md(x.d)+' '+esc(x.t)+(x.fix?'<small>→ '+esc(x.fix)+'</small>':'<small>'+rpAgo(x.d)+'</small>')+'</div>';}).join('')+
+    (L.length>4?'<div class="lbl">還有 '+(L.length-4)+' 次</div>':'')+
+    (L.length>=2?'<div class="ling">🧚 '+L.length+' 次都跟 '+esc(top)+' 有關，可以先從上次的做法看</div>':'')+
+    '<div class="row" style="gap:6px;flex-wrap:wrap"><button class="chip" onclick="copyTxt(smText(caseById(\''+t.id+'\')),\'✓ 複製好了\')">📋 複製給原廠</button><button class="chip" onclick="pick(\'m:'+L[0].mi+'\')">看 '+esc(L[0].who)+' 履歷 ›</button></div></div>';}
 function repBox(t){var r=rpOf(t);if(!r)return '';var L=r.list,n=Math.round((pd(D.today)-pd(L[0].d))/86400000);
   return '<div class="rpbox"><h4>🔁 這台以前也發生過</h4>'+L.slice(0,4).map(function(x){return '<div class="rpi"><b>'+md(x.d)+'</b> '+esc(x.t)+'<small>'+rpAgo(x.d)+'・'+esc(x.ps.join('、'))+'</small></div>';}).join('')+
     (L.length>4?'<div class="lbl">還有 '+(L.length-4)+' 次</div>':'')+
@@ -2685,7 +2705,7 @@ function detail(M){
     var di=dueInfo(x.due);
     return '<div class="dh"><span class="ic">📌</span><div style="flex:1">'+(U.ttl&&U.ttl.id===x.id?'<div class="ttle"><textarea id="ttlIn" rows="2" oninput="U.ttl.v=this.value">'+esc(U.ttl.v)+'</textarea>'+aiBar('title',''+x.id+'')+'<div class="row"><button class="go ghostbtn" style="flex:1" onclick="U.ttl=null;render()">取消</button><button class="go" style="flex:2" onclick="saveTitle(\''+x.id+'\')">儲存標題</button></div></div>':'<h2 class="ttlh" onclick="editTitle(\''+x.id+'\')" title="點一下改標題">'+esc(x.short||x.title)+' <span class="pen">✏️</span></h2>')+'<div class="sub">'+(x.customer?'<span class="pill p-cy">'+esc(x.customer)+'</span>':'')+(x._m?'<span class="pill p-gray">⚙️ '+esc(x._m)+'</span>':'')+'<span class="pill '+di.c+'">📅 '+esc(di.t)+'</span>'+(x.age?'追蹤第 '+x.age+' 天':'')+'</div></div>'+close+'</div>'+
       '<div class="ballbar"><span>球在：</span><button class="'+(x.ball==='me'?'on me':'')+'" onclick="setBall(\''+x.id+'\','+(x.ball==='me'?'\'\'':'\'me\'')+')">▶ 我</button><button class="'+(x.ball==='wait'?'on wait':'')+'" onclick="setBall(\''+x.id+'\','+(x.ball==='wait'?'\'\'':'\'wait\'')+')">⏳ 對方</button><button class="'+(x.red?'on red':'')+'" onclick="setUrgent(\''+x.id+'\','+(!x.red)+')">🔴 急件</button></div>'+
-      repBox(x)+(x.ball==='mat'?'<div class="pkban">📦 等料中（'+esc(md(x.due))+' 回來看）・時間到會自己回到換我處理<div class="ovb"><button class="wt" onclick="setBall(\''+x.id+'\',\'me\')">▶ 料到了，拿回來</button></div></div>':'')+(x.ball==='watch'?'<div class="pkban">👀 旁觀追蹤（不是我的主要工作，不佔換我／等待中）・按上面「我／對方」就回到看板</div>':'')+(x.ball==='park'?'<div class="pkban">💤 擱置中（'+esc(md(x.due))+' 回顧）・客戶來信會自動回來<div class="ovb"><button class="wt" onclick="doWake(\''+x.id+'\')">▶ 拿回來</button><button class="ok" onclick="parkDone(\''+x.id+'\')">✓ 結案</button></div></div>':caseActs(x))+replyBox(x,1)+(x.ball==='wait'?nudgeBox(x):'')+
+      repBox(x)+smBox(x)+(x.ball==='mat'?'<div class="pkban">📦 等料中（'+esc(md(x.due))+' 回來看）・時間到會自己回到換我處理<div class="ovb"><button class="wt" onclick="setBall(\''+x.id+'\',\'me\')">▶ 料到了，拿回來</button></div></div>':'')+(x.ball==='watch'?'<div class="pkban">👀 旁觀追蹤（不是我的主要工作，不佔換我／等待中）・按上面「我／對方」就回到看板</div>':'')+(x.ball==='park'?'<div class="pkban">💤 擱置中（'+esc(md(x.due))+' 回顧）・客戶來信會自動回來<div class="ovb"><button class="wt" onclick="doWake(\''+x.id+'\')">▶ 拿回來</button><button class="ok" onclick="parkDone(\''+x.id+'\')">✓ 結案</button></div></div>':caseActs(x))+replyBox(x,1)+(x.ball==='wait'?nudgeBox(x):'')+
       rwTaskBar(x)+'<div class="sec"><h3>進度歷程</h3>'+histHtml(x)+'</div>'+
       '<details class="dmore"><summary>⋯ 更多（機台、廠區、合併、刪除）</summary>'+caseMach(x)+(custSites(x.customer).length?siteChips(caseSite(x),custSites(x.customer),function(v){return 'setCaseSite(\''+x.id+'\',\''+jsq(v)+'\')';},!x.site&&x._mo&&x._mo.site?'（跟著機台）':''):'')+
       (x.ball!=='watch'&&x.ball!=='park'?'<button class="go ghostbtn" style="width:100%;margin:8px 0 0" onclick="setBall(\''+x.id+'\',\'watch\')">👀 改成旁觀追蹤（收到工作頁最下面）</button>':'')+'<button class="go ghostbtn" style="width:100%;margin:8px 0" onclick="openMerge(\''+x.id+'\')">🔗 跟別件合併</button><button class="delbtn" onclick="delCase(\''+x.id+'\')">🗑 刪除這件（重複／不用做了）</button></details>';
