@@ -1630,6 +1630,16 @@ body.themed.night .wfhc,body.themed.night .wfhclk,body.themed.night .wfhsay{back
 .rwpg{border-left:3px solid #E5D9C9;padding:2px 0 2px 10px;margin:0 0 6px;font-size:13px;color:#5A4E42}.rwpg small{display:block;color:#8A7B6A;font-size:12px}
 .rwpok{display:block;width:100%;margin-top:8px;padding:10px;border:1px solid #2F6B4F;border-radius:12px;background:#fff;color:#2F6B4F;font-size:14px;font-weight:700;cursor:pointer}
 .smbox{background:#f6f9f7;border-color:#cfe3d6}.smbox h4 small{font-size:12px;color:#8a7a68;font-weight:400;margin-left:8px}
+/* v204 👁️ 偷看最新進度 */
+#peek{position:fixed;z-index:80;display:none;background:rgba(255,255,255,.97);border-radius:16px;padding:14px 15px 12px;box-shadow:0 8px 28px rgba(90,60,30,.2);font-size:13px;line-height:1.6;color:#3a2f26;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#peek.on{display:block;animation:pkIn .14s ease-out}@keyframes pkIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+#peek.mob{left:10px!important;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));top:auto!important;width:auto!important;max-height:60vh;overflow:auto}
+#peek .pkt{font-weight:800;font-size:15px;line-height:1.4}#peek .pkc{display:inline-block;font-size:11px;font-weight:700;color:hsl(var(--h),30%,38%);border:1px solid hsl(var(--h),25%,78%);border-radius:6px;padding:0 5px;margin-right:6px;vertical-align:2px}
+#peek .pkmeta{margin:5px 0 2px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}#peek .pkm{font-size:11.5px;color:#8a7a68}
+#peek .pkh{margin-top:8px}#peek .pkh div{border-left:2px solid #e2d3bd;padding:2px 0 2px 8px;margin:3px 0}#peek .pkh div:first-child{border-left-color:#B5652B}
+#peek .pkh b{font-weight:400;color:#8a7a68;margin-right:7px;font-size:12px}#peek .pke{color:#8a7a68;font-size:12px;margin-top:6px}
+#peek .pkb{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}#peek .pkb button{border:1px solid #d9c9b3;background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;color:#3a2f26;cursor:pointer}
+#peek .pkb button.pkw{border-color:#B5652B;color:#B5652B;font-weight:700}#peek .pkb button:hover{background:#fbf4ec}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -1650,7 +1660,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v203',APP_NAME='工作整理區';
+var APPV='v204',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -1962,9 +1972,43 @@ function wkCard(t,col){var WD=WIDE(),m=mailOf(t),wd=waitDays(t),di=dueInfo(t.due
   else if(col==='park')acts.push(['▶ 問一下','doWake(\''+id+'\')',''],['再擱 1 個月','doPark(\''+id+'\',30)',''],['✓ 結案','parkDone(\''+id+'\')','g']);
   var J=lingJudge(t,col);
   var cu=t.customer||'其他';
-  return '<div class="wkc lv'+J.lv+'"><div class="wkt" onclick="pick(\'t:'+id+'\')"><div class="wkr1"><span class="wcu" style="--h:'+hue(cu)+'">'+esc(cu)+'</span><div class="wkr1t"><b>'+esc(t.short||shortOf(t.title))+'</b>'+wkMachSmall(t)+'</div>'+(rt.length?'<span class="wkrs">'+rt.join('')+'</span>':'')+'</div>'+
+  return '<div class="wkc lv'+J.lv+'" data-pk="'+id+'"><div class="wkt" onclick="pick(\'t:'+id+'\')"><div class="wkr1"><span class="wcu" style="--h:'+hue(cu)+'">'+esc(cu)+'</span><div class="wkr1t"><b>'+esc(t.short||shortOf(t.title))+'</b>'+wkMachSmall(t)+'</div>'+(rt.length?'<span class="wkrs">'+rt.join('')+'</span>':'')+'</div>'+
     '<div class="wks">'+wkStageTag(t,col)+qPill(t)+'<span class="wkst">'+esc(String((lastHist(t)||{}).t||(m?m.sum||m.subj:'')||'').replace(/^(進度|處理)[：:]\s*/,'').split('\n')[0])+'</span>'+wkUp(t)+'</div>'+(b.length?'<div class="wkb">'+b.join('')+'</div>':'')+(J.say?'<div class="wkl">🧚 '+J.say+'</div>':'')+'</div>'+
     (acts.length?'<div class="wka">'+acts.map(function(a){return '<button class="'+a[2]+'" onclick="'+a[1]+'">'+a[0]+'</button>';}).join('')+'</div>':'')+'</div>';}
+/* 👁️ 偷看最新進度（v204，Linear Peek 的點子，融選的）：電腦滑過工作頁卡片 0.3 秒 → 旁邊出現最新 4 行進度＋寫進度／催過了／打開全部；
+ * 手機長按卡片。不 render，直接放一個 #peek（在頁面上浮著，滑鼠移開就收），不是彈窗 */
+var PK={id:'',tm:0,hd:0,lp:0,sx:0,sy:0,eat:0};
+function pkEl(){var e=document.getElementById('peek');if(!e){e=document.createElement('div');e.id='peek';document.body.appendChild(e);
+  e.addEventListener('mouseenter',function(){clearTimeout(PK.hd);});e.addEventListener('mouseleave',function(){pkHideSoon();});
+  e.addEventListener('click',function(ev){if(ev.target.closest('button'))pkHide();});}return e;}
+function pkHtml(t){var col=t.ball==='wait'?'wait':'me',H=workHist(t).filter(function(x){return !RPL.test(String(x.t))&&String(x.t||'').trim();}).slice(-4).reverse();
+  var meta=[wkStageTag(t,col),qPill(t)].join('')+(t._m?'<span class="pkm">'+esc(t._m)+'</span>':''),wd=waitDays(t);
+  var b='<button class="pkw" onclick="pick(\'t:'+t.id+'\');setAct(\''+t.id+'\',\'progress\')">💬 寫進度</button>'+
+    (t.ball==='wait'?'<button onclick="ovNudge(\''+t.id+'\')">✓ 催過了</button>':'')+'<button onclick="pick(\'t:'+t.id+'\')">打開全部 ›</button>';
+  return '<div class="pkt"><span class="pkc" style="--h:'+hue(t.customer||'其他')+'">'+esc(t.customer||'其他')+'</span>'+esc(t.short||shortOf(t.title))+'</div>'+
+    (meta?'<div class="pkmeta">'+meta+'</div>':'')+
+    (H.length?'<div class="pkh">'+H.map(function(x){var tx=String(x.t).replace(/^(進度|處理)[：:]\s*/,'').split('\n')[0];return '<div><b>'+(x.d?md(x.d):'')+'</b>'+esc(tx.length>90?tx.slice(0,90)+'…':tx)+'</div>';}).join('')+'</div>':'<div class="pke">還沒有進度紀錄</div>')+
+    (t.ball==='wait'&&wd>0?'<div class="pke">等了 '+wd+' 個工作日</div>':'')+'<div class="pkb">'+b+'</div>';}
+function pkShow(card,mob){var id=card.getAttribute('data-pk'),t=caseById(id);if(!t)return;if(U.sel==='t:'+id&&U.panel)return;
+  var e=pkEl();PK.id=id;e.innerHTML=pkHtml(t);e.className=mob?'mob on':'on';
+  if(!mob){var r=card.getBoundingClientRect(),W=Math.min(360,window.innerWidth-24),x=r.right+10;if(x+W>window.innerWidth-8)x=Math.max(8,r.left-W-10);
+    e.style.width=W+'px';e.style.left=x+'px';e.style.right='';var h=e.offsetHeight,y=Math.min(Math.max(8,r.top-6),window.innerHeight-h-8);e.style.top=y+'px';}
+  else{e.style.left=e.style.top=e.style.width='';}}
+function pkHide(){clearTimeout(PK.tm);clearTimeout(PK.hd);PK.id='';var e=document.getElementById('peek');if(e)e.className='';}
+function pkHideSoon(){clearTimeout(PK.hd);PK.hd=setTimeout(pkHide,220);}
+(function(){var hov=window.matchMedia&&window.matchMedia('(hover:hover)').matches;
+  document.addEventListener('mouseover',function(ev){if(!hov)return;var c=ev.target.closest&&ev.target.closest('.wkc[data-pk]');
+    if(!c){if(PK.id||PK.tm){clearTimeout(PK.tm);PK.tm=0;if(!(ev.target.closest&&ev.target.closest('#peek')))pkHideSoon();}return;}
+    clearTimeout(PK.hd);if(PK.id===c.getAttribute('data-pk'))return;clearTimeout(PK.tm);PK.tm=setTimeout(function(){PK.tm=0;if(c.isConnected)pkShow(c,false);},PK.id?120:320);});
+  document.addEventListener('mousedown',function(ev){if(PK.id&&!(ev.target.closest&&ev.target.closest('#peek')))pkHide();});
+  window.addEventListener('wheel',function(){if(PK.id)pkHide();},{passive:true});
+  document.addEventListener('touchstart',function(ev){var c=ev.target.closest&&ev.target.closest('.wkc[data-pk]');if(PK.id&&!(ev.target.closest&&ev.target.closest('#peek'))){pkHide();PK.eat=Date.now();}
+    if(!c||ev.target.closest('button'))return;var p=ev.touches[0];PK.sx=p.clientX;PK.sy=p.clientY;clearTimeout(PK.lp);
+    PK.lp=setTimeout(function(){PK.lp=0;pkShow(c,true);PK.eat=Date.now();if(navigator.vibrate)navigator.vibrate(15);},500);},{passive:true});
+  document.addEventListener('touchmove',function(ev){if(!PK.lp)return;var p=ev.touches[0];if(Math.abs(p.clientX-PK.sx)>8||Math.abs(p.clientY-PK.sy)>8){clearTimeout(PK.lp);PK.lp=0;}},{passive:true});
+  document.addEventListener('touchend',function(){clearTimeout(PK.lp);PK.lp=0;},{passive:true});
+  document.addEventListener('click',function(ev){if(PK.eat&&Date.now()-PK.eat<700&&!(ev.target.closest&&ev.target.closest('#peek'))){ev.stopPropagation();ev.preventDefault();PK.eat=0;}},true);
+  document.addEventListener('contextmenu',function(ev){if(PK.id&&ev.target.closest&&ev.target.closest('.wkc[data-pk]'))ev.preventDefault();});})();
 /* 🔁 這台以前也壞過（v198）：事項掛了機台 → 比對這台的機台履歷（機台清單 G 欄「M/D 標題：結果」）＋近 4 個月工作紀錄，
  * 跟這件講到同一個部位（Z 軸、馬達、真空…）才算重複；卡片標一句、詳細頁最上面列歷次＋複製給原廠 */
 var RP_PARTS=['X軸','Y軸','Z軸','R軸','θ軸','T軸','馬達','皮帶','滑軌','導軌','螺桿','軸承','真空','吸嘴','吸盤','Chuck','手臂','Robot','EEF','Fork','感測器','Sensor','加熱','溫控','溫度','漏氣','漏水','漏油','異音','震動','當機','Alarm','報警','鏡頭','CCD','雷射','Laser','電源','氣缸','電磁閥','Encoder','編碼器','Driver','驅動器','PLC','電路板','控制器','Wafer','卡片','對位','原點','Loadport','Door','針頭','點膠','Valve','閥','Pump','幫浦','風扇','面板','觸控','UPS','軟體'];
