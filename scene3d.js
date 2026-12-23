@@ -1,7 +1,7 @@
 /* 🏔️ 每日立體風景（three.js）：跟 theme.js 同一天同一個地方，換成真的 3D 場景。
  * SCENE3D.mount(el, T) 放進 el；同一個地方＋時段不會重畫。20 秒沒動滑鼠、捲到看不見、分頁在背景、設定減少動態時會停下來省電。 */
 (function (G) {
-  var R = null, cv, scene, cam, el, key = '', car, spin = [], raf = 0, last = 0, t = 0, mx = 0, mxx = 0, act = 0, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var R = null, cv, scene, cam, el, key = '', car, spin = [], raf = 0, last = 0, t = 0, mx = 0, mxx = 0, act = 0, asp = 3, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   var X = 74, Z = 56; // 地形寬、深
   function hash(x, y) { var s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }
   function noise(x, y) { var a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); return (hash(a, b) * (1 - u) + hash(a + 1, b) * u) * (1 - v) + (hash(a, b + 1) * (1 - u) + hash(a + 1, b + 1) * u) * v; }
@@ -29,7 +29,7 @@
     var hem = new TH.HemisphereLight(P.sky, mixc(k.low, '#554433', .4), P.hi), sun = new TH.DirectionalLight(P.sun, P.si); sun.position.set(P.pos[0], P.pos[1], P.pos[2]); sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .12; sun.shadow.bias = -.0008; var sc = sun.shadow.camera; sc.left = -40; sc.right = 40; sc.top = 32; sc.bottom = -32; sc.far = 120; scene.add(hem, sun);
     var M = function (c, o) { o = o || {}; o.color = c; o.roughness = .92; o.flatShading = o.flat !== false; delete o.flat; return new TH.MeshStandardMaterial(o); };
-    var H = function (x, z) { var h = k.h(x, z), d = Math.abs(z - roadZ(x)); h *= 1 - .3 * ss(4, 14, h); return h * ss(1.2, 5, d) + .55 * (1 - ss(1.2, 5, d)); };
+    var H = function (x, z) { var h = k.h(x, z), d = Math.abs(z - roadZ(x)); h *= 1 - .3 * ss(4, 14, h); return h * ss(1.2, 5, d) + .55 * (1 - ss(1.2, 5, d)); }, H0 = H; H = function (x, z) { var h = H0(x, z); return z > roadZ(x) ? Math.min(h, .55) : h; }; // 馬路前面的地不高過路面，車才不會被擋
     // 地形
     var g = new TH.PlaneGeometry(X + 26, Z, 170, 96); g.rotateX(-Math.PI / 2); g.translate(0, 0, -6); g = g.toNonIndexed(); var p = g.attributes.position, i, col = new Float32Array(p.count * 3), a = C(k.top), b = C(k.mid), c = C(k.low), rk = C(k.rock), sn = C('#fbfdff'), q = C('#000'), A = new TH.Vector3(), B = new TH.Vector3(), N = new TH.Vector3();
     for (i = 0; i < p.count; i++) p.setY(i, H(p.getX(i), p.getZ(i)));
@@ -49,7 +49,7 @@
     // 植物
     var seed = 1, geo = { cone: function () { return new TH.ConeGeometry(.62, 2, 7).translate(0, 1.25, 0); }, ball: function () { return new TH.IcosahedronGeometry(.85, 1).translate(0, 1.45, 0); }, cypress: function () { return new TH.ConeGeometry(.36, 3, 7).translate(0, 1.6, 0); }, palm: function () { var v = [], n = 8; for (var i = 0; i < n; i++) { var a = i / n * 6.283, c = Math.cos(a), s = Math.sin(a), w = .24, m = [c * .75 , 2.75, s * .75], e = [c * 1.5, 2.0 + i % 2 * .25, s * 1.5], l = [m[0] - s * w, 2.6, m[2] + c * w], r = [m[0] + s * w, 2.6, m[2] - c * w], o = [0, 2.35, 0]; [[o, l, m], [o, m, r], [m, l, e], [m, e, r]].forEach(function (t) { t.forEach(function (q) { v.push(q[0], q[1], q[2]); }); }); } var g = new TH.BufferGeometry(); g.setAttribute('position', new TH.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); return g; } };
     k.trees.forEach(function (tr) {
-      var list = [], g0 = 0; while (list.length < tr[2] && g0++ < 4000) { var x = (rnd(++seed) - .5) * (X - 4), z = -26 + rnd(++seed) * 45, h = H(x, z); if (Math.abs(z - roadZ(x)) < 1.9 || (k.water != null && h < k.water + .3) || (k.snow && h > k.snow * .6) || h > 11 || noise(x * .13 + tr[2], z * .13) < .4 || (z > 12 && rnd(++seed) < .85)) continue; list.push([x, h, z, tr[3] * (.7 + rnd(++seed) * .7)]); }
+      var list = [], g0 = 0; while (list.length < tr[2] && g0++ < 4000) { var x = (rnd(++seed) - .5) * (X - 4), z = -26 + rnd(++seed) * 45, h = H(x, z); if (z > roadZ(x) - 1.9 || (k.water != null && h < k.water + .3) || (k.snow && h > k.snow * .6) || h > 11 || noise(x * .13 + tr[2], z * .13) < .4 || (z > 12 && rnd(++seed) < .85)) continue; list.push([x, h, z, tr[3] * (.7 + rnd(++seed) * .7)]); }
       var m = new TH.InstancedMesh(geo[tr[0]](), M(tr[1], tr[0] === 'palm' ? { side: 2 } : {}), list.length), s = new TH.InstancedMesh(new TH.CylinderGeometry(.09, .13, tr[0] === 'palm' ? 2.2 : 1, 5).translate(0, tr[0] === 'palm' ? 1.1 : .4, 0), M('#6d5139'), list.length), cc = C(tr[1]);
       list.forEach(function (v, i) { o.position.set(v[0], v[1] - .1, v[2]); o.rotation.set(0, v[3] * 9, 0); o.scale.set(v[3], v[3], v[3]); o.updateMatrix(); m.setMatrixAt(i, o.matrix); s.setMatrixAt(i, o.matrix); m.setColorAt(i, cc.clone().offsetHSL((rnd(i) - .5) * .03, 0, (rnd(i + 50) - .5) * .1).multiplyScalar(1 / 1)); });
       m.material.color.set('#fff'); m.castShadow = s.castShadow = true; m.receiveShadow = true; scene.add(m, s);
@@ -73,13 +73,21 @@
     if (k.mist) for (i = 0; i < 9; i++) puff(-34 + i * 8.5, 7.4 + rnd(i) * .8, -25 - rnd(i + 5) * 2, 2.6);
     if (k.aurora && T.phase !== 'day') { var ac = document.createElement('canvas'); ac.width = 256; ac.height = 64; var ax = ac.getContext('2d'); for (i = 0; i < 256; i++) { var gr = ax.createLinearGradient(0, 0, 0, 64), al = .25 + .75 * noise(i * .06, 3); gr.addColorStop(0, 'rgba(140,110,255,0)'); gr.addColorStop(.45, 'rgba(110,150,255,' + al * .35 + ')'); gr.addColorStop(.85, 'rgba(80,255,190,' + al * .9 + ')'); gr.addColorStop(1, 'rgba(80,255,190,0)'); ax.fillStyle = gr; ax.fillRect(i, 0, 1, 64); } var at2 = new TH.CanvasTexture(ac); [0, 1].forEach(function (n) { var ag = new TH.PlaneGeometry(120, 11, 60, 1), ap = ag.attributes.position; for (i = 0; i < ap.count; i++) ap.setZ(i, Math.sin(ap.getX(i) * .16 + n * 2) * 4); var am = new TH.Mesh(ag, new TH.MeshBasicMaterial({ map: at2, transparent: true, depthWrite: false, side: 2, blending: TH.AdditiveBlending, fog: false, opacity: T.night ? .95 : .4 })); am.position.set(n * 12 - 4, 13 + n * 1.5, -33 - n * 4); scene.add(am); }); }
     // 車
-    car = new TH.Group(); bx(car, '#fdfcf9', 0, .22, 0, 2, .5, .95); bx(car, '#fdfcf9', -.15, .7, 0, 1.2, .46, .85); bx(car, '#3f5a68', -.15, .76, 0, 1.24, .3, .87); [-.6, .62].forEach(function (x) { [-.46, .46].forEach(function (z) { var w = new TH.Mesh(new TH.CylinderGeometry(.23, .23, .14, 12), M('#2a2c30')); w.rotation.x = Math.PI / 2; w.position.set(x, .23, z); car.add(w); }); }); bx(car, '#fff2c9', 1.01, .38, .3, .04, .16, .2, 1); bx(car, '#fff2c9', 1.01, .38, -.3, .04, .16, .2, 1); car.scale.setScalar(.95); scene.add(car);
+    car = new TH.Group(); bx(car, '#fdfcf9', 0, .22, 0, 2, .5, .95); bx(car, '#fdfcf9', -.15, .7, 0, 1.2, .46, .85); bx(car, '#3f5a68', -.15, .76, 0, 1.24, .3, .87); [-.6, .62].forEach(function (x) { [-.46, .46].forEach(function (z) { var w = new TH.Mesh(new TH.CylinderGeometry(.23, .23, .14, 12), M('#2a2c30')); w.rotation.x = Math.PI / 2; w.position.set(x, .23, z); car.add(w); }); }); bx(car, '#fff2c9', 1.01, .38, .3, .04, .16, .2, 1); bx(car, '#fff2c9', 1.01, .38, -.3, .04, .16, .2, 1); car.traverse(function (o) { o.castShadow = false; }); // 陰影只算一次，車會動，所以影子畫成跟著車的一塊
+    var sd = new TH.Mesh(new TH.PlaneGeometry(2.3, 1.25), new TH.MeshBasicMaterial({ color: '#000', transparent: true, opacity: T.night ? .35 : .28, depthWrite: false })); sd.rotation.x = -Math.PI / 2; sd.position.y = .03; car.add(sd); scene.add(car);
     if (T.night) { var hl = new TH.SpotLight('#ffe3a6', 60, 13, .5, .7, 1.4); hl.position.set(1, .6, 0); hl.target.position.set(7, -.4, 0); car.add(hl, hl.target); }
     R.shadowMap.needsUpdate = true;
   }
   function mixc(a, b, t) { return '#' + new G.THREE.Color(a).lerp(new G.THREE.Color(b), t).getHexString(); }
-  function size() { if (!R || !el) return; var w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; var s = R.getSize(new G.THREE.Vector2()); if (s.x !== w || s.y !== h) { R.setSize(w, h, false); } cam.aspect = w / h; cam.fov = w / h > 7 ? 13 : w / h > 3 ? 23 : w / h > 2.2 ? 26 : w / h > 1.5 ? 30 : 36; cam.updateProjectionMatrix(); }
-  function draw() { if (!R || !scene) return; size(); mxx += (mx - mxx) * .08; var cx = ((t * 1.5 + 14) % (X - 6)) - (X - 6) / 2; car.position.set(cx, .66, roadZ(cx) + .4); car.rotation.y = -Math.atan(.187 * Math.cos(cx * .11 + .6)); cam.position.set(Math.sin(t * .05) * 1.6 + mxx * 2.4, 9.6, 38); cam.lookAt(mxx * .8, cam.fov < 15 ? 3.2 : 3.9, -4); R.render(scene, cam); }
+  function size() { if (!R || !el) return; var w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; var s = R.getSize(new G.THREE.Vector2()); if (s.x !== w || s.y !== h) { R.setSize(w, h, false); } asp = w / h; cam.aspect = asp; cam.fov = asp > 6.5 ? 14 : asp > 4.4 ? 17 : asp > 3 ? 21 : asp > 2.2 ? 26 : asp > 1.5 ? 30 : 36; cam.updateProjectionMatrix(); }
+  // 扁的橫幅：鏡頭放低、對準馬路，讓路和車落在畫面下方三分之一，不會被裁掉
+  function draw() {
+    if (!R || !scene) return; size(); mxx += (mx - mxx) * .08;
+    var flat = asp > 3, cy = flat ? 4.9 : 9.6, half = cam.fov / 2 * Math.PI / 180, ds = 26.5, down = Math.atan((cy - .9) / ds), pit = down - Math.atan(Math.tan(half) * (flat ? .5 : .6));
+    var W = Math.min(X / 2 - 3, Math.tan(half) * asp * ds + 2), cx = ((t * 1.5 + W * 1.15) % (W * 2)) - W;
+    car.scale.setScalar(flat ? 1.3 : 1); car.position.set(cx, .66, roadZ(cx) + .4); car.rotation.y = -Math.atan(.187 * Math.cos(cx * .11 + .6));
+    cam.position.set(Math.sin(t * .05) * 1.6 + mxx * 2.4, cy, 38); cam.lookAt(mxx * .8, cy - Math.tan(pit) * 42, -4); R.render(scene, cam);
+  }
   function loop(n) { raf = requestAnimationFrame(loop); if (document.hidden || n - act > 20000 || n - last < 40 || !el.isConnected || el.getBoundingClientRect().bottom < 0) return; var dt = Math.min(.1, (n - last) / 1000); last = n; t += dt; spin.forEach(function (c, i) { c.position.x += dt * (.12 + i % 3 * .05); if (c.position.x > 42) c.position.x = -42; }); draw(); }
   G.SCENE3D = {
     ok: function () { return !!R; }, draw: draw, at: function (v) { t = v; draw(); },
