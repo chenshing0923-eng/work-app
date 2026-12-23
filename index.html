@@ -1640,6 +1640,10 @@ body.themed.night .wfhc,body.themed.night .wfhclk,body.themed.night .wfhsay{back
 #peek .pkh b{font-weight:400;color:#8a7a68;margin-right:7px;font-size:12px}#peek .pke{color:#8a7a68;font-size:12px;margin-top:6px}
 #peek .pkb{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}#peek .pkb button{border:1px solid #d9c9b3;background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;color:#3a2f26;cursor:pointer}
 #peek .pkb button.pkw{border-color:#B5652B;color:#B5652B;font-weight:700}#peek .pkb button:hover{background:#fbf4ec}
+#peek .pkq{margin-top:10px;padding-top:9px;border-top:1px solid #EEE4D6;display:flex;flex-wrap:wrap;gap:6px}#peek .pkq small{width:100%;font-size:12.5px;font-weight:700;color:#8a7a68}
+#peek .pkq button{border:1px solid #E3D7C8;background:#FFFAF3;border-radius:10px;padding:6px 11px;font-size:13.5px;font-weight:600;color:#3a2f26;cursor:pointer}#peek .pkq button:hover{border-color:#B5652B;background:#F7E9DA}#peek.mob .pkq button,#peek.mob .pkb button{min-height:44px;font-size:15px}
+/* 報帳：打開（上）和做完了（下）分開，做完了改細框，不會一眼先按到它 */
+.kt{gap:0;padding:0 0 7px}.ktm{padding:9px 4px 8px;border-radius:12px 12px 0 0}.ktm:hover{background:#EEF5FF}.kst{margin:9px 7px 0;position:relative}.kst.m{margin-top:0}.kst.a,.kst.g{padding:4px 0}.kst.a{background:#fff;color:#92600A;border:1px solid #E9C46A}.kst.a:hover{background:#FEF3C7}.kt .kst.a::before,.kt .kst.g::before{content:"";position:absolute;left:-7px;right:-7px;top:-9px;border-top:1px dashed #E5D5AE}
 /* 今天去哪一鍵選＋等待中收起露出拖太久的 */
 .dq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-2px 0 14px}.nrow>.dq{margin:0}.dq small{font-size:13.5px;font-weight:700;color:#5b4a3c;background:rgba(255,253,249,.9);border-radius:10px;padding:5px 10px}
 .dq button{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid #E3D7C8;background:#FFFDF9;font-size:15.5px;font-weight:700;color:#3A2E25;cursor:pointer}.dq button:hover{border-color:#B5652B}.dqg{display:inline-flex;align-items:center;border:1px solid #E3D7C8;border-radius:12px;background:#FFFDF9;overflow:hidden}.dqg i{font-style:normal;font-size:15.5px;font-weight:800;color:#3A2E25;padding:0 3px 0 11px}.dqg button{border:0;border-radius:0;padding:0 10px;color:#8F4516}.dqg button+button{border-left:1px solid #E3D7C8}.dqg button:hover{background:#F7E9DA}.dq .mo{color:#7a6a5c;font-weight:600}
@@ -1988,12 +1992,27 @@ function pkEl(){var e=document.getElementById('peek');if(!e){e=document.createEl
   e.addEventListener('click',function(ev){if(ev.target.closest('button'))pkHide();});}return e;}
 function pkHtml(t){var col=t.ball==='wait'?'wait':'me',H=workHist(t).filter(function(x){return !RPL.test(String(x.t))&&String(x.t||'').trim();}).slice(-4).reverse();
   var meta=[wkStageTag(t,col),qPill(t)].join('')+(t._m?'<span class="pkm">'+esc(t._m)+'</span>':''),wd=waitDays(t);
-  var b='<button class="pkw" onclick="pick(\'t:'+t.id+'\');setAct(\''+t.id+'\',\'progress\')">💬 寫進度</button>'+
+  var b='<button class="pkw" onclick="pick(\'t:'+t.id+'\');setAct(\''+t.id+'\',\'progress\')">💬 自己寫</button>'+
     (t.ball==='wait'?'<button onclick="ovNudge(\''+t.id+'\')">✓ 催過了</button>':'')+'<button onclick="pick(\'t:'+t.id+'\')">打開全部 ›</button>';
   return '<div class="pkt"><span class="pkc" style="--h:'+hue(t.customer||'其他')+'">'+esc(t.customer||'其他')+'</span>'+esc(t.short||shortOf(t.title))+'</div>'+
     (meta?'<div class="pkmeta">'+meta+'</div>':'')+
     (H.length?'<div class="pkh">'+H.map(function(x){var tx=String(x.t).replace(/^(進度|處理)[：:]\s*/,'').split('\n')[0];return '<div><b>'+(x.d?md(x.d):'')+'</b>'+esc(tx.length>90?tx.slice(0,90)+'…':tx)+'</div>';}).join('')+'</div>':'<div class="pke">還沒有進度紀錄</div>')+
-    (t.ball==='wait'&&wd>0?'<div class="pke">等了 '+wd+' 個工作日</div>':'')+'<div class="pkb">'+b+'</div>';}
+    (t.ball==='wait'&&wd>0?'<div class="pke">等了 '+wd+' 個工作日</div>':'')+
+    '<div class="pkq"><small>按一下就記好</small>'+pkPhr(t).map(function(p){return '<button onclick="pkSay(\''+t.id+'\',\''+jsq(p)+'\')">'+esc(p)+'</button>';}).join('')+'</div><div class="pkb">'+b+'</div>';}
+/* 小視窗裡直接按片語記進度（不用開詳細頁）：我的片語在前，其他照平常用的次數排，再加這家常問的人 */
+var PHR_OPEN=/(詢問|傳給|發信給|[給問請跟和叫])$/;
+function pkPhr(t){var cu=t.customer||'客戶',tx=[];['tracking','parked','watch','wmat'].forEach(function(k){(D[k]||[]).forEach(function(x){(x.hist||[]).forEach(function(h){tx.push(String(h.t));});});});
+  var cnt=function(p){var k=p.replace('{客}','');return tx.filter(function(x){return x.indexOf(k)>=0;}).length;},ok=function(p){return !PHR_OPEN.test(p);};
+  var a=phrMine().filter(ok).slice(0,3),def=PHR_DEF.filter(ok).map(function(p,i){return {p:p.replace(/\{客\}/g,cu),n:cnt(p),i:i};}).sort(function(x,y){return y.n-x.n||x.i-y.i;}).map(function(x){return x.p;});
+  def.forEach(function(p){if(a.length<6&&a.indexOf(p)<0)a.push(p);});
+  phrNames(t).slice(0,2).forEach(function(n){var p='已詢問'+n;if(a.indexOf(p)<0)a.push(p);});return a;}
+function pkSay(id,p){var t=caseById(id);if(!t||!PK.id)return;if(G2.inactive)return toast('這個分頁已停用，請按「在這裡繼續」',true);pkHide();
+  var o=t.ball||'',nb=ballAuto(p),mv=nb&&nb!==o&&!/^(park|watch|mat)$/.test(o),ln={d:D.today,t:'進度：'+p,k:'progress'};
+  t.hist=(t.hist||[]).concat([ln]);if(mv)t.ball=nb;render();
+  var undo=function(){var t2=caseById(id);if(!t2)return;var h=t2.hist||[],k=-1;h.forEach(function(x,i){if(x.d===ln.d&&x.t===ln.t)k=i;});if(k>=0)h.splice(k,1);if(mv)t2.ball=o;render();
+    if(mv)send({act:'ball',id:id,ball:o},'');send({act:'histdel',id:id,d:ln.d,o:'N'+md(ln.d)+' '+ln.t},'↩ 復原了，這行沒有記');};
+  if(mv)send({act:'ball',id:id,ball:nb},'');
+  send({act:'progress',id:id,note:p,due:'',content:'',type:'',status:'',next:''},'✓ 記好了：'+p+(mv?(nb==='me'?'（換我處理）':'（等對方）'):''),undo);}
 function pkShow(card,mob){var id=card.getAttribute('data-pk'),t=caseById(id);if(!t)return;if(U.sel==='t:'+id&&U.panel)return;
   var e=pkEl();PK.id=id;e.innerHTML=pkHtml(t);e.className=mob?'mob on':'on';
   if(!mob){var r=card.getBoundingClientRect(),W=Math.min(360,window.innerWidth-24),x=r.right+10;if(x+W>window.innerWidth-8)x=Math.max(8,r.left-W-10);
@@ -5838,7 +5857,7 @@ function catTiles(desk){var cn=curNav(),K=wkData(),wd=isWorkday(),mo=D.money||{}
   if(desk){var dd=+D.today.slice(8),inM=dd>=12&&dd<=25,wday=pd(D.today).getDay(),wrWin=wday===5||wday===6||wday===0;
     var wrD=tlDone('wr','w'),b0=tlDone('bpm0','m'),b1=tlDone('bpm1','m');
     // 一行三格：上面點了進去做；下面的小膠囊＝完成（做完了按）／✓ 已完成（按了可以取消）
-    var kt=function(k,ic,t,done,win,idle,on,msg){var st=done?'<button class="kst g" title="按這裡取消完成" onclick="event.stopPropagation();tlUndo(\''+k+'\',\''+t+'\')">✓ 完成了</button>':win?'<button class="kst a" title="做完了按這裡" onclick="event.stopPropagation();tlFin(\''+k+'\',\''+msg+'\')">按完成</button>':'<span class="kst m">'+idle+'</span>';
+    var kt=function(k,ic,t,done,win,idle,on,msg){var st=done?'<button class="kst g" title="按這裡取消完成" onclick="event.stopPropagation();tlUndo(\''+k+'\',\''+t+'\')">✓ 完成了</button>':win?'<button class="kst a" title="做完了按這裡" onclick="event.stopPropagation();tlFin(\''+k+'\',\''+msg+'\')">做完了</button>':'<span class="kst m">'+idle+'</span>';
       return '<div class="kt'+(done?' ok':win?' due':'')+'"><button class="ktm" onclick="event.stopPropagation();'+on+'">'+ic+'<b>'+t+'</b></button>'+st+'</div>';};
     w+='<div class="csep"></div><div class="ktl">'+
       kt('wr',IC2.doc,'週報',wrD,wrWin,'每週五','wrGo()','✓ 這週週報做好了')+
