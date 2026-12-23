@@ -990,7 +990,9 @@ function dashActCore(a) {
         } else throw new Error('這一行不能刪');
       } else if (a.act === 'progress') {
         if (!note) throw new Error('要寫一下進度');
-        caseNote(id, title, dmd + ' 進度：' + note + (due ? '，下次 ' + fmt(parseYmd(due), 'M/d') : ''));
+        // on＝信件那天的日期（一鍵記進工作板）：進度標「消息是哪天的」，不是按下去那天
+        const on = /^\d{4}-\d\d-\d\d$/.test(String(a.on || '')) && String(a.on) <= fmt(new Date(), 'yyyy-MM-dd') ? fmt(parseYmd(a.on), 'M/d') : dmd;
+        caseNote(id, title, on + ' 進度：' + note + (due ? '，下次 ' + fmt(parseYmd(due), 'M/d') : ''));
         if (due) { TS.patch(id, { due: due }); syncTaskRow({ id: id, title: title }, { due: due }); }
       } else if (a.act === 'move') {
         if (!due && !a.clear) throw new Error('要選日期');
