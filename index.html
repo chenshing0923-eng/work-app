@@ -1784,6 +1784,18 @@ body.nx:not(.wide) .kpis2{flex-wrap:wrap;background:var(--sf);border-radius:16px
 .pktab{display:flex;gap:3px;background:#F1E9DD;border-radius:10px;padding:3px;margin:10px 0 2px}.pktab button{flex:1;border:0;background:none;border-radius:8px;height:32px;font:600 13.5px/1 inherit;font-family:inherit;color:#7A6E62;cursor:pointer}.pktab button.on{background:#fff;color:#2F2822;box-shadow:0 1px 3px rgba(60,45,30,.15)}#peek.mob .pktab button{height:44px}
 .mlb{padding:8px 0 2px;font-size:14.5px;line-height:1.6;color:#2F2822}.mlo b{font-size:15px}.mlo i{font-style:normal;font-size:12.5px;color:#7A6E62;margin-left:8px}.mlo p{margin:3px 0}.mlo small{display:block;font-size:12.5px;color:#7A6E62;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mlp{display:block;font-size:12.5px;color:#7A6E62;border-top:1px solid #EEE4D6;margin:9px 0 4px;padding-top:8px}.mlb .mu,.lx .mu{color:#7A6E62;font-size:13px}
 body.nx .wkfl{z-index:2}
+/* 首頁：一件事一張卡 */
+.hnh{display:flex;align-items:baseline;gap:10px;margin:18px 2px 10px}.hnh h2{margin:0;font-size:21px;font-weight:700;color:var(--ik)}.hnh.s h2{font-size:17px}.hnh small{font-size:13px;color:var(--mu)}.hnh button{margin-left:auto;align-self:center;height:38px;padding:0 16px;border:0;border-radius:10px;background:var(--sf);box-shadow:var(--sh);color:var(--ik);font:600 14.5px/1 inherit;font-family:inherit;cursor:pointer}.hnh button.due{background:var(--ac);color:#fff}
+.hng3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.hn{background:var(--sf);border-radius:18px;box-shadow:var(--sh);overflow:hidden;min-width:0}.hnb{display:grid;grid-template-columns:168px minmax(0,1fr);width:100%;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}.hnb:focus-visible{outline:3px solid var(--ac);outline-offset:-3px;border-radius:18px}
+.hni{display:block;position:relative;height:100%;min-height:158px;overflow:hidden;background:hsl(var(--h),24%,93%)}.hni img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.hni u{position:absolute;left:12px;bottom:10px;text-decoration:none;background:#fffdf9;color:#2F2822;font-size:13.5px;font-weight:700;border-radius:8px;padding:4px 10px}
+.hn.ni .hnb{display:block}.hn.ni .hni{height:auto;min-height:0;background:none;padding:15px 17px 0}.hn.ni .hni u{position:static;display:inline-block;background:hsl(var(--h),30%,92%);color:hsl(var(--h),38%,28%)}
+.hnt{display:block;padding:15px 17px 15px}.hnt b{display:block;font-size:17px;font-weight:700;line-height:1.4;color:var(--ik)}.hns{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:4px 0 7px;font-size:15px;line-height:1.6;color:#4C433B}.hn.op .hns{display:block}.hnt small{font-size:13px;color:var(--mu)}
+.hng3>.hn.op{grid-column:1/-1}.hnm{padding:0 17px 15px}.hnl{border-top:1px solid var(--ln);padding:10px 0}.hnl p{margin:0 0 4px;font-size:15px;line-height:1.6;color:#4C433B}.hnl small{display:block;font-size:13px;line-height:1.55;color:var(--mu);overflow-wrap:anywhere}.hnl button,.hnl button .xi{color:var(--ac)}.hnl button{border:0;background:none;padding:9px 0 3px;font:600 14px/1 inherit;font-family:inherit;cursor:pointer}
+.hng{width:100%;height:42px;border:0;border-radius:11px;background:#FBEBDC;color:#8D4614;font:600 15px/1 inherit;font-family:inherit;cursor:pointer}
+.hnin{display:flex;align-items:center;gap:10px;width:100%;margin:14px 0 0;padding:0 17px;height:52px;border:0;border-radius:14px;background:#FBEBDC;color:#8D4614;font:inherit;font-size:16px;cursor:pointer;text-align:left}.hnin span{margin-left:auto;font-weight:600;font-size:14.5px}
+.hne{background:var(--sf);border-radius:18px;box-shadow:var(--sh);padding:26px 20px;color:var(--mu);font-size:15px}.hnmore{display:block;margin:12px auto 0;height:40px;padding:0 18px;border:0;background:none;color:var(--ac);font:600 15px/1 inherit;font-family:inherit;cursor:pointer}.hnst{margin-top:18px}.hnf{margin:18px 2px 0;text-align:right}.hnf button{border:0;background:none;color:var(--mu);font:600 14px/1 inherit;font-family:inherit;height:36px;cursor:pointer}body.nx .rwp,body.nx .impp{margin:0 0 14px}
+body.nx:not(.wide) .hng3{grid-template-columns:minmax(0,1fr)!important;gap:12px}body.nx:not(.wide) .hn:not(.ni) .hnb{grid-template-columns:104px minmax(0,1fr)}body.nx:not(.wide) .hn:not(.ni) .hni{min-height:128px}body.nx:not(.wide) .hni u{left:8px;bottom:8px;padding:3px 8px}body.nx:not(.wide) .hnt{padding:12px 14px 13px}body.nx:not(.wide) .hnh button,body.nx:not(.wide) .hnl button{min-height:44px}
 @media(prefers-reduced-motion:reduce){body.nx *{animation:none!important;transition:none!important}}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
@@ -5764,8 +5776,33 @@ function nxBand(h,title,sub,acts,o){o=o||{};var T=themeInfo();return '<section c
 function nxHi(){var h=new Date().getHours();return (h<5?'夜深了':h<11?'早安':h<14?'午安':h<18?'下午好':'晚安')+'，融';}
 function nxDest(){var dc=D.curDest,bad=!dc&&isWorkday();return '<button class="nxbt '+(dc?'ok':bad?'bad':'')+'" onclick="go(\'work\');U.hx=\'dest\';render()">'+IC2.pin+'<span>'+(dc?'今天去 <b>'+esc(dc)+'</b>':bad?'今天去哪，還沒記':'今天去哪')+'</span></button>';}
 function nxWorkBand(){return nxBand(WIDE()?142:150,'工作',nxHi()+'・'+esc(mdw(D.today)),nxDest().replace("go('work');U.hx='dest'","U.hx=U.hx==='dest'?'':'dest'")+'<button class="nxbt p" onclick="openNew()">'+IC2.plus+'<span>新增事項</span></button>',{pl:WIDE()});}
-function nxHome(){var T=themeInfo(),one=nwOne(),A='<div>'+nwMail()+'</div>',B='<div>'+(one?'<div class="nwone"><span>✦ AI 一句話</span>'+nwLines(one)+'</div>':'')+nwInbox()+nwStock()+'</div>';
-  return nxBand(WIDE()?226:212,nxHi(),esc(mdw(D.today))+(mrState().M.last?'・'+mrShort(mrState().M.last)+' 更新':''),nxDest(),{q:T?esc(T.quote):'',pl:1})+'<div class="nxh">'+(WIDE()?A+B:B.replace(nwInbox(),'').replace(nwStock(),'')+'<div>'+nwMail()+nwInbox()+nwStock()+'</div>')+'</div>';}
+/* 🏠 首頁（融：都是字、有點亂）：一件事一張卡＝機台照片＋客戶＋標題＋一句話，同一件事的信合成一張；主旨、其他信、回信點開才看到。
+ * 沒有東西的區塊不出現；AI 一句話跟信的內容重複，新畫面不再列。文字都照讀信寫的原句，不另外改寫。照片只在對得到事項和機型時才放 */
+function nwSubj(x){return String(x||'').replace(/^(?:\s*(?:(?:re|fw|fwd|aw|回覆|轉寄)\s*[:：]|\[ext\]))+\s*/i,'').trim();}
+function nwTask(x){var to=String(x.to||'').replace(/^(旁觀追蹤)?[：:\s]*/,'').trim();if(!to)return null;var A=[].concat(D.tracking||[],D.wmat||[],D.parked||[],D.watch||[]),c=(/^[\[［](.+?)[\]］]/.exec(to)||[])[1],b=shortOf(to);
+  return A.filter(function(t){return t.title===to||((!c||t.customer===c)&&(t.short||shortOf(t.title))===b);})[0]||A.map(function(t){return {t:t,s:c&&t.customer!==c?0:simTxt(b,t.short||t.title||'')};}).filter(function(o){return o.s>=0.7;}).sort(function(a,b){return b.s-a.s;}).map(function(o){return o.t;})[0]||null;}
+function nxNews(){RWL=[];var S=mrState(),M=S.M,ly=+String(M.last||D.today).slice(0,4),g={},o=[];
+  (M.sum||[]).slice().sort(function(a,b){return mrKey(b.t,ly)-mrKey(a.t,ly);}).forEach(function(x){var t=nwTask(x),sj=nwSubj(x.sub),k=t?'t:'+t.id:'s:'+(x.to||sj||x.who);
+    if(!g[k]){g[k]={k:k,t:t,c:t?t.customer:(/^[\[［](.+?)[\]］]/.exec(x.to||'')||[])[1]||'',ti:t?t.short||shortOf(t.title):shortOf(x.to||'')||sj||x.who||'一封信',L:[],w:0};o.push(g[k]);}
+    g[k].L.push({x:x,i:RWL.push(x)-1});if(nwWatch(x)||(t&&t.ball==='watch'))g[k].w=1;});
+  var mine=function(c){return !c.w||(c.t&&(D.tracking||[]).indexOf(c.t)>=0);};
+  return {S:S,M:M,me:o.filter(mine),wa:o.filter(function(c){return !mine(c);})};}
+function nxCard(c,n){var x=c.L[0].x,op=U.hn===c.k,I=c.t?mInfo(c.t):null,im=I&&imgUrl(I.img),h=hue(c.c||'其他');
+  var ml=function(y,first){return '<div class="hnl">'+(first?'':'<p>'+esc(y.x.s||'')+'</p>')+'<small>'+esc(y.x.who||'')+'　'+esc(y.x.t||'')+'</small>'+((first||nwSubj(y.x.sub)!==nwSubj(x.sub))&&y.x.sub?'<small>主旨：'+esc(y.x.sub)+'</small>':'')+'<button onclick="event.stopPropagation();rwOpen('+y.i+')">✍️ 回這封</button></div>';};
+  return '<article class="hn'+(op?' op':'')+(im?'':' ni')+'" style="--h:'+h+'"><button class="hnb" aria-expanded="'+op+'" onclick="U.hn=U.hn===RWL.keys['+n+']?\'\':RWL.keys['+n+'];render()"><span class="hni">'+(im?'<img src="'+im+'" alt="'+esc(I.n)+'" onerror="this.parentNode.parentNode.parentNode.classList.add(\'ni\');this.remove()">':'')+(c.c?'<u>'+esc(c.c)+'</u>':'')+'</span>'+
+    '<span class="hnt"><b>'+esc(c.ti)+'</b><span class="hns">'+esc(x.s||nwSubj(x.sub))+'</span><small>'+esc(x.who||'')+'・'+esc(x.t||'')+(c.L.length>1?'・共 '+c.L.length+' 封':'')+'</small></span></button>'+
+    (op?'<div class="hnm">'+c.L.map(function(y,i){return ml(y,!i);}).join('')+(c.t?'<button class="hng" onclick="go(\'work\');pick(\'t:'+c.t.id+'\')">打開這件事 ›</button>':'')+'</div>':'')+'</article>';}
+function nxHome(){var T=themeInfo(),N=nxNews(),S=N.S,M=N.M,all=U.hx==='nwm',lim=WIDE()?6:4,me=all?N.me:N.me.slice(0,lim),inb=(D.inbox||[]).length;
+  RWL.keys=N.me.concat(N.wa).map(function(c){return c.k;});
+  var st=S.pend?'等你在 Claude 送出「讀信」':M.last?mrShort(M.last)+' 讀的':'還沒讀過信',sk=nwStock(),hasS=/class="nwr|nwrev/.test(sk);
+  return nxBand(WIDE()?186:190,nxHi(),esc(mdw(D.today)),nxDest(),{q:T?esc(T.quote):'',pl:1})+
+    (inb&&!U.imp?'<button class="hnin" onclick="impInbox()"><b>'+inb+' 筆整理好了，等你看過</b><span>打開 ›</span></button>':'')+
+    '<div class="hnh"><h2>新消息</h2><small>'+(N.me.length?N.me.length+' 件事・':'')+st+'</small><button onclick="mreq()"'+(S.due?' class="due"':'')+'>'+(S.pend?'讀信排隊中':'讀信')+'</button></div>'+
+    (M.st?'<p class="nwst">'+esc(M.st)+'</p>':'')+
+    (me.length?'<div class="hng3 n'+Math.min(me.length,4)+'">'+me.map(function(c,i){return nxCard(c,i);}).join('')+'</div>':'<div class="hne">'+(M.last?'這次沒有新的信':'按「讀信」，靈兒去看 Outlook')+'</div>')+
+    (N.me.length>lim?'<button class="hnmore" onclick="U.hx=U.hx===\'nwm\'?\'\':\'nwm\';render()">'+(all?'收起':'還有 '+(N.me.length-lim)+' 件 ›')+'</button>':'')+
+    (N.wa.length?'<div class="hnh s"><h2>旁觀</h2><small>'+N.wa.length+' 件</small></div><div class="hng3">'+N.wa.map(function(c,i){return nxCard(c,N.me.length+i);}).join('')+'</div>':'')+
+    (hasS?'<div class="hnst">'+sk.replace('<div class="nwe">這 7 天持股沒有新聞</div>','')+'</div>':'');}
 /* 右邊詳細欄沒選東西時：放旁觀追蹤 */
 function nxEmpty(){var W=D.watch||[];return '<div class="nxe"><h2>點一件事，進度會出現在這裡</h2>左邊的清單會一直留著，看完一件直接點下一件。'+nxRecent()+(W.length?'<h3>👀 旁觀追蹤 '+W.length+'</h3>'+W.map(function(t){return '<div class="r" onclick="pick(\'t:'+t.id+'\')"><b>'+(t.customer?esc(t.customer)+'・':'')+esc(t.short||t.title)+'</b><small>'+esc(watchLast(t))+'</small></div>';}).join(''):'')+'</div>';}
 function nxRecent(){var L=[];(D.tracking||[]).forEach(function(t){var h=lastHist(t);if(h&&h.d&&String(h.t||'').trim())L.push({t:t,h:h});});
@@ -5799,7 +5836,7 @@ function nxNav(){var c=curNav(),av=c==='rec'?(U.msub==='rec'?'add':(U.anaV||'spe
     '<div class="nxg">週報・報帳</div>'+ktRow()+
     '<div class="ft"><span id="sync" onclick="saveNow()" style="cursor:pointer" title="按一下：馬上存到雲端＋同步">'+syncText()+'</span><button onclick="openSetup()" title="連線設定" aria-label="連線設定">'+IC.gear+'</button></div></nav>';}
 function nxDesk(M){var mm=U.mode==='money',cn=curNav(),tree=!mm&&U.tab==='tree',wk=cn==='work'&&tree&&U.view==='home',sel=U.sel&&U.sel!=='root',insp=cn==='work'&&tree&&(wk||sel),mo=D.money||{},sub=nxHi()+'・'+esc(mdw(D.today)),band='',body;
-  if(cn==='home')body=nxHome();
+  if(cn==='home')body=(U.imp?impHtml():'')+(U.hx==='mrurl'?mrCard():'')+(U.rw&&!U.rw.tid?rwHtml():'')+nxHome()+'<div class="hnf"><button onclick="impOpen()">貼上 Claude 紀錄</button></div>';
   else if(cn==='tools')body=toolsPage();
   else if(mm){if(U.msub!=='city'){var av=U.msub==='rec'?'rec':U.msub==='asset'||U.msub==='stock'?U.msub:(U.anaV||'spend');
       band=nxBand(108,av==='rec'?(mo.recorded?(mo.zero?'今天沒花錢，讚':'今天花了 '+money(mo.dayOut)):'記一筆'):av==='stock'?'股票':av==='asset'?'資產':'錢花在哪裡',sub,'',{pl:1});}body=moneyPage();}
