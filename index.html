@@ -1641,10 +1641,10 @@ body.themed.night .wfhc,body.themed.night .wfhclk,body.themed.night .wfhsay{back
 #peek .pkb{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}#peek .pkb button{border:1px solid #d9c9b3;background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;color:#3a2f26;cursor:pointer}
 #peek .pkb button.pkw{border-color:#B5652B;color:#B5652B;font-weight:700}#peek .pkb button:hover{background:#fbf4ec}
 /* 今天去哪一鍵選＋等待中收起露出拖太久的 */
-.dq{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-2px 0 14px}.nrow>.dq{margin:0}.dq small{font-size:13.5px;font-weight:700;color:#5b4a3c;background:rgba(255,253,249,.9);border-radius:10px;padding:5px 10px}
-.dq button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #E3D7C8;background:#FFFDF9;font-size:15.5px;font-weight:700;color:#3A2E25;cursor:pointer}.dq button:hover{border-color:#B5652B}.dq .mo{color:#7a6a5c;font-weight:600}
+.dq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-2px 0 14px}.nrow>.dq{margin:0}.dq small{font-size:13.5px;font-weight:700;color:#5b4a3c;background:rgba(255,253,249,.9);border-radius:10px;padding:5px 10px}
+.dq button{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid #E3D7C8;background:#FFFDF9;font-size:15.5px;font-weight:700;color:#3A2E25;cursor:pointer}.dq button:hover{border-color:#B5652B}.dqg{display:inline-flex;align-items:center;border:1px solid #E3D7C8;border-radius:12px;background:#FFFDF9;overflow:hidden}.dqg i{font-style:normal;font-size:15.5px;font-weight:800;color:#3A2E25;padding:0 3px 0 11px}.dqg button{border:0;border-radius:0;padding:0 10px;color:#8F4516}.dqg button+button{border-left:1px solid #E3D7C8}.dqg button:hover{background:#F7E9DA}.dq .mo{color:#7a6a5c;font-weight:600}
 .wkll{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;min-height:42px;padding:7px 12px;margin:0 0 6px;border-radius:10px;background:rgba(255,253,249,.88);cursor:pointer}.wkll:hover{background:#fff}
-.wkll b{font-size:15px;color:#2b221b}.wkll span{font-size:13.5px;color:#75675a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wkll em{font-style:normal;font-size:13.5px;font-weight:800;color:#A85B0A;white-space:nowrap}.wkll.lv2 em{color:#C0352B}
+.wkll b{font-size:15px;color:#2b221b}.wkll u{text-decoration:none;font-size:12.5px;font-weight:700;color:#3F5A68;background:#E1E9EE;border-radius:6px;padding:1px 6px;margin-left:7px}.wkll span{font-size:13.5px;color:#75675a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wkll em{font-style:normal;font-size:13.5px;font-weight:800;color:#A85B0A;white-space:nowrap}.wkll.lv2 em{color:#C0352B}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -2134,8 +2134,8 @@ function wtCusts(){var o={};(D.tracking||[]).forEach(function(t){if(t.ball==='wa
 function wtFoldAllOn(){var L=wtCusts(),o=wtFS();return L.length>0&&L.every(function(c){return o[c];});}
 function wtFoldAll(){var o={};if(!wtFoldAllOn())wtCusts().forEach(function(c){o[c]=1;});lsSet('wa_wtc',o);render();toast(Object.keys(o).length?'等待中都收起來了':'等待中都打開了');}
 /* 等待中收起時，拖太久的還是一件一行露出來（點了打開詳細頁，滑過一樣可以偷看） */
-function wkLate(t){var J=lingJudge(t,'wait'),n=waitDays(t),h=String((lastHist(t)||{}).t||'').replace(/^(進度|處理)[：:]\s*/,'').split('\n')[0];
-  return '<div class="wkll lv'+J.lv+'" data-pk="'+t.id+'" onclick="pick(\'t:'+t.id+'\')"><b>'+esc(t.short||shortOf(t.title))+'</b><span>'+esc(h)+'</span><em>'+(t.due&&t.due<D.today?'逾期':n+' 天')+'</em></div>';}
+function wkLate(t){var J=lingJudge(t,'wait'),n=waitDays(t),st=wkSite(t),h=String((lastHist(t)||{}).t||'').replace(/^(進度|處理)[：:]\s*/,'').split('\n')[0];
+  return '<div class="wkll lv'+J.lv+'" data-pk="'+t.id+'" onclick="pick(\'t:'+t.id+'\')"><b>'+esc(t.short||shortOf(t.title))+(st?'<u>'+esc(st)+'</u>':'')+'</b><span>'+esc(h)+'</span><em>'+(t.due&&t.due<D.today?'逾期':n+' 天')+'</em></div>';}
 function wkBoxes(me,wt,pd,pk,nb){var cf=U.cf||'',g={},order=[];
   var put=function(L,k){L.forEach(function(t){var c=t.customer||'其他';if(!g[c]){g[c]={me:[],wt:[],pd:[],pk:[],mt:[]};order.push(c);}g[c][k].push(t);});};
   put(me,'me');put(pd,'pd');put(wt,'wt');put(pk,'pk');put((D.wmat||[]).filter(function(t){return !cf||(t.customer||'其他')===cf;}),'mt');
@@ -5692,13 +5692,19 @@ function lingHero(){var T=themeInfo(),hr=new Date().getHours(),hi=hr<5?'這麼�
   return '<div class="lhero"><div class="lingw"><img src="'+LING_FULL+'" alt="靈兒"><i class="lglow"></i><i class="lsp a"></i><i class="lsp b"></i><i class="lsp c"></i></div>'+
     '<div class="lbub"><small>靈兒'+(T?'・'+T.place+'・'+T.phaseName:'')+'</small><p>'+say+'</p></div></div>';}
 function themeCard(){var T=themeInfo();if(!T)return '';return '<div class="thc"><small>今日主題・'+T.phaseName+'</small><b>'+T.place+'</b><p>'+T.intro+'</p><q>'+T.quote+'</q></div>';}
-/* 📍 上班日還沒填「今天去哪」→ 直接列常去的地方，按一下就寫進油資（近 60 天去過的排前面，再比次數） */
+/* 📍 上班日還沒填「今天去哪」→ 直接列常去的地方，按一下就寫進油資。
+ * 同一家客戶放一組、廠區分開按（菱生 梧棲｜潭子、美光 直接去｜先到瀚軒）；近 60 天去過的客戶才列，其他的在「其他」。 */
 function destQuick(){if(!needDest()||!isWorkday())return '';
-  var ds=D.dests||[],o=[],cut=add(D.today,-60),put=function(n){if(n&&ds.indexOf(n)>=0&&o.indexOf(n)<0)o.push(n);};
-  put(D.guess);
-  ((D.miles||{}).pl||[]).slice().sort(function(a,b){return (b[4]>=cut)-(a[4]>=cut)||b[1]-a[1];}).forEach(function(x){if(o.length<5)put(x[0]);});
-  put('🏠 居家辦公');if(!o.length)return '';
-  return '<div class="dq"><small>今天去</small>'+o.map(function(n){return '<button onclick="setDest(\''+jsq(n)+'\')">'+esc(n)+'</button>';}).join('')+'<button class="mo" onclick="U.hx=\'dest\';render()">其他 ›</button></div>';}
+  var cs=(D.customers||[]).filter(function(c){return c!=='其他';}),cut=add(D.today,-60),pl={},g={},o=[],HM='🏠 居家辦公',ds=D.dests||[];
+  ((D.miles||{}).pl||[]).forEach(function(x){pl[x[0]]=x;});var seen=Object.keys(pl).length>0;
+  ds.forEach(function(n){if(/^(🏠|🏖|🌴)/.test(n))return;var tail=n.split(/[>➤→＞]/).pop(),c=cs.filter(function(k){return tail.indexOf(k)>=0;})[0]||n;
+    if(!g[c]){g[c]={c:c,L:[],n:0};o.push(g[c]);}var x=pl[n];if(x&&x[4]>=cut)g[c].n+=x[1];
+    var via=n.split(/[>➤→＞]/),lb=n===c?'直接去':via.length>1?'先到'+via[0].trim():n.replace(c,'').trim()||n;g[c].L.push([n,lb]);});
+  if(seen)o=o.filter(function(x){return x.n;}).sort(function(a,b){return b.n-a.n;});o=o.slice(0,6);
+  var bt=function(n,l){return '<button onclick="setDest(\''+jsq(n)+'\')">'+esc(l)+'</button>';};
+  if(!o.length&&ds.indexOf(HM)<0)return '';
+  return '<div class="dq"><small>今天去</small>'+o.map(function(x){return x.L.length===1?bt(x.L[0][0],x.L[0][0]):'<span class="dqg"><i>'+esc(x.c)+'</i>'+x.L.map(function(l){return bt(l[0],l[1]);}).join('')+'</span>';}).join('')+
+    (ds.indexOf(HM)>=0?bt(HM,'🏠 居家'):'')+'<button class="mo" onclick="U.hx=\'dest\';render()">其他 ›</button></div>';}
 function destBox(on){var wd=isWorkday(),dc=D.curDest;
   return '<div class="nbx '+(dc?'ok':wd?'bad':'')+'" onclick="'+(on||'go(\'work\');U.hx=\'dest\';render()')+'"><span class="nic">'+IC2.pin+'</span><div><b>今天去哪</b><small>'+(dc?'✓ '+esc(dc):wd?'上班日，還沒記':'今天要出門再記')+'</small></div><em>'+(dc?'改':'記錄')+' ›</em></div>';}
 function addBox(on){var K=wkData();return '<div class="nbx add" onclick="'+(on||'go(\'work\');openNew()')+'"><span class="nic">'+IC2.plus+'</span><div><b>有新的事要做？</b><small>廠商・機台・問題點</small></div><em>'+(K.newT.length?'今天新增 '+K.newT.length:'')+'</em></div>';}
