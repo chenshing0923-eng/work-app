@@ -1436,7 +1436,7 @@ function apiGet(p) {
     let snap = p.fresh === '1' ? null : dashSnapGet();
     if (snap) { const c = CacheService.getScriptCache(), w = c.get('dsnap_w') || '', bw = c.get('dsnap_bw'); if (w && bw !== w && c.get('dsnap_mw') !== w && Date.now() - Number(w) > 60000) snap = null; }
     if (!snap) snap = dashSnapRefresh();
-    if (p.lite !== '1') { try { snap.mread = mreadGet(); snap.inbox = inboxList(); snap.mlink = mlinkGet(); } catch (e) { /* ignore */ } } // 讀信摘要／📥：Claude 直接寫試算表不會讓快照重算 → 每次現讀
+    if (p.lite !== '1') { try { snap.mread = mreadGet(); snap.inbox = inboxList(); snap.mlink = mlinkGet(); snap.ling = lingRead('靈兒分析', 2); snap.minfo = lingRead('機台資料', 1); } catch (e) { /* ignore */ } } // 讀信摘要／📥：Claude 直接寫試算表不會讓快照重算 → 每次現讀
     return apiJson({ ok: true, snap: p.lite === '1' ? liteSnap(snap) : snap });
   } catch (err) { return apiJson({ ok: false, error: String(err && err.message || err) }); }
 }
@@ -2755,7 +2755,7 @@ function mreadGet() {
   } catch (e) { return null; }
 }
 /* ✉️ 信件紀錄（v201，讀信的 Claude 每封信 append 一列）：A 收信時間｜B 寄件人｜C 寄件人信箱｜D 主旨｜E 對方講了什麼｜F 對到的事項 ID｜G 事項標題｜H 讀信時間｜I 資料夾
-   App 只拿「哪封信」（時間／寄件人／主旨），E 欄內容留在後台給 Claude 寫回信用 */
+   App 拿每件事「最近一封信」：時間／寄件人／主旨／c＝E 欄一兩句內容；最後一封是融自己寄的，p＝對方上一封 */
 function mlinkGet() {
   try {
     const sh = inboxBook().getSheetByName('信件紀錄');
@@ -2767,13 +2767,33 @@ function mlinkGet() {
       const t = r[0] instanceof Date ? fmt(r[0], 'yyyy-MM-dd HH:mm') : String(r[0] || '').trim();
       const sub = String(r[3] || '').trim();
       if (!sub) return;
-      const m = { t: t.replace(/^\d{4}-0?(\d+)-0?(\d+)/, '$1/$2'), k: t, who: String(r[1] || '').trim().slice(0, 40), from: String(r[2] || '').trim().slice(0, 80), sub: sub.slice(0, 160) };
+      const m = { t: t.replace(/^\d{4}-0?(\d+)-0?(\d+)/, '$1/$2'), k: t, who: String(r[1] || '').trim().slice(0, 40), from: String(r[2] || '').trim().slice(0, 80), sub: sub.slice(0, 160), c: String(r[4] || '').trim().slice(0, 220) };
       const a = String(r[5] || '').trim(), g = String(r[6] || '').trim();
-      if (a && (!id[a] || id[a].k <= t)) id[a] = m;
-      if (g && (!ti[g] || ti[g].k <= t)) ti[g] = m;
+      const put = function (o, key) {
+        const c = o[key] || (o[key] = {}), me = /^rowan/i.test(m.who);
+        if (!c.last || c.last.k <= t) c.last = m;
+        if (!me && (!c.oth || c.oth.k <= t)) c.oth = m;
+      };
+      if (a) put(id, a);
+      if (g) put(ti, g);
     });
+    [id, ti].forEach(function (o) { Object.keys(o).forEach(function (x) { const c = o[x]; o[x] = c.last !== c.oth && c.oth ? Object.assign({ p: c.oth }, c.last) : c.last; }); });
     return { id: id, ti: ti };
   } catch (e) { return null; }
+}
+/* 🧚 靈兒分析（Claude 排程寫，App 只讀）：「靈兒分析」A 事項ID｜B 標題｜C 分析 JSON｜D 更新時間；「機台資料」A 機型（大寫、去掉 - _ . 空白）｜B 資料 JSON｜C 更新時間 */
+function lingRead(name, col) {
+  const out = {};
+  try {
+    const sh = inboxBook().getSheetByName(name);
+    if (!sh || sh.getLastRow() < 2) return out;
+    sh.getRange(2, 1, Math.min(200, sh.getLastRow() - 1), 4).getValues().forEach(function (r) {
+      const id = String(r[0] || '').trim();
+      if (!id || !r[col]) return;
+      try { const j = JSON.parse(String(r[col])); if (j && typeof j === 'object') out[id] = j; } catch (e) { /* 這列壞了就跳過 */ }
+    });
+  } catch (e) { /* 沒有分頁就不顯示 */ }
+  return out;
 }
 function inboxList() {
   try {
