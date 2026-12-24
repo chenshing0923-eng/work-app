@@ -15,9 +15,10 @@
  ******************************************************************************/
 
 const CONFIG = {
-  OWNER_USER_ID: 'U7ea7ff84c2e0f010c488ceb464c1b20a', // 只回應這個 LINE 帳號（你自己）
-  SPREADSHEET_ID: '1nmBA7xeNv-DQr377je5F6wb9571u6iBHFnHmLEbgGxg',
-  FUEL_SHEET_ID: '1nmBA7xeNv-DQr377je5F6wb9571u6iBHFnHmLEbgGxg',
+  // 試算表編號、LINE 帳號、後台網址放在 Script Property「CFG」（JSON），不寫在公開的程式裡
+  get OWNER_USER_ID() { return cfgP('OWNER_USER_ID'); }, // 只回應這個 LINE 帳號（你自己）
+  get SPREADSHEET_ID() { return cfgP('SPREADSHEET_ID'); },
+  get FUEL_SHEET_ID() { return cfgP('FUEL_SHEET_ID'); },
   FUEL_VIEW_SHEET: '油資查看',
   MACHINE_SHEET: '機台清單',
   LOG_SHEET: '工作紀錄 (Log)',
@@ -25,9 +26,9 @@ const CONFIG = {
   ADVANCE_SHEET: '代墊報帳',
   FUEL_LOOKBACK_DAYS: 7,
   get FUEL_GUESS() { return priv('fuel_guess', {}); }, // 私人設定
-  LEDGER_ID: '1KKx-RS_bd2Vk6hje14VRDPji6XrJw4iPhM_KulEbnC8', // 融の記帳
+  get LEDGER_ID() { return cfgP('LEDGER_ID'); }, // 記帳本
   LEDGER_SHEET: '每日紀錄',
-  WEBAPP_URL: 'https://script.google.com/macros/s/AKfycbwk1vxv5yzHSyVKkim2Ne5gs7PE_2rZPHcmyAtjEsX_DWUksgEwKAB2UAp2T7XKArvS/exec',
+  get WEBAPP_URL() { return cfgP('WEBAPP_URL'); },
   APP_URL: 'https://chenshing0923-eng.github.io/work-app/', // App（GitHub Pages）；改成空白就改用 Apps Script 開
   TZ: 'Asia/Taipei',
   get SITES() { return priv('sites', {}); }, // 各家客戶的廠區：在「私人設定」改
@@ -38,10 +39,11 @@ const CONFIG = {
  * 放在記帳本試算表的「私人設定」分頁（A 設定｜B 內容｜C 說明），程式用 priv('名稱', 預設) 讀；改了 10 分鐘內生效。
  * 分頁讀不到時用上次讀到的備份（Script Property「PRIV」）。App 從快照的 priv 拿到同一份。
  */
-function cfgSeed() { // 編號抄到 Script Property「CFG」
-  const o = {}; ['OWNER_USER_ID', 'SPREADSHEET_ID', 'FUEL_SHEET_ID', 'LEDGER_ID', 'WEBAPP_URL'].forEach(function (k) { o[k] = CONFIG[k]; });
-  PropertiesService.getScriptProperties().setProperty('CFG', JSON.stringify(o));
-  const b = JSON.parse(prop('CFG') || '{}'); return Object.keys(o).filter(function (k) { return b[k] && b[k] === o[k]; }).length;
+let CFG_MEMO = null;
+function cfgP(k) {
+  if (!CFG_MEMO) CFG_MEMO = JSON.parse(prop('CFG') || '{}');
+  if (!CFG_MEMO[k]) throw new Error('指令碼屬性 CFG 少了 ' + k + '（Apps Script → 專案設定 → 指令碼屬性）');
+  return CFG_MEMO[k];
 }
 let PRIV_MEMO = null;
 function privAll() {
@@ -94,9 +96,8 @@ function doGet(e) {
   if (p.api === 'quota') { const q = lineQuota(); return apiJson({ used: q.used, limit: q.limit }); } // 只給用量數字
   if (p.api === 'upd') { // 叫後台去 GitHub 拿最新版（不用金鑰：只會換成 GitHub 上公開的那版，已經是最新就什麼都不做）
     const r = autoUpdate('');
-    const cf = cfgSeed();
     if (r.same) { try { menuEnsure(); } catch (e) { /* ignore */ } }
-    return apiJson({ ok: r.ok, updated: r.updated || 0, same: r.same || 0, wait: r.wait || 0, busy: r.busy || 0, ver: r.ver || '', v: r.v || 0, cfg: cf, priv: Object.keys(privAll()).length });
+    return apiJson({ ok: r.ok, updated: r.updated || 0, same: r.same || 0, wait: r.wait || 0, busy: r.busy || 0, ver: r.ver || '', v: r.v || 0, priv: Object.keys(privAll()).length });
   }
   if (p.page === 'app') return appPage(p);     // App（還沒放 GitHub 時用這個開）
   if (p.page === 'quick') return quickPage(p); // 快速記帳
