@@ -1857,6 +1857,7 @@ body.nx:not(.wide) .ixg{grid-template-columns:minmax(0,1fr);gap:0}body.nx:not(.w
 .hne{background:var(--sf);border-radius:18px;box-shadow:var(--sh);padding:26px 20px;color:var(--mu);font-size:15px}.hnmore{display:block;margin:12px auto 0;height:40px;padding:0 18px;border:0;background:none;color:var(--ac);font:600 15px/1 inherit;font-family:inherit;cursor:pointer}.hnst{margin-top:18px}.hnf{margin:18px 2px 0;text-align:right}.hnf button{border:0;background:none;color:var(--mu);font:600 14px/1 inherit;font-family:inherit;height:36px;cursor:pointer}body.nx .rwp,body.nx .impp{margin:0 0 14px}
 body.nx:not(.wide) .hng3{grid-template-columns:minmax(0,1fr)!important;gap:12px}body.nx:not(.wide) .hn:not(.ni) .hnb{grid-template-columns:104px minmax(0,1fr)}body.nx:not(.wide) .hn:not(.ni) .hni{min-height:128px}body.nx:not(.wide) .hni u{left:8px;bottom:8px;padding:3px 8px}body.nx:not(.wide) .hnt{padding:12px 14px 13px}body.nx:not(.wide) .hnh button,body.nx:not(.wide) .hnl button{min-height:44px}
 @media(prefers-reduced-motion:reduce){body.nx *{animation:none!important;transition:none!important}}
+.atl{margin:6px 0 2px;display:flex;flex-direction:column;gap:4px}.att{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;background:#FBF6EF;border-radius:8px;padding:4px 8px}.att b{font-weight:600;color:#3A3128;overflow-wrap:anywhere}.att small{color:#8A7B6A;font-size:12px}.att button{margin-left:auto;border:1px solid #CDBFAE;background:#fff;border-radius:8px;padding:2px 8px;font-size:12px;color:#5A4E42;cursor:pointer}.rwtb .atl{flex-basis:100%}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -2178,7 +2179,7 @@ function wkMini(t,col){var h=histReal(t).slice(-1)[0],m=mailOf(t),di=dueInfo(t.d
     (h?'<div class="wkm" title="'+esc(plainH(h))+'"><i>'+(h.d?esc(md(h.d)):'')+'</i>'+esc(briefH(t,h))+'</div>':'')+'</div></div>';}
 function wkCard(t,col){if(!wkFull())return wkMini(t,col);var WD=WIDE(),m=mailOf(t),wd=waitDays(t),di=dueInfo(t.due),id=t.id,b=[],acts=[];
   if(t.red)b.push('<i class="wb r">急</i>');if(isNew(t))b.push('<i class="wb n">NEW</i>');if(m&&m.fresh)b.push('<i class="wb m">📧 新信</i>');
-  if(looksDone(t))b.push('<i class="wb ok">好像做完了</i>');var rpg=rpTag(t);if(rpg)b.push(rpg);var rt=[],un=wkUpN(t),uw=col==='wait'?[5,10]:[4,7];
+  if(looksDone(t))b.push('<i class="wb ok">好像做完了</i>');var atn=(((D.mlink||{}).fl||{})[t.id]||[]).length;if(atn)b.push('<i class="wb" title="附件存在電腦的瀚軒文件">📎 '+atn+'</i>');var rpg=rpTag(t);if(rpg)b.push(rpg);var rt=[],un=wkUpN(t),uw=col==='wait'?[5,10]:[4,7];
   if(col==='park'||col==='park0'){if(t.due)rt.push('<i class="wkr sch'+(col==='park'?' t':'')+'">'+(col==='park'?'擱置到期':md(t.due)+' 回來')+'</i>');}else if(t.due)rt.push('<i class="wkr sch'+(t.due<D.today?' r':di.k==='today'?' t':'')+'">📅 '+(t.due<D.today?'逾期 ':'')+esc(di.t)+'</i>');
   if(un===0)rt.push('<i class="wkr u0">✓ 今天填過</i>');else if(un>0&&col!=='park'&&col!=='park0')rt.push('<i class="wkr ux'+(un>=uw[1]?' r':un>=uw[0]?' w':'')+'">'+un+' 天沒更新</i>');if(col==='park'||col==='park0')rt.push('<i class="wkr">💤 '+parkDays(t)+' 天</i>');if(t.mat)rt.push('<i class="wkr t">擱置的時間到了</i>');
   if(m&&m.fresh){if(WD&&m.reply)acts.push(['📋 複製回覆',"copyTxt(mailOf(caseById('"+id+"')).reply,'✓ 複製好了，到 Outlook 貼上寄出')",'i']);acts.push(['✓ 回了','ovMailWait(\''+id+'\')','g2'],['✓ 不用回','ovMailDone(\''+id+'\')','g']);}
@@ -6572,7 +6573,7 @@ function nwMail(){RWL=[];var S=mrState(),M=S.M,L=(M.sum||[]).slice(),ly=+String(
   var mn=L.filter(function(x){return !nwWatch(x);}),wa=L.filter(nwWatch),op=U.hx==='nwm',sh=op?mn:mn.slice(0,6);
   var row=function(x){var to=x.to&&!/旁觀/.test(x.to)?'<i>↳ '+esc(x.to)+'</i>':'';var tm=String(x.t||'');
     var ri=RWL.push(x)-1;
-    return '<div class="nwr"><span>📬</span><div><b>'+esc(x.who||'')+(x.who&&x.sub?'・':'')+esc(x.sub||'')+'</b>'+(x.s?'<p class="nws">'+esc(x.s)+'</p>':'')+to+'<button class="rwgo" onclick="rwOpen('+ri+')">✍️ 回這封</button></div><em class="nwdt">'+(tm?'收到<br>'+esc(tm).replace(' ','<br>'):'')+'</em></div>';};
+    return '<div class="nwr"><span>📬</span><div><b>'+esc(x.who||'')+(x.who&&x.sub?'・':'')+esc(x.sub||'')+'</b>'+(x.s?'<p class="nws">'+esc(x.s)+'</p>':'')+to+attHtml(x.f)+'<button class="rwgo" onclick="rwOpen('+ri+')">✍️ 回這封</button></div><em class="nwdt">'+(tm?'收到<br>'+esc(tm).replace(' ','<br>'):'')+'</em></div>';};
   var st=S.pend?'等你在 Claude 送出「讀信」':M.last?mrShort(M.last)+' 讀的':'還沒讀過';
   return '<section class="nwc"><div class="nwh"><b>📬 新信件</b><small>'+(mn.length?mn.length+' 封・':'')+st+'</small><button onclick="mreq()"'+(S.due?' class="mrdue"':'')+'>'+(S.pend?'讀信排隊中':'讀信')+'</button></div>'+
     (M.st?'<p class="nwst">'+esc(M.st)+'</p>':'')+(mn.length?sh.map(row).join(''):'<div class="nwe">'+(M.last?'這次沒有新信':'按「讀信」，靈兒去看 Outlook')+'</div>')+
@@ -6589,8 +6590,13 @@ function rwMail(t){var L=D.mlink||{},m=(L.id||{})[t.id]||(L.ti||{})[t.title]||(t
 function rwTask(id,mode){var t=caseById(id);if(!t)return;var m=rwMail(t)||{},h=(t.hist||[]).slice(-4).map(function(x){return (x.d?md(x.d)+' ':'')+String(x.t||'').replace(/^(進度|處理)[：:]\s*/,'');});
   U.rw={tid:id,mode:mode||(t.ball==='wait'?'nudge':'reply'),t:m.t||'',who:m.who||'',from:m.from||'',sub:m.sub||'',s:'',title:t.short||t.title,cust:t.customer||'',mach:String(t.mach||'').replace(/^機種:/,'').replace(/^-$/,''),prog:h,wd:waitDays(t),ok:!!m.sub};U.rwTxt='';
   if(U.sel!=='t:'+id)pick('t:'+id);else render();setTimeout(function(){var e=document.querySelector('.rwp');if(e)e.scrollIntoView({block:'start',behavior:'smooth'});},60);}
+/* 📎 附件存放（v208）：讀信的 Claude 把附件存到融電腦「瀚軒文件」，讀信 C2 每封 f[]、信件紀錄 J 欄＝相對路徑 → 首頁信件、事項詳細頁列「📎 檔名＋資料夾」＋複製完整路徑（網頁打不開本機檔案） */
+var ATT_ROOT='C:\\Users\\rowan_yu\\Desktop\\瀚軒文件\\';
+function attHtml(L){if(typeof L==='string')L=L.split(/[；;]/);L=(L||[]).map(function(x){return String(x||'').trim();}).filter(Boolean);if(!L.length)return '';
+  return '<div class="atl">'+L.map(function(p){var q=p.replace(/\//g,'\\'),i=q.lastIndexOf('\\'),fn=i>=0?q.slice(i+1):q,dir=i>=0?q.slice(0,i):'';
+    return '<div class="att"><span>📎</span><b>'+esc(fn)+'</b><small>'+esc(dir||'瀚軒文件')+'</small><button data-p="'+esc(ATT_ROOT+q)+'" onclick="event.stopPropagation();copyTxt(this.dataset.p,\'✓ 複製好了，到檔案總管網址列貼上\')">複製路徑</button></div>';}).join('')+'</div>';}
 function rwTaskBar(x){if(U.rw&&U.rw.tid===x.id)return rwHtml();var m=rwMail(x),nd=x.ball==='wait';
-  return '<div class="rwtb"><button onclick="rwTask(\''+x.id+'\',\'nudge\')"'+(nd?' class="o"':'')+'>✉️ 寫催問信</button><button onclick="rwTask(\''+x.id+'\',\'reply\')">✍️ 回信</button><small>'+(m&&m.sub?'對到：'+esc(m.who||'')+(m.who?'・':'')+esc(m.sub)+(m.t?'（'+esc(m.t)+'）':''):'還沒對到信，Claude 會幫你找')+'</small></div>';}
+  return '<div class="rwtb"><button onclick="rwTask(\''+x.id+'\',\'nudge\')"'+(nd?' class="o"':'')+'>✉️ 寫催問信</button><button onclick="rwTask(\''+x.id+'\',\'reply\')">✍️ 回信</button><small>'+(m&&m.sub?'對到：'+esc(m.who||'')+(m.who?'・':'')+esc(m.sub)+(m.t?'（'+esc(m.t)+'）':''):'還沒對到信，Claude 會幫你找')+'</small>'+attHtml(((D.mlink||{}).fl||{})[x.id])+'</div>';}
 function rwHtml(){var x=U.rw,v=rwSel(),st=lsGet('wa_rwst','')||'',tk=!!x.tid,nd=x.mode==='nudge';
   var mail=x.sub?'<b>'+esc(x.who)+(x.who&&x.sub?'・':'')+esc(x.sub)+'</b>'+(x.t?'<small>收到 '+esc(x.t)+'</small>':'')+(x.s?'<p>'+esc(x.s)+'</p>':''):'<b>還沒對到是哪封信</b><small>Claude 會用客戶、機台、標題去讀信紀錄和 Outlook 找，找到會先問你是不是這封</small>';
   return '<section class="rwp"><div class="rwph"><b>'+(nd?'✉️ 催問信':'✍️ 回信')+'</b>'+(tk?'<span class="rwpsw"><button class="chip'+(nd?' on':'')+'" onclick="U.rw.mode=\'nudge\';render()">催問</button><button class="chip'+(nd?'':' on')+'" onclick="U.rw.mode=\'reply\';render()">回信</button></span>':'')+'<button onclick="U.rw=null;render()">✕ 關掉</button></div>'+
