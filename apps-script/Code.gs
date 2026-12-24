@@ -2260,7 +2260,7 @@ function stockQuotes(codes) {
   const E = esbQuotes(codes);
   Object.keys(E).forEach(function (c) {
     const e = E[c], o = out[c];
-    if (o && o.d && e.d && o.d > e.d) { o.y = e.p; o.l = o.p; o.n = o.n || e.n; } // 櫃買檔還停在前一天：那天的均價就是今天的比較基準
+    if (o && o.d && e.d && o.d > e.d) { o.y = e.p; o.n = o.n || e.n; } // 櫃買檔還停在前一天：那天的均價就是今天的比較基準（不給 l＝這個價還不是均價，晚上再抓一次）
     else if (e.p > 0) out[c] = { n: e.n || (o && o.n) || '', p: e.p, y: e.y, l: e.l, d: e.d || (o && o.d) || '', src: '興櫃' };
   });
   // 5. 櫃買黃金現貨（AU9901 等，每台錢）
@@ -2612,13 +2612,20 @@ function milesCalc() {
     pl: Object.keys(pl).map(function (q) { const o = pl[q]; return [q, o.c, Math.round(o.km * 10) / 10, o.f, o.l]; }).sort(function (a, b) { return b[1] - a[1] || b[2] - a[2]; }),
   };
 }
-/* 一次性：把以前記的每日股票市值，興櫃那幾檔從「最後成交價」換成「當天均價」（原本的數字留在 F 欄）
- * 均價＝櫃買中心每日行情檔，最後成交價＝Yahoo 日線；兩個都有、差 15% 以內才換。做完記 ESB_FIX，不會再跑 */
+/* 手上的興櫃代號（ESB_AVG 有記過的） */
+function esbHold() {
+  let k = {};
+  try { k = JSON.parse(PropertiesService.getScriptProperties().getProperty('ESB_AVG') || '{}'); } catch (e) { /* ignore */ }
+  return assetHold().filter(function (h) { return k[h.c]; });
+}
+/* 每日股票市值裡，興櫃還是用「最後成交價」記的那幾天 → 換成「當天均價」
+ * 資產-歷程 F 欄：空的＝還沒換；「均價」＝記的時候就是均價；數字＝換過了，這是原本的股票市值
+ * 均價＝櫃買中心每日行情檔，最後成交價＝Yahoo 日線；兩個都有、差 15% 以內才換。那天的行情檔還沒出來就留著，隔天再試（最多 7 天） */
 function esbHistFix() {
-  const prop = PropertiesService.getScriptProperties();
-  if (prop.getProperty('ESB_FIX')) return 0;
-  const hold = assetHold().filter(function (h) { return h.l > 0; }), sh = histSheet(), n = sh.getLastRow(), T = logDate();
+  const hold = esbHold(), sh = histSheet(), n = sh.getLastRow(), T = logDate();
   if (!hold.length || n < 2) return 0;
+  const rows = sh.getRange(2, 1, n - 1, 6).getValues(), av = {}, la = {};
+  if (!rows.some(function (r) { const d = cellYmd(r[0]); return d && d < T && r[5] === ''; })) return 0;
   const last = {};
   hold.forEach(function (h) {
     if (last[h.c]) return;
@@ -2632,11 +2639,12 @@ function esbHistFix() {
     Utilities.parseCsv(t.getContentText('Big5')).forEach(function (r) { const p = Number(String(r[5] || '').replace(/,/g, '')); if (r[0] === 'BODY' && p > 0) o[String(r[1]).trim()] = p; });
     return o;
   };
-  const buys = buyRows(), sells = sellRows(), rows = sh.getRange(2, 1, n - 1, 6).getValues(), av = {}, la = {};
+  const buys = buyRows(), sells = sellRows();
   let done = 0;
   rows.forEach(function (r) {
     const d = cellYmd(r[0]); if (!d || d >= T || r[5] !== '') return;
     const wd = parseYmd(d).getDay(), day = wd && wd < 6 ? avgOf(d) : {};
+    if (wd && wd < 6 && !Object.keys(day).length && (parseYmd(T) - parseYmd(d)) / 864e5 <= 7) return;
     let diff = 0;
     hold.forEach(function (h) {
       const c = h.c, k = c + '|' + h.b;
@@ -2651,19 +2659,20 @@ function esbHistFix() {
     r[5] = Number(r[3]) || 0; r[3] = Math.round((Number(r[3]) || 0) + diff); r[4] = Math.round((Number(r[4]) || 0) + diff); done++;
   });
   if (!Object.keys(av).length || !Object.keys(la).length) return 0; // 這次都沒抓到，下次再試
-  if (!sh.getRange(1, 6).getValue()) sh.getRange(1, 6).setValue('股票（改均價前）').setFontWeight('bold');
+  if (!sh.getRange(1, 6).getValue()) sh.getRange(1, 6).setValue('改均價前的股票').setFontWeight('bold');
   if (done) sh.getRange(2, 4, rows.length, 3).setValues(rows.map(function (r) { return [r[3], r[4], r[5]]; }));
-  prop.setProperty('ESB_FIX', nowStr());
   return done;
 }
 /* 每天記一筆總資產（同一天就覆蓋） */
-function assetSnap() {
+function assetSnap(e) {
+  // 23:50 那次：下午櫃買的均價還沒出來 → 再抓一次
+  if (e && e.triggerUid && esbHold().some(function (h) { return !h.l; })) { try { stockRefresh(); snapDirty(); } catch (x) { console.warn('晚上補抓均價 ' + x); } }
   const a = assetInfo();
   if (!a.start && !a.hold.length) return;
   const sh = histSheet(), key = logDate(), n = sh.getLastRow();
-  const row = [parseYmd(key), a.cash, a.saveSum, a.stock, a.total];
+  const esb = esbHold(), row = [parseYmd(key), a.cash, a.saveSum, a.stock, a.total, esb.length && esb.every(function (h) { return h.l > 0; }) ? '均價' : ''];
   const last = n > 1 ? cellYmd(sh.getRange(n, 1).getValue()) : '';
-  if (last === key) sh.getRange(n, 1, 1, 5).setValues([row]); else sh.appendRow(row);
+  if (last === key) sh.getRange(n, 1, 1, 6).setValues([row]); else sh.appendRow(row);
 }
 function assetDaily() { guard('15:40 股價', function () { stockRefresh(); try { stockInfoRefresh(); } catch (e) { console.warn('公司資料 ' + e); } try { esbHistFix(); } catch (e) { console.warn('興櫃均價回補 ' + e); } assetSnap(); snapDirty(); if (isWorkday(today())) { const c = stockCard(); if (c) pushMessages([c]); } }); }
 /* 今日股票損益卡（台股：漲紅跌綠） */
