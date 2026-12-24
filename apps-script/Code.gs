@@ -2773,13 +2773,13 @@ function mlinkGet() {
       const a = String(r[5] || '').trim(), g = String(r[6] || '').trim();
       const put = function (o, key) {
         const c = o[key] || (o[key] = {}), me = /^rowan/i.test(m.who);
-        if (!c.last || c.last.k <= t) c.last = m;
+        if (!c.last || c.last.k <= t) { c.prev = c.last; c.last = m; } else if (!c.prev || c.prev.k <= t) c.prev = m;
         if (!me && (!c.oth || c.oth.k <= t)) c.oth = m;
       };
       if (a) put(id, a);
       if (g) put(ti, g);
     });
-    [id, ti].forEach(function (o) { Object.keys(o).forEach(function (x) { const c = o[x]; o[x] = c.last !== c.oth && c.oth ? Object.assign({ p: c.oth }, c.last) : c.last; }); });
+    [id, ti].forEach(function (o) { Object.keys(o).forEach(function (x) { const c = o[x]; o[x] = Object.assign({}, c.last, c.last !== c.oth && c.oth ? { p: c.oth } : {}, c.prev ? { q: c.prev } : {}); }); }); // p＝對方上一封、q＝倒數第二封（預覽右邊的兩封信）
     return { id: id, ti: ti };
   } catch (e) { return null; }
 }
