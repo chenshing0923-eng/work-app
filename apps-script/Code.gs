@@ -2840,14 +2840,15 @@ function mlinkGet() {
     const sh = inboxBook().getSheetByName('信件紀錄');
     if (!sh) return null;
     const n = sh.getLastRow();
-    if (n < 2) return { id: {}, ti: {} };
-    const k = Math.min(600, n - 1), v = sh.getRange(n - k + 1, 1, k, 9).getValues(), id = {}, ti = {};
+    if (n < 2) return { id: {}, ti: {}, fl: {} };
+    const k = Math.min(600, n - 1), v = sh.getRange(n - k + 1, 1, k, Math.min(10, sh.getMaxColumns())).getValues(), id = {}, ti = {}, fl = {};
     v.forEach(function (r) {
       const t = r[0] instanceof Date ? fmt(r[0], 'yyyy-MM-dd HH:mm') : String(r[0] || '').trim();
       const sub = String(r[3] || '').trim();
       if (!sub) return;
       const m = { t: t.replace(/^\d{4}-0?(\d+)-0?(\d+)/, '$1/$2'), k: t, who: String(r[1] || '').trim().slice(0, 40), from: String(r[2] || '').trim().slice(0, 80), sub: sub.slice(0, 160), c: String(r[4] || '').trim().slice(0, 220) };
       const a = String(r[5] || '').trim(), g = String(r[6] || '').trim();
+      if (a && r[9]) String(r[9]).split(/[；;\n]/).map(function (x) { return x.trim(); }).filter(Boolean).forEach(function (x) { const L = fl[a] || (fl[a] = []); if (L.indexOf(x) < 0 && L.length < 30) L.push(x); }); // 📎 J 欄附件存放（相對 瀚軒文件）
       const put = function (o, key) {
         const c = o[key] || (o[key] = {}), me = /^rowan/i.test(m.who);
         if (!c.last || c.last.k <= t) { c.prev = c.last; c.last = m; } else if (!c.prev || c.prev.k <= t) c.prev = m;
@@ -2857,7 +2858,7 @@ function mlinkGet() {
       if (g) put(ti, g);
     });
     [id, ti].forEach(function (o) { Object.keys(o).forEach(function (x) { const c = o[x]; o[x] = Object.assign({}, c.last, c.last !== c.oth && c.oth ? { p: c.oth } : {}, c.prev ? { q: c.prev } : {}); }); }); // p＝對方上一封、q＝倒數第二封（預覽右邊的兩封信）
-    return { id: id, ti: ti };
+    return { id: id, ti: ti, fl: fl };
   } catch (e) { return null; }
 }
 /* 🧚 靈兒分析（Claude 排程寫，App 只讀）：「靈兒分析」A 事項ID｜B 標題｜C 分析 JSON｜D 更新時間；「機台資料」A 機型（大寫、去掉 - _ . 空白）｜B 資料 JSON｜C 更新時間 */
