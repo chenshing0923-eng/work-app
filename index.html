@@ -2020,6 +2020,10 @@ body.nx.gx .mihero::after{display:block;inset:-14px auto 20% -20px;width:min(620
 
 body.nx.gx{--ga:.33;--gl:32px}body.nx.gx.gdk{--ga:.42}body.nx.gx.gnt{--ga:.37}
 body.nx.gx{--ac:#74320A;--mu:#3a343d;--up:#8C120C;--rd:#8C120C;--dn:#05472A;--gn:#05472A;--am:#6A3C04}body.nx.gx.gnt{--ga:.41;--ac:#6B2D08}
+/* 🖼️ 自己的背景圖 */
+body.nx.gx.gnt.gpic{--ga:var(--pga);--gb:var(--pgb)}body.nx.gx.gpic .nxb .pl{display:none}body.nx.gx.gpic.gnt #gbg::after{-webkit-mask-image:none;mask-image:none;background:linear-gradient(180deg,rgba(14,14,34,.5) 0,rgba(14,14,34,.3) 150px,rgba(14,14,34,.05) 300px,rgba(14,14,34,0) 380px)}
+.bgb #bgl{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.bgi{width:148px}.bgi img{display:block;width:148px;height:188px;object-fit:cover;border-radius:14px}.bgi>div{display:flex;gap:4px;margin-top:6px}.bgi button{flex:1;height:36px;border:0;border-radius:99px;background:rgba(255,255,255,.75);color:var(--ik);font:600 13.5px/1 inherit;font-family:inherit;padding:0 4px;cursor:pointer;white-space:nowrap}.bgi button.on{background:var(--ac);color:#fff}.bgi button.x{flex:1.5;color:var(--rd)}
+.bga{display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden}.bga input{position:absolute;inset:0;opacity:0;font-size:0;cursor:pointer}.bga:focus-within{outline:2px solid var(--ik);outline-offset:2px}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -2040,7 +2044,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v210',APP_NAME='工作整理區';
+var APPV='v211',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -6887,7 +6891,7 @@ function openSetup(msg){
     (msg?'<div class="hint" style="background:#FEF2F2;color:#B91C1C">'+esc(msg)+'</div>':'')+
     '<p class="lbl" style="line-height:1.6">在 LINE 傳任何一個字給小祕書，把它回的工作整理區連結整條複製貼到下面（只要做一次，之後打開就直接進來）。</p>'+
     '<textarea id="lk" class="fi" placeholder="https://script.google.com/macros/s/.../exec?page=dash&k=..." style="min-height:90px">'+(CFG?esc(CFG.url+'?page=dash&k='+CFG.k):'')+'</textarea>'+
-    '<div class="row" style="margin-top:10px">'+(CFG&&D?'<button class="go ghostbtn" style="flex:1" onclick="render()">取消</button>':'')+'<button class="go" style="flex:2" onclick="saveSetup()">連線</button></div></div>'+(CFG?aiKeyBox():'')+'</div>';
+    '<div class="row" style="margin-top:10px">'+(CFG&&D?'<button class="go ghostbtn" style="flex:1" onclick="render()">取消</button>':'')+'<button class="go" style="flex:2" onclick="saveSetup()">連線</button></div></div>'+bgBox()+(CFG?aiKeyBox():'')+'</div>';bgPaint();
   if(CFG&&AI.has==null)aiKeyHas();
 }
 function saveSetup(){
@@ -6914,6 +6918,28 @@ function boot(){
 }
 /* ===================== v210 🫧 玻璃版＋快捷 ===================== */
 /* 🫧 玻璃版：3D 風景畫一次存成圖鋪滿背景。不連續重畫，毛玻璃才不會拖慢手機 */
+/* 🖼️ 自己的背景圖（v211）：從相簿選，縮小後只存在這台裝置的 IndexedDB，不上傳、不進 repo。多張就每天換一張。
+ * 圖越暗，面板的白越厚，字才看得清楚（--pga 面板、--pgb 玻璃後面的亮度） */
+var BGP={L:[],u:'',on:'',
+  db:function(f){try{var q=indexedDB.open('wa_bg',1);q.onupgradeneeded=function(){q.result.createObjectStore('p',{keyPath:'id'});};q.onsuccess=function(){f(q.result);};q.onerror=function(){f(null);};}catch(e){f(null);}},
+  load:function(cb){BGP.db(function(d){if(!d)return cb&&cb();var q=d.transaction('p').objectStore('p').getAll();q.onsuccess=function(){BGP.L=(q.result||[]).sort(function(a,b){return a.id-b.id;});cb&&cb();};q.onerror=function(){cb&&cb();};});},
+  put:function(x,ok,no){BGP.db(function(d){if(!d)return no&&no();var t=d.transaction('p','readwrite');t.objectStore('p').put(x);t.oncomplete=function(){ok&&ok();};t.onerror=t.onabort=function(){no&&no();};});},
+  cur:function(){var n=BGP.L.length,t=new Date();return n?BGP.L[Math.floor((t-t.getTimezoneOffset()*60000)/86400000)%n]:null;},
+  show:function(bg){var x=BGP.cur(),b=document.body;b.classList.toggle('gpic',!!x);if(!x){if(BGP.u){URL.revokeObjectURL(BGP.u);BGP.u='';BGP.on='';}bg.style.backgroundPosition='';return false;}
+    b.classList.add('gnt');b.classList.remove('gdk');var dk=1-x.l;b.style.setProperty('--pga',(.4+.46*dk).toFixed(2));b.style.setProperty('--pgb',(1.05+.5*dk).toFixed(2));bg.style.backgroundPosition='50% '+x.y+'%';
+    if(BGP.on!==x.id){if(BGP.u)URL.revokeObjectURL(BGP.u);BGP.u=URL.createObjectURL(x.b);BGP.on=x.id;bg.style.backgroundImage='url('+BGP.u+')';bg.style.backgroundColor='#23233a';document.documentElement.style.setProperty('background','#23233a','important');}return true;}};
+function bgBox(){return NX?'<div class="pane bgb"><h2>🖼️ 背景圖</h2><p class="lbl">用自己相簿裡的圖當 App 背景。圖只存在這台裝置，不會上傳；選好幾張就每天換一張。</p><div id="bgl"></div><label class="go bga">從相簿選圖<input type="file" accept="image/*" multiple onchange="bgAdd(this)"></label></div>':'';}
+function bgPaint(){var e=document.getElementById('bgl');if(!e)return;e.textContent='';BGP.L.forEach(function(x){var d=document.createElement('div'),i=new Image(),u=URL.createObjectURL(x.b);d.className='bgi';i.alt='背景圖';i.onload=function(){URL.revokeObjectURL(u);};i.src=u;i.style.objectPosition='50% '+x.y+'%';d.appendChild(i);
+    var c=document.createElement('div');[['上',0],['中',50],['下',100]].forEach(function(p){var b=document.createElement('button');b.textContent=p[0];b.className=x.y===p[1]?'on':'';b.setAttribute('aria-label','露出圖的'+p[0]+'面');b.onclick=function(){x.y=p[1];BGP.put(x);bgPaint();nxScene();};c.appendChild(b);});
+    var r=document.createElement('button');r.textContent='拿掉';r.className='x';r.onclick=function(){BGP.db(function(q){if(!q)return;var t=q.transaction('p','readwrite');t.objectStore('p').delete(x.id);t.oncomplete=function(){BGP.load(function(){bgPaint();nxScene();toast('✓ 拿掉了');});};});};c.appendChild(r);d.appendChild(c);e.appendChild(d);});}
+function bgAdd(inp){var F=[].slice.call(inp.files||[]),left=8-BGP.L.length,bad=0,ok=0;inp.value='';if(!F.length)return;if(left<=0)return toast('最多 8 張，先拿掉幾張',true);F=F.slice(0,left);
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
+  var next=function(){var f=F.shift();if(!f){return BGP.load(function(){bgPaint();nxScene();toast(ok?'✓ 背景換好了'+(ok>1?'（'+ok+' 張）':'')+(bad?'，'+bad+' 張讀不到':''):'這張圖讀不到，換一張試試',!ok);});}
+    var u=URL.createObjectURL(f),i=new Image(),fail=function(){URL.revokeObjectURL(u);bad++;next();};i.onerror=fail;
+    i.onload=function(){try{var k=Math.min(1,2200/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas'),m=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+      m.width=m.height=24;var y=m.getContext('2d');y.drawImage(c,0,0,24,24);var p=y.getImageData(0,0,24,24).data,l=0;for(var j=0;j<p.length;j+=4)l+=(.2126*p[j]+.7152*p[j+1]+.0722*p[j+2])/255;l/=p.length/4;
+      c.toBlob(function(b){URL.revokeObjectURL(u);if(!b){bad++;return next();}BGP.put({id:Date.now()+ok,b:b,l:l,y:0},function(){ok++;next();},function(){bad++;next();});},'image/jpeg',.88);}catch(e){fail();}};i.src=u;};next();}
+if(NX)BGP.load(function(){if(BGP.L.length&&typeof D!=='undefined'&&D)nxScene();});
 (function(){if(!NX)return;var K='';
   var bg=document.createElement('div');bg.id='gbg';document.body.prepend(bg);document.body.classList.add('gx');
   /* 🌙 晚上（融常在晚上用，嫌太暗）：不用深黑藍，改成月光很亮的藍紫色夜空＋月亮星星 */
@@ -6927,7 +6953,7 @@ function boot(){
     g=y.createLinearGradient(0,H*.34,0,H*.9);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.92)');y.globalCompositeOperation='destination-in';y.fillStyle=g;y.fillRect(0,0,W,H);x.drawImage(b,0,0);
     g=x.createLinearGradient(0,H*.2,0,H);var F=T.night?['#d5cdf2','#a9b8ec']:T.phase==='dusk'?['#f2b48e','#b98fb4']:T.phase==='morning'?['#f0dfe0','#bccfe6']:['#e4f0f6','#a9cbe6'];x.globalAlpha=.46;g.addColorStop(0,F[0]+'00');g.addColorStop(.45,F[0]);g.addColorStop(1,F[1]);x.fillStyle=g;x.fillRect(0,0,W,H);return o.toDataURL('image/jpeg',.9);}
   if(window.CATC)Object.assign(CATC,{'飲食':'#C9783F','交通':'#5B86B0','購物':'#8C6BA8','娛樂':'#B5607A','居家':'#4F8A72','個人':'#5AA0A0','副業':'#7C83B8','收入':'#4F8A72'});
-  window.nxScene=function(){var T=gT(themeInfo());if(!T)return;document.body.classList.add('gx');document.body.classList.toggle('gnt',!!T.night);document.body.classList.toggle('gdk',T.phase==='dusk');
+  window.nxScene=function(){var T=gT(themeInfo());if(!T)return;document.body.classList.add('gx');if(BGP.show(bg)){K='';return;}document.body.classList.toggle('gnt',!!T.night);document.body.classList.toggle('gdk',T.phase==='dusk');
     var w=innerWidth,h=innerHeight,k=T.id+T.phase+w+(w>900?'x'+h:'');if(k===K)return;document.documentElement.style.setProperty('background',T.sky[1],'important');bg.style.backgroundColor=T.sky[1];
     if(N3.st===2){var e=document.createElement('div');e.style.cssText='position:fixed;left:0;top:0;visibility:hidden;width:'+w+'px;height:'+h+'px';document.body.appendChild(e);
       var ok=SCENE3D.mount(e,T);if(ok){SCENE3D.at(w>900?17:9);var c=e.querySelector('canvas');try{bg.style.backgroundImage='url('+compose(c,T,w,h)+')';K=k;}catch(x){ok=false;}}e.remove();if(ok)return;}
