@@ -1858,6 +1858,168 @@ body.nx:not(.wide) .ixg{grid-template-columns:minmax(0,1fr);gap:0}body.nx:not(.w
 body.nx:not(.wide) .hng3{grid-template-columns:minmax(0,1fr)!important;gap:12px}body.nx:not(.wide) .hn:not(.ni) .hnb{grid-template-columns:104px minmax(0,1fr)}body.nx:not(.wide) .hn:not(.ni) .hni{min-height:128px}body.nx:not(.wide) .hni u{left:8px;bottom:8px;padding:3px 8px}body.nx:not(.wide) .hnt{padding:12px 14px 13px}body.nx:not(.wide) .hnh button,body.nx:not(.wide) .hnl button{min-height:44px}
 @media(prefers-reduced-motion:reduce){body.nx *{animation:none!important;transition:none!important}}
 .atl{margin:6px 0 2px;display:flex;flex-direction:column;gap:4px}.att{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;background:#FBF6EF;border-radius:8px;padding:4px 8px}.att b{font-weight:600;color:#3A3128;overflow-wrap:anywhere}.att small{color:#8A7B6A;font-size:12px}.att button{margin-left:auto;border:1px solid #CDBFAE;background:#fff;border-radius:8px;padding:2px 8px;font-size:12px;color:#5A4E42;cursor:pointer}.rwtb .atl{flex-basis:100%}
+/* ===== v210 🫧 玻璃版 ===== */
+/* 🫧 玻璃版：每日風景鋪滿整個畫面，所有面板都是浮在上面的毛玻璃。--g1 面板、--g2 面板裡的小塊、--g3 蓋住別的東西的面板 */
+body.nx.gx{--ga:.62;--gl:26px;--g1:linear-gradient(155deg,rgba(255,255,255,calc(var(--ga) + .2)),rgba(255,255,255,var(--ga)) 46%,rgba(255,255,255,calc(var(--ga) + .07)));--g2:rgba(255,255,255,.42);--g3:rgba(252,252,253,.9);--gf:blur(var(--gl)) saturate(1.7) brightness(var(--gb,1.08));
+ --sf:rgba(255,255,255,.62);--ln:rgba(50,48,60,.13);--ik:#211E22;--mu:#4B454D;--ac:#8A3F0E;--rd:#A81E16;--am:#7F4A06;--gn:#0C5C39;--sh:inset 0 1px 0 rgba(255,255,255,.95),inset 1px 0 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.34),0 1px 1px rgba(20,24,40,.06),0 14px 34px -10px rgba(20,24,40,.3)}
+html body.nx.gx,html body.nx.gx.mm,html body.nx.gx :is(.dk,#app,.wrap,.mn){background:none!important}
+body.nx.gx.gnt{--gb:1.8;--ga:.7}
+#gbg{position:fixed;inset:0;z-index:-1;background:#8fa7b5 center/cover no-repeat;transition:opacity .5s}
+#gbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,38,74,.52) 0,rgba(20,38,74,.4) 150px,rgba(20,38,74,.12) 260px,rgba(20,38,74,0) 380px),linear-gradient(90deg,rgba(26,48,92,.16),transparent 60%)}
+.gx .nxsc{display:none}
+/* 所有面板 */
+body.nx.gx :is(.mcard,.card2,.nwc,.nwone,.mtk,.wkx,.wkpanel,.card,.pane,.zc,.treepane .li,.zsolo,.wkbox,.mtop,.dq,.nxp,.nxn,.nys,.hne,.hn,.ixh p){background:var(--g1)!important;-webkit-backdrop-filter:var(--gf)!important;backdrop-filter:var(--gf)!important;box-shadow:var(--sh)!important;border:0!important}
+body.nx.gx :is(.mcard,.card2,.nwc,.nwone,.wkx,.wkbox,.mtop,.nys,.hne){border-radius:24px!important}
+body.nx.gx .mtop .mtk,body.nx.gx .mcard .card{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+/* 骨架：左右兩邊都是浮起來的玻璃 */
+body.nx.gx.wide .dk.nxd{grid-template-columns:226px minmax(0,1fr);gap:0}body.nx.gx.wide .dk.nxd.i{grid-template-columns:226px minmax(0,1fr) 388px}
+body.nx.gx .nxn{top:14px;height:calc(100vh - 28px);margin:14px 6px 14px 14px;border-radius:28px;padding:16px 12px 10px;scrollbar-width:none}
+body.nx.gx .nxd .mn{padding:14px 14px 70px 12px;max-width:1280px}
+body.nx.gx .nxn .br img{box-shadow:0 0 0 2px #fff,0 4px 12px rgba(20,24,40,.25)}
+body.nx.gx .nxi{border-radius:14px;min-height:39px}body.nx.gx .nxi svg{stroke:var(--ik)}body.nx.gx .nxi:hover{background:rgba(255,255,255,.4)}
+body.nx.gx .nxi.on{background:rgba(255,255,255,.8);box-shadow:inset 0 1px 0 #fff,0 4px 14px -4px rgba(20,24,40,.28)}body.nx.gx .nxi.on svg{stroke:var(--ac)}
+body.nx.gx .nxn .ktl{background:var(--g2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);border-radius:16px}
+body.nx.gx .nxp{border-radius:28px}
+/* 標題直接放在風景上 */
+body.nx.gx .nxb{background:none!important;overflow:visible;border-radius:0;margin:0 0 12px;--bh2:var(--bh)}body.nx.gx .nxb::after{display:none}
+body.nx.gx .nxb .bi{padding:16px 10px 6px}body.nx.gx .nxb h1{font-size:38px;line-height:1.22;letter-spacing:.02em;text-shadow:0 2px 14px rgba(14,18,34,.45)}body.nx.gx .nxb small.d{font-size:14px;text-shadow:0 1px 6px rgba(14,18,34,.6)}
+body.nx.gx .nxb .pl{top:16px;right:8px;font-size:13px;background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);padding:6px 13px;text-shadow:0 1px 3px rgba(14,18,34,.5)}
+body.nx.gx .nxbt{border-radius:99px;height:42px;padding:0 17px;background:rgba(255,255,255,.74);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.4),0 8px 20px -6px rgba(20,24,40,.35)}
+body.nx.gx :is(.nxbt.p,.nwh button.p,.stkbtn .go:first-child,.go:not(.ghostbtn):not(.ok):not(.green)){background:linear-gradient(180deg,rgba(176,88,28,.96),rgba(138,62,14,.96))!important;color:#fff!important;border:0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.14),0 8px 18px -6px rgba(120,52,10,.55)!important}
+body.nx.gx .stkbtn .go{border-radius:99px!important;background:rgba(255,255,255,.55)!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 3px 10px -3px rgba(20,24,40,.2)!important}
+/* 面板裡面的小塊 */
+body.nx.gx .dq{border-radius:22px;padding:10px 14px}body.nx.gx .dq button,body.nx.gx .dq .dqg{background:rgba(255,255,255,.5)!important;border-radius:12px!important}body.nx.gx .dq .dqg button{border-left:1px solid var(--ln)!important}body.nx.gx .dq button:hover{background:rgba(255,255,255,.9)!important}
+body.nx.gx .wkxm>.wkx{border-top:0!important}body.nx.gx .wkxh span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:9px;vertical-align:.08em;background:hsl(var(--h),52%,52%);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 0 0 3px hsla(var(--h),52%,52%,.2)}body.nx.gx .wkbox{border-top:0!important}
+body.nx.gx .wkxs{border-radius:12px!important}body.nx.gx .wkxs.me{background:rgba(214,120,48,.2)!important;color:#7A3A0C!important}body.nx.gx .wkxs.wt{background:rgba(70,104,140,.16)!important;color:#2C465F!important}
+body.nx.gx .wkfr{background:var(--g2)!important;border:1px solid rgba(255,255,255,.6)!important;border-radius:16px!important}body.nx.gx .wkfl{background:rgba(255,255,255,.92)!important;border-radius:99px;padding:1px 10px}
+body.nx.gx .wkc:hover,body.nx.gx .wkll:hover{background:rgba(255,255,255,.55)!important}body.nx.gx .wkc.nxs,body.nx.gx .wkll.nxs{background:rgba(255,255,255,.72)!important}
+body.nx.gx .wkxtop{color:#fff}body.nx.gx .wkxtop>span.me,body.nx.gx .wkxtop>span.wt,body.nx.gx .wkxbt button,body.nx.gx .wkxtop .seg{-webkit-backdrop-filter:var(--gf);backdrop-filter:var(--gf)}
+body.nx.gx .wkxtop>span.me,body.nx.gx .wkxtop>span.wt{background:var(--g1)!important;box-shadow:var(--sh)!important;border-radius:99px!important;padding:6px 16px!important;font-size:17px!important}body.nx.gx .wkxbt button{background:var(--g1)!important;border-radius:99px!important}
+body.nx.gx .seg{background:rgba(255,255,255,.4)!important;-webkit-backdrop-filter:var(--gf);backdrop-filter:var(--gf);border-radius:99px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)!important}body.nx.gx .seg button{border-radius:99px!important;color:#3F3A42!important}body.nx.gx .seg button.on{background:rgba(255,255,255,.92)!important;color:var(--ik)!important;box-shadow:0 2px 8px -1px rgba(20,24,40,.22)!important}
+body.nx.gx :is(.mcard,.card2,.nxp,.wkx) .seg{-webkit-backdrop-filter:none;backdrop-filter:none}
+body.nx.gx .wkf button{background:var(--g1)!important;-webkit-backdrop-filter:var(--gf);backdrop-filter:var(--gf);border-radius:99px!important}body.nx.gx .wkf button.on{background:rgba(33,30,34,.86)!important}
+body.nx.gx .kpis2{background:var(--g1);-webkit-backdrop-filter:var(--gf);backdrop-filter:var(--gf);box-shadow:var(--sh);border-radius:24px;padding:14px 4px}
+body.nx.gx :is(.lx,.zday,.form,.ballbar,.rqc){background:var(--g2)!important}body.nx.gx .ballbar{border-radius:99px}body.nx.gx .ballbar button{border-radius:99px!important}body.nx.gx .ballbar button.on{background:rgba(255,255,255,.94)!important}
+body.nx.gx .nxq button,body.nx.gx .zch button,body.nx.gx .pqk{background:rgba(255,255,255,.5)}body.nx.gx .nxq button:hover{background:#fff}
+body.nx.gx .zbar span{background:rgba(255,255,255,.45)}body.nx.gx .zbar span i{background:rgba(96,136,176,.42)}body.nx.gx .zbar.a span i{background:rgba(226,160,40,.48)}body.nx.gx .zbar.r span i{background:rgba(222,84,68,.46)}
+body.nx.gx .acts .ab:hover{background:rgba(255,255,255,.5)!important}body.nx.gx .acts .ab.on{background:rgba(214,120,48,.2)!important}button.zd:hover{background:rgba(255,255,255,.5)}
+/* 記帳 */
+body.nx.gx .rq .kp button{background:rgba(255,255,255,.52)!important;border-radius:18px;box-shadow:inset 0 1px 0 #fff,0 3px 10px -4px rgba(20,24,40,.2)!important}body.nx.gx .rq .kp button:hover{background:rgba(255,255,255,.85)!important}body.nx.gx .rq .grid .it{background:rgba(255,255,255,.46)!important;border-radius:16px}body.nx.gx .rq .grid .it:hover{background:#fff!important}
+/* 蓋在別的東西上面的：要夠實，字才不會疊在一起 */
+body.nx.gx #peek .pqw,body.nx.gx #peek.mob{background:var(--g3);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);border-radius:24px;box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.6),0 24px 60px -12px rgba(16,20,38,.5)}body.nx.gx #peek.mob .pqw{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* 手機 */
+body.nx.gx:not(.wide) header{background:none!important;color:#fff!important;text-shadow:0 1px 8px rgba(14,18,34,.5)}body.nx.gx:not(.wide) header :is(h1,small,.ptl,#sync){color:#fff!important}
+body.nx.gx:not(.wide) header .hb{color:#fff!important}
+body.nx.gx .bnav{left:14px!important;right:14px!important;width:auto!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:99px!important;padding:5px 8px!important;background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.62))!important;-webkit-backdrop-filter:blur(26px) saturate(1.8) brightness(var(--gb,1.05))!important;backdrop-filter:blur(26px) saturate(1.8) brightness(var(--gb,1.05))!important;box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.45),0 14px 34px -8px rgba(16,20,38,.45)!important}
+body.nx.gx .bnav button{color:#4A444C!important;border-radius:99px!important}body.nx.gx .bnav button.on{background:rgba(255,255,255,.85)!important;color:var(--ac)!important;box-shadow:0 3px 10px -3px rgba(20,24,40,.3)}
+body.nx.gx .side{background:rgba(250,250,252,.9)!important;-webkit-backdrop-filter:blur(30px) saturate(1.7);backdrop-filter:blur(30px) saturate(1.7);border-radius:28px 28px 0 0!important}
+body.nx.gx .wkbox .wkbh{background:rgba(255,255,255,.86)!important;border-radius:16px!important;margin-top:8px!important}
+body.nx.gx:not(.wide) .nxb h1{font-size:32px}body.nx.gx:not(.wide) .nxb .bi{padding:8px 4px 4px}
+/* 里程 */
+body.nx.gx .mihero{background:none!important;height:230px!important;overflow:visible}body.nx.gx .mihero::after{display:none}body.nx.gx .miin{padding:16px 10px!important}body.nx.gx .miodo span{font-size:72px!important}
+@media(prefers-reduced-transparency:reduce){body.nx.gx{--ga:.92}}
+/* 收尾：把剩下的實色小塊換成玻璃 */
+body.nx.gx .nyw{background:rgba(214,120,48,.15)!important}body.nx.gx .fseg{background:rgba(255,255,255,.42)!important;border-radius:99px!important}body.nx.gx .fseg button{border-radius:99px!important}
+body.nx.gx :is(.mipk,.miling1){background:var(--g2)!important}body.nx.gx :is(input,textarea,select):not([type=checkbox]):not([type=radio]):not(.amt){background:rgba(255,255,255,.7)!important}
+body.nx.gx :is(.kst,.xbtn,.delbtn,.fmore,.go.ghostbtn){background:rgba(255,255,255,.6)!important}
+body.nx.gx .d:is(.in,.ck,.hot,.td){box-shadow:none}
+/* 直接放在風景上的字一律白 */
+body.nx.gx .ixl>.hnh h2,body.nx.gx .hnh small,body.nx.gx .hnh small b,body.nx.gx :is(.ixp,.hnf button,.hnmore,.ixe){color:#fff!important;text-shadow:0 1px 8px rgba(14,18,34,.55)}body.nx.gx .ixp{border-top-color:rgba(255,255,255,.3)}
+body.nx.gx .hnh button{border-radius:99px;background:var(--g1);-webkit-backdrop-filter:var(--gf);backdrop-filter:var(--gf)}body.nx.gx .hnh button.due{background:linear-gradient(180deg,rgba(176,88,28,.96),rgba(138,62,14,.96))}
+body.nx.gx .ixh p{border-radius:20px 20px 20px 6px}body.nx.gx .ixh img{border-color:rgba(255,255,255,.9)}
+body.nx.gx .njl .nys{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}body.nx.gx :is(.njb){color:var(--ik)}
+/* 每天花多少：同一個銅色，花越多越深 */
+body.nx.gx .cal2 .d{border-radius:13px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}body.nx.gx .cal2 .d[style*="#F8FAFC"]{background:rgba(255,255,255,.18)!important}body.nx.gx .cal2 .d[style*="#F1F5F9"]{background:rgba(255,255,255,.4)!important}body.nx.gx .cal2 .d[style*="#D1FAE5"]{background:rgba(255,240,226,.85)!important}body.nx.gx .cal2 .d[style*="#6EE7B7"]{background:#EBC39C!important}body.nx.gx .cal2 .d[style*="#10B981"]{background:#B96A34!important}body.nx.gx .cal2 .d[style*="#047857"]{background:#84400F!important}body.nx.gx .cal2 .d.td{box-shadow:0 0 0 2px var(--ik) inset}body.nx.gx .cal2 .d.x{background:none!important;box-shadow:none}
+/* 小字在玻璃上要夠深 */
+body.nx.gx :is(.card2,.mcard,.k,.mtk,.rq,.nxn) :is(small,em:not(.n):not(.up):not(.dn),.w,.lbl,.l,.s,.hint){color:var(--mu)}body.nx.gx .card2>h3 small{color:var(--mu)!important}body.nx.gx .cal2 .d span{color:#4a444c;opacity:1}body.nx.gx .cal2 .d.hot span{color:#fff}
+body.nx.gx .zd.off i,body.nx.gx .zd.out i{color:#6f6870}body.nx.gx .mbt{border-radius:99px}
+body.nx.gx .rq .sec{background:none!important}body.nx.gx .kst.a,body.nx.gx .kst{color:var(--ik)}
+@media(max-width:899px){#tvb{top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom))}}@media(min-width:900px){#tvb{left:250px!important}}
+/* 股票、資產 */
+body.nx.gx .vkc,body.nx.gx .vk .dvc{background:var(--g1)!important;-webkit-backdrop-filter:var(--gf);backdrop-filter:var(--gf);border-radius:24px}body.nx.gx .vkc .vkc{background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+body.nx.gx .vkt{padding:3px}body.nx.gx .vkt span{border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.16),0 6px 16px -8px rgba(20,24,40,.5);background-image:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,0) 45%)}
+body.nx.gx .vkcal>div{border-radius:12px}body.nx.gx .vkcal i{color:#4a444c}body.nx.gx .vkg text{fill:#4a444c}body.nx.gx .vkg line{stroke:rgba(50,48,60,.14)}body.nx.gx :is(.vkb,.vkz,button.vkr):hover,body.nx.gx .vkr.on{background:rgba(255,255,255,.5)}body.nx.gx .vk .go.ghostbtn{background:rgba(255,255,255,.6)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.8)!important}
+body.nx.gx .vka .go{border-radius:99px!important}
+/* 視窗、董事會 */
+body.nx.gx .modal>*,body.nx.gx .modal .box{border-radius:26px!important}
+body.nx.gx :is(.bdp-card,.bdp-empty){background:var(--g1)!important;-webkit-backdrop-filter:var(--gf);backdrop-filter:var(--gf);border:0!important;box-shadow:var(--sh)!important;border-radius:24px!important}
+@media(max-width:899px){#tvb{top:12px!important;bottom:auto!important;left:84px!important;transform:none!important}}
+/* 對比：玻璃上的紅、綠、銅字都用深一階 */
+body.nx.gx .vk{--up:#A81E16;--dn:#0C5C39}body.nx.gx :is(.mtk b.au,.mtk b[style],.nxi em.up,.nxbt.bad){color:#A81E16!important}body.nx.gx .nxi em.dn,body.nx.gx .k .s i,body.nx.gx .mimon b{color:#0C5C39!important}
+body.nx.gx :is(.misep,.rqs,.rqh,.wkxf em,.rq h3,.rq h3 span,.wkr.w){color:var(--ac)!important}body.nx.gx .rq :is(.sec,.li) .x,body.nx.gx .rq button.x{color:#5d565f!important}body.nx.gx .rq .amt .ph{color:#7d747c!important}
+body.nx.gx .zd.off i{color:#5d565f}body.nx.gx .cal2 .d.hot{text-shadow:none}body.nx.gx .cal2 .d[style*="#10B981"]{background:#A85A26!important}
+body.nx.gx :is(.nxb h1,.miodo span,.miodo em,.mihs,.mitag,.nxb small.d,.ixl>.hnh h2,.hnh small,.ixp){text-shadow:0 1px 3px rgba(14,22,44,.55),0 2px 16px rgba(14,22,44,.5)!important}body.nx.gx .nxb .pl{background:rgba(20,34,64,.42)}
+/* 首頁小標題列也放在玻璃上，不管後面風景多亮都看得清楚 */
+body.nx.gx .ixl>.hnh{align-items:center;background:var(--g1);-webkit-backdrop-filter:var(--gf);backdrop-filter:var(--gf);box-shadow:var(--sh);border-radius:99px;padding:7px 8px 7px 20px;margin:0 0 12px}body.nx.gx .ixl>.hnh.s{margin-top:18px;min-height:32px}
+body.nx.gx .ixl>.hnh h2{color:var(--ik)!important;text-shadow:none!important}body.nx.gx .ixl>.hnh small{color:var(--mu)!important;text-shadow:none!important}body.nx.gx .ixl>.hnh small b{color:var(--ac)!important;text-shadow:none!important}
+body.nx.gx .ixp{border:0;border-radius:99px;background:var(--g1);-webkit-backdrop-filter:var(--gf);backdrop-filter:var(--gf);box-shadow:var(--sh);color:var(--ik)!important;text-shadow:none!important}body.nx.gx .vkcal .now b{color:#7d120b!important}
+body.nx.gx .ixb{margin-top:0}
+body.nx.gx .ballbar button.on.red{background:#A81E16!important;color:#fff!important}
+body.nx.gx .nyw{background:rgba(255,241,226,.62)!important}
+body.nx.gx.gnt .seg{background:rgba(255,255,255,.62)!important}body.nx.gx.gnt :is(.mcard,.card2,.nxp,.wkx,.vkc) .seg{background:rgba(255,255,255,.4)!important}
+/* 便利貼：有顏色的玻璃 */
+body.nx.gx .ixc{background:rgba(255,240,178,.86);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.4),0 14px 28px -12px rgba(20,24,40,.45)}body.nx.gx .ixc.n1{background:rgba(255,222,200,.86)}body.nx.gx .ixc.n2{background:rgba(222,238,206,.86)}body.nx.gx .ixc::before{background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}body.nx.gx :is(.ixa,.ixall){border-radius:99px;background:linear-gradient(180deg,rgba(176,88,28,.96),rgba(138,62,14,.96));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 14px -6px rgba(120,52,10,.55)}
+body.nx.gx .ixb button.ixp.ixp{color:var(--ik)!important;text-shadow:none!important}
+#peek .pqw[hidden]{display:none}#peek h5{margin:14px 0 2px;font-size:13.5px;font-weight:600;color:var(--mu,#6b6158)}
+#peek .pkh{margin:0!important}#peek .pkh div{grid-template-columns:82px minmax(0,1fr)!important;padding:4px 0!important}#peek .pkh b{font-size:14px;white-space:nowrap}
+#peek .pkml{border-top:1px solid var(--ln);margin-top:10px}#peek .pkml h5{margin-top:11px}#peek .mlo{padding:6px 0 2px!important}#peek .mlo b i{white-space:nowrap}#peek p.pke{margin:4px 0}
+#peek .pkft{display:flex;gap:8px;align-items:center;margin:14px 0 0}#peek .pkft button{height:42px;border:0;background:none;color:var(--ac);font:600 14.5px/1 inherit;font-family:inherit;padding:0 10px;cursor:pointer;border-radius:99px}#peek .pkft button:hover{background:rgba(255,255,255,.7)}
+#peek .pkx{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:42px;border-radius:99px;font-weight:700;font-size:15.5px;color:var(--ik);cursor:pointer;background:rgba(255,255,255,.62);box-shadow:var(--rim,inset 0 0 0 1px #fff),0 4px 12px -5px rgba(20,24,40,.3);transition:background .15s,color .15s}#peek .pkx svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#peek .pkx:hover,#peek.ex .pkx{background:linear-gradient(180deg,rgba(176,88,28,.96),rgba(138,62,14,.96));color:#fff}
+#peek .pqw.r{animation:pkOut .2s cubic-bezier(.2,.9,.3,1.15)!important}@keyframes pkOut{from{opacity:0;transform:scale(.96) translateY(-6px)}}
+#peek.st.ex .pkml{display:none}#peek .pqset{margin-top:8px!important}#peek.st .pqw{padding:16px 18px 14px!important}#peek.st .pqr em{line-height:28px}
+#peek.mob .pqw.r{border-top:1px solid var(--ln)!important}#peek.mob .pkft button,#peek.mob .pkx{height:46px}
+@media(prefers-reduced-motion:reduce){#peek .pqw.r{animation:none!important}}
+.pqp{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:start;margin:10px 0 4px}.pqp em{font-style:normal;font-size:13.5px;line-height:32px;color:var(--mu)}.pqp>div{display:flex;flex-wrap:wrap;gap:5px}
+.pqp button{height:32px;padding:0 11px;border:0;border-radius:99px;background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.75);color:var(--ik);font:500 14px/1 inherit;font-family:inherit;cursor:pointer}.pqp button:hover{background:rgba(255,255,255,.85)}
+.pqp button.on{background:#fff;color:var(--ac);font-weight:700;box-shadow:inset 0 0 0 1.5px var(--ac)}.wide .pqp button{height:30px}body:not(.wide) .pqp button{height:38px}body:not(.wide) .pqp em{line-height:38px}
+.ti .hs .hedit{margin-left:4px!important;padding:0 4px!important}
+/* 日曆的公司：同一個明度的淡彩毛玻璃，字用同色深色；去過＝有色，排好還沒去＝透明細框 */
+body.nx.gx .zd span.zg,body.nx.gx .zd span.zp{border-radius:9px;letter-spacing:.01em;font-weight:600}
+body.nx.gx .zd span.zg{color:hsl(var(--h),48%,24%);background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.12)),hsla(var(--h),62%,78%,.86);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 .5px hsla(var(--h),45%,45%,.28),0 2px 6px -3px hsla(var(--h),40%,25%,.45)}
+body.nx.gx .zd span.zp{color:hsl(var(--h),48%,26%);background:rgba(255,255,255,.42);box-shadow:inset 0 0 0 1.2px hsla(var(--h),45%,48%,.62)}
+body.nx.gx .zd span.zg small{color:hsl(var(--h),34%,28%)}body.nx.gx .zsum b{display:inline-flex;align-items:center;gap:6px;color:var(--ik);font-weight:600}body.nx.gx .zsum b::before{content:"";width:9px;height:9px;border-radius:50%;background:hsl(var(--h),52%,62%);box-shadow:inset 0 1px 1px rgba(255,255,255,.7)}
+#toast{z-index:400!important}
+
+.fxb{padding:2px 0 10px}.fxb label{display:block;font-size:14px;font-weight:600;color:var(--ik);margin:4px 0 6px}.fxb input{width:100%;height:40px;box-sizing:border-box;border:1px solid rgba(120,90,60,.35);border-radius:12px;background:rgba(255,255,255,.85);padding:0 12px;font:15px/1 inherit;font-family:inherit;color:var(--ik)}
+.fxv,.fxs{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.fxb button{height:32px;border:0;border-radius:99px;padding:0 11px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.8);color:var(--ik);font:500 14px/1 inherit;font-family:inherit;cursor:pointer}.fxb button:hover{background:#fff}
+.fxs button{flex:1;height:38px!important;font-weight:700!important;box-shadow:inset 0 0 0 1px rgba(120,90,60,.35)!important;white-space:nowrap}.fxs .ok{flex:1.6;background:#2F6B4F!important;color:#fff!important;box-shadow:none!important}body:not(.wide) .fxb button{height:40px}body:not(.wide) .fxb input{height:44px;font-size:16px}
+.wkc.mini .wkm{white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.nx.gx .zd.now i,body.nx.gx .zd.off.now i{color:#fff!important}
+/* 🔍 蘋果感：左上、右下兩個角最亮的玻璃邊，裡面一圈柔光，底下淡淡的影子；更透、少一點白 */
+body.nx.gx{--rim:inset 1.6px 1.6px .6px -1px rgba(255,255,255,1),inset -1.6px -1.6px .6px -1px rgba(255,255,255,.85),inset 0 0 0 .6px rgba(255,255,255,.42),inset 0 0 14px 1px rgba(255,255,255,.3);--sh:var(--rim),inset 0 -14px 22px -20px rgba(30,40,80,.3),0 1px 2px rgba(16,22,44,.1),0 18px 40px -16px rgba(16,22,44,.42);
+ --ga:.5;--gl:16px;--g1:linear-gradient(150deg,rgba(255,255,255,calc(var(--ga) + .16)),rgba(255,255,255,calc(var(--ga) - .03)) 40%,rgba(255,255,255,var(--ga)) 70%,rgba(255,255,255,calc(var(--ga) + .1)))}
+body.nx.gx.gnt{--ga:.58}
+body.nx.gx :is(.nxn,.nxp,.nys,.hne,.wkx,.card2,.mcard,.vkc,.mtop,.kpis2,.dq,.bdp-card,.ixh p,.ixl>.hnh,.wkxtop>span.me,.wkxtop>span.wt,.wkxbt button,.pl,.nxbt:not(.p)){-webkit-backdrop-filter:var(--lz,var(--gf))!important;backdrop-filter:var(--lz,var(--gf))!important}
+body.nx.gx #peek .pqw{--g3:linear-gradient(150deg,rgba(255,255,255,.86),rgba(255,255,255,.76));-webkit-backdrop-filter:var(--lz,blur(24px) saturate(1.7) brightness(var(--gb,1.06)));backdrop-filter:var(--lz,blur(24px) saturate(1.7) brightness(var(--gb,1.06)));box-shadow:var(--rim),0 30px 70px -18px rgba(12,18,40,.6);border-radius:28px}
+body.nx.gx .njl .nys{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* 小按鈕：更透、更圓潤，按下去會縮一下 */
+body.nx.gx .nxbt:not(.p){background:linear-gradient(180deg,rgba(255,255,255,.66),rgba(255,255,255,.5));box-shadow:var(--sh);border-radius:99px}
+body.nx.gx .nxi.on{box-shadow:var(--rim),0 6px 16px -7px rgba(16,22,44,.4);background:rgba(255,255,255,.66)}body.nx.gx .seg button.on{box-shadow:var(--rim),0 4px 10px -4px rgba(16,22,44,.35)!important}
+body.nx.gx :is(.wkfr,.nxn .ktl){background:rgba(255,255,255,.34)!important;border:0!important;box-shadow:inset 0 0 0 .7px rgba(255,255,255,.75),inset 0 1px 0 rgba(255,255,255,.8)}
+body.nx.gx .wkc,body.nx.gx .nyr{transition:background .18s}
+body.nx.gx :is(.nxbt,.nxi,.wkxbt button,.go,.ixa,.ixall,.hnh button,.seg button,.kp button,.dq button,.bnav button,.pkx){transition:transform .28s cubic-bezier(.2,1.6,.4,1),background .18s,filter .18s}body.nx.gx :is(.nxbt,.wkxbt button,.go,.ixa,.ixall,.hnh button,.kp button,.bnav button,.pkx):active{transform:scale(.955)}
+body.nx.gx .nxb .pl{background:rgba(20,34,64,.3);box-shadow:inset 1.4px 1.4px .5px -1px rgba(255,255,255,.9),inset -1.4px -1.4px .5px -1px rgba(255,255,255,.7),inset 0 0 0 .6px rgba(255,255,255,.3)}
+body.nx.gx .bnav{background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.46))!important;-webkit-backdrop-filter:blur(14px) saturate(1.9) brightness(var(--gb,1.06))!important;backdrop-filter:blur(14px) saturate(1.9) brightness(var(--gb,1.06))!important;box-shadow:var(--rim),0 18px 40px -10px rgba(12,18,40,.55)!important}body.nx.gx .bnav button.on{box-shadow:var(--rim),0 4px 12px -5px rgba(16,22,44,.4);background:rgba(255,255,255,.7)!important}
+@media(prefers-reduced-motion:reduce){body.nx.gx *{transition:none!important}}
+body.nx.gx #peek.mob .pqw{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-radius:0}body.nx.gx.gnt{--ga:.64}body.nx.gx .nyw{background:rgba(255,246,236,.7)!important}
+body.nx.gx .wkxbt{background:none!important;box-shadow:none!important}
+/* 傍晚背景比較暗，玻璃亮一點；更透了，小字和有顏色的字再深一點 */
+body.nx.gx.gdk{--gb:1.3;--ga:.58}
+body.nx.gx{--mu:#403a43}body.nx.gx .vk{--up:#98160F;--dn:#07502F}body.nx.gx .vkcal i,body.nx.gx .zd.off i,body.nx.gx .zd .zq{color:#443e47!important}
+body.nx.gx :is(.nwr em,.nwh small,.nwdt,.dq .mo){color:var(--mu)!important}body.nx.gx .rq .amt .ph{color:#665d66!important}
+body.nx.gx .nyk{color:hsl(var(--h),52%,24%)}body.nx.gx .zsum b,body.nx.gx .zd .zp{color:hsl(var(--h),52%,24%)}body.nx.gx .zd .zg{background:hsl(var(--h),42%,34%)}body.nx.gx .zd .zp{background:rgba(255,255,255,.5)}
+body.nx.gx .nxi em.up,body.nx.gx .nxbt.bad{color:#98160F!important}body.nx.gx .ixt small{color:#4b433b}body.nx.gx .ixh b{color:#7a3508}
+/* 晚上：天空本來就亮了，玻璃不用再硬拉亮 */
+body.nx.gx.gnt{--gb:1.14;--ga:.54}
+body.nx.gx.gnt #gbg::after{background:linear-gradient(180deg,rgba(30,44,104,.42) 0,rgba(30,44,104,.3) 150px,rgba(30,44,104,.08) 260px,rgba(30,44,104,0) 380px)}
+body.nx.gx.gnt #gbg::after{--mp:75% 9%;-webkit-mask-image:radial-gradient(circle 80px at var(--mp),rgba(0,0,0,.05) 35%,#000 100%);mask-image:radial-gradient(circle 80px at var(--mp),rgba(0,0,0,.05) 35%,#000 100%)}@media(max-width:900px){body.nx.gx.gnt #gbg::after{--mp:66% 20%}}
+body.nx.gx .mihero::after{display:block;inset:-14px auto 20% -20px;width:min(620px,110%);background:radial-gradient(closest-side,rgba(24,34,84,.5),rgba(24,34,84,0))!important}
+
+/* 柔光：很透，但後面糊得很開，只留顏色和光（融 12/25 選的） */
+
+body.nx.gx{--ga:.33;--gl:32px}body.nx.gx.gdk{--ga:.42}body.nx.gx.gnt{--ga:.37}
+body.nx.gx{--ac:#74320A;--mu:#3a343d;--up:#8C120C;--rd:#8C120C;--dn:#05472A;--gn:#05472A;--am:#6A3C04}body.nx.gx.gnt{--ga:.41;--ac:#6B2D08}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -1878,7 +2040,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v209',APP_NAME='工作整理區';
+var APPV='v210',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -2176,7 +2338,7 @@ function lingJudge(t,col){var wd=waitDays(t),id=idleDays(t),od=t.due&&t.due<D.to
 function wkMini(t,col){var h=histReal(t).slice(-1)[0],m=mailOf(t),di=dueInfo(t.due),n=wkUpN(t),uw=col==='wait'?[5,10]:[4,7],lv=lingJudge(t,col).lv,
     r=col==='park'?'<i class="wkr t">擱置到期</i>':t.due?'<i class="wkr sch'+(t.due<D.today?' r':di.k==='today'?' t':'')+'">'+(t.due<D.today?'逾期 ':'')+esc(di.t)+'</i>':t.mat?'<i class="wkr t">時間到了</i>':n>=uw[0]&&!/^park/.test(col)?'<i class="wkr ux '+(n>=uw[1]?'r':'w')+'">'+n+' 天沒更新</i>':'';
   return '<div class="wkc mini lv'+lv+(t.red?' urg':'')+'" data-drag="'+t.id+'" data-pk="'+t.id+'"><div class="wkt" onclick="pick(\'t:'+t.id+'\')"><div class="wkr1"><div class="wkr1t"><b>'+esc(t.short||shortOf(t.title))+'</b>'+(isNew(t)||(m&&m.fresh)?'<i class="dotn" title="新的"></i>':'')+'</div>'+(r?'<span class="wkrs">'+r+'</span>':'')+'</div>'+
-    (h?'<div class="wkm" title="'+esc(plainH(h))+'"><i>'+(h.d?esc(md(h.d)):'')+'</i>'+esc(briefH(t,h))+'</div>':'')+'</div></div>';}
+    (h?'<div class="wkm" title="'+esc(plainH(h))+'"><i>'+(h.d?esc(md(h.d)):'')+'</i>'+esc(dayTx(t,dayLast(t)))+'</div>':'')+'</div></div>';}
 function wkCard(t,col){if(!wkFull())return wkMini(t,col);var WD=WIDE(),m=mailOf(t),wd=waitDays(t),di=dueInfo(t.due),id=t.id,b=[],acts=[];
   if(t.red)b.push('<i class="wb r">急</i>');if(isNew(t))b.push('<i class="wb n">NEW</i>');if(m&&m.fresh)b.push('<i class="wb m">📧 新信</i>');
   if(looksDone(t))b.push('<i class="wb ok">好像做完了</i>');var atn=(((D.mlink||{}).fl||{})[t.id]||[]).length;if(atn)b.push('<i class="wb" title="附件存在電腦的瀚軒文件">📎 '+atn+'</i>');var rpg=rpTag(t);if(rpg)b.push(rpg);var rt=[],un=wkUpN(t),uw=col==='wait'?[5,10]:[4,7];
@@ -2189,7 +2351,7 @@ function wkCard(t,col){if(!wkFull())return wkMini(t,col);var WD=WIDE(),m=mailOf(
   var J=lingJudge(t,col);
   var cu=t.customer||'其他';
   return '<div class="wkc lv'+J.lv+'" data-pk="'+id+'"><div class="wkt" onclick="pick(\'t:'+id+'\')"><div class="wkr1"><span class="wcu" style="--h:'+hue(cu)+'">'+esc(cu)+'</span><div class="wkr1t"><b>'+esc(t.short||shortOf(t.title))+'</b>'+wkMachSmall(t)+'</div>'+(rt.length?'<span class="wkrs">'+rt.join('')+'</span>':'')+'</div>'+
-    '<div class="wks">'+wkStageTag(t,col)+qPill(t)+'<span class="wkst">'+esc(String((lastHist(t)||{}).t||(m?m.sum||m.subj:'')||'').replace(/^(進度|處理)[：:]\s*/,'').split('\n')[0])+'</span>'+wkUp(t)+'</div>'+(b.length?'<div class="wkb">'+b.join('')+'</div>':'')+(J.say?'<div class="wkl">🧚 '+J.say+'</div>':'')+'</div>'+
+    '<div class="wks">'+wkStageTag(t,col)+qPill(t)+'<span class="wkst">'+esc(dayTx(t,dayLast(t),plainH)||(m?m.sum||m.subj:'')||'')+'</span>'+wkUp(t)+'</div>'+(b.length?'<div class="wkb">'+b.join('')+'</div>':'')+(J.say?'<div class="wkl">🧚 '+J.say+'</div>':'')+'</div>'+
     (acts.length?'<div class="wka">'+acts.map(function(a){return '<button class="'+a[2]+'" onclick="'+a[1]+'">'+a[0]+'</button>';}).join('')+'</div>':'')+'</div>';}
 /* 👁️ 偷看最新進度（v204，Linear Peek 的點子，融選的）：電腦滑過工作頁卡片 0.3 秒 → 旁邊出現最新 4 行進度＋寫進度／催過了／打開全部；
  * 手機長按卡片。不 render，直接放一個 #peek（在頁面上浮著，滑鼠移開就收），不是彈窗 */
@@ -2198,41 +2360,13 @@ function pkEl(){var e=document.getElementById('peek');if(!e){e=document.createEl
   e.addEventListener('mouseenter',function(){clearTimeout(PK.hd);});e.addEventListener('mouseleave',function(){if(!e.classList.contains('mob'))pkHideSoon();});
   e.addEventListener('click',function(ev){var b=ev.target.closest('button');if(b&&!b.closest('.pqi,.pqk'))pkHide();});}return e;}
 /* 左右兩個視窗：左＝進度＋依分類一按就記，右＝最近兩封信 */
-function pkHtml(t){var col=t.ball==='wait'?'wait':'me',H=workHist(t).filter(function(x){return !RPL.test(String(x.t))&&String(x.t||'').trim();}).slice(-4);
-  var meta=[wkStageTag(t,col),qPill(t)].join('')+(t._m?'<span class="pkm">'+esc(t._m)+'</span>':''),m=rwMail(t),off=/^(park|watch|mat)$/.test(t.ball||'');
-  return '<div class="pqw l"><div class="pkt"><span class="pkc" style="--h:'+hue(t.customer||'其他')+'">'+esc(t.customer||'其他')+'</span>'+esc(t.short||shortOf(t.title))+'</div>'+
-    (meta?'<div class="pkmeta">'+meta+'</div>':'')+
-    (H.length?'<div class="pkh">'+H.map(function(x){var tx=NX&&!wkFull()?briefH(t,x):plainH(x);return '<div><b>'+(x.d?md(x.d):'')+'</b>'+esc(tx.length>90?tx.slice(0,90)+'…':tx)+'</div>';}).join('')+'</div>':'<div class="pke">還沒有進度紀錄</div>')+
-    (off?'':pqRows(t,0)+'<div class="pqi"><input id="pkIn" placeholder="自己打，按 Enter 記下" autocomplete="off" onkeydown="if(event.key===\'Enter\'&&!event.isComposing&&event.keyCode!==229)pqOwn(\''+t.id+'\')"><button onclick="pqOwn(\''+t.id+'\')">記下</button></div>')+
-    '<button class="pqo" onclick="pick(\'t:'+t.id+'\')">打開這件事 ›</button></div>'+
-    '<div class="pqw r"><div class="pqh"><b>最近的信</b>'+(m&&m.sub?'<button onclick="rwTask(\''+t.id+'\',\'reply\')">回信</button>':'')+'</div>'+mailBox(t)+'</div>';}
 /* 快速記進度：先分這件是哪一種事（先猜，可換，記在 localStorage wa_kt），只列那一種的整句，照做事的順序由上往下。句子照融寫過的進度整理 */
 var PQ_K=[['fix','機台問題'],['quote','報價'],['test','測試'],['doc','驗收文件'],['part','缺件借還']];
 function pqKind(t){var m=lsGet('wa_kt',{})[t.id];if(m)return m;var f={quote:'quote',fix:'fix',doc:'doc',lend:'part'}[flowOf(t).f];if(f)return f;var ti=String(t.short||t.title||''),h=(t.hist||[]).map(function(x){return x.t;}).join(' ');
   return /驗收單|簽回|回簽|report|文件|QR|說明書|步驟說明/i.test(ti)?'doc':/報價|訂單|下單|charge|費用|價格|改機/i.test(ti)?'quote':/缺|借|歸還|送修|零件|料件|寄件|補件/.test(ti)?'part':/測試|試用|試作/.test(ti)?'test':/異常|警報|異音|當機|不良|下降|停在|故障|漏|連線|軸/.test(ti)?'fix':/報價單/.test(h)?'quote':'fix';}
 /* 每一句：[排, 整句]，*…* 中間是加粗的重點字，掃過去只看粗字就找得到。排：o 我發出去、i 我收到、s 約時間・現場 */
 var PQ_G=[['o','發出去'],['i','收到了'],['s','到現場'],['m','我的']];
-function pqList(t){var cu=t.customer==='GIS'?'Kim':t.customer||'客戶',br=PH_BR[phBrand(t)]||['原廠','公司'],F=br[0],B=br[1],k=pqKind(t),due=t.due&&t.due>D.today?md(t.due):'',tx=String(t.title||'')+(t.hist||[]).map(function(h){return h.t;}).join(' '),L=/阿喆/.test(tx)?'阿喆':F,
-    go=function(w){return ['s',due?'已跟'+cu+'*約好 '+due+'* '+w:'已詢問'+cu+'*可'+w+'時間*'];},mu=phBrand(t)==='MUSASHI',an;
-  // 報價才找報價窗口；機台問題、缺件對的人常常不同，寫「原廠」比寫錯人好
-  if(k!=='quote'&&F!=='SEC'&&(k!=='fix'||mu||/A300/.test(String(t.mach||'')))){if(L===F)L='原廠';F='原廠';}an=mu?'Anson':F;
-  if(k==='quote')return [['o','已*詢問'+F+'*報價'],['o','已請'+B+'*開立報價單*'],['o','已*傳送報價單*給'+cu],['o','已回覆'+cu+'*維持原價*'],['o','再次詢問'+cu+'*訂單進度*'],
-    ['i','*收到'+F+'報價*，已詢問前購價格'],['i',B+'*已開好報價單*'],['i',cu+'*詢問折扣*'],['i','*收到'+cu+'訂單*，已轉傳給'+B]];
-  if(k==='test')return [['o','已詢問'+an+'*測試方案*'],['o','再次詢問'+cu+'*測試結果*'],['i',(mu?'針頭':'測試物料')+'*已借到*，等'+cu+'確認測試時間'],['i','收到'+cu+'確認，*測試 OK*'],go('測試'),['s','*測試成功*，報告已傳給'+cu],['s','*測試結果不行*，已詢問'+an+'其他方案']];
-  if(k==='doc')return [['o','已轉傳給'+cu+'，*等簽回*'],['o','再次*催促'+cu+'回簽*'],['o','已跟'+cu+'*說明*，等回覆'],['o','*Service report* 已傳給'+cu],['o','已*發信給'+B+'*'],['i',cu+'*內部還在討論*'],['i','*收到'+cu+'回簽*，已轉傳給'+B]];
-  if(k==='part')return /借|歸還|送修|備用/.test(String(t.title||''))?[['o','已詢問'+L+'*有沒有備用機*'],['o','等'+L+'*確認可進廠時間*'],['o','*故障品已送修*，等'+L+'回覆'],['o','再次詢問'+L+'*維修進度*'],['o','*已歸還*'+L],['i','*修好了*，已跟'+cu+'約換回'],go('進廠更換'),['s','*備用機已換上*，運轉正常']]:
-    [['o','已詢問'+F+'*缺件怎麼處理*'],['o','再次詢問'+F+'*寄件進度*'],['i',F+'*已寄出*，等到貨'],['i','*零件到了*，已跟'+cu+'約時間'],['s','零件*已交給'+cu+'*']];
-  return [['o','已*詢問'+F+'*'],['o','*log 已傳給*'+F],['o','*再次詢問*'+F+'進度'],['i','*收到'+F+'回覆*'],['i','收到'+F+'回覆，*已轉傳給'+cu+'*'],go('進廠'),['s','進廠處理完成，*測試正常*'],['s','進廠檢查後*還沒好*，已詢問'+F],['s','*已更換零件*，等'+cu+'觀察']];}
 /* 記過的收起來（再次催、可以重複的除外），清單只剩還用得到的句子 */
-function pqRows(t,fix){var k=pqKind(t),fx=fix?',1':'',old={},n=0,dn=[];(t.hist||[]).forEach(function(h){old[plainH(h)]=h.d;});
-  var bk=t.due&&t.due>D.today&&Object.keys(old).some(function(x){return x.indexOf(md(t.due))>=0;}); // 進度已經寫了約哪天，就不用再列「約好 M/D」
-  var P=pqList(t).filter(function(p){return !(bk&&p[1].indexOf('*約好 ')>=0);}).concat(phrMine().filter(function(p){return !PHR_OPEN.test(p);}).slice(0,3).map(function(p){return ['m',p.replace(/\*/g,'').replace(/\{客\}/g,t.customer||'客戶')];})).map(function(p){return {g:p[0],h:p[1],s:p[1].replace(/\*/g,'')};});
-  var one=function(p,d){return '<button class="pqg" onclick="pkSay(\''+t.id+'\',\''+jsq(p.s)+'\''+fx+')">'+(d?'<u></u>':'<u>'+(++n<10?n:'')+'</u>')+'<span>'+esc(p.h).replace(/\*(.+?)\*/g,'<b>$1</b>')+'</span>'+(d?'<small>'+md(d)+'</small>':'')+'</button>';};
-  P=P.filter(function(p){if(old[p.s]&&p.g!=='m'&&!/再次/.test(p.s)){dn.push(p);return false;}return true;});
-  return '<div class="pqset'+(fix?' pqin':'')+'"><div class="pqk">'+PQ_K.map(function(x){return '<button class="'+(x[0]===k?'on':'')+'" onclick="pqSet(\''+t.id+'\',\''+x[0]+'\''+fx+')">'+x[1]+'</button>';}).join('')+'</div><div class="pql">'+
-    PQ_G.map(function(g){var b=P.filter(function(p){return p.g===g[0];}).map(function(p){return one(p);}).join('');return b?'<div class="pqr"><em>'+g[1]+'</em><div>'+b+'</div></div>':'';}).join('')+'</div>'+
-    (dn.length?'<details class="pqd"><summary>記過的 '+dn.length+' 句</summary>'+dn.map(function(p){return one(p,old[p.s]);}).join('')+'</details>':'')+'</div>';}
-function pqSet(id,k,fix){var o=lsGet('wa_kt',{}),t=caseById(id),e;o[id]=k;lsSet('wa_kt',o);if(!t)return;if(fix)return render();e=document.querySelector('#peek .pqset');if(e){e.outerHTML=pqRows(t,0);var w=document.querySelector('#peek .pqw.l');var w2=document.querySelector('#peek .pqw.r');if(w&&w.style.top&&w2&&w2.style.left===w.style.left){var cd=document.querySelector('[data-pk="'+id+'"]');if(cd&&PK.id===id)pkShow(cd,false);}else if(w&&w.style.top){var y=parseFloat(w.style.top);w.style.top=Math.max(8,Math.min(y,window.innerHeight-w.offsetHeight-8))+'px';}}}
 function pqOwn(id){var e=document.getElementById('pkIn'),v=e?e.value.trim():'';if(!v){if(e)e.focus();return;}pkSay(id,v);}
 /* 鍵盤：預覽開著時按句子前面的數字就記好；Esc 收起來 */
 function pqKey(ev){var e=document.getElementById('peek');if(!PK.id||!e||!e.classList.contains('on'))return;if(ev.key==='Escape'){ev.stopPropagation();pkHide();return;}
@@ -2255,22 +2389,7 @@ function pkSay(id,p,fix){var t=caseById(id),nw=Date.now();if(!t||(!PK.id&&!fix)|
     if(mv)send({act:'ball',id:id,ball:o},'');send({act:'histdel',id:id,d:ln.d,o:'N'+md(ln.d)+' '+ln.t},'↩ 復原了，這行沒有記');};
   if(mv)send({act:'ball',id:id,ball:nb},'');
   send({act:'progress',id:id,note:p,due:'',content:'',type:'',status:'',next:''},'✓ 記好了：'+p+(mv?(nb==='me'?'（換我處理）':'（等對方）'):''),undo);}
-function pkShow(card,mob){var id=card.getAttribute('data-pk'),t=caseById(id);if(!t||DR.on)return;if(U.sel==='t:'+id&&U.panel)return;
-  var e=pkEl();PK.id=id;e.innerHTML=pkHtml(t);e.className=mob?'mob on':'on';
-  if(mob){e.scrollTop=0;return;}
-  /* 位置：兩個視窗永遠在卡片同一邊：右邊夠寬就左右並排；不夠寬就在右邊（或左邊）上下疊；再不行才放卡片下面或上面。都不蓋住正在看的卡片 */
-  var r=card.getBoundingClientRect(),iw=window.innerWidth,ih=window.innerHeight,A=e.children[0],B=e.children[1],g=10,lw=Math.min(412,iw-16),rw=Math.min(356,iw-16),xl,xr,yl=null;
-  A.style.width=lw+'px';B.style.width=rw+'px';var sr=iw-8-r.right-g,mh=ih-16;A.style.maxHeight=B.style.maxHeight=mh+'px';
-  if(sr>=lw+g+rw){xl=r.right+g;xr=xl+lw+g;}
-  else if(r.left-g*2-8>=540){var f=r.left-g*2-8;lw=Math.min(lw,Math.round(f*.56));rw=Math.min(rw,f-lw);A.style.width=lw+'px';B.style.width=rw+'px';e.className='on nr';xl=r.left-g-lw;xr=xl-g-rw;}
-  else if(sr>=340||r.left-g-8>=340){var R=sr>=340,sw=Math.min(lw,R?sr:r.left-g-8),x=R?r.right+g:r.left-g-sw;e.className='on st';A.style.width=B.style.width=sw+'px';
-    var ha=A.offsetHeight,hb=B.offsetHeight,rm=mh-g;if(ha+hb>rm){hb=Math.max(Math.min(hb,190),rm-ha);ha=Math.min(ha,rm-hb);A.style.maxHeight=ha+'px';B.style.maxHeight=hb+'px';}
-    var y0=Math.min(Math.max(8,r.top-6),ih-8-ha-g-hb);A.style.left=B.style.left=x+'px';A.style.top=y0+'px';B.style.top=(y0+ha+g)+'px';return;}
-  else{xl=Math.max(8,Math.min(r.left,iw-8-lw-g-rw));xr=xl+lw+g;var hh=Math.max(A.offsetHeight,B.offsetHeight);yl=r.bottom+g+hh<=ih-8?r.bottom+g:r.top-g-hh>=8?r.top-g-hh:Math.max(8,ih-8-hh);}
-  var top=function(h){return yl!=null?yl:Math.min(Math.max(8,r.top-6),Math.max(8,ih-h-8));};var ya=top(A.offsetHeight);
-  A.style.left=xl+'px';A.style.top=ya+'px';B.style.left=xr+'px';B.style.top=Math.min(ya+0,Math.max(8,ih-B.offsetHeight-8))+'px';}
 function pkHide(){clearTimeout(PK.tm);clearTimeout(PK.hd);PK.id='';var e=document.getElementById('peek');if(e)e.className='';}
-function pkHideSoon(){clearTimeout(PK.hd);var i=document.getElementById('pkIn');if(i&&document.activeElement===i)return;PK.hd=setTimeout(pkHide,260);}
 (function(){var hov=window.matchMedia&&window.matchMedia('(hover:hover)').matches;
   document.addEventListener('mouseover',function(ev){if(!hov)return;var c=ev.target.closest&&ev.target.closest('.wkc[data-pk],.wkll[data-pk]');
     if(!c){if(PK.id||PK.tm){clearTimeout(PK.tm);PK.tm=0;if(!(ev.target.closest&&ev.target.closest('#peek')))pkHideSoon();}return;}
@@ -2525,7 +2644,7 @@ var WR_CHAT='https://claude.ai/chat/072c7bce-b9f3-495c-bde4-34e329978cbc';
 function wrFull(days){var since=add(D.today,-((days||7)-1)),g={},o=[],put=function(c,x){if(!g[c]){g[c]=[];o.push(c);}g[c].push(x);},seen={};
   (D.tracking||[]).concat(D.wmat||[],D.parked||[]).forEach(function(t){var L=histReal(t).filter(function(h){return h.d&&h.d>=since&&h.d<=D.today;});if(!L.length)return;seen[t.id]=1;
     var m=(D.machines||[]).filter(function(x){return x.label===t.mach;})[0],mc=String(t.mach||'').replace(/^機種:/,'').replace(/^-$/,'');
-    put(t.customer||'其他','・'+(t.short||shortOf(t.title))+(mc?'\n  機台：'+(m&&m.brand?m.brand+' ':'')+mc:'')+(t.site?'\n  廠區：'+t.site:'')+'\n  狀態：進行中（'+(t.ball==='wait'?'等對方':t.ball==='mat'?'等料':t.ball==='park'?'擱置':'我處理中')+'）'+(t.due?'，下次 '+md(t.due):'')+'\n'+L.map(function(h){return '  '+md(h.d)+' '+String(h.t).replace(/^(進度|處理)[：:]\s*/,'').replace(/\n+/g,'；');}).join('\n'));});
+    put(t.customer||'其他','・'+(t.short||shortOf(t.title))+(mc?'\n  機台：'+(m&&m.brand?m.brand+' ':'')+mc:'')+(t.site?'\n  廠區：'+t.site:'')+'\n  狀態：進行中（'+(t.ball==='wait'?'等對方':t.ball==='mat'?'等料':t.ball==='park'?'擱置':'我處理中')+'）'+(t.due?'，下次 '+md(t.due):'')+'\n'+dayG(L).map(function(g){return '  '+md(g.d)+' '+dayTx(t,g.a,function(h){return String(h.t).replace(/^(進度|處理)[：:]\s*/,'').replace(/\n+/g,'；');});}).join('\n'));});
   (D.logs||[]).filter(function(l){return l.d>=since&&l.d<=D.today&&l.st==='完成'&&!seen[l.tid];}).forEach(function(l){put(l.c||'其他','・'+String(l.t||'').replace(/\n+/g,'；')+'\n  狀態：完成（'+md(l.d)+'）');});
   return {n:o.reduce(function(a,c){return a+g[c].length;},0),t:o.map(function(c){return '■ '+c+'\n'+g[c].join('\n');}).join('\n\n'),a:since};}
 function wrGo(){var W=wrFull(7),t='請用下面這週（'+md(W.a)+'～'+md(D.today)+'）的完整進度更新我的週報，格式照上週的中、英文週報。每件事都要寫到，日期、機台、數字照原文，不要自己加內容；看不懂的先問我。\n\n'+W.t;
@@ -2926,13 +3045,6 @@ function load(manual,quiet){
   }).catch(function(){SYNC.lb=false;SYNC.err='連不到後台';paintSync();});
 }
 /* ---------- 右側詳情 ---------- */
-function histHtml(t){
-  var L=workHist(t).filter(function(x){return !RPL.test(String(x.t));});
-  var h=L.map(function(x,i){var ed=U.he&&U.he.id===t.id&&U.he.i===i,can=x.k!=='new'&&!!String(x.t||'').trim();
-    if(ed)return '<div class="ti k-'+x.k+' hed"><span class="d">'+(x.d?esc(md(x.d)):'')+'</span><textarea id="hedt" rows="3" oninput="if(U.he)U.he.v=this.value">'+esc(U.he.v)+'</textarea><div class="hedb"><button class="ok" onclick="histSave(\''+t.id+'\','+i+')">儲存</button><button onclick="U.he=null;render()">取消</button><button class="del'+(U.he.del?' on':'')+'" onclick="histDel(\''+t.id+'\','+i+')">'+(U.he.del?'確定刪掉這行？':'🗑 刪掉')+'</button></div></div>';
-    return '<div class="ti k-'+x.k+'"><span class="d">'+(x.d?esc(md(x.d)):'')+'</span>'+esc(x.t)+(can?'<button class="hedit" title="改這一行" onclick="histEdit(\''+t.id+'\','+i+')">✏️ 改</button>':'')+'</div>';}).join('');
-  return h?'<div class="tl">'+h+'</div>':'<div class="empty">還沒有進度紀錄</div>';
-}
 /* ✏️ 改進度歷程的一行（打錯字）：備註那行或連到的工作紀錄，日期不動 */
 function hO(x){return x.o||(x.k==='work'?'W'+x.t:'N'+(x.d?(+x.d.slice(5,7))+'/'+(+x.d.slice(8))+' ':'')+x.t);}
 function hV(x){var o=hO(x),c=o.charAt(0),raw=o.slice(1);return c==='N'?raw.replace(/^\d{1,2}\/\d{1,2}\s*/,''):c==='W'?raw.split('\n')[0].replace(/（[^（）]*）$/,''):raw;}
@@ -5823,7 +5935,7 @@ function modalHtml(){
    後台 ?api=ai 用 Gemini 免費額度（金鑰在 ⚙️ 設定）；沒金鑰或連不上就用 ruleTidy 簡單規則整理 */
 var AI={busy:'',raw:{}};
 /* 💬 快捷片語：寫進度時點一下就打好，每次寫法都一樣；「已詢問」＋人名可以接起來 */
-var PHR_DEF=['已發信給公司','已發信給原廠','收到公司來信，已轉傳給{客}','收到原廠回覆，已轉傳給{客}','已請公司開立報價單','已傳送報價單給{客}','款項：已詢問付款進度','已再次詢問進度','已詢問','已傳給','等待回覆'];
+var PHR_DEF=['已發信給公司','已發信給原廠','收到公司來信','收到原廠回覆','已轉傳給{客}','已請公司開立報價單','已傳送報價單給{客}','款項：已詢問付款進度','已再次詢問進度','已詢問','已傳給','等待回覆'];
 var PHR_NOISE=/^(Log|Line|Service|Report|Sensor|Optical|Strip|Head|Demo|Quality|Acceptance|Certificate|Safe|Debug|Mode|Load|Uload|Superjet|Fab|Wafer|Host|Secs|Gem|Mucad|Troubleshooting|Uph|Vod|Pva|Tepla|Musashi|Gis)$/i;
 function phrNames(t){var cnt={},disp={},boost={},re=/(?:詢問|問|給|請|跟|和|叫|通知|告知)\s*([A-Za-z][A-Za-z]{1,11})/g;
   D.tracking.concat(D.parked||[]).forEach(function(x){var tx=[x.title].concat((x.hist||[]).map(function(h){return h.t;})).join('\n'),r;re.lastIndex=0;
@@ -6080,7 +6192,7 @@ function nxHome(){var T=themeInfo(),N=nxNews(),S=N.S,M=N.M,all=U.hx==='nwm',lim=
 function nxEmpty(){var W=D.watch||[],o=!!U.open.wa;return '<div class="zpan">'+zCal()+(U.zd?'':zBars())+(W.length?'<button class="zwb" aria-expanded="'+o+'" onclick="U.open.wa=!U.open.wa;render()">旁觀追蹤 '+W.length+' 件 '+(o?'▴':'▾')+'</button>'+(o?W.map(function(t){return '<button class="zwr" title="'+esc(watchLast(t))+'" onclick="pick(\'t:'+t.id+'\')">'+(t.customer?'<b style="--h:'+hue(t.customer)+'">'+esc(t.customer)+'</b>':'')+esc(t.short||t.title)+'</button>';}).join(''):''):'')+'</div>';}
 /* 整個月的日曆（電腦右邊欄、手機行程月曆同一個）：實色＝去過的地方（油資表的目的地 D.miles.day）、框線＝排的事；點一天看細節，電腦可以把卡片拖到日期上排日子 */
 function zDest(v){v=String(v||'').trim();if(!v||v==='-')return null;if(/居家/.test(v))return {c:'居家',s:'',q:1};if(/請假/.test(v))return {c:'請假',s:'',q:1};if(/🌴/.test(v))return null;
-  var P=v.split(/\s*[>➤→＞]\s*/),l=P[P.length-1],c=(D.customers||[]).filter(function(k){return k!=='其他'&&l.indexOf(k)>=0;})[0]||(/武藏/.test(l)?'武藏':l);return {c:c,s:l.replace(c,'').replace('日商','').trim()||(P.length>1?'先'+P[0].slice(0,3):''),q:0};}
+  var P=v.split(/\s*[>➤→＞]\s*/);if(P.length>1&&/^瀚軒/.test(P[0]))return {c:'瀚軒',s:'',q:0};var l=P[P.length-1],c=(D.customers||[]).filter(function(k){return k!=='其他'&&l.indexOf(k)>=0;})[0]||(/武藏/.test(l)?'武藏':l);return {c:c,s:l.replace(c,'').replace('日商','').trim()||(P.length>1?'先'+P[0].slice(0,3):''),q:0};}
 function zGone(d){var m=((D.miles||{}).day||{})[d];if(d===D.today)return D.curDest?[D.curDest,(D.destKm||{})[D.curDest]||(m&&m[0]===D.curDest?m[1]:0)]:null;return m||null;}
 function zMiss(d){var dy=(D.miles||{}).day;return !!dy&&d<=D.today&&d>=add(D.today,-35)&&isWd(d)&&!zGone(d);}
 function zPlan(d){return (D.tracking||[]).concat(D.parked||[]).filter(function(t){return t.due===d;});}
@@ -6104,7 +6216,7 @@ function zDay(d){var G=zGone(d),P=d>=D.today?zPlan(d):[],all=(D.tracking||[]).co
   if(d<=D.today){var ed=U.zed===d||(!G&&zMiss(d)),ds=(D.dests||[]);
     if(G)h+='<p class="zgo">'+(g?'去了 <b>'+esc(G[0].replace(/^🏠\s*|^🏖️\s*/,''))+'</b>'+(+G[1]?'・'+G[1]+' km':''):'沒出門')+(D.fuelReady&&d>=add(D.today,-35)?'<button onclick="U.zed=U.zed===\''+d+'\'?\'\':\''+d+'\';render()">改</button>':'')+'</p>';
     if(ed&&D.fuelReady&&ds.length)h+='<select class="zse" aria-label="這天去了哪裡" onchange="zSet(\''+d+'\',this.value)"><option value="">'+(G?'改成…':d===D.today?'今天去了哪裡？':'這天沒記，補選去了哪裡')+'</option>'+ds.map(function(x){return '<option value="'+esc(x)+'">'+esc(x==='🌴🌴🌴'?'沒出門':x)+'</option>';}).join('')+'</select>';
-    var T=[];all.forEach(function(t){var L=histReal(t).filter(function(x){return x.d===d;});if(L.length){T.push(row(t,briefH(t,L[L.length-1])));seen[t.id]=1;}});
+    var T=[];all.forEach(function(t){var L=histReal(t).filter(function(x){return x.d===d;});if(L.length){T.push(row(t,dayTx(t,L)));seen[t.id]=1;}});
     (D.logs||[]).forEach(function(l){if(l.d===d&&!(l.tid&&seen[l.tid]))T.push('<div class="zr"><b style="--h:'+hue(l.c||'其他')+'">'+esc(l.c||'其他')+'</b><span>'+esc(cutS(l.t,30))+'</span></div>');});
     if(T.length)h+='<h4>那天的事</h4>'+T.join('');}
   if(P.length)h+='<h4>排在這天</h4>'+P.map(function(t){return row(t,t.ball==='park'?'擱置到這天':wkSite(t));}).join('');
@@ -6119,15 +6231,17 @@ function zBars(){var L=(D.tracking||[]).filter(function(t){return t.ball==='wait
 /* ✂️ 精簡模式（融：工作板平常只看「幾月幾號、有什麼新的」，想看再展開；全文一字不動留著給週報用）。
  * 短句先用 Claude 寫的 D.ling[id].hb['M/D|原文前 10 字']，沒有才自己取第一句；有省略一定加「…」，全文放在 title */
 function plainH(h){return String((h||{}).t||'').replace(/^(進度|處理)[：:]\s*/,'').split('\n')[0].trim();}
-function cutS(x,n){n=n||26;var ng=/[不沒未無壞]|警報|異常|失敗|錯誤|延到|取消/,full=String(x||'').trim().replace(/。$/,''),t=full.replace(/([A-Za-z0-9])（[^（）]*）(?=[A-Za-z0-9])/g,'$1 ').replace(/（[^（）]*）/g,'').replace(/^([^\s\d：:，]{1,6})\s*\d{1,2}\/\d{1,2}\s*回[：:]\s*/,'$1：').trim();
+function cutS(x,n){n=n||26;var ng=/[不沒未無壞]|維修後測試正常|警報|異常|失敗|錯誤|延到|取消/,full=String(x||'').trim().replace(/。$/,''),t=full.replace(/([A-Za-z0-9])（[^（）]*）(?=[A-Za-z0-9])/g,'$1 ').replace(/（[^（）]*）/g,'').replace(/^([^\s\d：:，]{1,6})\s*\d{1,2}\/\d{1,2}\s*回[：:]\s*/,'$1：').trim();
   if(t.length<=n)return t+(full.length-t.length>12?'…':'');var c=t.split(/[，；;。]/).map(function(y){return y.trim();}).filter(Boolean),r=c[0]||t,i=1;for(;i<c.length&&(r+'，'+c[i]).length<=n;i++)r+='，'+c[i];
   var k=c.slice(i).filter(function(y){return ng.test(y);})[0];if(k&&!ng.test(r)){var j=c.indexOf(k);return r+(j>i?'…':'，')+k+(j<c.length-1?'…':'');}return r+(i<c.length?'…':'');}
 function briefH(t,h){var x=plainH(h),hb=((D.ling||{})[t.id]||{}).hb||{};return hb[(h.d?md(h.d):'')+'|'+x.slice(0,10)]||cutS(x);}
-function histReal(t){return workHist(t).filter(function(x){return !RPL.test(String(x.t))&&String(x.t||'').trim();});}
+function dayG(L){var o=[];L.forEach(function(h){var g=o[o.length-1];if(g&&h.d&&g.d===h.d)g.a.push(h);else o.push({d:h.d,a:[h]});});return o;}
+function dayTx(t,a,f){var s=[];a.forEach(function(h){var x=(f?f(h):!wkFull()?briefH(t,h):plainH(h)).replace(/[。；;]$/,'');if(x&&s.indexOf(x)<0)s.push(x);});return s.join('；');}
+function dayLast(t){return (dayG(histReal(t)).slice(-1)[0]||{}).a||[];}
+function histReal(t){return workHist(t).filter(function(x){return !RPL.test(String(x.t))&&x.t!=='排這天處理'&&String(x.t||'').trim();});}
 function wkFull(){return !NX||!!lsGet('wa_full',0);}
 function wkFullSet(v){lsSet('wa_full',v?1:0);render();}
 function wkFullBtn(){return '<span class="fseg"><button class="'+(wkFull()?'':'on')+'" onclick="wkFullSet(0)">精簡</button><button class="'+(wkFull()?'on':'')+'" onclick="wkFullSet(1)">詳細</button></span>';}
-function histMini(t){var L=histReal(t),n=L.length,sh=L.slice(-4);return n?'<div class="hmi">'+sh.map(function(h,i){return '<div class="'+(i<sh.length-1?'':'n')+'" title="'+esc(plainH(h))+'"><i>'+(h.d?esc(md(h.d)):'')+'</i><span>'+esc(briefH(t,h))+'</span></div>';}).join('')+'</div>':'<div class="empty">還沒有進度紀錄</div>';}
 /* 右邊視窗精簡：日期＋短句 → 靈兒一句 → 最近一封信一句；其他按「看全部內容」 */
 function nxMini(t){var L=(D.ling||{})[t.id],I=mInfo(t),im=I&&imgUrl(I.img),m=rwMail(t),o=m&&(/^rowan/i.test(m.who||'')?m.p||m:m);
   return histMini(t)+nxPhr(t)+(im?'<figure class="zph"><img src="'+im+'" alt="'+esc(I.n)+'" onerror="this.parentNode.remove()"><figcaption>'+esc((I.b?I.b+' ':'')+I.n)+'</figcaption></figure>':'')+(L||I?'<div class="lmi">'+'<div><b>'+esc(L?L.one||cutS(L.say,24):I.n)+'</b><small>'+(L?'靈兒分析':esc(I.b||''))+'</small></div></div>':'')+
@@ -6798,6 +6912,138 @@ function boot(){
   if(D)render();else skeleton();     // 有存過就直接顯示，不用等
   if(OUT.length)flush();else load();
 }
+/* ===================== v210 🫧 玻璃版＋快捷 ===================== */
+/* 🫧 玻璃版：3D 風景畫一次存成圖鋪滿背景。不連續重畫，毛玻璃才不會拖慢手機 */
+(function(){if(!NX)return;var K='';
+  var bg=document.createElement('div');bg.id='gbg';document.body.prepend(bg);document.body.classList.add('gx');
+  /* 🌙 晚上（融常在晚上用，嫌太暗）：不用深黑藍，改成月光很亮的藍紫色夜空＋月亮星星 */
+  function gT(T){return T&&T.night?Object.assign({},T,{sky:['#4C6CC0','#CDBBE8']}):T;}
+  function moon(x,W,H,q,w){var i,r=function(n){var s=Math.sin(n*127.1)*43758.5;return s-Math.floor(s);};x.fillStyle='#fff';for(i=0;i<70;i++){x.globalAlpha=.25+.6*r(i+7);x.beginPath();x.arc(r(i)*W,r(i+300)*H*.24,(.5+1.1*r(i+90))*q,0,7);x.fill();}x.globalAlpha=1;
+    var X=W*(w>900?.75:.66),Y=H*(w>900?.09:.2),R=(w>900?26:20)*q,g=x.createRadialGradient(X,Y,R*.6,X,Y,R*6);g.addColorStop(0,'rgba(255,246,222,.6)');g.addColorStop(.3,'rgba(255,240,226,.2)');g.addColorStop(1,'rgba(255,240,226,0)');x.fillStyle=g;x.fillRect(0,0,W,H*.6);x.fillStyle='#FFF7E3';x.beginPath();x.arc(X,Y,R,0,7);x.fill();}
+  /* 天空漸層＋3D 風景＋越往下越柔焦、越霧：玻璃後面乾淨，字才好讀 */
+  function compose(c,T,w,h){var q=Math.min(devicePixelRatio||1,2),W=Math.round(w*q),H=Math.round(h*q),mk=function(a,b){var e=document.createElement('canvas');e.width=a;e.height=b;return e;},o=mk(W,H),x=o.getContext('2d'),g=x.createLinearGradient(0,0,0,H*.42);
+    g.addColorStop(0,T.sky[0]);g.addColorStop(1,T.sky[1]);x.fillStyle=g;x.fillRect(0,0,W,H);if(T.night)moon(x,W,H,q,w);x.drawImage(c,0,0,W,H);
+    var a=mk(Math.ceil(w/12),Math.ceil(h/12)),b=mk(W,H),y=b.getContext('2d'),m=mk(Math.ceil(w/5),Math.ceil(h/5));a.getContext('2d').imageSmoothingQuality='high';a.getContext('2d').drawImage(o,0,0,a.width,a.height);var z=m.getContext('2d');z.imageSmoothingQuality='high';z.drawImage(a,0,0,m.width,m.height);y.imageSmoothingQuality='high';y.drawImage(m,0,0,W,H);
+    g=y.createLinearGradient(0,H*.34,0,H*.9);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.92)');y.globalCompositeOperation='destination-in';y.fillStyle=g;y.fillRect(0,0,W,H);x.drawImage(b,0,0);
+    g=x.createLinearGradient(0,H*.2,0,H);var F=T.night?['#d5cdf2','#a9b8ec']:T.phase==='dusk'?['#f2b48e','#b98fb4']:T.phase==='morning'?['#f0dfe0','#bccfe6']:['#e4f0f6','#a9cbe6'];x.globalAlpha=.46;g.addColorStop(0,F[0]+'00');g.addColorStop(.45,F[0]);g.addColorStop(1,F[1]);x.fillStyle=g;x.fillRect(0,0,W,H);return o.toDataURL('image/jpeg',.9);}
+  if(window.CATC)Object.assign(CATC,{'飲食':'#C9783F','交通':'#5B86B0','購物':'#8C6BA8','娛樂':'#B5607A','居家':'#4F8A72','個人':'#5AA0A0','副業':'#7C83B8','收入':'#4F8A72'});
+  window.nxScene=function(){var T=gT(themeInfo());if(!T)return;document.body.classList.add('gx');document.body.classList.toggle('gnt',!!T.night);document.body.classList.toggle('gdk',T.phase==='dusk');
+    var w=innerWidth,h=innerHeight,k=T.id+T.phase+w+(w>900?'x'+h:'');if(k===K)return;document.documentElement.style.setProperty('background',T.sky[1],'important');bg.style.backgroundColor=T.sky[1];
+    if(N3.st===2){var e=document.createElement('div');e.style.cssText='position:fixed;left:0;top:0;visibility:hidden;width:'+w+'px;height:'+h+'px';document.body.appendChild(e);
+      var ok=SCENE3D.mount(e,T);if(ok){SCENE3D.at(w>900?17:9);var c=e.querySelector('canvas');try{bg.style.backgroundImage='url('+compose(c,T,w,h)+')';K=k;}catch(x){ok=false;}}e.remove();if(ok)return;}
+    if(N3.st>=2){bg.style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(THEME.svg(T).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'))+'")';K=k;}else nxLoad();};
+  var tm;addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(nxScene,250);});
+})();
+
+/* 👁️ 滑過小視窗第二版：第一層只看（最近更新＋最近一封信），滑到「填更新」才展開第二層（快捷句子＋自己打）。日期都帶禮拜幾 */
+function pkWd(s){var m=/^(\d{1,2})\/(\d{1,2})(.*)$/.exec(String(s||''));if(!m)return s||'';var y=+D.today.slice(0,4),d=y+'-'+('0'+m[1]).slice(-2)+'-'+('0'+m[2]).slice(-2);if(d>add(D.today,7))d=(y-1)+d.slice(4);return mdw(d)+m[3];}
+function pkHtml(t){var col=t.ball==='wait'?'wait':'me',H=dayG(histReal(t)).slice(-4),
+  meta=[wkStageTag(t,col),qPill(t)].join('')+(t._m?'<span class="pkm">'+esc(t._m)+'</span>':''),m=rwMail(t),off=/^(park|watch|mat)$/.test(t.ball||'');
+  var one=m&&m.sub?mlOne(Object.assign({},m,{t:pkWd(m.t)})):'<p class="pke">還沒有對到這件事的信</p>';
+  return '<div class="pqw l"><div class="pkt"><span class="pkc" style="--h:'+hue(t.customer||'其他')+'">'+esc(t.customer||'其他')+'</span>'+esc(t.short||shortOf(t.title))+'</div>'+(meta?'<div class="pkmeta">'+meta+'</div>':'')+
+    '<h5>最近更新</h5>'+(H.length?'<div class="pkh">'+H.map(function(x){var tx=dayTx(t,x.a);return '<div><b>'+(x.d?mdw(x.d):'')+'</b><span>'+esc(tx.length>140?tx.slice(0,140)+'…':tx)+'</span></div>';}).join('')+'</div>':'<p class="pke">還沒有進度紀錄</p>')+
+    '<div class="pkml"><h5>最近一封信</h5>'+one+'</div>'+
+    '<div class="pkft">'+(off?'':'<div class="pkx" role="button" tabindex="0">'+IC2.plus+'<span>填更新</span></div>')+(m&&m.sub?'<button onclick="rwTask(\''+t.id+'\',\'reply\')">回信</button>':'')+'<button onclick="pick(\'t:'+t.id+'\')">打開 ›</button></div></div>'+
+    '<div class="pqw r" hidden></div>';};
+function pkMore(){var e=document.getElementById('peek'),t=caseById(PK.id);if(!e||!t||e.classList.contains('ex'))return;var B=e.children[1];PK.ex=Date.now();
+  B.innerHTML='<div class="pqh"><b>填更新</b></div>'+pqRows(t,0)+'<div class="pqi"><input id="pkIn" placeholder="自己打，按 Enter 記下" autocomplete="off" onkeydown="if(event.key===\'Enter\'&&!event.isComposing&&event.keyCode!==229)pqOwn(\''+t.id+'\')"><button onclick="pqOwn(\''+t.id+'\')">記下</button></div>';
+  B.querySelectorAll('.pqd small').forEach(function(s){s.textContent=pkWd(s.textContent);});B.hidden=false;e.classList.add('ex');pkPlace();if(e.classList.contains('mob'))B.scrollIntoView({block:'nearest',behavior:'smooth'});}
+/* 位置：資訊放卡片旁邊；展開的那塊放資訊的另一側，放不下就接在資訊下面（這時先收起信，才不會太長） */
+function pkPlace(){var e=document.getElementById('peek'),c=PK.card;if(!e||!c||e.classList.contains('mob'))return;var A=e.children[0],B=e.children[1],g=10,iw=innerWidth,ih=innerHeight,mh=ih-16,ex=e.classList.contains('ex');
+  if(!c.isConnected)return;var r=c.getBoundingClientRect(),sr=iw-8-r.right-g,sl=r.left-g-8,R=sr>=330||sr>=sl,aw=Math.min(396,Math.max(R?sr:sl,300)),x=R?Math.min(r.right+g,iw-8-aw):Math.max(8,r.left-g-aw);
+  e.classList.remove('st');A.style.width=aw+'px';A.style.left=x+'px';A.style.maxHeight=mh+'px';var far=R?iw-8-(x+aw)-g:x-8-g,side=far>=318;if(ex&&!side)e.classList.add('st');
+  var ha=A.offsetHeight,ya=Math.min(Math.max(8,r.top-6),Math.max(8,ih-8-ha));
+  if(ex){var bw=side?Math.min(396,far):aw;B.style.width=bw+'px';B.style.maxHeight=(side?mh:Math.max(220,mh-ha-g))+'px';var hb=B.offsetHeight;
+    if(side){B.style.left=(R?x+aw+g:x-g-bw)+'px';B.style.top=Math.min(ya,Math.max(8,ih-8-hb))+'px';}
+    else{ya=Math.max(8,Math.min(ya,ih-8-ha-g-hb));B.style.left=x+'px';B.style.top=(ya+ha+g)+'px';}}
+  A.style.top=ya+'px';if(window.gLens)gLens(e);}
+function pkShow(card,mob){var id=card.getAttribute('data-pk'),t=caseById(id);if(!t||DR.on)return;if(U.sel==='t:'+id&&U.panel)return;var e=pkEl();PK.id=id;PK.card=card;PK.ex=0;e.innerHTML=pkHtml(t);e.className=mob?'mob on':'on';
+  var x=e.querySelector('.pkx');if(x){var tm;x.addEventListener('mouseenter',function(){tm=setTimeout(pkMore,140);});x.addEventListener('mouseleave',function(){clearTimeout(tm);});x.addEventListener('click',pkMore);x.addEventListener('keydown',function(v){if(v.key==='Enter'||v.key===' '){v.preventDefault();pkMore();}});}
+  if(mob){e.scrollTop=0;return;}pkPlace();};
+function pqSet(id,k,fix){var o=lsGet('wa_kt',{}),t=caseById(id),e;o[id]=k;lsSet('wa_kt',o);if(!t)return;if(fix)return render();e=document.querySelector('#peek .pqset');if(e){e.outerHTML=pqRows(t,0);pkPlace();}};
+/* 剛展開的半秒內不收點擊，免得本來要按「填更新」卻點到剛冒出來的句子 */
+document.addEventListener('click',function(ev){if(PK.ex&&Date.now()-PK.ex<450&&ev.target.closest&&ev.target.closest('#peek .pqw.r')){ev.stopPropagation();ev.preventDefault();}},true);
+
+/* ✍️ 快捷第三版（融 12/24）：一句只記一件事，不把兩個動作綁在一起；問誰、跟誰收到回覆自己選「對象」；
+ * 記一句小視窗不關，可以接著記第二句；同一天記的好幾句顯示在同一行（資料還是一句一行，各自能改、能刪） */
+/* 對象：這台的原廠窗口、公司的人、客戶，加上這件進度裡出現過的 */
+var PW_BR={TEPLA:['Jan','Leon','公司','Jasmine','Eason'],MUSASHI:['April','Anson','公司','Jolie','Eason'],SEC:['SEC','Mason','公司','Eason']};
+function pwCu(t){return t.customer==='GIS'?'Kim':t.customer||'客戶';}
+function pwList(t){var tx=String(t.title||'')+(t.hist||[]).map(function(h){return h.t;}).join(' '),L=['原廠'].concat(PW_BR[phBrand(t)]||['公司','Eason'],/^(quote|part)$/.test(pqKind(t))?[]:[pwCu(t)]);
+  ['阿喆','維勝','Kenny','Mason','Stephanie'].forEach(function(n){if(tx.indexOf(n)>=0&&L.indexOf(n)<0)L.splice(1,0,n);});return L;}
+function pwOf(t){var L=pwList(t),m=lsGet('wa_pw',{})[t.id],H=histReal(t);if(m&&L.indexOf(m)>=0)return m;
+  for(var i=H.length-1;i>=0;i--){var x=plainH(H[i]),b='',p=-1;L.forEach(function(n){if(n===pwCu(t))return;var k=x.search(new RegExp('(詢問|發信給|傳給|等|寄信給|收到)\\s*'+n+'|'+n+'[^，；]{0,6}回'));if(k>=0&&(p<0||k<p)){p=k;b=n;}});if(b)return b;}return '原廠';}
+function pqWho(id,n,fix){var o=lsGet('wa_pw',{}),t=caseById(id);o[id]=n;lsSet('wa_pw',o);PK.keep=Date.now()+80;if(!t)return;if(fix)return render();var e=document.querySelector('#peek .pqset');if(e)e.outerHTML=pqRows(t,0);}
+/* 每一句：[排, 整句, 可以重複記]；*…* 是加粗的重點字 */
+function pqList(t){var cu=pwCu(t),B=(PH_BR[phBrand(t)]||['','公司'])[1],W=pwOf(t),k=pqKind(t),me=W===cu,due=t.due&&t.due>D.today?md(t.due):'',
+    go=function(w){return ['s',due?'已跟'+cu+'*約好 '+due+'* '+w:'已詢問'+cu+'*可'+w+'時間*'];},ask=['o','*已詢問*'+W,1],mail=['o','*已發信給*'+W,1],again=['o','*再次詢問*'+W+'進度',1],got=['i','*收到*'+W+'*回覆*',1],fwd=me?null:['o','*已轉傳給*'+cu,1],L;
+  if(k==='quote')L=[['o','已詢問'+W+'*報價*'],['o','已詢問*前購價格*'],['o','已請'+B+'*開立報價單*'],['o','已*傳送報價單*給'+cu],['o','已回覆'+cu+'*維持原價*'],['o','再次詢問'+cu+'*訂單進度*',1],['o','*訂單*已轉傳給'+B],
+    ['i','收到'+W+'*報價*'],['i','收到'+B+'*報價單*'],['i',cu+'詢問*折扣*'],['i','收到'+cu+'*訂單*']];
+  else if(k==='test')L=[ask,['o','再次詢問'+cu+'*測試結果*',1],['o','*測試報告*已傳給'+cu],got,['i',(phBrand(t)==='MUSASHI'?'針頭':'測試物料')+'*已借到*'],['i','收到'+cu+'*測試結果*'],go('測試'),['s','*測試成功*',1],['s','*測試結果不行*',1]];
+  else if(k==='doc')L=[['o','*文件*已傳給'+cu],['o','再次*催促*'+cu+'回簽',1],['o','*Service report* 已傳給'+cu],mail,['i','收到'+W+'*來信*',1],['i',cu+'*內部還在討論*',1],['i','*收到*'+cu+'*回簽*']];
+  else if(k==='part')L=/借|歸還|送修|備用/.test(String(t.title||''))?[['o','已詢問'+W+'*有沒有備用機*'],['o','已詢問'+W+'*可進廠時間*'],['o','*故障品已送修*'],['o','再次詢問'+W+'*維修進度*',1],['o','*已歸還*'],got,['i','*故障品已修好*'],['s',due?'已跟'+cu+'*約好 '+due+'* 進廠更換':'已跟'+cu+'*約更換時間*'],['s','*備用機已換上*'],['s','更換後*運轉正常*',1]]:
+    [['o','已詢問'+W+'*缺件怎麼處理*'],['o','再次詢問'+W+'*寄件進度*',1],mail,got,['i',(me?'原廠':W)+'*已寄出*零件'],['i','*零件到了*'],['s',due?'已跟'+cu+'*約好 '+due+'* 送零件':'已跟'+cu+'*約送件時間*'],['s','零件*已交給*'+cu]];
+  else L=[ask,mail,['o','*已傳 log 給*'+W,1],again,fwd,got,go('進廠'),['s','檢查後*沒有異常*',1],['s','維修後*觀察中*',1]];
+  return L.filter(Boolean);};
+function pqRows(t,fix){var k=pqKind(t),fx=fix?',1':'',old={},n=0,dn=[],W=pwOf(t);(t.hist||[]).forEach(function(h){old[plainH(h)]=h.d;});
+  var bk=t.due&&t.due>D.today&&Object.keys(old).some(function(x){return x.indexOf(md(t.due))>=0;}),cu=t.customer||'客戶';
+  var P=pqList(t).filter(function(p){return !(bk&&p[1].indexOf('*約好 ')>=0);}).concat(phrMine().filter(function(p){return !PHR_OPEN.test(p);}).slice(0,3).map(function(p){return ['m',p.replace(/\*/g,'').replace(/\{客\}/g,cu),1];})).map(function(p){return {g:p[0],h:p[1],r:p[2],s:p[1].replace(/\*/g,'')};});
+  var one=function(p,d){return '<button class="pqg" onclick="pkSay(\''+t.id+'\',\''+jsq(p.s)+'\''+fx+')">'+(d?'<u></u>':'<u>'+(++n<10?n:'')+'</u>')+'<span>'+esc(p.h).replace(/\*(.+?)\*/g,'<b>$1</b>')+'</span>'+(d?'<small>'+(d===D.today?'今天記了':md(d))+'</small>':'')+'</button>';};
+  P=P.filter(function(p){var d=old[p.s];if(d&&(d===D.today||!p.r)){dn.push(p);return false;}return true;});
+  return '<div class="pqset'+(fix?' pqin':'')+'"><div class="pqk">'+PQ_K.map(function(x){return '<button class="'+(x[0]===k?'on':'')+'" onclick="pqSet(\''+t.id+'\',\''+x[0]+'\''+fx+')">'+x[1]+'</button>';}).join('')+'</div>'+
+    '<div class="pqp"><em>對象</em><div>'+pwList(t).map(function(x){return '<button class="'+(x===W?'on':'')+'" aria-pressed="'+(x===W)+'" onclick="pqWho(\''+t.id+'\',\''+jsq(x)+'\''+fx+')">'+esc(x)+'</button>';}).join('')+'</div></div><div class="pql">'+
+    PQ_G.map(function(g){var b=P.filter(function(p){return p.g===g[0];}).map(function(p){return one(p);}).join('');if(g[0]==='s'&&k==='fix')b=fxBox(t,fix)+b;return b?'<div class="pqr"><em>'+g[1]+'</em><div>'+b+'</div></div>':'';}).join('')+'</div>'+
+    (dn.length?'<details class="pqd"><summary>記過的 '+dn.length+' 句</summary>'+dn.map(function(p){return one(p,old[p.s]);}).join('')+'</details>':'')+'</div>';};
+/* 記完一句：小視窗留著，最近更新馬上接在今天那一行，再按下一句 */
+(function(){var hide=pkHide,say=pkSay,ball=ballAuto,at=0;
+  window.ballAuto=function(x){var l=String(x||'').split(/[，,。；;\n]/).pop().trim();return /(已寄出|送修|內部還在討論)/.test(l)?'wait':/已開好|已修好/.test(l)?'me':ball(x);};
+  window.pkHide=function(){if(PK.keep&&Date.now()<PK.keep)return;PK.keep=0;hide();};
+  window.pkSay=function(id,p,fix){var nw=Date.now(),e=document.getElementById('peek'),op=!fix&&PK.id===id&&e&&e.classList.contains('ex');if(nw-at<450)return;at=nw;pkSay.t=0;if(!op)return say(id,p,fix);
+    PK.keep=nw+400;say(id,p,fix);var t=caseById(id);if(t)pkRe(t);};})();
+function pkRe(t){var e=document.getElementById('peek'),A=e.children[0],B=e.children[1],x=document.createElement('div');x.innerHTML=pkHtml(t);A.innerHTML=x.firstElementChild.innerHTML;
+  var q=B.querySelector('.pqset');if(q)q.outerHTML=pqRows(t,0);var i=document.getElementById('pkIn');if(i)i.value='';B.querySelectorAll('.pqd small').forEach(function(s){s.textContent=pkWd(s.textContent);});
+  PK.card=document.querySelector('[data-pk="'+t.id+'"]')||PK.card;if(e.classList.contains('mob'))return;
+  var a=A.offsetTop,ih=innerHeight;if(e.classList.contains('st')){var y=Math.max(8,Math.min(a,ih-18-A.offsetHeight-B.offsetHeight));A.style.top=y+'px';B.style.top=(y+A.offsetHeight+10)+'px';}else A.style.top=Math.max(8,Math.min(a,ih-8-A.offsetHeight))+'px';if(window.gLens)gLens(e);}
+function histMini(t){var G=dayG(histReal(t)),n=G.length,sh=G.slice(-4);return n?'<div class="hmi">'+sh.map(function(g,i){return '<div class="'+(i<sh.length-1?'':'n')+'" title="'+esc(g.a.map(plainH).join('；'))+'"><i>'+(g.d?esc(md(g.d)):'')+'</i><span>'+esc(dayTx(t,g.a))+'</span></div>';}).join('')+'</div>':'<div class="empty">還沒有進度紀錄</div>';};
+function histHtml(t){var L=workHist(t).filter(function(x){return !RPL.test(String(x.t));});L.forEach(function(x,i){x._i=i;});
+  var h=dayG(L).map(function(g){var ed=g.a.some(function(x){return U.he&&U.he.id===t.id&&U.he.i===x._i;}),many=g.a.length>1;
+    return '<div class="ti k-'+g.a[g.a.length-1].k+(ed?' hed':'')+'"><span class="d">'+(g.d?esc(mdw(g.d)):'')+'</span>'+g.a.map(function(x,j){var i=x._i;
+      if(U.he&&U.he.id===t.id&&U.he.i===i)return '<textarea id="hedt" rows="3" oninput="if(U.he)U.he.v=this.value">'+esc(U.he.v)+'</textarea><div class="hedb"><button class="ok" onclick="histSave(\''+t.id+'\','+i+')">儲存</button><button onclick="U.he=null;render()">取消</button><button class="del'+(U.he.del?' on':'')+'" onclick="histDel(\''+t.id+'\','+i+')">'+(U.he.del?'確定刪掉這句？':'🗑 刪掉')+'</button></div>';
+      var tx=many?String(x.t||'').replace(/^(進度|處理)[：:]\s*/,'').replace(/[。；;]$/,''):x.t;
+      return '<span class="hs">'+esc(tx)+(x.k!=='new'&&String(x.t||'').trim()?'<button class="hedit" title="改這一句" aria-label="改這一句" onclick="histEdit(\''+t.id+'\','+i+')">'+(many?'✏️':'✏️ 改')+'</button>':'')+(j<g.a.length-1?'；':'')+'</span>';}).join('')+'</div>';}).join('');
+  return h?'<div class="tl">'+h+'</div>':'<div class="empty">還沒有進度紀錄</div>';};
+
+/* 🔧 修好了要寫做了什麼（融 12/24）：先寫動作，再按結果 →「更換Z軸馬達，維修後測試正常」。開頭字照他寫過的維修紀錄 */
+var FX_V=['更換','調整','清潔','重開機','更新軟體','修改參數'];U.fx=U.fx||{};
+function fxBox(t,fix){var id=t.id,fx=fix?',1':'';return '<div class="fxb"><label for="fxIn">做了什麼、怎麼修的</label><input id="fxIn" autocomplete="off" placeholder="例：更換Z軸馬達" value="'+esc(U.fx[id]||'')+'" oninput="U.fx[\''+id+'\']=this.value">'+
+  '<div class="fxv">'+FX_V.map(function(v){return '<button type="button" onclick="fxAdd(\''+id+'\',\''+v+'\')">'+v+'</button>';}).join('')+'</div>'+
+  '<div class="fxs"><button type="button" class="ok" onclick="fxSay(\''+id+'\',\'維修後測試正常\''+fx+')">維修後測試正常</button><button type="button" onclick="fxSay(\''+id+'\',\'還沒修好\''+fx+')">還沒修好</button></div></div>';}
+function fxAdd(id,v){PK.keep=Date.now()+80;var e=document.getElementById('fxIn'),x=e.value.trim();if(FX_V.indexOf(x)>=0)x='';e.value=U.fx[id]=x?(/[、，]$/.test(x)?x:x+'、')+v:v;e.focus();e.setSelectionRange(e.value.length,e.value.length);}
+function fxSay(id,r,fix){PK.keep=Date.now()+80;var e=document.getElementById('fxIn'),x=e.value.trim().replace(/[，、。]+$/,'');if(!x||/^(更換|調整|清潔|修改參數)$/.test(x)){e.focus();return toast(x?'再補一下'+x+'了什麼':'先寫做了什麼，再按結果',true);}U.fx[id]='';pkSay(id,x+'，'+r,fix);}
+function pkHideSoon(){clearTimeout(PK.hd);var a=document.activeElement;if(a&&/^(pkIn|fxIn)$/.test(a.id)&&a.closest('#peek'))return;PK.hd=setTimeout(pkHide,260);};
+
+/* 🔍 蘋果那種玻璃邊：面板靠近邊緣的地方把後面的風景往內折（SVG 位移貼圖）。只有電腦的 Chrome／Edge 支援；iPhone 會自動用一般毛玻璃＋亮邊 */
+(function(){if(!NX)return;var ok=/Chrome\//.test(navigator.userAgent)&&!/Mobile|Firefox/.test(navigator.userAgent),NS='http://www.w3.org/2000/svg',svg,C={},n=0,tm;
+  var BIG='.nxn,.nxp,.nys,.hne,.wkx,.card2,.mcard,.vkc,.mtop,.kpis2,.dq,.bdp-card,.ixh p,#peek .pqw,.ixl>.hnh,.wkxtop>span.me,.wkxtop>span.wt,.nxbt:not(.p),.wkxbt button,.pl';
+  /* 圓角方框：離邊 b 以內往內推，越靠邊越多（像凸透鏡的邊） */
+  function map(w,h,r,b){var s=.5,W=Math.max(2,Math.round(w*s)),H=Math.max(2,Math.round(h*s)),c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d'),im=x.createImageData(W,H),d=im.data,i=0;
+    for(var py=0;py<H;py++)for(var px=0;px<W;px++,i+=4){var X=(px+.5)/s,Y=(py+.5)/s,dx=0,dy=0,cx=X<r?r-X:X>w-r?X-(w-r):0,cy=Y<r?r-Y:Y>h-r?Y-(h-r):0,ds,nx=0,ny=0;
+      if(cx>0&&cy>0){var q=Math.sqrt(cx*cx+cy*cy)||1;ds=r-q;nx=(X<r?1:-1)*cx/q;ny=(Y<r?1:-1)*cy/q;}else{var l=X,R=w-X,t=Y,B=h-Y,m=Math.min(l,R,t,B);ds=m;if(m===l)nx=1;else if(m===R)nx=-1;else if(m===t)ny=1;else ny=-1;}
+      if(ds<b){var k=1-Math.max(0,ds)/b;k=k*k*(1.6-.6*k);dx=nx*k;dy=ny*k;}
+      d[i]=128+dx*127;d[i+1]=128+dy*127;d[i+2]=128;d[i+3]=255;}
+    x.putImageData(im,0,0);return c.toDataURL();}
+  function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+  function flt(w,h,r,sm){var b=sm?Math.min(h*.42,16):26,k=[w,h,r,sm].join('_');if(C[k]){C[k].u=++n;return C[k].id;}
+    if(!svg){svg=el('svg',{width:0,height:0,'aria-hidden':'true'});svg.style.cssText='position:absolute';document.body.appendChild(svg);}
+    var id='lz'+(++n),f=el('filter',{id:id,x:0,y:0,width:w,height:h,filterUnits:'userSpaceOnUse',primitiveUnits:'userSpaceOnUse','color-interpolation-filters':'sRGB'});
+    f.appendChild(el('feGaussianBlur',{'in':'SourceGraphic',stdDeviation:sm?7:22,result:'b',edgeMode:'duplicate'}));f.appendChild(el('feImage',{href:map(w,h,r,b),x:0,y:0,width:w,height:h,preserveAspectRatio:'none',result:'m'}));
+    f.appendChild(el('feDisplacementMap',{'in':'b',in2:'m',scale:sm?46:92,xChannelSelector:'R',yChannelSelector:'G'}));svg.appendChild(f);C[k]={id:id,u:n,f:f};
+    var K=Object.keys(C);if(K.length>90)K.sort(function(a,b){return C[a].u-C[b].u;}).slice(0,30).forEach(function(z){C[z].f.remove();delete C[z];});return id;}
+  window.gLens=function(root){if(!ok||!document.body.classList.contains('gx'))return;(root||document).querySelectorAll(BIG).forEach(function(e){if(e.closest('.njl')||e.parentElement.closest('.mcard,.card2,.vkc'))return;var w=e.offsetWidth,h=e.offsetHeight;if(w<20||h<20||h>1500)return e.style.removeProperty('--lz');
+    var r=Math.min(parseFloat(getComputedStyle(e).borderTopLeftRadius)||0,w/2,h/2);e.style.setProperty('--lz','url(#'+flt(w,h,Math.round(r),h<64)+') saturate(1.55) brightness(var(--gb,1.06))');});};
+  var o=window.nxAfter;window.nxAfter=function(){o.apply(this,arguments);clearTimeout(tm);tm=setTimeout(gLens,30);};addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(gLens,300);});
+  document.addEventListener('toggle',function(){setTimeout(gLens,30);},true);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(gLens,50);});setTimeout(gLens,400);
+})();
 boot();
 /* 🚀 後台自動更新：打開時看 GitHub 上的後台是第幾版，後台不是最新就叫它自己更新（10 分鐘最多問一次） */
 function backendCheck(){if(!CFG||!/github\.io$/.test(location.hostname))return;var last=lsGet('wa_updAt',0);if(Date.now()-last<10*60000)return;lsSet('wa_updAt',Date.now());
