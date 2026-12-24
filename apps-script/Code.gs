@@ -2536,16 +2536,16 @@ function fuelSummary() {
    只回摘要，不回每天的明細，跑幾十萬公里資料也很小。多賺＝可領油資 − 本人加油（車補不算，融指定） */
 function milesData() {
   const cache = CacheService.getScriptCache();
-  const hit = cache.get('miles_v1');
+  const hit = cache.get('miles_v2');
   if (hit) { try { return JSON.parse(hit); } catch (e) { /* 重算 */ } }
   const out = milesCalc();
-  try { cache.put('miles_v1', JSON.stringify(out), 21600); } catch (e) { /* 太大就不快取 */ }
+  try { cache.put('miles_v2', JSON.stringify(out), 21600); } catch (e) { /* 太大就不快取 */ }
   return out;
 }
-function milesDirty() { try { CacheService.getScriptCache().remove('miles_v1'); } catch (e) { /* ignore */ } }
+function milesDirty() { try { CacheService.getScriptCache().remove('miles_v2'); } catch (e) { /* ignore */ } }
 function milesCalc() {
   const num = function (x) { return Number(String(x || '').replace(/[^\d.\-]/g, '')) || 0; };
-  const per = [], byDay = {};
+  const per = [], byDay = {}, day = {}, from = ymd(addDays(today(), -190)); // day＝日曆用：日期 → [目的地, km]，'-'＝標了沒出門
   fuelPeriods().slice().sort(function (a, b) { return a.start - b.start; }).forEach(function (p) {
     const n = Math.round((p.end - p.start) / 86400000) + 1;
     if (n < 1 || n > 35) return;
@@ -2554,6 +2554,7 @@ function milesCalc() {
     per.push({ n: p.name, f: ymd(p.start), t: ymd(p.end), km: num(top[0][3]), can: num(top[0][1]), own: num(top[2][4]), oth: oth, rate: num(top[1][3]) });
     rows.forEach(function (r, i) {
       const d = ymd(addDays(p.start, i)), dest = String(r[1] || '').trim();
+      if (dest && d >= from && d <= ymd(today())) day[d] = [isRest(dest) ? '-' : dest, num(r[3])];
       if (!dest || isRest(dest) || dest === FUEL_LEAVE) return;
       byDay[d] = { dest: dest, km: num(r[3]), per: p.name };
     });
@@ -2584,7 +2585,7 @@ function milesCalc() {
   let pmax = null;
   per.forEach(function (p) { const pt = perTop[p.n] || {}; Object.keys(pt).forEach(function (q) { if (!pmax || pt[q] > pmax.c) pmax = { per: p.t, p: q, c: pt[q] }; }); });
   return {
-    at: nowStr(), per: per, home: home, work: work, wd: wd, max: max, streak: best, pmax: pmax,
+    at: nowStr(), day: day, per: per, home: home, work: work, wd: wd, max: max, streak: best, pmax: pmax,
     pl: Object.keys(pl).map(function (q) { const o = pl[q]; return [q, o.c, Math.round(o.km * 10) / 10, o.f, o.l]; }).sort(function (a, b) { return b[1] - a[1] || b[2] - a[2]; }),
   };
 }
