@@ -1736,6 +1736,8 @@ function fuelRow(date, periods, retried) {
   return _fuelRow(date, _fuelPeriods());
 }
 
+/* 一期最多幾天：結算日會前後移，一月這期（12/22～1/26）有 36 天，以前寫死 35 天整期被跳過 */
+const FUEL_MAX_DAYS = 45;
 function _fuelRow(date, periods) {
   const key = ymd(date);
   const hits = (periods || fuelPeriods()).filter(function (p) { return key >= ymd(p.start) && key <= ymd(p.end); });
@@ -1743,7 +1745,7 @@ function _fuelRow(date, periods) {
   hits.sort(function (a, b) { return b.start - a.start; });
   const p = hits[0];
   const row = 8 + Math.round((parseYmd(key) - p.start) / 86400000);
-  if (row > 42) return null;
+  if (row > 42 && !p.sheet.getRange(row, 4).getFormula()) return null; // 第 43 列以後月分頁可能沒有里程公式，寫了也不會算進去
   const shown = String(p.sheet.getRange(row, 1).getDisplayValue());
   if (shown.indexOf(Utilities.formatDate(parseYmd(key), CONFIG.TZ, 'yyyy/MM/dd')) !== 0) return null; // 安全檢查：那列的日期要對
   return { sheet: p.sheet, name: p.name, row: row };
@@ -1891,6 +1893,7 @@ function onFuelViewEdit(e) {
     }
     // 跨月（例如本期換了）時，畫面上其他格可能還是舊月份的 → 重新載入
     if (wrote && prop('FUEL_VIEW_SHOWN') !== name) fuelViewLoad();
+    if (wrote) { milesDirty(); snapDirty(); } // App 的日曆和里程馬上重算
   } catch (err) {
     alertMe('油資查看寫回月分頁', err);
   } finally {
@@ -2537,7 +2540,7 @@ function add0(ymdS, n) { const d = parseYmd(ymdS); return d ? ymd(addDays(d, n))
 /* 某一期油資表裡，起算日之後「本人」加了多少油 */
 function fuelOwnSince(p, start) {
   const days = Math.round((p.end - p.start) / 86400000) + 1;
-  if (days < 1 || days > 35 || ymd(p.end) <= start) return 0;
+  if (days < 1 || days > FUEL_MAX_DAYS || ymd(p.end) <= start) return 0;
   const v = p.sheet.getRange(8, 5, days, 1).getValues();
   let sum = 0;
   for (let i = 0; i < days; i++) if (ymd(addDays(p.start, i)) > start) sum += Number(v[i][0]) || 0;
@@ -2559,19 +2562,19 @@ function fuelSummary() {
    只回摘要，不回每天的明細，跑幾十萬公里資料也很小。多賺＝可領油資 − 本人加油（車補不算，融指定） */
 function milesData() {
   const cache = CacheService.getScriptCache();
-  const hit = cache.get('miles_v2');
+  const hit = cache.get('miles_v3');
   if (hit) { try { return JSON.parse(hit); } catch (e) { /* 重算 */ } }
   const out = milesCalc();
-  try { cache.put('miles_v2', JSON.stringify(out), 21600); } catch (e) { /* 太大就不快取 */ }
+  try { cache.put('miles_v3', JSON.stringify(out), 21600); } catch (e) { /* 太大就不快取 */ }
   return out;
 }
-function milesDirty() { try { CacheService.getScriptCache().remove('miles_v2'); } catch (e) { /* ignore */ } }
+function milesDirty() { try { CacheService.getScriptCache().remove('miles_v3'); } catch (e) { /* ignore */ } }
 function milesCalc() {
   const num = function (x) { return Number(String(x || '').replace(/[^\d.\-]/g, '')) || 0; };
   const per = [], byDay = {}, day = {}, from = ymd(addDays(today(), -190)); // day＝日曆用：日期 → [目的地, km]，'-'＝標了沒出門
   fuelPeriods().slice().sort(function (a, b) { return a.start - b.start; }).forEach(function (p) {
     const n = Math.round((p.end - p.start) / 86400000) + 1;
-    if (n < 1 || n > 35) return;
+    if (n < 1 || n > FUEL_MAX_DAYS) return;
     const top = p.sheet.getRange(4, 1, 3, 8).getDisplayValues(), rows = p.sheet.getRange(8, 1, n, 4).getDisplayValues();
     let oth = 0; for (let c = 5; c < 8; c++) oth += num(top[2][c]);
     per.push({ n: p.name, f: ymd(p.start), t: ymd(p.end), km: num(top[0][3]), can: num(top[0][1]), own: num(top[2][4]), oth: oth, rate: num(top[1][3]) });
