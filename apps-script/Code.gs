@@ -2036,10 +2036,10 @@ function assetSheet(name, head) {
 }
 function acctSheet() { return assetSheet('資產-帳戶', ['帳戶', '金額', '起算日（這天結束時的餘額）']); }
 function holdSheet() {
-  const sh = assetSheet('資產-股票', ['代號', '名稱', '股數', '均價', '現價', '昨收', '更新時間', '報價日期', '券商', '今日均價（興櫃）']);
+  const sh = assetSheet('資產-股票', ['代號', '名稱', '股數', '均價', '現價', '昨收', '更新時間', '報價日期', '券商', '最後成交（興櫃）']);
   if (!sh.getRange(1, 8).getValue()) sh.getRange(1, 8).setValue('報價日期').setFontWeight('bold');
   if (!sh.getRange(1, 9).getValue()) sh.getRange(1, 9).setValue('券商').setFontWeight('bold');
-  if (!sh.getRange(1, 10).getValue()) sh.getRange(1, 10).setValue('今日均價（興櫃）').setFontWeight('bold');
+  if (!sh.getRange(1, 10).getValue()) sh.getRange(1, 10).setValue('最後成交（興櫃）').setFontWeight('bold');
   return sh;
 }
 /* 賣股票紀錄：自己填賣幾股＋損益（手續費、稅都已經算在損益裡）→ 入帳現金＝股數×均價＋損益 */
@@ -2146,7 +2146,7 @@ function assetHold() {
     const qd = r[7] instanceof Date ? ymd(r[7]) : String(r[7] || '').slice(0, 10);
     // 顯示：今天盤中（15:00 前）寫「盤中 HH:mm」，其他寫「M/d 收盤」
     const t = qd ? (qd === key && now < '15:00' && r[6] instanceof Date && ymd(r[6]) === key ? '盤中 ' + fmt(r[6], 'HH:mm') : fmt(parseYmd(qd), 'M/d') + ' 收盤') : (r[6] instanceof Date ? fmt(r[6], 'M/d HH:mm') : String(r[6] || ''));
-    return { row: i + 2, c: stockCode(r[0]), n: String(r[1] || ''), q: Number(r[2]) || 0, cost: Number(r[3]) || 0, p: Number(r[4]) || 0, y: Number(r[5]) || 0, t: t, qd: qd, b: brokerName(r[8]), a: Number(r[9]) || 0 };
+    return { row: i + 2, c: stockCode(r[0]), n: String(r[1] || ''), q: Number(r[2]) || 0, cost: Number(r[3]) || 0, p: Number(r[4]) || 0, y: Number(r[5]) || 0, t: t, qd: qd, b: brokerName(r[8]), l: Number(r[9]) || 0 };
   });
 }
 function stockCode(v) { let c = String(v == null ? '' : v).trim().toUpperCase(); if (/^\d{1,3}$/.test(c)) c = ('0000' + c).slice(-4); return c; }
@@ -2164,7 +2164,7 @@ function assetSaveHold(list) {
   if (n > 1) sh.getRange(2, 1, n - 1, 10).clearContent();
   const rows = list.map(function (x) {
     const c = stockCode(x.c), o = old[c] || {}, mp = Number(x.p) || 0;
-    return [c, o.n || '', Number(x.q) || 0, Number(x.cost) || 0, mp || o.p || '', mp ? (o.y || mp) : (o.y || ''), mp ? '自己填' : new Date(), mp ? '' : (o.qd || ''), brokerName(x.b), mp ? '' : (o.a || '')];
+    return [c, o.n || '', Number(x.q) || 0, Number(x.cost) || 0, mp || o.p || '', mp ? (o.y || mp) : (o.y || ''), mp ? '自己填' : new Date(), mp ? '' : (o.qd || ''), brokerName(x.b), mp ? '' : (o.l || '')];
   }).filter(function (r) { return r[0] && r[2] > 0; });
   sh.getRange(2, 1, Math.max(rows.length, 1) + 20, 1).setNumberFormat('@'); // 代號存成文字
   sh.getRange(2, 8, Math.max(rows.length, 1) + 20, 1).setNumberFormat('@');
@@ -2181,7 +2181,7 @@ function rocYmd(v) {
   m = /^(\d{4})(\d{2})(\d{2})$/.exec(s) || /^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/.exec(s);
   return m ? m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2) : '';
 }
-/* 興櫃報價：成交、日均價（a）、前日均價（y）。興櫃沒有收盤價，隔天的漲跌是跟前一天的均價比
+/* 興櫃報價：現價一律用「當天均價」（p），漲跌＝今天均價 − 前日均價（y）；最後一筆成交（l）只拿來顯示。興櫃沒有收盤價（融指定看均價）
  * 抓不到時用上次存的（Script Property ESB_AVG）；當天沒成交 → 價格＝前日均價 */
 function esbQuotes(codes) {
   const prop = PropertiesService.getScriptProperties(), out = {};
@@ -2192,14 +2192,14 @@ function esbQuotes(codes) {
     JSON.parse(UrlFetchApp.fetch('https://www.tpex.org.tw/openapi/v1/tpex_esb_latest_statistics', { muteHttpExceptions: true }).getContentText()).forEach(function (x) {
       const c = String(x.SecuritiesCompanyCode || '').trim().toUpperCase();
       if (codes.indexOf(c) < 0) return;
-      const y = num(x.PreviousAveragePrice), a = num(x.Average) || y, p = num(x.LatestPrice) || a;
-      if (p) out[c] = { n: x.CompanyName || '', p: p, y: y, a: a, d: rocYmd(x.Date) };
+      const y = num(x.PreviousAveragePrice), l = num(x.LatestPrice), p = num(x.Average) || y || l;
+      if (p) out[c] = { n: x.CompanyName || '', p: p, y: y || p, l: l || p, d: rocYmd(x.Date) };
     });
   } catch (e) { console.warn('興櫃報價失敗：' + e); }
   if (Object.keys(out).length) {
     Object.keys(out).forEach(function (c) { old[c] = out[c]; });
     try { prop.setProperty('ESB_AVG', JSON.stringify(old)); } catch (e) { /* ignore */ }
-  } else codes.forEach(function (c) { if (old[c]) { out[c] = old[c]; out[c].old = 1; } });
+  } else codes.forEach(function (c) { if (old[c]) out[c] = old[c]; });
   return out;
 }
 function stockQuotes(codes) {
@@ -2256,13 +2256,12 @@ function stockQuotes(codes) {
   };
   take('https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL', 'Code', 'Name', 'ClosingPrice', 'Change', '證交所收盤');
   take('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes', 'SecuritiesCompanyCode', 'CompanyName', 'Close', 'Change', '櫃買收盤');
-  // 4. 興櫃：漲跌要跟「前一天的均價」比，不是前一天最後一筆 → 櫃買中心的資料優先，蓋掉 Yahoo 的
+  // 4. 興櫃：看今天均價、跟前一天均價比 → 櫃買中心的資料優先，蓋掉 Yahoo 的最後成交價
   const E = esbQuotes(codes);
   Object.keys(E).forEach(function (c) {
     const e = E[c], o = out[c];
-    if (o && o.d && e.d && o.d > e.d) { o.y = e.a || e.p; o.n = o.n || e.n; } // 櫃買檔還停在前一天：那天的均價就是今天的比較基準
-    else if (e.old && o && o.d === e.d) { o.y = e.y || o.y; o.a = e.a; } // 用的是上次存的：價格還是以剛抓到的為準
-    else if (e.p > 0) out[c] = { n: e.n || (o && o.n) || '', p: e.p, y: e.y || e.p, a: e.a || e.p, d: e.d || (o && o.d) || '', src: '興櫃' };
+    if (o && o.d && e.d && o.d > e.d) { o.y = e.p; o.l = o.p; o.n = o.n || e.n; } // 櫃買檔還停在前一天：那天的均價就是今天的比較基準
+    else if (e.p > 0) out[c] = { n: e.n || (o && o.n) || '', p: e.p, y: e.y, l: e.l, d: e.d || (o && o.d) || '', src: '興櫃' };
   });
   // 5. 櫃買黃金現貨（AU9901 等，每台錢）
   const golds = codes.filter(function (c) { return /^AU\d{4}$/.test(c); });
@@ -2389,7 +2388,7 @@ function stockRefresh() {
     if (h.qd && (!x.d || x.d < h.qd)) { console.log(h.c + '：抓到的是 ' + (x.d || '沒日期') + '（' + x.src + '），比表上的 ' + h.qd + ' 舊，不更新'); return; }
     sh.getRange(h.row, 2).setValue(x.n || h.n);
     sh.getRange(h.row, 5, 1, 4).setValues([[x.p, x.y, now, x.d || '']]);
-    sh.getRange(h.row, 10).setValue(x.a || '');
+    sh.getRange(h.row, 10).setValue(x.l || '');
     n++;
   });
   return n;
@@ -2618,7 +2617,7 @@ function milesCalc() {
 function esbHistFix() {
   const prop = PropertiesService.getScriptProperties();
   if (prop.getProperty('ESB_FIX')) return 0;
-  const hold = assetHold().filter(function (h) { return h.a > 0; }), sh = histSheet(), n = sh.getLastRow(), T = logDate();
+  const hold = assetHold().filter(function (h) { return h.l > 0; }), sh = histSheet(), n = sh.getLastRow(), T = logDate();
   if (!hold.length || n < 2) return 0;
   const last = {};
   hold.forEach(function (h) {
@@ -2662,9 +2661,7 @@ function assetSnap() {
   const a = assetInfo();
   if (!a.start && !a.hold.length) return;
   const sh = histSheet(), key = logDate(), n = sh.getLastRow();
-  // 興櫃用當天均價記（隔天的漲跌就是從這個價開始算），每天的賺賠才接得起來
-  const stock = Math.round(a.hold.reduce(function (s, h) { return s + h.q * (h.a || h.p || h.cost); }, 0));
-  const row = [parseYmd(key), a.cash, a.saveSum, stock, Math.round(a.cash + a.saveSum + stock)];
+  const row = [parseYmd(key), a.cash, a.saveSum, a.stock, a.total];
   const last = n > 1 ? cellYmd(sh.getRange(n, 1).getValue()) : '';
   if (last === key) sh.getRange(n, 1, 1, 5).setValues([row]); else sh.appendRow(row);
 }
