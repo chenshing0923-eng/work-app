@@ -2072,7 +2072,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v216',APP_NAME='工作整理區';
+var APPV='v217',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -6283,6 +6283,7 @@ function nxMini(t){var L=(D.ling||{})[t.id],I=mInfo(t),im=I&&imgUrl(I.img),m=rwM
 /* 👥 往來的人（v216）：每次讀信，Claude 把每封信寫成「往來紀錄」一列（時間｜人｜誰對誰｜做了什麼｜一句話｜來源｜事項ID｜主旨），「往來的人」分頁是每個人的資料和靈兒的看法。
  * 試算表公式把一個人併成一格 JSON，放在「機台資料」41 列以下（key＝「人|代號」），所以後台不用改，跟著 D.minfo 進來。次數、還沒回、幾天回，都在這裡從紀錄算，不讓 AI 自己數 */
 var PO_K=['開單','催','不滿','請做事','問','給文件','回覆','通知'];
+var PO_M0='';
 function poAll(){var I=D.minfo||{},P=[];Object.keys(I).forEach(function(k){if(k.indexOf('人|')||!Array.isArray(I[k].p))return;var p=I[k].p;
     P.push({k:p[0],n:p[1]||p[0],co:p[2]||'',sd:p[3]||'其他',ro:p[4]||'',em:p[5]||'',sh:p[6]||'',say:p[7]||'',how:p[8]||'',old:+p[9]||0,at:p[10]||'',
       ev:(I[k].ev||[]).map(function(e){var a=String(e[0]).split(/[ T]/);return {d:a[0],h:a[1]||'',me:e[1]==='我→他',to:e[1]==='他→我',ty:String(e[2]).split('、'),t:e[3],src:e[4],id:e[5],sub:e[6]};}).filter(function(e){return /^\d{4}-\d\d-\d\d$/.test(e.d);}).map(function(e){e.s=e.d+' '+(e.h?('0'+e.h).slice(-5):'');return e;}).sort(function(a,b){return a.s<b.s?-1:a.s>b.s?1:0;})});});
@@ -6307,7 +6308,7 @@ function poOne(x){var E=x.ev,lim=8,off=U.poa?0:Math.max(0,E.length-lim),em=funct
     (x.ow.length?'<h4>他還沒回的</h4>'+x.ow.map(function(o){return '<button class="pow" onclick="pick(\'t:'+esc(o.t.id)+'\')"><b>'+(o.n?o.n+' 個工作天':'今天')+'</b>'+esc(o.e.t)+'</button>';}).join(''):'')+
     (E.length?'<h4>往來紀錄</h4>'+(E.length>lim?'<button class="pob" onclick="U.poa=!U.poa;render()">'+(U.poa?'只看最近 '+lim+' 筆':'看更早的 '+(E.length-lim)+' 筆')+'</button>':'')+
       E.slice(off).map(function(e){return '<div class="poe"'+(e.sub?' title="主旨：'+esc(e.sub)+'"':'')+'><time>'+md(e.d)+'</time><em'+(e.to?' class="h"':'')+'>'+(e.me?'我找他':e.to?'他找我':'他找別人')+'</em><span>'+e.ty.filter(function(k){return e.to&&/開單|催|不滿/.test(k)||e.me&&k==='催';}).map(function(k){return '<i class="'+(k==='不滿'?'r':k==='催'?'a':'')+'">'+esc(k)+'</i>';}).join('')+esc(e.t)+'</span></div>';}).join(''):'<p class="w">開始記錄之後還沒有往來'+(x.old?'，之前的舊信有 '+x.old+' 封':'')+'</p>')+
-    (x.em||x.sh?'<h4>信箱</h4>'+em('個人',x.em)+em('共用',x.sh):'')+(E.length&&x.old?'<p class="w">之前的舊信另外有 '+x.old+' 封，只有封數，沒有算進上面的次數</p>':'')+'</div>';}
+    (x.em||x.sh?'<h4>信箱</h4>'+em('個人',x.em)+em('共用',x.sh):'')+(E.length&&x.old?'<p class="w">12/9 以前的信一共 '+x.old+' 封，只把 '+md(PO_M0)+' 之後、直接跟你有關的記進上面</p>':'')+'</div>';}
 function poPage(){var P=poAll(),W=WIDE(),f=U.pof||'',A=P.filter(function(x){return x.ev.length;}),old=P.filter(function(x){return !x.ev.length;}),band=nxBand(W?120:120,'往來的人',nxHi()+'・'+esc(mdw(D.today)),'',{pl:W});
   if(!P.length)return band+'<div class="hne">還沒有資料，等一下按同步再看</div>';
   var ow=A.filter(function(x){return x.ow.length;}).sort(function(a,b){return b.od-a.od;}),pu=A.filter(function(x){return x.c['催'];}).sort(function(a,b){return b.c['催']-a.c['催'];}),mad=A.filter(function(x){return x.c['不滿'];}).sort(function(a,b){return b.c['不滿']-a.c['不滿'];}),
@@ -6315,7 +6316,7 @@ function poPage(){var P=poAll(),W=WIDE(),f=U.pof||'',A=P.filter(function(x){retu
     sum=function(x){return x.to+x.me;},L=f==='ow'?ow:f==='pu'?pu:f==='mad'?mad:(f?A.filter(function(x){return x.sd===f;}):A).slice().sort(function(a,b){return sum(b)-sum(a)||b.ev.length-a.ev.length;}),
     O=/^(ow|pu|mad)$/.test(f)?[]:(f?old.filter(function(x){return x.sd===f;}):old).sort(function(a,b){return b.old-a.old;}),sel=P.filter(function(x){return x.k===U.pok;})[0]||(W?L[0]||O[0]:null),
     row=function(x){var on=sel===x;return '<button class="por'+(on?' on':'')+'" aria-expanded="'+on+'" style="--h:'+hue(x.co||x.sd)+'" data-k="'+esc(x.k)+'" onclick="poSet(\'pok\',this.dataset.k)"><b>'+esc(x.n)+'<i>'+esc(x.co||x.sd)+'</i></b>'+poTags(x)+'<small>'+(x.ev.length?'他找我 '+x.to+' 次，我找他 '+x.me+' 次':'舊信 '+x.old+' 封')+'</small></button>'+(on&&!W?poOne(x):'');},
-    sd=['公司','原廠','客戶','供應商'].filter(function(k){return P.some(function(x){return x.sd===k;});}),d0='',m0='';A.forEach(function(x){x.ev.forEach(function(e){if(!d0||e.d<d0)d0=e.d;if(e.src==='信件'&&(!m0||e.d<m0))m0=e.d;});});
+    sd=['公司','原廠','客戶','供應商'].filter(function(k){return P.some(function(x){return x.sd===k;});}),d0='',m0='';A.forEach(function(x){x.ev.forEach(function(e){if(!d0||e.d<d0)d0=e.d;if(e.src==='信件'&&(!m0||e.d<m0))m0=e.d;});});PO_M0=m0||d0;
   var list='<section class="mcard pol">'+(L.length?L.map(row).join(''):'<p class="vkn">沒有人</p>')+(O.length?'<button class="pob" aria-expanded="'+!!U.open.po+'" onclick="U.open.po=!U.open.po;render()">最近沒往來 '+O.length+' 人 '+(U.open.po?'▴':'▾')+'</button>'+(U.open.po||(sel&&O.indexOf(sel)>=0)?O.map(row).join(''):''):'')+'</section>'+(d0?'<p class="pof" style="color:#fff;text-shadow:0 1px 3px rgba(14,22,44,.7);font-size:14px">信件從 '+md(m0||d0)+' 開始算，更早的是從事項進度整理的</p>':'');
   return band+'<div class="poh">'+top('ow','還沒回我',ow,function(x){return x.od?x.od+' 天':'今天';})+top('pu','催我',pu,function(x){return x.c['催']+' 次';})+top('mad','不滿',mad,function(x){return x.c['不滿']+' 次';})+'</div>'+
     '<div class="pof"><button class="'+(f?'':'on')+'" onclick="U.pof=\'\';U.pok=\'\';render()">全部</button>'+sd.map(function(k){return '<button class="'+(f===k?'on':'')+'" onclick="poSet(\'pof\',\''+k+'\')">'+k+'</button>';}).join('')+'</div>'+
