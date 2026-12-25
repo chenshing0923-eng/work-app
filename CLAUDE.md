@@ -13,6 +13,7 @@
 - 真的值放在記帳本試算表「私人設定」分頁（A 設定｜B 內容，JSON 或純文字｜C 說明）。要加客戶、廠區、認識的新窗口、改金額 → 改那個分頁（Claude 用 Google Sheets 連接器改），不用改程式、不用發版，10 分鐘內生效。
 - 後台：`priv('名稱', 預設)`、`custAlias()`；備份在 Script Property `PRIV`。試算表編號、LINE 帳號、後台網址在 Script Property `CFG`（`CONFIG.xxx` 照舊用，`cfgP` 讀）。`?api=upd` 回的 `priv`＝讀到幾項設定。
 - App：快照的 `priv` → `pvSet` → `PV`（localStorage `wa_pv`）→ `pvApply()` 填 `SALARY`、`FIXQ`、`STG_WHO`、`PH_BR` 等；要加新的私人值照這個做。`isMe`／`isOwn`／`pvOrg` 判斷自己、自家公司。money.html／go.html 用 `pvUse()`。
+- ⚠️ v213：`cleanupProps()`（每天 7:30）以前會刪掉「不在名單上」的 Script Property，把 `CFG`、`PRIV` 清掉過，整個後台停擺；現在只清舊的 FUEL_PREFILL，不要改回白名單。`CFG` 不見時 `cfgHeal()` 會從工作紀錄試算表「連線設定」分頁補回來。`?api=upd` 回 `cfg:1`、`sal:1`＝都讀得到。
 - 後台網址、試算表編號在專案記憶；`apps-script/App.html` 只剩轉址頁。
 - 推之前掃一次：`git diff origin/main | grep '^+'` 看有沒有真的名字或金額。
 

@@ -2041,7 +2041,7 @@ function pvApply(){INC_DEF=PV.inc_def||{};FIXQ=PV.fixq||[];FIX_DUE=PV.fix_due||{
   PH_BR={};PW_BR={};(PV.brands||[]).forEach(function(b){PH_BR[b.n]=[b.ask,b.sales];PW_BR[b.n]=b.w||[];});WHO_CN=PV.who_cn||[];BROKERS=(PV.brokers||[]).map(function(b){return b[0];});ACC_DEF=PV.accts||[];
   var W=PV.who||{},g={'公司':'公司|業務|助理|主管','原廠':'原廠|德國|日本','客戶':'客戶','供應商':'供應商'};STG_WHO={};Object.keys(g).forEach(function(k){STG_WHO[k]=new RegExp(g[k]+(W[k]?'|'+W[k]:''),'gi');});
   Object.assign(EMO,PV.emo||{});}
-function pvSet(p){if(!p||typeof p!=='object'||!Object.keys(p).length)return;if(JSON.stringify(p)===JSON.stringify(PV))return;PV=p;lsSet('wa_pv',PV);pvApply();}
+function pvSet(p){if(!p||typeof p!=='object'||!Object.keys(p).length)return;if(PV.salary&&!p.salary)return;if(JSON.stringify(p)===JSON.stringify(PV))return;PV=p;lsSet('wa_pv',PV);pvApply();}
 function pvOrg(){return PV.org||'公司';}
 function isOwn(n){return !!PV.org&&String(n||'').indexOf(PV.org)>=0;} // 自家公司（股票）
 function isMe(w){return !!PV.me&&String(w||'').toLowerCase().indexOf(PV.me.toLowerCase())===0;} // 信是自己寄的
@@ -2055,7 +2055,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v212',APP_NAME='工作整理區';
+var APPV='v213',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -5297,7 +5297,7 @@ function anaPage(){
   var budK='<div class="k"><div class="l">記帳天數</div><div class="v">'+Object.keys(days).length+' 天</div><div class="s">'+rows.length+' 筆</div></div>';
   var lr=rows.filter(function(r){return !isOff(r);}),lt=lr.reduce(function(a,r){return a+r[4];},0);
   var kpi='<div class="kpis2"><div class="k"><div class="l">生活花費</div><div class="v">'+money(lt)+'</div><div class="s">'+lr.length+' 筆・不含固定</div></div>'+
-    (R.m===t.slice(0,7)?(function(){var B=monBudget();return '<div class="k"><div class="l">本月可花</div><div class="v">'+money(B.can)+'</div><div class="s">已扣固定 '+money(B.fx)+'・菸錢預留</div></div>';})():'<div class="k"><div class="l">記帳天數</div><div class="v">'+Object.keys(days).length+' 天</div><div class="s">'+rows.length+' 筆</div></div>')+
+    (R.m===t.slice(0,7)?(function(){var B=monBudget();return '<div class="k"><div class="l">本月可花</div><div class="v">'+bmoney(B.can)+'</div><div class="s">已扣固定 '+money(B.fx)+'・菸錢預留</div></div>';})():'<div class="k"><div class="l">記帳天數</div><div class="v">'+Object.keys(days).length+' 天</div><div class="s">'+rows.length+' 筆</div></div>')+
     '<div class="k"><div class="l">生活費日均</div><div class="v">'+money(Math.round(life/el))+'</div><div class="s">吃飯日均 <i>'+money(Math.round(food/el))+'</i></div></div>'+budK+'</div>';
   // 類別
   var cs2={},vt=0;rows.forEach(function(r){if(isOff(r))return;vt+=r[4];cs2[r[2]]=(cs2[r[2]]||0)+r[4];});var ck=Object.keys(cs2).sort(function(a,b){return cs2[b]-cs2[a];});
@@ -5368,6 +5368,7 @@ function fixCard(){var F=fixBills(),dd=+D.today.slice(8);if(!F.list.length)retur
     return '<div class="'+(x.paid?'ok':late?'late':'')+'"><i>'+(x.paid?'✓':'○')+'</i><span>'+esc(x.n)+'</span><b>'+money(x.a)+'</b><em>'+(x.paid?md(x.d)+' 繳了':late?x.due+' 號・還沒記':x.due+' 號')+'</em></div>';}).join('')+'</div>'+
     '<div class="lbl" style="margin-top:6px">已繳 '+money(F.done)+'・金額照上個月抓，記帳時用一樣的名字就會自動打勾</div>'+smokeLine()+'</div>';}
 /* 💵 本月還能花：薪水 − 本月固定（照固定清單）− 已花的生活花費；每天還能花＝剩下 ÷ 這個月剩幾天（含今天） */
+function bmoney(n){return SALARY?money(n):'—';} // 私人設定還沒讀到：不要拿 0 去算出假的負數
 function monBudget(){var F=fixBills(),fx=F.list.reduce(function(a,x){return a+x.a;},0),can=SALARY-fx-(smokeFund().res),sp=monStats().vtot,left=can-sp,t=D.today,
   last=new Date(+t.slice(0,4),+t.slice(5,7),0).getDate(),dl=last-(+t.slice(8))+1;return {fx:fx,can:can,sp:sp,left:left,dl:dl,day:Math.floor(left/dl)};}
 function fixDue(){var dd=+D.today.slice(8);return fixBills().list.filter(function(x){return !x.paid&&dd>=x.due;});}
@@ -5377,7 +5378,7 @@ function monTop(){var S=monStats(),mo=D.money||{},hold=(D.asset||{}).hold||[],dp
   var B=monBudget(),dv=fixDue(),td=mo.dayOut||0,tsk=todaySpend().filter(function(e){return /菸/.test(e.item||'');}).reduce(function(a,e){return a+e.amount;},0),tl=td-tsk;
   return (dv.length?'<div class="fxdue">📌 '+dv.map(function(x){return (x.due===+D.today.slice(8)?'今天要繳 ':'還沒記 ')+'<b>'+esc(x.n)+' '+money(x.a)+'</b>';}).join('・')+'<small>繳完記一筆就會打勾</small></div>':'')+
     '<div class="mtop">'+k('今天花費',money(td),((mo.list||[]).length)+' 筆'+(tsk?'・菸錢從預留扣':''))+
-    k('本月還能花',money(B.left),'剩 '+B.dl+' 天')+
+    k('本月還能花',bmoney(B.left),'剩 '+B.dl+' 天')+
     (hold.length?k('股票今日',(dp>0?'▲ ':dp<0?'▼ ':'')+money(Math.abs(dp)),up+' 漲・'+dn+' 跌 ›',dp>0?'au':dp<0?'ad':'').replace('<div class="mtk">','<div class="mtk" style="cursor:pointer" onclick="go(\'stock\')">'):'')+'</div>';}
 function moneyPage(){
   var sub=U.msub||'ana';if(sub==='asset'||sub==='stock'){U.anaV=sub;sub=U.msub='ana';}
@@ -6591,7 +6592,7 @@ function statWork(){var S=wkStats(),mx=Math.max.apply(null,S.d7.map(function(x){
     (S.cc.length?'<div class="ssub">進行中・各客戶</div><div class="shb">'+S.cc.slice(0,5).map(function(c){return '<div onclick="U.cf=\''+jsq(c[0])+'\';go(\'work\')"><span>'+esc(c[0])+'</span><i><u style="width:'+Math.round(c[1]/cm*100)+'%;background:hsl('+hue(c[0])+',45%,55%)"></u></i><b>'+c[1]+'</b></div>';}).join('')+'</div>':'')+'</div>';}
 function statMoneyTot(){var S=monStats(),t=D.today,mo=D.money||{},df=S.last?Math.round((S.tot-S.last)/S.last*100):null;
   return '<div class="sbx m"><div class="sbh"><span class="sbi">'+IC2.wallet+'</span>本月總花費<button onclick="U.anaV=\'spend\';go(\'ana\')">分析 ›</button></div>'+
-    '<div class="sbig">'+money(S.tot)+(function(){var B=monBudget();return '<em class="dn">還能花 '+money(B.left)+'</em>';})()+'</div>'+
+    '<div class="sbig">'+money(S.tot)+(function(){var B=monBudget();return '<em class="dn">還能花 '+bmoney(B.left)+'</em>';})()+'</div>'+
     (S.tot?'<div class="ssplit"><i style="flex:'+S.fixed+';background:#5B6B7C"></i><i style="flex:'+S.life+';background:#25A36D"></i>'+(S.side?'<i style="flex:'+S.side+';background:#6366F1"></i>':'')+'</div>'+
     '<div class="slg"><span><i style="background:#5B6B7C"></i>固定 <b>'+money(S.fixed)+'</b></span><span><i style="background:#25A36D"></i>生活 <b>'+money(S.life)+'</b></span>'+(S.side?'<span><i style="background:#6366F1"></i>副業 <b>'+money(S.side)+'</b></span>':'')+'</div>':'<div class="sempty">這個月還沒有支出</div>')+
     (function(){var R=anaRows(),d7=[];for(var i=6;i>=0;i--){var k=add(t,-i);d7.push([k,R.filter(function(r){return r[0]===k&&!isOff(r);}).reduce(function(x,r){return x+r[4];},0)]);}var mx=Math.max.apply(null,d7.map(function(x){return x[1];}).concat([1]));
@@ -6619,7 +6620,7 @@ function wfhWork(){var K=wkData(),S=wkStats(),me=K.me.concat(K.pdue),top=me.slic
 function wfhMoney(){var mo=D.money||{},B=monBudget(),S=monStats(),dv=fixDue(),L=todaySpend(),td=mo.dayOut||0,tl=td-L.filter(function(e){return /菸/.test(e.item||'');}).reduce(function(a,e){return a+e.amount;},0),top=(mo.top||[]).slice(0,8),mx=S.cats.length?S.cats[0][1]:1;
   return '<section class="wfhc m"><div class="wfhh"><span>'+IC2.wallet+'</span><b>帳務</b><button onclick="go(\'rec\')">進入記帳頁 ›</button></div>'+
     (dv.length?'<div class="wfhdue">📌 '+dv.map(function(x){return (x.due===+D.today.slice(8)?'今天要繳 ':'還沒記 ')+'<b>'+esc(x.n)+' '+money(x.a)+'</b>';}).join('・')+'</div>':'')+
-    '<div class="wfhn two"><div onclick="go(\'rec\')"><b>'+money(td)+'</b><small>今天花費</small></div><div onclick="go(\'rec\')"><b>'+money(B.left)+'</b><small>本月還能花</small></div></div>'+
+    '<div class="wfhn two"><div onclick="go(\'rec\')"><b>'+money(td)+'</b><small>今天花費</small></div><div onclick="go(\'rec\')"><b>'+bmoney(B.left)+'</b><small>本月還能花</small></div></div>'+
     '<div class="wfhs">今天記了'+(L.length?'<small>'+L.length+' 筆</small>':'')+'</div>'+(L.length?'<div class="wfhl">'+L.map(function(e){return '<span>'+(EMO[e.item]||'・')+' '+esc(e.item)+' <b>'+money(e.amount)+'</b></span>';}).join('')+'</div>':'')+
     '<div class="wfhadd"><input id="wfhamt" type="number" inputmode="numeric" placeholder="金額" value="'+esc(U.wfha||'')+'" oninput="U.wfha=this.value"><div>'+top.map(function(x){return '<button onclick="wfhAdd(\''+jsq(x[0])+'\',\''+jsq(x[1])+'\')">'+(EMO[x[1]]||'✏️')+' '+esc(x[1])+'</button>';}).join('')+'<button onclick="go(\'add\')">其他 ›</button></div><small>打金額 → 點項目就記好了</small></div>'+
     (S.cats.length?'<div class="wfhs">本月花在哪<small>不含固定 '+money(S.vtot)+'</small></div><div class="wfhcat">'+S.cats.slice(0,4).map(function(c){return '<div onclick="U.anaV=\'spend\';U.acat=\''+jsq(c[0])+'\';go(\'ana\')"><span>'+(CATI[c[0]]||'')+' '+esc(c[0])+'</span><i><u style="width:'+Math.round(c[1]/mx*100)+'%;background:'+(CATC[c[0]]||'#94A3B8')+'"></u></i><b>'+money(c[1])+'</b></div>';}).join('')+'</div>':'')+'</section>';}
@@ -6674,7 +6675,7 @@ function lingBrief(){var hr=new Date().getHours(),hi=hr<5?'這麼晚還在忙':h
   if(hr>=16){var tm=add(D.today,1),tl=D.tracking.filter(function(t){return t.due===tm;});if(tl.length)s.push('明天排了 '+u(esc(tl[0].short||shortOf(tl[0].title))+(tl.length>1?' 等 '+tl.length+' 件':''),'pick(\'t:'+tl[0].id+'\')')+'。');}
   var td=toolsDue();if(td.indexOf('wr')>=0)s.push('這週的'+u('週報','go(\'tools\')')+'還沒打。');if(td.indexOf('bpm0')>=0||td.indexOf('bpm1')>=0)s.push('這個月的'+u('報帳','go(\'tools\')')+'還沒弄。');
   var dv=fixDue();if(dv.length)s.push('📌 '+dv.map(function(x){return esc(x.n)+' '+money(x.a);}).join('、')+(dv.some(function(x){return x.due===+D.today.slice(8);})?' 今天到期':' 還沒記')+'。');
-  var mo=D.money||{},B=monBudget();s.push('今天花了 '+u(money(mo.dayOut||0),'go(\'rec\')')+(B.left>0?'，本月還能花 '+u(money(B.left),'go(\'rec\')'):'')+'。');
+  var mo=D.money||{},B=monBudget();s.push('今天花了 '+u(money(mo.dayOut||0),'go(\'rec\')')+(B.left>0?'，本月還能花 '+u(bmoney(B.left),'go(\'rec\')'):'')+'。');
   if(s.length<3&&!top)s.splice(0,0,'事情都處理好了，慢慢來。');
   nx=nx.slice(0,4);
   var k=function(v,l,on,c){return '<div class="lbk" onclick="'+on+'"><b class="'+(c||'')+'">'+v+'</b><small>'+l+'</small></div>';};

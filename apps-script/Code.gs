@@ -42,8 +42,26 @@ const CONFIG = {
 let CFG_MEMO = null;
 function cfgP(k) {
   if (!CFG_MEMO) CFG_MEMO = JSON.parse(prop('CFG') || '{}');
+  if (!CFG_MEMO[k]) cfgHeal();
   if (!CFG_MEMO[k]) throw new Error('指令碼屬性 CFG 少了 ' + k + '（Apps Script → 專案設定 → 指令碼屬性）');
   return CFG_MEMO[k];
+}
+/* CFG 不見了就自己補回來：從「掛在試算表上的觸發器」找到工作紀錄試算表，讀它的「連線設定」分頁 */
+let CFG_HEAL = 0;
+function cfgHeal() {
+  if (CFG_HEAL++) return;
+  try {
+    const seen = {};
+    ScriptApp.getProjectTriggers().forEach(function (t) {
+      const id = t.getTriggerSource() === ScriptApp.TriggerSource.SPREADSHEETS ? t.getTriggerSourceId() : '';
+      if (!id || seen[id] || CFG_MEMO.SPREADSHEET_ID) return;
+      seen[id] = 1;
+      const sh = SpreadsheetApp.openById(id).getSheetByName('連線設定'); if (!sh) return;
+      const o = {}; sh.getDataRange().getValues().slice(1).forEach(function (r) { if (r[0] && r[1]) o[String(r[0]).trim()] = String(r[1]).trim(); });
+      if (!o.SPREADSHEET_ID || !o.LEDGER_ID) return;
+      CFG_MEMO = o; PropertiesService.getScriptProperties().setProperty('CFG', JSON.stringify(o));
+    });
+  } catch (e) { console.warn('CFG 補不回來：' + e); }
 }
 let PRIV_MEMO = null;
 function privAll() {
@@ -97,7 +115,8 @@ function doGet(e) {
   if (p.api === 'upd') { // 叫後台去 GitHub 拿最新版（不用金鑰：只會換成 GitHub 上公開的那版，已經是最新就什麼都不做）
     const r = autoUpdate('');
     if (r.same) { try { menuEnsure(); } catch (e) { /* ignore */ } }
-    return apiJson({ ok: r.ok, updated: r.updated || 0, same: r.same || 0, wait: r.wait || 0, busy: r.busy || 0, ver: r.ver || '', v: r.v || 0, priv: Object.keys(privAll()).length });
+    let pn = 0; try { pn = Object.keys(privAll()).length; } catch (e) { /* ignore */ }
+    return apiJson({ ok: r.ok, updated: r.updated || 0, same: r.same || 0, wait: r.wait || 0, busy: r.busy || 0, ver: r.ver || '', v: r.v || 0, priv: pn, sal: Number(priv('salary', 0)) > 0 ? 1 : 0, cfg: prop('CFG') ? 1 : 0 });
   }
   if (p.page === 'app') return appPage(p);     // App（還沒放 GitHub 時用這個開）
   if (p.page === 'quick') return quickPage(p); // 快速記帳
@@ -1561,6 +1580,7 @@ function dashSnapRefresh(e) {
 /* 每 5 分鐘：有新寫入、換日、或快照超過 1 小時才重算，沒事就馬上結束
  * 免費帳號的排程每天總共只能跑 90 分鐘：這樣一天大約只用 20～30 分鐘 */
 function dashSnapTick() {
+  try { if (!prop('CFG')) cfgP('SPREADSHEET_ID'); } catch (e) { /* ignore */ }
   try { menuEnsure(); } catch (e) { /* ignore */ }
   const c = CacheService.getScriptCache(), w = c.get('dsnap_w') || '', bw = c.get('dsnap_bw');
   const n = Number(c.get('dsnap_n') || 0), age = Date.now() - Number(c.get('dsnap_at') || 0), day = c.get('dsnap_day');
@@ -1614,6 +1634,8 @@ function autoUpdate(want) {
     if (ver && ver === cur) return { ok: true, same: 1, ver: cur };
     if (!code) return { ok: true, wait: 1, ver: cur }; // GitHub 還沒全部更新好（或抓不到）就等下次
     if (code.indexOf('function doGet(') < 0 || code.indexOf('function autoUpdate(') < 0 || app.indexOf('</html>') < 0) throw new Error('新程式看起來不完整，不更新');
+    const dep = (/\/s\/([^/]+)\/exec/.exec(CONFIG.WEBAPP_URL) || [])[1]; // 先確認知道要換哪個部署，才動程式和版本
+    if (!dep) throw new Error('不知道後台網址，先不更新');
     const id = ScriptApp.getScriptId(), H = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() };
     const api = function (method, path, body) {
       const r = UrlFetchApp.fetch('https://script.googleapis.com/v1/projects/' + id + path, { method: method, headers: H, contentType: 'application/json', payload: body ? JSON.stringify(body) : undefined, muteHttpExceptions: true });
@@ -1631,7 +1653,6 @@ function autoUpdate(want) {
     if (!hitApp) out.push({ name: 'App', type: 'HTML', source: app });
     api('put', '/content', { files: out });
     const v = api('post', '/versions', { description: 'auto ' + ver }).versionNumber;
-    const dep = (/\/s\/([^/]+)\/exec/.exec(CONFIG.WEBAPP_URL) || [])[1];
     api('put', '/deployments/' + dep, { deploymentConfig: { scriptId: id, versionNumber: v, manifestFileName: 'appsscript', description: 'auto ' + ver } });
     PropertiesService.getScriptProperties().setProperties({ CODE_VER: ver, CODE_AT: nowStr(), CODE_N: String((Number(prop('CODE_N')) || 1) + 1) });
     if (v >= 185) alertMe('自動更新', '版本數已經到 ' + v + '（Google 上限 200），請到 Apps Script「部署 → 管理部署」旁的版本紀錄刪掉舊版本');
@@ -4372,16 +4393,11 @@ function clearPastDue() {
   return cnt;
 }
 
-/* 清掉不再使用的指令碼屬性（舊的日報暫存、滴答清單、AI、對話記憶…），避免越堆越多 */
+/* 只清舊的預填旗標。以前這裡會把「不在名單上」的指令碼屬性全部刪掉，
+ * 新加的設定（CFG、PRIV、GEMINI_KEY、TOOLS_DONE…）隔天早上就不見 → 不要再用白名單刪 */
 function cleanupProps() {
-  const KEEP = ['CODE_N', 'CODE_VER', 'CODE_AT', 'ERR_LOG', 'ERR_PUSH', 'GAME_META', 'GAME_LOG', 'SNAP_TRIG', 'LINE_TOKEN', 'WEBHOOK_KEY', 'DAILY_KEY', 'LEDGER_ZERO', 'LEDGER_BUDGET', 'EVENTS_CACHE', 'GAME', 'GAMEH', 'GAME_N', 'GAME_BAKI', 'BOARD_ID'];
   const store = PropertiesService.getScriptProperties();
-  const all = store.getProperties();
   let n = 0;
-  Object.keys(all).forEach(function (k) {
-    if (KEEP.indexOf(k) >= 0 || /^FUEL_PREFILL_|^GAME_\d+$|^GAME_BAK\d+_?\d*$/.test(k)) return;
-    store.deleteProperty(k); n++;
-  });
   // 預填旗標只留最近 3 個月
   Object.keys(store.getProperties()).forEach(function (k) {
     const m = /_(\d{4}-\d{2}-\d{2})$/.exec(k);
