@@ -2024,6 +2024,9 @@ body.nx.gx{--ac:#74320A;--mu:#3a343d;--up:#8C120C;--rd:#8C120C;--dn:#05472A;--gn
 body.nx.gx.gnt.gpic{--ga:var(--pga);--gb:var(--pgb)}body.nx.gx.gpic .nxb .pl{display:none}body.nx.gx.gpic.gnt #gbg::after{-webkit-mask-image:none;mask-image:none;background:linear-gradient(180deg,rgba(14,14,34,.5) 0,rgba(14,14,34,.3) 150px,rgba(14,14,34,.05) 300px,rgba(14,14,34,0) 380px)}
 .bgb #bgl{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.bgi{width:148px}.bgi img{display:block;width:148px;height:188px;object-fit:cover;border-radius:14px}.bgi>div{display:flex;gap:4px;margin-top:6px}.bgi button{flex:1;height:36px;border:0;border-radius:99px;background:rgba(255,255,255,.75);color:var(--ik);font:600 13.5px/1 inherit;font-family:inherit;padding:0 4px;cursor:pointer;white-space:nowrap}.bgi button.on{background:var(--ac);color:#fff}.bgi button.x{flex:1.5;color:var(--rd)}
 .bga{display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden}.bga input{position:absolute;inset:0;opacity:0;font-size:0;cursor:pointer}.bga:focus-within{outline:2px solid var(--ik);outline-offset:2px}
+/* v215 📈 填息了沒 */
+.dvfw{grid-column:1/-1}.dvf{height:7px;border-radius:4px;background:#efe6d8;margin:7px 0 3px;overflow:hidden}.dvf i{display:block;height:100%;background:#B5652B;opacity:.7;border-radius:4px}
+.dvf.ok i{background:#2F6B4F;opacity:.75}.dvfs{display:block;font-size:12px;color:#5b4a3a}.dvfs.ok{color:#2F6B4F}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -2055,7 +2058,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v214',APP_NAME='工作整理區';
+var APPV='v215',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -5658,11 +5661,22 @@ function divSkip(c,d){var L=lsGet('wa_divx',[]);L.push(c+'|'+d);lsSet('wa_divx',
 function divRow(x,ask){var a=divAmt(x),past=x.d<=D.today;
   return '<div class="dvr"><div><b>'+esc(divName(x))+'</b><small>'+esc(x.c)+'・'+(past?md(x.d)+' 除息了':md(x.d)+'（'+WK[pd(x.d).getDay()]+'）除息')+'</small></div>'+
     '<div class="dva"><b class="mono">'+(a?'約 '+money(a):'待公告')+'</b><small>'+(x.cash>0?'每股 '+(+x.cash)+' × '+x.q.toLocaleString()+' 股':x.q.toLocaleString()+' 股')+'</small></div>'+
-    (ask?'<div class="dvb"><button class="chip on" onclick="divRec(\''+x.c+'\',\''+x.d+'\')">✓ 領到了，記成收入</button><button class="chip" onclick="divSkip(\''+x.c+'\',\''+x.d+'\')">不用記</button></div>':'')+'</div>';}
-function divCard(){var T=divTodo(),N=divNext(),y=divYear();if(!T.length&&!N.length&&!y)return '';
+    (past?'<div class="dvfw">'+divFillHtml(x)+'</div>':'')+(ask?'<div class="dvb"><button class="chip on" onclick="divRec(\''+x.c+'\',\''+x.d+'\')">✓ 領到了，記成收入</button><button class="chip" onclick="divSkip(\''+x.c+'\',\''+x.d+'\')">不用記</button></div>':'')+'</div>';}
+/* 📈 填息了沒（v215）：後台 divFill 給 pre（除息前一天收盤）、fd（填息日）、td（除息後第幾個交易日）、last（最新收盤）。
+ * 現價有持股就用持股的 p（盤中會動），漲回比例＝(現價−(pre−股利))÷股利；填完 5 天後收起來 */
+function divNow(x){var h=((D.asset||{}).hold||[]).filter(function(z){return z.c===x.c;})[0];return h&&h.p>0?+h.p:(x.last>0?+x.last:null);}
+function divFillInfo(x){if(!(x.pre>0)||!(x.cash>0)||x.d>D.today)return null;var now=divNow(x);
+  if(x.fd)return {done:1,td:x.td||0,fd:x.fd};if(now==null)return null;
+  if(now>=x.pre)return {done:1,td:x.td||0,fd:D.today};
+  var base=x.pre-x.cash,r=Math.max(0,Math.min(1,(now-base)/x.cash));return {r:r,gap:Math.round((x.pre-now)*100)/100,td:x.td||0};}
+function divFillHtml(x){var f=divFillInfo(x);if(!f)return '';
+  if(f.done)return '<div class="dvf ok"><i style="width:100%"></i></div><small class="dvfs ok">✓ 第 '+(f.td||1)+' 個交易日填息（'+md(f.fd)+'）・股利等於白拿</small>';
+  return '<div class="dvf"><i style="width:'+Math.round(f.r*100)+'%"></i></div><small class="dvfs">已漲回 '+Math.round(f.r*100)+'%（還差 '+f.gap+' 元）'+(f.td?'・第 '+f.td+' 個交易日':'')+'</small>';}
+function divFilling(){return divList().filter(function(x){if(x.d>D.today||x.d<add(D.today,-60)||!divGot(x))return false;var f=divFillInfo(x);return f&&(!f.done||f.fd>=add(D.today,-5));});}
+function divCard(){var T=divTodo(),N=divNext(),F=divFilling(),y=divYear();if(!T.length&&!N.length&&!F.length&&!y)return '';
   return '<section class="mcard dvc"><h3>💵 接下來的股利<small>'+(y?'今年已領 '+money(y):'')+'</small></h3>'+
-    T.map(function(x){return divRow(x,true);}).join('')+N.map(function(x){return divRow(x,false);}).join('')+
-    (!T.length&&!N.length?'<div class="empty">你的持股最近沒有要除息</div>':'')+
+    T.map(function(x){return divRow(x,true);}).join('')+F.map(function(x){return divRow(x,false);}).join('')+N.map(function(x){return divRow(x,false);}).join('')+
+    (!T.length&&!N.length&&!F.length?'<div class="empty">你的持股最近沒有要除息</div>':'')+
     '<div class="lbl">只列你手上有的・金額是估的（券商會扣匯費，單筆 2 萬以上扣健保補充費）</div></section>';}
 function divToday(x){var L=divList().filter(function(z){return z.c===x.c&&z.d===(x.qd||D.today);})[0];return L&&L.cash>0?'<small class="dvx">今天除息，每股 '+(+L.cash)+'（跌的是配掉的錢）</small>':'';}
 function stockPage(){

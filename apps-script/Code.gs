@@ -2547,7 +2547,7 @@ function stockInfoRefresh() {
       });
     } catch (e) { console.warn('解析失敗 ' + R.u + ' ' + e); }
   });
-  out.div = divMerge(divNew, hold);
+  out.div = divFill(divMerge(divNew, hold));
   stockInfoSheet().getRange(2, 1).setValue(JSON.stringify(out));
   return out;
 }
@@ -2569,6 +2569,38 @@ function divMerge(divNew, hold) {
   });
   Object.keys(by).forEach(function (k) { const x = by[k]; if (x.d > today && q[x.c]) x.q = q[x.c]; if (x.d > today && !q[x.c]) delete by[k]; });
   return Object.keys(by).map(function (k) { return by[k]; }).filter(function (x) { return x.q > 0; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+}
+/* 📈 填息了沒（v215）：除息過了 60 天內、還沒填息的 → Yahoo 日線找除息前一天收盤（pre）、
+ * 之後第一天收盤 ≥ pre 的日子（fd）、除息後第幾個交易日（td）、最新收盤（last，賣掉了也看得到）。pre／fd 算過就留著 */
+function divFill(list) {
+  const today = logDate(), old = {};
+  ((stockInfoRead().div) || []).forEach(function (x) { old[x.c + '|' + x.d] = x; });
+  (list || []).forEach(function (x) {
+    const o = old[x.c + '|' + x.d] || {};
+    ['pre', 'fd', 'td', 'last', 'sx'].forEach(function (k) { if (x[k] == null && o[k] != null) x[k] = o[k]; });
+    if (x.d > today || x.fd || /^AU\d{4}$/.test(x.c)) return;
+    let m = null;
+    (x.sx ? [x.sx] : ['.TW', '.TWO']).some(function (suf) {
+      try {
+        const r = UrlFetchApp.fetch('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(x.c + suf) + '?range=6mo&interval=1d', { muteHttpExceptions: true, headers: { 'User-Agent': 'Mozilla/5.0' } });
+        if (r.getResponseCode() !== 200) return false;
+        const R = ((JSON.parse(r.getContentText()).chart || {}).result || [])[0] || {};
+        if (!(R.timestamp || []).length) return false;
+        m = R; x.sx = suf; return true;
+      } catch (e) { return false; }
+    });
+    if (!m) return;
+    const cl = (((m.indicators || {}).quote || [])[0] || {}).close || [], rows = [];
+    m.timestamp.forEach(function (t, i) { if (cl[i] > 0) rows.push([Utilities.formatDate(new Date(t * 1000), CONFIG.TZ, 'yyyy-MM-dd'), Math.round(cl[i] * 100) / 100]); });
+    const before = rows.filter(function (r) { return r[0] < x.d; }), after = rows.filter(function (r) { return r[0] >= x.d; });
+    if (!before.length) return;
+    if (x.pre == null) x.pre = before[before.length - 1][1];
+    if (after.length) x.last = after[after.length - 1][1];
+    let n = 0;
+    for (let i = 0; i < after.length; i++) { n++; if (after[i][1] >= x.pre) { x.fd = after[i][0]; break; } }
+    x.td = n;
+  });
+  return list;
 }
 function testStockInfo() { console.log(JSON.stringify(stockInfoRefresh(), null, 1).slice(0, 3000)); }
 /* 0050 每天收盤（Yahoo 日線），股票頁拿來算「同樣的錢都買 0050 會怎樣」；快取 3 小時 */
