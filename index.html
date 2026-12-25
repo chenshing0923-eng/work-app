@@ -2055,7 +2055,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v213',APP_NAME='工作整理區';
+var APPV='v214',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -3011,10 +3011,12 @@ function flush(){
     if(!res.ok)throw new Error(res.error||'後台沒回應');
     SYNC.err='';
     var done={},bad=[];
-    var relock=false;
+    var relock=false,down=0;
     (res.results||[]).forEach(function(x){
       // 後台鎖定逾時（別的程序佔著）＝這筆根本還沒寫 → 留在排隊裡，等一下自動再送（最多 5 次）
       if(!x.ok&&/鎖定逾時|lock|忙碌中/i.test(x.error||'')){var oo=OUT.filter(function(o){return o.seq===x.seq;})[0];if(oo&&(oo.lr=(oo.lr||0)+1)<=5){relock=true;return;}}
+      // 後台設定不見（CFG）＝整個後台還沒辦法寫 → 一直留著，修好後自動送
+      if(!x.ok&&/指令碼屬性/.test(x.error||'')){down++;return;}
       done[x.seq]=1;if(!x.ok)bad.push(x.error);
       if(x.tmp&&x.id){OUT.forEach(function(o){if(o.id===x.tmp)o.id=x.id;});D.tracking.forEach(function(t){if(t.id===x.tmp)t.id=x.id;});if(U.sel==='t:'+x.tmp)U.sel='t:'+x.id;}});
     OUT=OUT.filter(function(o){return !done[o.seq];});
@@ -3033,7 +3035,8 @@ function flush(){
     (res.results||[]).forEach(function(r){if(r.ok)return;var o=batch.filter(function(b){return b.seq===r.seq&&b.act==='game';})[0];
       if(o&&o.state){var st=o.state,nw=(st.cash||0)+(st.land||0);for(var kk in st.b||{})nw+=st.b[kk].inv||0;var L=lsGet('wa_lost',[]);L.unshift({t:Date.now(),state:st,nw:Math.round(nw),b:Object.keys(st.b||{}).length,cash:Math.round(st.cash||0)});lsSet('wa_lost',L.slice(0,5));}});
     if(bad.some(function(m){return /另一台裝置|保護你的城市/.test(m);})){G2.warn=bad.filter(function(m){return /另一台裝置|保護你的城市/.test(m);})[0];softRender();}
-    if(OUT.length)setTimeout(flush,relock?6000:300);
+    if(down){SYNC.err='後台設定修復中';paintSync();if(!flush.down)toast('後台修復中，'+down+' 筆先存在這台，修好會自動寫進去',true);}flush.down=down;
+    if(OUT.length)setTimeout(flush,down?60000:relock?6000:300);
   }).catch(function(e){clearTimeout(tmo);SYNC.busy=false;SYNC.err='連不到後台';paintSync();if(G2.manualSave||!flush.warned){cloudOk('還沒存到雲端','先存在這台，會自動重試',1);flush.warned=1;setTimeout(function(){flush.warned=0;},60000);}G2.manualSave=false;setTimeout(flush,8000);});
 }
 function snapSig(x){try{return JSON.stringify(x,function(k,v){return k==='now'?undefined:v;});}catch(e){return Math.random()+'';}}

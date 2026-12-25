@@ -136,7 +136,7 @@ var MINE=get('go_today',{d:'',list:[]}); // 這頁記過的（還沒同步回來
 function render(){pvUse();
   if(!CFG){document.getElementById('app').innerHTML='<div class="setup">第一次使用：請用 LINE 給的工作整理區連結，<br>把網址裡的 <b>work-app/</b> 改成 <b>work-app/go.html</b> 再打開一次。</div>';return;}
   var t=today(),d=new Date(t.replace(/-/g,'/')),m=(SNAP&&SNAP.money)||{},top=(m.top&&m.top.length?m.top:TOP).slice(0,8),cats=m.cats||CATS_DEF;
-  if(MINE.d!==t)MINE={d:t,list:[]};
+  if(MINE.d!==t)MINE={d:t,list:(MINE.list||[]).filter(function(x){return !x.ok;})}; // 換日：還沒寫進去的留著
   var base=SNAP&&SNAP.today===t?(m.dayOut||0):0,dayOut=base+MINE.list.filter(function(x){return x.date===t&&x.cat!=='收入';}).reduce(function(a,x){return a+x.amount;},0);
   var dt=F.date||t;
   var done=(SNAP&&SNAP.today===t&&m.list?m.list:[]).map(function(e){return {item:e.item,amount:e.amount,note:e.note,date:t,io:e.io,ok:true};}),all=done.concat(MINE.list),got={};
@@ -186,7 +186,10 @@ function push(x){if(x.busy||x.ok)return;if(!x.op)x.op={act:'money',cat:x.cat,ite
   x.busy=1;var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort();},25000);
   fetch(CFG.url+'?api=1',{method:'POST',body:JSON.stringify({k:CFG.k,ops:[x.op],lite:1}),signal:ac?ac.signal:undefined}).then(function(r){return r.json();}).then(function(res){
     clearTimeout(tm);x.busy=0;var ok=res&&res.ok&&(res.results||[]).every(function(r){return r.ok;});
-    if(!ok){x.bad=(res&&(res.error||(res.results&&res.results[0]&&res.results[0].error)))||'沒寫進去';set('go_today',MINE);render();toast('⚠️ '+x.item+' 沒寫進去：'+x.bad,true);return;}
+    if(!ok){x.bad=(res&&(res.error||(res.results&&res.results[0]&&res.results[0].error)))||'沒寫進去';
+      // 後台設定不見（CFG）＝還沒辦法寫 → 當成還沒送到，每 20 秒自動重送
+      if(/指令碼屬性/.test(x.bad)){x.bad='';x.tries=(x.tries||0)+1;set('go_today',MINE);render();if(x.tries===1)toast('後台修復中，'+x.item+' 先存在這台，修好會自動寫進去',true);return;}
+      set('go_today',MINE);render();toast('⚠️ '+x.item+' 沒寫進去：'+x.bad,true);return;}
     x.ok=true;x.bad='';x.wt=res.wt||0;if(res.snap){SNAP=res.snap;set(SNAP.lite?'go_snap':'wa_snap',SNAP);MINE.list=MINE.list.filter(function(y){return !y.ok;});}
     set('go_today',MINE);render();
   }).catch(function(){clearTimeout(tm);x.busy=0;x.tries=(x.tries||0)+1;set('go_today',MINE);render();if(x.tries===1)toast('網路不穩，'+x.item+' 等一下自動重送',true);});
@@ -196,7 +199,7 @@ function chipTap(id){var x=(MINE.list||[]).filter(function(y){return y.id===id;}
   toast('還沒寫進去，正在重送…');push(x);}
 function retryAll(){if(!CFG)return;(MINE.list||[]).forEach(function(x){if(!x.ok&&!x.busy&&!x.bad)push(x);});}
 render();
-(MINE.list||[]).forEach(function(x){x.busy=0;});setTimeout(retryAll,1500);setInterval(retryAll,20000);
+(MINE.list||[]).forEach(function(x){x.busy=0;if(/指令碼屬性/.test(x.bad||''))x.bad='';});setTimeout(retryAll,1500);setInterval(retryAll,20000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)retryAll();});
 setTimeout(function(){var e=document.getElementById('amt');if(e&&CFG)e.focus();},250);
 // 背景抓一次最新資料（常用項目、今天花費），不擋畫面
