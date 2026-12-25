@@ -2027,6 +2027,20 @@ body.nx.gx.gnt.gpic{--ga:var(--pga);--gb:var(--pgb)}body.nx.gx.gpic .nxb .pl{dis
 /* v215 📈 填息了沒 */
 .dvfw{grid-column:1/-1}.dvf{height:7px;border-radius:4px;background:#efe6d8;margin:7px 0 3px;overflow:hidden}.dvf i{display:block;height:100%;background:#B5652B;opacity:.7;border-radius:4px}
 .dvf.ok i{background:#2F6B4F;opacity:.75}.dvfs{display:block;font-size:12px;color:#5b4a3a}.dvfs.ok{color:#2F6B4F}
+/* v216 往來的人 */
+.poh{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 14px}.poh button{border:0;text-align:left;font:inherit;color:var(--ik);cursor:pointer;margin:0;padding:14px 18px;min-height:92px}.poh h3{margin:0 0 6px;font-size:19px;font-weight:700}.poh h3 em{font-style:normal;margin-left:8px;color:var(--mu);font-weight:600}.poh p{margin:0;font-size:15px;line-height:1.55;color:var(--mu)}.poh button.on{outline:2px solid var(--ac);outline-offset:-2px}
+.pof{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}.pof button{border:0;border-radius:99px;min-height:40px;padding:0 15px;background:var(--g1,var(--sf));color:var(--ik);font:600 15px/1 inherit;font-family:inherit;cursor:pointer}.pof button.on{background:#211E22;color:#fff}
+.pog{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:14px;align-items:start}.pog>aside{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto;scrollbar-width:thin}
+.pol{padding:8px 18px!important}.por{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:12px 8px;border-radius:12px}.por+.por,.pod+.por{border-top:1px solid var(--ln)}.por:hover,.por.on{background:rgba(255,255,255,.5)}
+.por b{font-size:17px;font-weight:700;color:var(--ik)}.por b i{font-style:normal;font-size:14px;font-weight:600;margin-left:8px;color:hsl(var(--h),48%,28%)}.por small{grid-column:1/-1;font-size:14px;color:var(--mu);line-height:1.5}
+.pot{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:flex-end;font-size:14px;font-weight:700;line-height:1.8}.pot .r{color:var(--rd)}.pot .a{color:var(--am)}.pot .g{color:var(--gn,#2F6B4F)}.pot .n{color:var(--mu);font-weight:500}
+.pod h2{margin:0;font-size:23px;font-weight:700;color:var(--ik)}.pod h4{margin:18px 0 6px;font-size:15px;font-weight:700;color:var(--ik)}.pod .w{margin:3px 0 0;font-size:15px;color:var(--mu)}.pod .pot{justify-content:flex-start;margin-top:4px}.pod .say{margin:12px 0 0;font-size:16px;line-height:1.65;color:var(--ik)}
+.pok{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:14px 0 0}.pok div{background:rgba(255,255,255,.45);border-radius:12px;padding:8px 10px}.pok b{display:block;font-size:20px;font-weight:700;color:var(--ik);line-height:1.3}.pok small{font-size:13.5px;color:var(--mu)}
+.poe{display:grid;grid-template-columns:52px 62px minmax(0,1fr);gap:8px;padding:9px 0;border-top:1px solid var(--ln);font-size:15px;line-height:1.5;color:var(--ik)}.poe time{color:var(--mu)}.poe em{font-style:normal;font-weight:700;color:var(--mu)}.poe em.h{color:var(--ac)}.poe i{font-style:normal;font-weight:700;margin-right:7px}.poe i.r{color:var(--rd)}.poe i.a{color:var(--am)}
+.pom{display:flex;align-items:center;gap:8px;font-size:14.5px;color:var(--mu);line-height:1.5;overflow-wrap:anywhere}.pom>span{flex:1;min-width:0}.pom button,.pob{border:0;background:none;color:var(--ac);font:600 14.5px/1.4 inherit;font-family:inherit;cursor:pointer;min-height:38px;padding:0 6px;text-align:left}
+.pow{display:block;width:100%;border:0;border-radius:12px;background:rgba(255,255,255,.5);text-align:left;font:inherit;font-size:15px;line-height:1.5;color:var(--ik);padding:10px 12px;margin:0 0 6px;cursor:pointer}.pow b{color:var(--rd);margin-right:8px}
+.poq{margin-right:auto;border:0;border-radius:99px;min-height:40px;padding:0 16px;background:var(--g1,var(--sf));color:var(--ik);font:600 15px/1 inherit;font-family:inherit;cursor:pointer}
+@media(max-width:899px){.poh{gap:8px}.poh button{padding:11px 11px;min-height:84px}.poh h3{font-size:15px;white-space:nowrap}.poh h3 em{margin-left:5px}.poh p{font-size:14px}.pol{padding:6px 10px!important}.pol .pod{padding:6px 8px 16px}}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -2058,7 +2072,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v215',APP_NAME='工作整理區';
+var APPV='v216',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -2588,7 +2602,7 @@ function workPage(){var q=String(U.q||'').trim(),WD=WIDE(),K=wkData(),cf=U.cf||'
     (pk.length?'<button class="wkpk" onclick="U.open.pk=!U.open.pk;render()">💤 擱置中 '+pk.length+' 件 '+(U.open.pk?'▴':'▾')+'</button>'+(U.open.pk?pk.map(function(t){return wkCard(t,'park0');}).join(''):''):'')+'</section>';
   var board;
   if(WD)board=wkBoxes(me,wt,pd,pk,wkNudgeBar(wt));
-  else{var c=U.wcol||'me';board='<div class="seg wkseg"><button class="'+(c==='me'?'on':'')+'" onclick="U.wcol=\'me\';render()">換我處理 '+(me.length+pd.length)+'</button><button class="'+(c==='wt'?'on':'')+'" onclick="U.wcol=\'wt\';render()">等待中 '+wt.length+(late?' ・'+late+' 太久':'')+'</button></div>'+(NX?'<div class="fsr">'+wkFullBtn()+'</div>':'')+(c==='me'?colMe:colWt);}
+  else{var c=U.wcol||'me';board='<div class="seg wkseg"><button class="'+(c==='me'?'on':'')+'" onclick="U.wcol=\'me\';render()">換我處理 '+(me.length+pd.length)+'</button><button class="'+(c==='wt'?'on':'')+'" onclick="U.wcol=\'wt\';render()">等待中 '+wt.length+(late?' ・'+late+' 太久':'')+'</button></div>'+(NX?'<div class="fsr"><button class="poq" onclick="go(\'ppl\')">往來的人 ›</button>'+wkFullBtn()+'</div>':'')+(c==='me'?colMe:colWt);}
   var lg='<div class="wklg"><span><i class="d2"></i>急／拖太久</span><span><i class="d1"></i>快拖了</span><span><i class="d0"></i>處理好・完成</span><span><i class="di"></i>複製去寄信</span></div>';
   var sc={};K.me.concat(K.wait).forEach(function(t){if(cf&&(t.customer||'其他')!==cf)return;var g=wkStage(t);if(g)sc[g.k]=(sc[g.k]||0)+1;});
   var sk=['公司','原廠','供應商','客戶','款項'].filter(function(k){return sc[k]||sf===k;}),IC2={'公司':'🏢','原廠':'🏭','供應商':'🔧','客戶':'👤','款項':'💰'};
@@ -6266,6 +6280,46 @@ function nxMini(t){var L=(D.ling||{})[t.id],I=mInfo(t),im=I&&imgUrl(I.img),m=rwM
   return histMini(t)+nxPhr(t)+(im?'<figure class="zph"><img src="'+im+'" alt="'+esc(I.n)+'" onerror="this.parentNode.remove()"><figcaption>'+esc((I.b?I.b+' ':'')+I.n)+'</figcaption></figure>':'')+(L||I?'<div class="lmi">'+'<div><b>'+esc(L?L.one||cutS(L.say,24):I.n)+'</b><small>'+(L?'靈兒分析':esc(I.b||''))+'</small></div></div>':'')+
     (o&&o.sub?'<div class="lmi m"><div><b>'+esc(o.k2||(o.c?cutS(o.c,22):nwSubj(o.sub)))+'</b><small>'+(isMe(o.who)?'你寄出':esc(o.who||''))+'・'+esc(o.t||'')+'</small></div><button onclick="rwTask(\''+t.id+'\',\'reply\')">回信</button></div>':'')+
     '<button class="fmore" onclick="U.fd=\''+t.id+'\';render()">看全部內容</button>';}
+/* 👥 往來的人（v216）：每次讀信，Claude 把每封信寫成「往來紀錄」一列（時間｜人｜誰對誰｜做了什麼｜一句話｜來源｜事項ID｜主旨），「往來的人」分頁是每個人的資料和靈兒的看法。
+ * 試算表公式把一個人併成一格 JSON，放在「機台資料」41 列以下（key＝「人|代號」），所以後台不用改，跟著 D.minfo 進來。次數、還沒回、幾天回，都在這裡從紀錄算，不讓 AI 自己數 */
+var PO_K=['開單','催','不滿','請做事','問','給文件','回覆','通知'];
+function poAll(){var I=D.minfo||{},P=[];Object.keys(I).forEach(function(k){if(k.indexOf('人|')||!Array.isArray(I[k].p))return;var p=I[k].p;
+    P.push({k:p[0],n:p[1]||p[0],co:p[2]||'',sd:p[3]||'其他',ro:p[4]||'',em:p[5]||'',sh:p[6]||'',say:p[7]||'',how:p[8]||'',old:+p[9]||0,at:p[10]||'',
+      ev:(I[k].ev||[]).map(function(e){var a=String(e[0]).split(/[ T]/);return {d:a[0],h:a[1]||'',me:e[1]==='我→他',to:e[1]==='他→我',ty:String(e[2]).split('、'),t:e[3],src:e[4],id:e[5],sub:e[6]};}).filter(function(e){return /^\d{4}-\d\d-\d\d$/.test(e.d);}).map(function(e){e.s=e.d+' '+(e.h?('0'+e.h).slice(-5):'');return e;}).sort(function(a,b){return a.s<b.s?-1:a.s>b.s?1:0;})});});
+  var has=function(e,r){return e.ty.some(function(x){return r.indexOf(x)>=0;});},ask=['催','請做事','問'];
+  P.forEach(function(x){var E=x.ev,c=function(f){return E.filter(f).length;};x.to=c(function(e){return e.to;});x.me=c(function(e){return e.me;});x.c={};PO_K.forEach(function(k){x.c[k]=c(function(e){return e.to&&has(e,[k]);});});x.mp=c(function(e){return e.me&&has(e,['催']);});
+    // 他多久回：我問／請他做／催 → 他對同一件事的下一次回應，算工作日
+    x.rp=[];E.forEach(function(e,i){if(!e.me||!e.id||!has(e,ask))return;var a=E.slice(i+1).filter(function(y){return y.to&&y.id===e.id;})[0];if(a)x.rp.push(wdDays(e.d,a.d));});
+    x.av=x.rp.length?x.rp.reduce(function(a,b){return a+b;},0)/x.rp.length:null;
+    // 還沒回：事項還在「等待中」，最後是我問他，之後他和他公司的人都沒回應
+    var g={};E.forEach(function(e){if(e.me&&e.id&&has(e,ask))g[e.id]=e;});x.ow=Object.keys(g).map(function(id){var e=g[id],t=(D.tracking||[]).filter(function(y){return y.id===id&&y.ball==='wait';})[0];
+      if(!t||P.some(function(y){return (y===x||(x.co&&y.co===x.co))&&y.ev.some(function(z){return z.to&&z.id===id&&z.s>e.s;});}))return null;return {t:t,e:e,n:wdDays(e.d,D.today)};}).filter(Boolean).sort(function(a,b){return b.n-a.n;});
+    x.od=x.ow.length?x.ow[0].n:-1;});
+  return P;}
+function poTags(x){var o=[];if(x.c['不滿'])o.push(['r','不滿 '+x.c['不滿']+' 次']);if(x.c['催'])o.push([x.c['催']>1?'a':'n','催我 '+x.c['催']+' 次']);if(x.ow.length)o.push([x.od>=10?'r':x.od>=5?'a':'n',x.od?'等他 '+x.od+' 天':'今天剛問他']);if(x.mp>1)o.push(['a','我催他 '+x.mp+' 次']);if(x.rp.length>1&&x.av<=1)o.push(['g','回很快']);
+  return '<span class="pot">'+o.map(function(a){return '<span class="'+a[0]+'">'+a[1]+'</span>';}).join('')+'</span>';}
+function poSet(k,v){U[k]=U[k]===v?'':v;if(k==='pof')U.pok='';U.poa=false;render();}
+function poOne(x){var E=x.ev,lim=8,off=U.poa?0:Math.max(0,E.length-lim),em=function(l,v){return v?'<div class="pom"><span>'+l+'　'+esc(v)+'</span><button onclick="copyTxt(this.dataset.m,\'✓ 信箱複製好了\')" data-m="'+esc((/[^\s（(；;]+@[^\s（()）；;]+/.exec(v)||[v])[0])+'">複製</button></div>':'';},
+    ks=[['他找我',x.to],['我找他',x.me],['開單給我',x.c['開單']],['請我做事',x.c['請做事']],['問我',x.c['問']],['催我',x.c['催']],['不滿',x.c['不滿']],['我催他',x.mp]].filter(function(a,i){return i<2||a[1];});
+  return '<div class="pod"><h2>'+esc(x.n)+'</h2><p class="w">'+esc([x.co,x.ro].filter(Boolean).join('・'))+'</p>'+poTags(x)+
+    (E.length?'<div class="pok">'+ks.map(function(a){return '<div><b>'+a[1]+'</b><small>'+a[0]+'</small></div>';}).join('')+(x.av!=null?'<div><b>'+(x.av<.5?'當天':Math.round(x.av*10)/10+' 天')+'</b><small>平均多久回（'+x.rp.length+' 次）</small></div>':'')+'</div>':'')+
+    (x.say?'<p class="say">'+esc(x.say)+'</p>':'')+(x.how?'<h4>怎麼應對</h4><p class="w">'+esc(x.how)+'</p>':'')+
+    (x.ow.length?'<h4>他還沒回的</h4>'+x.ow.map(function(o){return '<button class="pow" onclick="pick(\'t:'+esc(o.t.id)+'\')"><b>'+(o.n?o.n+' 個工作天':'今天')+'</b>'+esc(o.e.t)+'</button>';}).join(''):'')+
+    (E.length?'<h4>往來紀錄</h4>'+(E.length>lim?'<button class="pob" onclick="U.poa=!U.poa;render()">'+(U.poa?'只看最近 '+lim+' 筆':'看更早的 '+(E.length-lim)+' 筆')+'</button>':'')+
+      E.slice(off).map(function(e){return '<div class="poe"'+(e.sub?' title="主旨：'+esc(e.sub)+'"':'')+'><time>'+md(e.d)+'</time><em'+(e.to?' class="h"':'')+'>'+(e.me?'我找他':e.to?'他找我':'他找別人')+'</em><span>'+e.ty.filter(function(k){return e.to&&/開單|催|不滿/.test(k)||e.me&&k==='催';}).map(function(k){return '<i class="'+(k==='不滿'?'r':k==='催'?'a':'')+'">'+esc(k)+'</i>';}).join('')+esc(e.t)+'</span></div>';}).join(''):'<p class="w">開始記錄之後還沒有往來'+(x.old?'，之前的舊信有 '+x.old+' 封':'')+'</p>')+
+    (x.em||x.sh?'<h4>信箱</h4>'+em('個人',x.em)+em('共用',x.sh):'')+(E.length&&x.old?'<p class="w">之前的舊信另外有 '+x.old+' 封，只有封數，沒有算進上面的次數</p>':'')+'</div>';}
+function poPage(){var P=poAll(),W=WIDE(),f=U.pof||'',A=P.filter(function(x){return x.ev.length;}),old=P.filter(function(x){return !x.ev.length;}),band=nxBand(W?120:120,'往來的人',nxHi()+'・'+esc(mdw(D.today)),'',{pl:W});
+  if(!P.length)return band+'<div class="hne">還沒有資料，等一下按同步再看</div>';
+  var ow=A.filter(function(x){return x.ow.length;}).sort(function(a,b){return b.od-a.od;}),pu=A.filter(function(x){return x.c['催'];}).sort(function(a,b){return b.c['催']-a.c['催'];}),mad=A.filter(function(x){return x.c['不滿'];}).sort(function(a,b){return b.c['不滿']-a.c['不滿'];}),
+    top=function(k,l,L,g){return '<button class="mcard'+(f===k?' on':'')+'" aria-pressed="'+(f===k)+'" onclick="poSet(\'pof\',\''+k+'\')"><h3>'+l+'<em>'+L.length+'</em></h3><p>'+(L.length?L.slice(0,3).map(function(x){return esc(x.k)+' '+g(x);}).join('，')+(L.length>3?'…':''):'沒有')+'</p></button>';},
+    sum=function(x){return x.to+x.me;},L=f==='ow'?ow:f==='pu'?pu:f==='mad'?mad:(f?A.filter(function(x){return x.sd===f;}):A).slice().sort(function(a,b){return sum(b)-sum(a)||b.ev.length-a.ev.length;}),
+    O=/^(ow|pu|mad)$/.test(f)?[]:(f?old.filter(function(x){return x.sd===f;}):old).sort(function(a,b){return b.old-a.old;}),sel=P.filter(function(x){return x.k===U.pok;})[0]||(W?L[0]||O[0]:null),
+    row=function(x){var on=sel===x;return '<button class="por'+(on?' on':'')+'" aria-expanded="'+on+'" style="--h:'+hue(x.co||x.sd)+'" data-k="'+esc(x.k)+'" onclick="poSet(\'pok\',this.dataset.k)"><b>'+esc(x.n)+'<i>'+esc(x.co||x.sd)+'</i></b>'+poTags(x)+'<small>'+(x.ev.length?'他找我 '+x.to+' 次，我找他 '+x.me+' 次':'舊信 '+x.old+' 封')+'</small></button>'+(on&&!W?poOne(x):'');},
+    sd=['公司','原廠','客戶','供應商'].filter(function(k){return P.some(function(x){return x.sd===k;});}),d0='',m0='';A.forEach(function(x){x.ev.forEach(function(e){if(!d0||e.d<d0)d0=e.d;if(e.src==='信件'&&(!m0||e.d<m0))m0=e.d;});});
+  var list='<section class="mcard pol">'+(L.length?L.map(row).join(''):'<p class="vkn">沒有人</p>')+(O.length?'<button class="pob" aria-expanded="'+!!U.open.po+'" onclick="U.open.po=!U.open.po;render()">最近沒往來 '+O.length+' 人 '+(U.open.po?'▴':'▾')+'</button>'+(U.open.po||(sel&&O.indexOf(sel)>=0)?O.map(row).join(''):''):'')+'</section>'+(d0?'<p class="pof" style="color:#fff;text-shadow:0 1px 3px rgba(14,22,44,.7);font-size:14px">信件從 '+md(m0||d0)+' 開始算，更早的是從事項進度整理的</p>':'');
+  return band+'<div class="poh">'+top('ow','還沒回我',ow,function(x){return x.od?x.od+' 天':'今天';})+top('pu','催我',pu,function(x){return x.c['催']+' 次';})+top('mad','不滿',mad,function(x){return x.c['不滿']+' 次';})+'</div>'+
+    '<div class="pof"><button class="'+(f?'':'on')+'" onclick="U.pof=\'\';U.pok=\'\';render()">全部</button>'+sd.map(function(k){return '<button class="'+(f===k?'on':'')+'" onclick="poSet(\'pof\',\''+k+'\')">'+k+'</button>';}).join('')+'</div>'+
+    (W?'<div class="pog"><div>'+list+'</div><aside class="mcard">'+(sel?poOne(sel):'')+'</aside></div>':list);}
 /* 🧚 靈兒分析：Claude 排程看「進行中的事項＋信件紀錄＋原廠公開資料」寫進試算表「靈兒分析」「機台資料」分頁，App 只負責顯示。
  * D.ling[事項ID]={at,say,do:[],ask:[],fact:[[內容,來源名,網址]],no,m:機型} ；D.minfo[機型]={n,b,img,url,spec:[[名,值]]} */
 function safeUrl(u){return /^https:\/\//.test(String(u||''))?esc(u):'';}
@@ -6287,7 +6341,7 @@ function nxNav(){var c=curNav(),av=c==='rec'?(U.msub==='rec'?'add':(U.anaV||'spe
     km=D.miles&&D.miles.per?Math.floor(miTot(D.miles).km).toLocaleString()+' km':'';
   var b=function(k,on,ic,l,e,col){return '<button class="nxi'+(on?' on':'')+'" style="--c:var(--'+col+')" onclick="go(\''+k+'\')">'+ic+l+(e||'')+'</button>';};
   return '<nav class="nxn"><div class="br"><img src="'+LING_IMG+'" alt=""><div><b>融的小祕書</b><small>'+esc(PV.title||'')+'</small></div></div>'+
-    b('home',c==='home',IC2.home,'首頁','','ac')+b('work',c==='work',IC2.brief,'工作',n?'<em class="n">'+n+'</em>':'','bl')+
+    b('home',c==='home',IC2.home,'首頁','','ac')+b('work',c==='work',IC2.brief,'工作',n?'<em class="n">'+n+'</em>':'','bl')+b('ppl',c==='ppl',IC2.ppl,'往來的人','','bl')+
     '<div class="nxg">記帳</div>'+b('rec',av==='spend',IC2.chart,'花費','<em>'+money(mo.dayOut||0)+'</em>','gn')+b('stock',av==='stock',IC2.trend,'股票',hold.length?'<em class="'+(dp>0?'up':dp<0?'dn':'')+'">'+(dp>0?'▲':dp<0?'▼':'')+money(Math.abs(dp))+'</em>':'','gn')+b('asset',av==='asset',IC2.wallet,'資產','','gn')+b('add',av==='add',IC2.plus,'記一筆','','gn')+
     '<div class="nxg">其他</div>'+b('city',c==='city',IC2.city,'里程','<em>'+km+'</em>','pu')+b('board',c==='board',IC2.board,'董事會',navBadge('board','nc'),'pu')+
     '<div class="nxg">週報・報帳</div>'+ktRow()+
@@ -6295,6 +6349,7 @@ function nxNav(){var c=curNav(),av=c==='rec'?(U.msub==='rec'?'add':(U.anaV||'spe
 function nxDesk(M){var mm=U.mode==='money',cn=curNav(),tree=!mm&&U.tab==='tree',wk=cn==='work'&&tree&&U.view==='home',sel=U.sel&&U.sel!=='root',insp=cn==='work'&&tree&&(wk||sel),mo=D.money||{},sub=nxHi()+'・'+esc(mdw(D.today)),band='',body;
   if(cn==='home')body=(U.imp?impHtml():'')+(U.hx==='mrurl'?mrCard():'')+(U.rw&&!U.rw.tid?rwHtml():'')+nxHome();
   else if(cn==='tools')body=toolsPage();
+  else if(cn==='ppl')body=poPage();
   else if(mm){if(U.msub!=='city'){var av=U.msub==='rec'?'rec':U.msub==='asset'||U.msub==='stock'?U.msub:(U.anaV||'spend');
       band=nxBand(108,av==='rec'?(mo.recorded?(mo.zero?'今天沒花錢，讚':'今天花了 '+money(mo.dayOut)):'記一筆'):av==='stock'?'股票':av==='asset'?'資產':'錢花在哪裡',sub,'',{pl:1});}body=moneyPage();}
   else if(cn==='board')body=boardPage();
@@ -6445,7 +6500,7 @@ function destQuick(){if(!needDest()||!isWorkday())return '';
 function destBox(on){var wd=isWorkday(),dc=D.curDest;
   return '<div class="nbx '+(dc?'ok':wd?'bad':'')+'" onclick="'+(on||'go(\'work\');U.hx=\'dest\';render()')+'"><span class="nic">'+IC2.pin+'</span><div><b>今天去哪</b><small>'+(dc?'✓ '+esc(dc):wd?'上班日，還沒記':'今天要出門再記')+'</small></div><em>'+(dc?'改':'記錄')+' ›</em></div>';}
 function addBox(on){var K=wkData();return '<div class="nbx add" onclick="'+(on||'go(\'work\');openNew()')+'"><span class="nic">'+IC2.plus+'</span><div><b>有新的事要做？</b><small>廠商・機台・問題點</small></div><em>'+(K.newT.length?'今天新增 '+K.newT.length:'')+'</em></div>';}
-var IC2={pin:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+var IC2={ppl:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8.500" r="3.300"/><path d="M3 19.500c.6-3.600 3-5 6-5s5.400 1.400 6 5M15.500 5.600a3.200 3.200 0 0 1 0 6M17.500 14.900c2 .6 3.200 2.100 3.600 4.600"/></svg>',pin:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
  brief:'<svg viewBox="0 0 24 24"><rect x="3.5" y="7" width="17" height="12.5" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/></svg>',wallet:'<svg viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v4"/><rect x="4" y="8" width="16" height="11" rx="2"/><circle cx="16" cy="13.5" r="1"/></svg>',
  city:'<svg viewBox="0 0 24 24"><path d="M3 16v-3l2-5h14l2 5v3z"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/><path d="M5 13h14"/></svg>',home:'<svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>',
  doc:'<svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20H7z"/><path d="M14 3.5V8h4M10 12h5M10 15.5h5"/></svg>',fuel:'<svg viewBox="0 0 24 24"><path d="M5 20V5.5A1.5 1.5 0 0 1 6.5 4h6A1.5 1.5 0 0 1 14 5.5V20M4 20h11M5 10h9M14 9l3 2v6.5a1.5 1.5 0 0 0 3 0V8l-2-2"/></svg>',rcpt:'<svg viewBox="0 0 24 24"><path d="M6 3.5h12V21l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3L6 21z"/><path d="M9 8h6M9 11.5h6"/></svg>',
@@ -6795,15 +6850,16 @@ function homeHtml(){var WD=WIDE();
   var imp=U.imp?impHtml():'';
   return '<div class="nhome nwh0'+(WD?' wide':'')+'">'+imp+(U.hx==='mrurl'?mrCard():'')+(U.rw&&!U.rw.tid?rwHtml():'')+newsHome()+
     '<div class="lbft"><button onclick="go(\'work\');openNew()">＋ 新增事項</button><button onclick="impOpen()">📥 貼上 Claude 紀錄</button>'+(WD?'':'<button onclick="go(\'board\')">'+IC2.board+'董事會'+navBadge('board','nc')+'</button>')+'</div></div>';}
-function curNav(){return U.home?'home':U.mode==='money'?(U.msub==='city'?'city':'rec'):(U.tab==='board'?'board':U.tab==='tools'?'tools':'work');}
+function curNav(){return U.home?'home':U.mode==='money'?(U.msub==='city'?'city':'rec'):(U.tab==='board'?'board':U.tab==='tools'?'tools':U.tab==='ppl'?'ppl':'work');}
 function go(d){U.home=d==='home';if(U.home){saveUI();render();window.scrollTo(0,0);if(D)inboxFetch();return;}U.panel=false;U.modal=false;U.fab=false;G2.place=null;G2.move=null;G2.more=false;
   if(d==='work'||d==='tasks'||d==='today'){U.mode='work';if(!WIDE())U.ws='';if(U.tab!=='cal'){U.tab='tree';U.view='home';}}
   else if(d==='tools'){U.mode='work';U.tab='tools';}
+  else if(d==='ppl'){U.mode='work';U.tab='ppl';}
   else if(d==='board'){U.mode='work';U.tab='board';var bd=boardDay();if(bd)lsSet('wa_boardSeen',bd);boardFetch();}
   else{U.mode='money';if(d==='rec'){U.msub='ana';U.anaV='spend';}else if(d==='add')U.msub='rec';else if(d==='asset'||d==='stock'){U.msub='ana';U.anaV=d;}else U.msub=d;} // 記帳＝一打開就是花費數據；記一筆＝add
   saveUI();render();window.scrollTo(0,0);}
 function navDot(){return '';}
-function bottomNav(){var c=curNav(),NV=NAVS.filter(function(n){return n[0]!=='tools';});return '<nav class="bnav">'+NV.map(function(n){return '<button class="'+(c===n[0]?'on':'')+'" onclick="go(\''+n[0]+'\')"><i>'+n[1]+'</i><span>'+n[2]+'</span>'+(n[0]==='home'?'':navBadge(n[0],'bb2'))+'</button>';}).join('')+'</nav>';}
+function bottomNav(){var c=curNav(),NV=NAVS.filter(function(n){return n[0]!=='tools';});return '<nav class="bnav">'+NV.map(function(n){return '<button class="'+(c===n[0]||(c==='ppl'&&n[0]==='work')?'on':'')+'" onclick="go(\''+n[0]+'\')"><i>'+n[1]+'</i><span>'+n[2]+'</span>'+(n[0]==='home'?'':navBadge(n[0],'bb2'))+'</button>';}).join('')+'</nav>';}
 function setMode(m){go(m==='money'?'rec':'work');}
 function setTab(t){if(t==='today'){go('today');return;}U.home=false;U.mode='work';U.tab=t;U.panel=false;saveUI();render();window.scrollTo(0,0);}
 function setView(v){U.view=v;saveUI();render();}
@@ -6815,7 +6871,7 @@ function syncText(){
   return '';
 }
 function header(){
-  var c=curNav(),n=c==='board'?['board','🏢','董事會']:NAVS.filter(function(x){return x[0]===c;})[0]||NAVS[0];
+  var c=curNav(),n=c==='board'?['board','🏢','董事會']:c==='ppl'?['ppl','👤','往來的人']:NAVS.filter(function(x){return x[0]===c;})[0]||NAVS[0];
   return '<header'+(U.mode==='money'?' class="hm"':'')+'><h1><span class="ptl">'+n[1]+' '+n[2]+'</span><small>'+(D?esc(mdw(D.today)):'')+'</small></h1><span id="sync" onclick="saveNow()" style="cursor:pointer" title="按一下：馬上存到雲端＋同步">'+syncText()+'</span>'+
     '<button class="hb" onclick="openSetup()" title="連線設定">⚙️</button></header>';
 }
@@ -6877,9 +6933,10 @@ function render0(){normPast();
     if(aid){var e1=document.getElementById(aid);if(e1){e1.focus();try{if(pos!=null)e1.setSelectionRange(pos,pos);}catch(x){}}}
     return;
   }
-  var h=header()+'<div class="wrap">'+(U.tab==='board'||U.tab==='tools'?'':boardBanner());
+  var h=header()+'<div class="wrap">'+(U.tab==='board'||U.tab==='tools'||U.tab==='ppl'?'':boardBanner());
   if(U.tab==='board')h+=boardPage();
   else if(U.tab==='tools')h+=toolsPage();
+  else if(U.tab==='ppl')h+=poPage();
   else if(U.tab==='day')h+=todayBar(true);
   else{
     if(!(U.tab==='tree'&&U.view==='home'))h+='<div class="tabs">'+toolsHtml()+'</div>';
@@ -6889,7 +6946,7 @@ function render0(){normPast();
     }
     else h+=calendar();
   }
-  h+='</div>'+(U.panel&&U.tab==='tree'?'<div class="scrim" onclick="closeSide()"></div><aside class="side">'+detail(M)+'</aside>':'')+(U.tab==='board'||U.tab==='tools'||(U.tab==='tree'&&U.view==='home')?'':fabHtml())+modalHtml()+bottomNav();
+  h+='</div>'+(U.panel&&U.tab==='tree'?'<div class="scrim" onclick="closeSide()"></div><aside class="side">'+detail(M)+'</aside>':'')+(U.tab==='board'||U.tab==='tools'||U.tab==='ppl'||(U.tab==='tree'&&U.view==='home')?'':fabHtml())+modalHtml()+bottomNav();
   document.getElementById('app').innerHTML=h;
   window.scrollTo(0,y);
   tp=document.querySelector('.treepane');if(tp)tp.scrollLeft=tx;
