@@ -53,10 +53,10 @@ function cfgHeal() {
   try {
     const seen = {};
     ScriptApp.getProjectTriggers().forEach(function (t) {
-      const id = t.getTriggerSource() === ScriptApp.TriggerSource.SPREADSHEETS ? t.getTriggerSourceId() : '';
+      let id = ''; try { id = t.getTriggerSourceId() || ''; } catch (e) { /* 時間觸發器沒有來源 */ }
       if (!id || seen[id] || CFG_MEMO.SPREADSHEET_ID) return;
       seen[id] = 1;
-      const sh = SpreadsheetApp.openById(id).getSheetByName('連線設定'); if (!sh) return;
+      let sh = null; try { sh = SpreadsheetApp.openById(id).getSheetByName('連線設定'); } catch (e) { /* 不是試算表 */ } if (!sh) return;
       const o = {}; sh.getDataRange().getValues().slice(1).forEach(function (r) { if (r[0] && r[1]) o[String(r[0]).trim()] = String(r[1]).trim(); });
       if (!o.SPREADSHEET_ID || !o.LEDGER_ID) return;
       CFG_MEMO = o; PropertiesService.getScriptProperties().setProperty('CFG', JSON.stringify(o));
