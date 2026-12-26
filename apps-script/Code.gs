@@ -208,12 +208,40 @@ function lineMoney(ev, raw) {
   if (!m || custAlias()[normCustomer(m[1])]) return false;
   const item = m[1].replace(/^(記帳|花了|買)\s*/, '').trim();
   if (!item || /^(第|共|約)$/.test(item)) return false;
+  if (item === '加油') return lineGas(ev, Math.round(Number(m[2])));
   const r = ledgerAdd([{ date: logDate(), io: /薪|收入|獎金|入帳/.test(item) ? '收入' : '支出', cat: /薪|收入|獎金|入帳/.test(item) ? '收入' : '', item: item, amount: m[2], src: 'LINE' }]);
   if (!r.length) return false;
   try { moneyUnzero(logDate()); } catch (e) { /* ignore */ }
   moneyWrote();
   replyMessages(ev, [{ type: 'text', text: '✓ 記帳：' + r[0].item + ' $' + r[0].amount.toLocaleString() + '（' + r[0].cat + '）', quickReply: qr([['↩️ 記錯了，刪掉', 'mu|' + r[0].row, '刪掉剛剛那筆']]) }]);
   return true;
+}
+/* ⛽ LINE「加油 1000」＝記到油資表今天的「本人」加油，不進記帳表（不然會又算一次花費）。今天已經有金額就加上去，按鈕可以改回 */
+function lineGas(ev, amt) {
+  const dk = logDate(), lock = LockService.getScriptLock();
+  let old = 0;
+  if (!(amt > 0)) return false;
+  lock.waitLock(20000);
+  try {
+    const loc = fuelRow(parseYmd(dk), fuelPeriods());
+    if (!loc) { reply(ev, '⚠️ 加油沒記到：今天不在油資月分頁的期間內，要先新增月分頁'); return true; }
+    old = Number(loc.sheet.getRange(loc.row, FUEL_PAYER_COL['本人']).getValue()) || 0;
+    fuelGasSet(dk, '本人', old + amt);
+  } finally { lock.releaseLock(); }
+  snapDirty();
+  const b = [['↩️ 記錯了，改回', 'gu|' + dk + '|' + old, '加油改回原本的']];
+  if (old && old !== amt) b.push(['改成 $' + amt.toLocaleString(), 'gu|' + dk + '|' + amt, '加油改成 $' + amt.toLocaleString()]);
+  replyMessages(ev, [{ type: 'text', text: '✓ ⛽ 加油 $' + amt.toLocaleString() + '，記到油資' + (old ? '\n今天原本有 $' + old.toLocaleString() + '，現在共 $' + (old + amt).toLocaleString() : ''), quickReply: qr(b) }]);
+  return true;
+}
+/* 油資表某天某人的加油（整格換掉，0＝清掉） */
+function fuelGasSet(dk, payer, amt) {
+  const d = parseYmd(dk), loc = fuelRow(d, fuelPeriods());
+  if (!loc) throw new Error(md(d) + ' 不在油資月分頁的期間內');
+  loc.sheet.getRange(loc.row, FUEL_PAYER_COL[payer]).setValue(amt || '');
+  SpreadsheetApp.flush();
+  milesDirty();
+  try { fuelViewRefresh(); } catch (e) { /* ignore */ }
 }
 function lineWork(ev, raw) {
   let cust = normCustomer(raw), byMach = null;
@@ -246,6 +274,13 @@ function lineWorkMsg(tok, tk, raw, more) {
 function lineDoPostback(ev) {
   const d = String((ev.postback && ev.postback.data) || ''), p = d.split('|');
   if (p[0] === 'mu') { ledgerClear([Number(p[1])]); moneyWrote(); return reply(ev, '↩️ 刪掉了'); }
+  if (p[0] === 'gu') { // ⛽ gu|日期|金額：加油改回／改成
+    const lock = LockService.getScriptLock(), v = Math.round(Number(p[2])) || 0;
+    lock.waitLock(20000);
+    try { fuelGasSet(p[1], '本人', v); } finally { lock.releaseLock(); }
+    snapDirty();
+    return reply(ev, v ? '✓ 今天加油改成 $' + v.toLocaleString() : '↩️ 加油清掉了');
+  }
   if (p[0] === 'mq') { // 🌙 晚安卡補記：mq|項目|金額|日期，或 mq|ok
     if (p[1] === 'ok') return reply(ev, '好，今天的帳收好了 🌙 晚安');
     const r = ledgerAdd([{ date: p[3] || logDate(), io: '支出', cat: '飲食', item: p[1], amount: p[2], src: 'LINE' }]);
@@ -898,15 +933,9 @@ function dashActCore(a) {
       if (!r && a.item) r = rows.filter(function (x) { return x.date === dk && x.item === a.item && x.amount === Number(a.amount); }).slice(-1)[0];
       if (r) ledgerClear([r.row]);
     } else if (a.act === 'gas') {
-      const d = parseYmd(String(a.date || logDate()).slice(0, 10));
-      const loc = fuelRow(d, fuelPeriods());
-      if (!loc) throw new Error(md(d) + ' 不在油資月分頁的期間內');
       const payer = FUEL_PAYER_COL[a.payer] ? a.payer : '本人';
       const amt = Math.round(Number(String(a.amount || '').replace(/[^\d.]/g, ''))) || 0;
-      loc.sheet.getRange(loc.row, FUEL_PAYER_COL[payer]).setValue(amt || '');
-      SpreadsheetApp.flush();
-      milesDirty();
-      try { fuelViewRefresh(); } catch (e) { /* ignore */ }
+      fuelGasSet(String(a.date || logDate()).slice(0, 10), payer, amt);
     } else if (a.act === 'advance') {
       advanceSave(String(a.date || logDate()).slice(0, 10), arr(a.list));
     } else if (a.act === 'zero') {
