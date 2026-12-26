@@ -2090,7 +2090,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v219',APP_NAME='工作整理區';
+var APPV='v220',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -5337,6 +5337,13 @@ function anaPage(){
   var kpi='<div class="kpis2"><div class="k"><div class="l">生活花費</div><div class="v">'+money(lt)+'</div><div class="s">'+lr.length+' 筆・不含固定</div></div>'+
     (R.m===t.slice(0,7)?(function(){var B=monBudget();return '<div class="k"><div class="l">本月可花</div><div class="v">'+bmoney(B.can)+'</div><div class="s">已扣固定 '+money(B.fx)+'・菸錢預留</div></div>';})():'<div class="k"><div class="l">記帳天數</div><div class="v">'+Object.keys(days).length+' 天</div><div class="s">'+rows.length+' 筆</div></div>')+
     '<div class="k"><div class="l">生活費日均</div><div class="v">'+money(Math.round(life/el))+'</div><div class="s">吃飯日均 <i>'+money(Math.round(food/el))+'</i></div></div>'+budK+'</div>';
+  // 今年：總收入（點了才顯示，免得一眼看到薪水）、總支出（含固定）
+  if(U.ar==='year'){var inR=(mo.rows||[]).filter(function(r){return r[1]&&r[0]>=R.a&&r[0]<=R.b;}),inT=inR.reduce(function(a,r){return a+r[4];},0),
+      d0=rows.concat(inR).map(function(r){return r[0];}).sort()[0];
+    kpi='<div class="kpis2"><div class="k click" role="button" tabindex="0" aria-pressed="'+!!U.ainc+'" onclick="U.ainc=!U.ainc;render()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click();}"><div class="l">總收入</div><div class="v">'+(U.ainc?money(inT):'••••••')+'</div><div class="s">'+(U.ainc?inR.length+' 筆・點一下遮住':'點一下顯示')+'</div></div>'+
+      '<div class="k"><div class="l">總支出</div><div class="v">'+money(tot)+'</div><div class="s">含固定 '+money(fixed)+'</div></div>'+
+      '<div class="k"><div class="l">生活花費</div><div class="v">'+money(lt)+'</div><div class="s">'+lr.length+' 筆・不含固定</div></div>'+
+      '<div class="k"><div class="l">生活費日均</div><div class="v">'+money(Math.round(life/el))+'</div><div class="s">'+(d0?md(d0)+' 開始記帳':'')+'</div></div></div>';}
   // 類別
   var cs2={},vt=0;rows.forEach(function(r){if(isOff(r))return;vt+=r[4];cs2[r[2]]=(cs2[r[2]]||0)+r[4];});var ck=Object.keys(cs2).sort(function(a,b){return cs2[b]-cs2[a];});
   var acc=0,grad=ck.map(function(c){var p=cs2[c]/Math.max(1,vt)*100,s=(CATC[c]||'#94A3B8')+' '+acc+'% '+(acc+p)+'%';acc+=p;return s;}).join(',');
