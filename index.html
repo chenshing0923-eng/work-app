@@ -2089,7 +2089,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v221',APP_NAME='工作整理區';
+var APPV='v222',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -5517,7 +5517,7 @@ function vkCheck(hold,mv){var I=((D.asset||{}).info||{}).s||{},B=[],G=[],nm=func
 function vkBuy(c,b){openBuy();U.form.c=c;U.form.b=b||U.form.b;render();focusLater('byC');}
 function vkOne(x,mv){var A=D.asset||{},S=((A.info||{}).s||{})[x.c]||{},R=S.rev,ch=x.p&&x.y?(x.p-x.y)/x.y*100:0,un=vkUn(x),pp=x.cost?((x.p||x.cost)/x.cost-1)*100:0,O=vkOut(x),p=x.p||x.cost,hd=stkHoldDays(x),i=(A.hold||[]).indexOf(x),u=stkUnit(x.c),fx=function(v){return (v>=1000?Math.round(v):Math.round(v*100)/100).toLocaleString();},
     lo=Math.min(x.cost,p,O.be),hi=Math.max(x.cost,p,O.be),sp=(hi-lo)||1,Z=function(v){return 8+(v-lo)/sp*84;},a=Z(x.cost),q=Z(p),
-    tr=(A.buys||[]).map(function(t){return ['買',t];}).concat((A.sells||[]).map(function(t){return ['賣',t];})).filter(function(t){return t[1].c===x.c;}).sort(function(m,n){return m[1].d<n[1].d?1:-1;}),nw=(S.news||[]).slice(0,3),f=[];
+    tr=(A.buys||[]).map(function(t){return ['買',t];}).concat((A.sells||[]).map(function(t){return ['賣',t];})).filter(function(t){return t[1].c===x.c;}).sort(function(m,n){return m[1].d<n[1].d?1:-1;}),nw=nsList(S).slice(-3),f=[];
   if(R&&R.yoy!==null&&R.yoy!==undefined)f.push(['營收年增',vkPct(R.yoy,0),upc(R.yoy)]);if(S.pe)f.push(['本益比',S.pe,'']);if(S.dy)f.push(['殖利率',S.dy+'%','']);
   return '<div class="vko"><div class="vkh"><h2>'+esc(x.n||x.c)+'</h2><button class="vkz" aria-label="關掉" onclick="vkSel(\''+jsq(vkKey(x))+'\')">×</button></div><p class="vks">'+esc(x.c)+(x.b?'，'+esc(x.b):'')+'，抱 '+hd.n+(hd.known?'':'+')+' 天，占股票 '+(mv?Math.round(vkVal(x)/mv*100):0)+'%</p>'+
     '<div class="vkbig"><b class="'+upc(ch)+'">'+(x.p?x.p.toLocaleString():'—')+'</b><span class="'+upc(ch)+'">'+(ch>0?'▲ ':ch<0?'▼ ':'')+Math.abs(ch).toFixed(2)+'%</span></div>'+divToday(x)+(x.l?'<p class="vkn e">興櫃看今天均價。昨天均價 '+fx(x.y)+'，最後成交 '+fx(x.l)+'</p>':'')+
@@ -5527,7 +5527,7 @@ function vkOne(x,mv){var A=D.asset||{},S=((A.info||{}).s||{})[x.c]||{},R=S.rev,c
     '<div class="vka"><button class="go" onclick="vkBuy(\''+jsq(x.c)+'\',\''+jsq(x.b||'')+'\')">加買</button><button class="go ghostbtn" onclick="openSell('+i+')">賣出</button></div>'+
     (f.length?'<div class="vkf fk">'+f.map(function(z){return '<div><small>'+z[0]+'</small><b class="'+z[2]+'">'+z[1]+'</b></div>';}).join('')+'</div>':'')+
     (tr.length?'<h4>我的買賣</h4>'+tr.slice(0,5).map(function(t){var o=t[1],pr=t[0]==='買'?o.price:stkSellInfo(o).price,est=t[0]==='賣'&&!o.price;return '<div class="vkw"><span>'+md(o.d)+'</span><span>'+t[0]+(pr?'，每'+u+' '+(est?'約 ':'')+fx(pr):'')+(t[0]==='賣'?'，<em class="vn '+upc(o.pl)+'">'+sgn(o.pl)+'</em>':'')+'</span><b>'+o.q.toLocaleString()+' '+u+'</b></div>';}).join(''):'')+
-    (nw.length?'<h4>最近新聞</h4>'+nw.map(function(n){return '<a class="vkw a" href="'+esc(n.u)+'" target="_blank" rel="noopener"><span>'+esc(String(n.d||'').split(' ')[0])+'</span><span>'+esc(n.t)+'</span></a>';}).join(''):'')+'</div>';}
+    (nw.length?'<h4>最近新聞</h4>'+nw.map(function(x){var n=x.n;return '<a class="vkw a" href="'+esc(n.u)+'" target="_blank" rel="noopener"><span>'+esc(md(x.y))+'</span><span>'+esc(n.t)+'</span></a>';}).join(''):'')+'</div>';}
 /* 我的買賣習慣＋紀錄 */
 function vkOps(){var T=stkStats(),A=D.asset||{},S=(A.sells||[]).slice().reverse(),mx=Math.max(T.aw,Math.abs(T.al))||1;if(!T.n)return '';
   return '<section class="vkc"><div class="vkh"><h3>賣出 '+T.n+' 次，賺 '+T.win+' 次</h3></div><div class="vkq">'+S.slice(-24).map(function(x){return '<i class="'+(x.pl>0?'u':'d')+'" title="'+esc(md(x.d)+' '+stkName(x)+' '+sgn(x.pl))+'"></i>';}).join('')+'</div>'+
@@ -5650,7 +5650,7 @@ function stkInfoHtml(x){var I=((D.asset||{}).info||{}).s||{},S=I[x.c];if(/^AU\d{
   if(R&&R.yoy!==null)ch.push('營收年增 <b class="'+cl(R.yoy)+'">'+pc(R.yoy)+'</b>');
   if(S.pe)ch.push('本益比 <b>'+S.pe+'</b>');if(S.dy)ch.push('殖利率 <b>'+S.dy+'%</b>');
   if(S.etf&&!ch.length)ch.push('ETF');
-  var nw=S.news||[];ch.push('📰 '+(nw.length?nw.length+' 則':'沒新聞'));
+  var nw=nsList(S).map(function(x){return x.n;});ch.push('📰 '+(nw.length?nw.length+' 則':'沒新聞'));
   var det='';
   if(on){var ym=R&&R.ym?String(R.ym):'',mo=ym?(+ym.slice(-2))+' 月':'上個月';
     det='<div class="sind">'+(R&&R.m?'<div class="sinr">'+mo+'營收 <b>'+(R.m/1e5).toFixed(R.m>=1e6?0:2)+' 億</b>・月增 <b class="'+cl(R.mom)+'">'+pc(R.mom)+'</b>・年增 <b class="'+cl(R.yoy)+'">'+pc(R.yoy)+'</b>'+(R.cum!==null?'・今年累計 <b class="'+cl(R.cum)+'">'+pc(R.cum)+'</b>':'')+'</div>':'')+
@@ -6886,16 +6886,24 @@ function nwInbox(){var L=D.inbox||[];
     return ['・','看不懂的一筆',''];};
   return '<section class="nwc"><div class="nwh"><b>✦ AI 建議記進事項</b><small>'+(L.length?L.length+' 筆・你審查才寫入':'你審查才寫入')+'</small>'+(L.length?'<button class="o" onclick="impInbox()">審查 ›</button>':'')+'</div>'+
     (L.length?L.slice(0,6).map(function(r){var a=lb(r.x);return '<div class="nwr" onclick="impInbox()"><span>'+a[0]+'</span><div><b>'+esc(a[1])+'</b>'+(a[2]?'<small>'+esc(String(a[2]).slice(0,60))+'</small>':'')+'</div></div>';}).join('')+(L.length>6?'<div class="nwmore" onclick="impInbox()">還有 '+(L.length-6)+' 筆 ›</div>':''):'<div class="nwe">沒有等你審查的</div>')+'</section>';}
+/* 📰 持股新聞整理（v222）：後台一檔給 4 則、照 Google 的相關度排，夾著行情網頁和排行榜 → 這裡濾掉、只留 7 天內、由舊到新。
+ * 新聞時間只有「M/D HH:mm」沒有年份：比今天晚就是去年的 */
+var NS_JUNK=/委[買賣]前\s*\d+\s*名|個股概覽|持股明細|[-－]\s*持股\s*[-－]|熱門話題|爆料同學會|排行榜|成交量\s*TOP|(即時)?(股價|行情|走勢圖)\s*([-－|｜]|$)/i;
+function nsYmd(d){var m=/^(\d+)\/(\d+)/.exec(String(d||''));if(!m)return '';var y=+D.today.slice(0,4),f=function(v){return ('0'+v).slice(-2);},k='-'+f(m[1])+'-'+f(m[2]);return y+k>add(D.today,1)?(y-1)+k:y+k;}
+function nsTm(d){return (/(\d+:\d+)/.exec(String(d||''))||['',''])[1];}
+function nsList(S){var lim=add(D.today,-7);return ((S&&S.news)||[]).map(function(n){return {n:n,y:nsYmd(n.d),k:nsYmd(n.d)+' '+nsTm(n.d)};}).filter(function(x){return x.y&&x.y>=lim&&!NS_JUNK.test(x.n.t||'');}).sort(function(a,b){return a.k<b.k?-1:a.k>b.k?1:0;});}
+function nsDay(y){return y===D.today?'今天':y===add(D.today,-1)?'昨天':mdw(y);}
+function nsUpd(){var m=/^(\d{4}-\d\d-\d\d) (\d\d:\d\d)/.exec(String(((D.asset||{}).info||{}).at||''));return m?nsDay(m[1])+' '+m[2]+' 更新':'';}
 function nwStock(){var A=D.asset||{},I=(A.info||{}).s||{},out=[];
-  (A.hold||[]).forEach(function(h){var S=I[h.c];if(!S)return;(S.news||[]).slice(0,2).forEach(function(n){out.push({h:h,n:n});});});
-  out.sort(function(a,b){return String(b.n.d||'')<String(a.n.d||'')?-1:1;});out=out.slice(0,6).reverse();
+  (A.hold||[]).forEach(function(h){var S=I[h.c];if(!S)return;nsList(S).slice(-2).forEach(function(x){out.push({h:h,n:x.n,y:x.y,k:x.k});});});
+  out.sort(function(a,b){return a.k<b.k?-1:a.k>b.k?1:0;});out=out.slice(-6);
   var rev=(A.hold||[]).map(function(h){var R=(I[h.c]||{}).rev;return R&&R.yoy!==null&&R.yoy!==undefined?'<span>'+esc(h.n||h.c)+' 營收年增 <b class="'+(R.yoy>0?'au':R.yoy<0?'ad':'')+'">'+(R.yoy>0?'+':'')+(Math.round(R.yoy*10)/10)+'%</b></span>':'';}).filter(Boolean);
   var dvT=divTodo(),dvN=divNext().filter(function(x){return x.d<=add(D.today,14);}),
     dvh=dvT.map(function(x){var a=divAmt(x);return '<div class="nwr nwdv"><span>💵</span><div><b>'+esc(divName(x))+' '+md(x.d)+' 除息了'+(a?'，你可以領約 '+money(a):'')+'</b><small>入帳了嗎？</small>'+
       '<div class="dvb"><button class="chip on" onclick="divRec(\''+x.c+'\',\''+x.d+'\')">✓ 領到了，記成收入</button><button class="chip" onclick="divSkip(\''+x.c+'\',\''+x.d+'\')">不用記</button></div></div></div>';}).join('')+
     dvN.map(function(x){var a=divAmt(x);return '<div class="nwr nwdv"><span>💵</span><div><b>'+esc(divName(x))+' '+md(x.d)+'（'+WK[pd(x.d).getDay()]+'）除息'+(a?'，你 '+x.q.toLocaleString()+' 股約領 '+money(a):'，金額待公告')+'</b><small>股利預告</small></div></div>';}).join('');
-  return '<section class="nwc"><div class="nwh"><b>📈 持股新聞</b><small>近 7 天</small></div>'+dvh+
-    (out.length?out.map(function(o){return '<a class="nwr" href="'+esc(o.n.u||'#')+'" target="_blank" rel="noopener"><span>📰</span><div><b>'+esc(o.n.t||'')+'</b><small>'+esc(o.h.n||o.h.c)+(o.n.s?'・'+esc(o.n.s):'')+'</small></div><em>'+esc(String(o.n.d||'').slice(5)||'')+'</em></a>';}).join(''):'<div class="nwe">這 7 天持股沒有新聞</div>')+
+  return '<section class="nwc"><div class="nwh"><b>📈 持股新聞</b><small>'+esc(nsUpd()||'近 7 天')+'</small><button onclick="send({act:\'stock_refresh\'},\'正在抓最新新聞和股價，約半分鐘…\')">更新</button></div>'+dvh+
+    (out.length?out.map(function(o){return '<a class="nwr" href="'+esc(o.n.u||'#')+'" target="_blank" rel="noopener"><span>📰</span><div><b>'+esc(o.n.t||'')+'</b><small>'+esc(o.h.n||o.h.c)+(o.n.s?'・'+esc(o.n.s):'')+'</small></div><em class="nwdt">'+esc(nsDay(o.y))+'<br>'+esc(nsTm(o.n.d))+'</em></a>';}).join(''):'<div class="nwe">這 7 天持股沒有新聞</div>')+
     (rev.length?'<div class="nwrev">'+rev.slice(0,4).join('')+'</div>':'')+'</section>';}
 function nwOne(){var M=mrState().M,L=M.sum||[];if(M.d)return esc(M.d);if(!L.length)return '';
   var mn=L.filter(function(x){return !nwWatch(x);}),co=mn.filter(function(x){return x.who!=='公司';}).concat(mn.filter(function(x){return x.who==='公司';})).slice(0,4);
