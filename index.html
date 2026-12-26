@@ -2091,7 +2091,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v225',APP_NAME='工作整理區';
+var APPV='v226',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -5320,7 +5320,9 @@ function anaRange(){var t=D.today,r=U.ar||'month',m=U.am||t.slice(0,7);
 /* 📈 收入和支出折線（v223，v224 改收入算法）：每個月／每年／累計。花費頁「今年」的總收入、總支出也用這套。
  * 從 IO_START 開始算（之前的帳不完整）。支出＝全部支出（含固定）。收入 ioIncome()：
  *   月薪＝記帳的「薪資」，算在那個月 1 號；5 號前入帳、上個月又沒記到＝上個月的；那個月還沒記＝先用私人設定的 salary（記了就換成真的，不會重複）
- *   其他收入（油資＋代墊、車補、獎金、股利…）＝記帳表裡記的整筆，算在領到那天（v225）。不從油資表抓，才不會重複
+ *   油資＋代墊＝領到那天只加油資多賺（可領 − 本人加油），還他先付的油錢和代墊不算；還沒領到不先算（v226）。
+ *     對應哪一期＝領到那天之前已經結束、還沒領過的油資期；IO_START 前就結束的期不算。領的錢比那期可領還少＝對不起來，不猜、不算，out.odd 記幾筆
+ *   車補、獎金、股利、其他＝記帳表裡記的整筆，算在領到那天
  * 收入平常遮住（跟總收入同一個開關 U.ainc）：遮住時線、刻度、提示、說明文字都不能帶到收入 */
 var IO_IN='#1F5FA8',IO_OUT='#B5652B',IO_START='2026-12-01';
 function ioIncome(){var t=D.today,out=[],pay={},s0=IO_START.slice(0,7),pm=function(k){return add(k.slice(0,7)+'-01',-1).slice(0,7);};
@@ -5328,7 +5330,15 @@ function ioIncome(){var t=D.today,out=[],pay={},s0=IO_START.slice(0,7),pm=functi
   sal.forEach(function(r){if(+r[0].slice(8)>5)pay[r[0].slice(0,7)]=(pay[r[0].slice(0,7)]||0)+r[4];});
   sal.forEach(function(r){if(+r[0].slice(8)>5)return;var p=pm(r[0]),m=p>=s0&&!pay[p]?p:r[0].slice(0,7);pay[m]=(pay[m]||0)+r[4];});
   for(var d=IO_START;d<=t;d=ymd(new Date(+d.slice(0,4),+d.slice(5,7),1))){var m=d.slice(0,7);if(pay[m]||SALARY)out.push({d:d,a:pay[m]||SALARY,k:'月薪',est:!pay[m]});else out.miss=1;}
-  R.forEach(function(r){if(r[0]<IO_START||r[3]==='薪資')return;out.push({d:r[0],a:r[4],k:/^油資|代墊/.test(r[3])?'油資和代墊':/^(車補|獎金)$/.test(r[3])?r[3]:/^股利/.test(r[3])?'股利':'其他'});});
+  R.forEach(function(r){if(r[0]<IO_START||r[3]==='薪資'||/^油資|代墊/.test(r[3]))return;out.push({d:r[0],a:r[4],k:/^(車補|獎金)$/.test(r[3])?r[3]:/^股利/.test(r[3])?'股利':'其他'});});
+  var per={},P,used={};((D.miles||{}).per||[]).forEach(function(p){per[p.f]={f:p.f,t:p.t,can:p.can,g:p.can-p.own};});((D.asset||{}).fuel||[]).forEach(function(p){per[p.from]={f:p.from,t:p.to,can:p.can,g:p.can-p.own};});
+  P=Object.keys(per).sort().map(function(f){return per[f];});out.odd=0;
+  R.filter(function(r){return r[0]>=IO_START&&/^油資/.test(r[3]);}).sort(function(a,b){return a[0]<b[0]?-1:1;}).forEach(function(r){
+    var E=P.filter(function(p){return p.t<r[0];}),N=E.filter(function(p){return p.t>=IO_START&&!used[p.f];}),sum=function(L,k){return L.reduce(function(a,p){return a+p[k];},0);};
+    if(E.length&&E[E.length-1].t<IO_START)return; // 領的是開始算之前那期
+    if(N.length>1&&r[4]<sum(N,'can')-1)N=N.slice(0,1); // 不夠付全部＝先領最早還沒領的那期
+    if(!N.length||r[4]<sum(N,'can')-1){out.odd++;return;}
+    N.forEach(function(p){used[p.f]=1;});out.push({d:r[0],a:Math.round(sum(N,'g')),k:'油資多賺'});});
   return out;}
 function ioData(v){var t=D.today,L=[],m={},f=IO_START,I=ioIncome();if(t<f)return L;
   var n=v==='year'?4:v==='all'?10:7,push=function(k){L.push(m[k]={k:k,i:0,o:0});};
@@ -5339,13 +5349,13 @@ function ioData(v){var t=D.today,L=[],m={},f=IO_START,I=ioIncome();if(t<f)return
   anaRows().forEach(function(r){var x=m[r[0].slice(0,n)];if(x&&r[0]>=f&&r[0]<=t)x.o+=r[4];});
   I.forEach(function(e){var x=m[e.d.slice(0,n)];if(x)x.i+=e.a;});
   if(v==='all')L.forEach(function(x,j){if(j){x.i+=L[j-1].i;x.o+=L[j-1].o;}});
-  L.first=f;L.miss=I.miss;L.inc=I;return L;}
+  L.first=f;L.miss=I.miss;L.odd=I.odd;L.inc=I;return L;}
 /* 每個月（年）支出有沒有超過收入：中性字、不變紅。舊的在上 */
 function ioRows(v,L){var n=L.length;if(L.miss)return '<div class="lbl">月薪設定還沒讀到，等一下再比</div>';
   var Q=v==='all'?[L[n-1]]:L,cut=v!=='all'&&!U.iomore&&n>3?n-3:0;
   return '<div class="ior">'+(cut?'<button class="iom" onclick="U.iomore=1;render()">看更早的 '+cut+' 個'+(v==='year'?'年度':'月')+'</button>':'')+Q.slice(cut).map(function(x,j){var df=x.i-x.o,now=v==='all'||x===L[n-1];
     return '<div><span>'+(v==='all'?md(L.first)+' 到今天':ioName(v,x.k,j?1:0)+(now?'<small>到今天</small>':''))+'</span><span>花了 <b>'+money(x.o)+'</b></span><span class="r">'+(df>=0?'沒超過收入<b>少 '+money(df)+'</b>':'超過收入<b>多 '+money(-df)+'</b>')+'</span></div>';}).join('')+'</div>';}
-function ioWhy(v,L){var g={},ks=['月薪','油資和代墊','車補','獎金','股利','其他'],est=0,a=v==='mon'?L[0].k:'';L.inc.forEach(function(e){if(e.d.slice(0,7)<a)return;g[e.k]=(g[e.k]||0)+e.a;if(e.est)est++;});
+function ioWhy(v,L){var g={},ks=['月薪','油資多賺','車補','獎金','股利','其他'],est=0,a=v==='mon'?L[0].k:'';L.inc.forEach(function(e){if(e.d.slice(0,7)<a)return;g[e.k]=(g[e.k]||0)+e.a;if(e.est)est++;});
   return '收入＝'+ks.filter(function(k){return g[k];}).map(function(k){return k+' '+money(g[k]);}).join('＋')+(est?'（'+(est>1?est+' 個月的':'這個月的')+'薪水還沒記，先用月薪算）':'');}
 function ioName(v,k,j){return v==='year'?k+' 年':v==='all'?md(k):(j===0||k.slice(5)==='01'?k.slice(0,4)+'/':'')+(+k.slice(5))+' 月';}
 function ioCard(){var v=U.iov||(ioData('mon').length>1?'mon':'all'),L=ioData(v),inc=!!U.ainc,n=L.length;
@@ -5372,7 +5382,7 @@ function ioCard(){var v=U.iov||(ioData('mon').length>1?'mon':'all'),L=ioData(v),
   else for(var i=0;i<slot;i++){if((n>slot-1?(n-1-i):i)%st)continue;var k=i<n?L[i].k:v==='year'?String(+L[0].k+i):ymd(new Date(+L[0].k.slice(0,4),+L[0].k.slice(5)-1+i,1)).slice(0,7);
     ax+='<text class="'+(i<n?'':'fu')+'" x="'+X(i).toFixed(1)+'" y="'+(H-7)+'" text-anchor="middle">'+(v==='year'?k:ioName(v,k,1))+'</text>';}
   VKG.iog={L:L,S:S,X:X,Y:Y,W:W,f:function(x){var j=L.indexOf(x);return '<b>'+(v==='all'?dd(L.first)+'～'+dd(x.k):ioName(v,x.k,0)+(j===n-1?'（到今天）':''))+'</b>'+S.map(function(s){return '<span>'+s.n+'<em>'+money(x[s.k])+'</em></span>';}).join('');}};
-  var note=(v==='all'?'月薪從每個月 1 號算起，其他收入算在領到那天':'空心點＝還沒過完')+'・支出含固定';
+  var note=(v==='all'?'月薪從每個月 1 號算起，其他收入算在領到那天':'空心點＝還沒過完')+'・支出含固定・油資只算多賺的'+(L.odd?'・有 '+L.odd+' 筆油資對不到是哪一期，先沒算':'');
   return '<div class="card2 iob">'+head+lg+'<div class="vkg" id="iog" onpointermove="vkHover(this,event)" onpointerdown="vkHover(this,event)" onpointerleave="if(event.pointerType===\'mouse\')vkHover(this)"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(L.length>12?'支出累計 '+money(sum('o')):L.map(function(x){return ioName(v,x.k,0)+' '+S.map(function(s){return s.n+' '+money(x[s.k]);}).join('、');}).join('；'))+'">'+g+body+tx+ax+'<line class="cx" y1="'+t+'" y2="'+(H-bt)+'" x1="0" x2="0" style="display:none"/></svg><div class="vkp"></div></div>'+ioRows(v,L)+(inc&&!L.miss?'<div class="lbl">'+ioWhy(v,L)+'</div>':'')+'<div class="lbl">'+note+'</div></div>';}
 function anaPage(){
   var R=anaRange(),t=D.today,rows=anaRows().filter(function(r){return r[0]>=R.a&&r[0]<=R.b;}),mo=D.money||{};
