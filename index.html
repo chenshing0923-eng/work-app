@@ -2058,6 +2058,8 @@ body.nx.gx.gnt.gpic{--ga:var(--pga);--gb:var(--pgb)}body.nx.gx.gpic .nxb .pl{dis
 .zsk{display:block;width:100%;text-align:left;background:rgba(255,255,255,.55);border:0;border-radius:10px;padding:8px 10px;margin:4px 0;font-size:13.5px;line-height:1.5;color:inherit;cursor:pointer}.zsk small{display:block;font-size:12px;opacity:.7}
 .dtx{margin-top:12px;padding-top:12px;border-top:1px dashed #e2d3bd}.dtx h4{margin:0 0 4px;font-size:14px}.dtxn{display:block;font-size:22px;font-weight:800}.dtx>small{color:#8a7a68;font-size:12px}
 .dtxl div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #efe6d8;font-size:13px}.dtxl small{color:#8a7a68}.dtx ul{margin:8px 0;padding-left:18px;font-size:13px;line-height:1.8}
+/* v223 收入和支出折線 */
+.iob{margin:0 0 14px}.ioh{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin:0 0 8px}body .ioh h3{margin:0!important;font-size:17px;font-weight:700}.iol{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-size:14.5px;color:#5B5148}.iol button{border:0;background:none;padding:8px 0;font:inherit;color:inherit;cursor:pointer}.iol i{display:inline-block;width:14px;height:4px;border-radius:2px;margin:0 7px 4px 0}.iol b{color:#2F2822;font-weight:700}.iol em{font-style:normal;font-size:13px;margin-left:8px;text-decoration:underline;text-underline-offset:3px}.iob .vkg text.v{font-weight:700;fill:#2F2822;paint-order:stroke;stroke:#FFFDF9;stroke-width:3px}.iob .vkg text.fu{opacity:.45}.iob .vkp{z-index:2}body .iob .vkp em{color:#fff!important}.iob .lbl{margin-top:4px}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -2089,7 +2091,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v222',APP_NAME='工作整理區';
+var APPV='v223',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -5315,6 +5317,45 @@ function anaRange(){var t=D.today,r=U.ar||'month',m=U.am||t.slice(0,7);
   if(r==='3m'){var a3=ymd(new Date(pd(t).getFullYear(),pd(t).getMonth()-2,1));return {a:a3,b:t,l:'近 3 個月'};}
   if(r==='year')return {a:t.slice(0,4)+'-01-01',b:t.slice(0,4)+'-12-31',l:t.slice(0,4)+' 年'};
   var e=ymd(new Date(+m.slice(0,4),+m.slice(5,7),0));return {a:m+'-01',b:e,l:(+m.slice(5,7))+' 月',m:m};}
+/* 📈 收入和支出折線（v223）：每個月／每年／累計（從第一筆到今天）。算法跟花費頁「今年」一樣：收入＝全部收入、支出＝全部支出（含固定）。
+ * 收入平常遮住（跟總收入同一個開關 U.ainc）：遮住時線、刻度、提示、說明文字都不能帶到收入，不然會看出月薪 */
+var IO_IN='#1F5FA8',IO_OUT='#B5652B';
+function ioData(v){var R=((D.money&&D.money.rows)||[]).filter(function(r){return r[0]<=D.today;}).slice().sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0;}),t=D.today,L=[],m={};if(!R.length)return L;
+  var f=R[0][0],n=v==='year'?4:v==='all'?10:7,push=function(k){L.push(m[k]={k:k,i:0,o:0});};
+  if(v==='year')for(var y=+f.slice(0,4);y<=+t.slice(0,4);y++)push(String(y));
+  else if(v==='all')for(var d=f;d<=t;d=add(d,1))push(d);
+  else{var a=add(t.slice(0,7)+'-01',0),p=new Date(+a.slice(0,4),+a.slice(5,7)-12,1),s=ymd(p).slice(0,7);if(f.slice(0,7)>s)s=f.slice(0,7);
+    for(var c=new Date(+s.slice(0,4),+s.slice(5,7)-1,1);ymd(c)<=t;c.setMonth(c.getMonth()+1))push(ymd(c).slice(0,7));}
+  R.forEach(function(r){var x=m[r[0].slice(0,n)];if(x)x[r[1]?'i':'o']+=r[4];});
+  if(v==='all')L.forEach(function(x,j){if(j){x.i+=L[j-1].i;x.o+=L[j-1].o;}});
+  L.first=f;return L;}
+function ioName(v,k,j){return v==='year'?k+' 年':v==='all'?md(k):(j===0||k.slice(5)==='01'?k.slice(0,4)+'/':'')+(+k.slice(5))+' 月';}
+function ioCard(){var v=U.iov||'mon',L=ioData(v),inc=!!U.ainc,n=L.length;
+  var b=function(k,l){return '<button class="'+(v===k?'on':'')+'" aria-pressed="'+(v===k)+'" onclick="U.iov=\''+k+'\';render()">'+l+'</button>';},
+    head='<div class="ioh"><h3>收入和支出</h3><span class="seg">'+b('mon','每個月')+b('year','每年')+b('all','累計至今')+'</span></div>';
+  var yr=n&&L[0].k.slice(0,4)!==L[n-1].k.slice(0,4),dd=function(k){return (yr?k.slice(0,4)+'/':'')+md(k);};
+  if(!n)return '<div class="card2 iob">'+head+'<div class="empty">還沒有記帳資料</div></div>';
+  var sum=function(k){return v==='all'?L[n-1][k]:L.reduce(function(a,x){return a+x[k];},0);},
+    lg='<div class="iol"><span><i style="background:'+IO_OUT+'"></i>支出 <b>'+money(sum('o'))+'</b></span><button aria-pressed="'+inc+'" onclick="U.ainc=!U.ainc;render()"><i style="background:'+IO_IN+'"></i>收入 <b>'+(inc?money(sum('i')):'••••••')+'</b><em>'+(inc?'遮住':'點一下顯示')+'</em></button></div>';
+  var W=WIDE()?960:380,H=WIDE()?270:240,l=52,r=22,t=24,bt=28,S=[{k:'o',n:'支出',c:IO_OUT}].concat(inc?[{k:'i',n:'收入',c:IO_IN}]:[]),
+    mx=Math.max.apply(null,L.map(function(x){return Math.max(x.o,inc?x.i:0);}).concat([1]))*1.08,slot=v==='all'?Math.max(2,n):Math.max(v==='year'?4:6,n),
+    X=function(i){return v==='all'?l+i*(W-l-r)/(slot-1):l+(i+.5)*(W-l-r)/slot;},Y=function(z){return t+(H-t-bt)*(1-z/mx);};
+  var sp=Math.pow(10,Math.floor(Math.log(mx/4)/Math.LN10)),sm=mx/4/sp,tk=[],tz=0;sp=Math.max(1,sp*(sm>5?10:sm>2?5:sm>1?2:1));for(;tz<=mx;tz+=sp)tk.push(tz);
+  var g=tk.map(function(z){return '<line x1="'+l+'" x2="'+(W-r)+'" y1="'+Y(z).toFixed(1)+'" y2="'+Y(z).toFixed(1)+'" class="'+(z===0?'z':'')+'"/><text x="'+(l-8)+'" y="'+(Y(z)+4).toFixed(1)+'" text-anchor="end">'+vkK(z)+'</text>';}).join(''),body='',tx='';
+  S.forEach(function(s){var P=L.map(function(x,i){return X(i).toFixed(1)+' '+Y(x[s.k]).toFixed(1);}),ln=function(a,ds){return a.length>1?'<path d="M'+a.join('L')+'" fill="none" stroke="'+s.c+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"'+(ds?' stroke-dasharray="5 6"':'')+'/>':'';};
+    // 這個月／今年還沒過完：最後一段虛線、空心點
+    body+=v==='all'?ln(P):ln(P.slice(0,-1))+ln(P.slice(-2),1);
+    L.forEach(function(x,i){var z=i===n-1;if(v==='all'?z:1)body+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(x[s.k]).toFixed(1)+'" r="4.5" fill="'+(z&&v!=='all'?'#FFFEFB':s.c)+'" stroke="'+(z&&v!=='all'?s.c:'#FFFEFB')+'" stroke-width="2"/>';
+      if(v!=='all'&&(n<=3||z)){var ot=inc?x[s.k==='o'?'i':'o']:-1,up=x[s.k]>=ot,y0=Y(x[s.k]),lo=ot<0?0:Y(ot);if(x[s.k]===ot&&s.k==='i')return;
+        // 大的寫在點上面、小的寫在下面；小的太靠近底線就也寫上面，大的再往上讓開
+        var yy=!up?(y0+21>H-bt?y0-11:y0+21):lo+21>H-bt&&x[s.k]!==ot?Math.min(y0-11,lo-27):y0-11;tx+='<text class="v" x="'+X(i).toFixed(1)+'" y="'+yy.toFixed(1)+'" text-anchor="middle">'+money(x[s.k])+'</text>';}});});
+  var st=v==='all'?0:Math.ceil(slot/(WIDE()?12:6)),ax='';
+  if(v==='all')(n<3?[0,n-1]:[0,Math.floor((n-1)/2),n-1]).forEach(function(i,j,A){if(j&&i===A[j-1])return;ax+='<text x="'+X(i).toFixed(1)+'" y="'+(H-7)+'" text-anchor="'+(!j?'start':j===A.length-1?'end':'middle')+'">'+dd(L[i].k)+'</text>';});
+  else for(var i=0;i<slot;i++){if((n>slot-1?(n-1-i):i)%st)continue;var k=i<n?L[i].k:v==='year'?String(+L[0].k+i):ymd(new Date(+L[0].k.slice(0,4),+L[0].k.slice(5)-1+i,1)).slice(0,7);
+    ax+='<text class="'+(i<n?'':'fu')+'" x="'+X(i).toFixed(1)+'" y="'+(H-7)+'" text-anchor="middle">'+(v==='year'?k:ioName(v,k,1))+'</text>';}
+  VKG.iog={L:L,S:S,X:X,Y:Y,W:W,f:function(x){var j=L.indexOf(x);return '<b>'+(v==='all'?dd(L.first)+'～'+dd(x.k):ioName(v,x.k,0)+(j===n-1?'（到今天）':''))+'</b>'+S.map(function(s){return '<span>'+s.n+'<em>'+money(x[s.k])+'</em></span>';}).join('');}};
+  var note=(v==='all'?'從 '+(L.first.slice(0,4)+'/'+md(L.first))+' 第一筆加到今天':L.first.slice(0,v==='year'?4:7)===L[0].k?ioName(v,L[0].k,1)+'從 '+md(L.first)+' 開始記':'')+(v==='all'?'':(L.first.slice(0,v==='year'?4:7)===L[0].k?'・':'')+'空心點＝還沒過完');
+  return '<div class="card2 iob">'+head+lg+'<div class="vkg" id="iog" onpointermove="vkHover(this,event)" onpointerdown="vkHover(this,event)" onpointerleave="if(event.pointerType===\'mouse\')vkHover(this)"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(L.length>12?'支出累計 '+money(sum('o')):L.map(function(x){return ioName(v,x.k,0)+' '+S.map(function(s){return s.n+' '+money(x[s.k]);}).join('、');}).join('；'))+'">'+g+body+tx+ax+'<line class="cx" y1="'+t+'" y2="'+(H-bt)+'" x1="0" x2="0" style="display:none"/></svg><div class="vkp"></div></div><div class="lbl">'+note+'・支出含固定</div></div>';}
 function anaPage(){
   var R=anaRange(),t=D.today,rows=anaRows().filter(function(r){return r[0]>=R.a&&r[0]<=R.b;}),mo=D.money||{};
   var tot=rows.reduce(function(a,r){return a+r[4];},0),fixed=rows.filter(isFix).reduce(function(a,r){return a+r[4];},0);
@@ -5372,7 +5413,7 @@ function anaPage(){
   var tops=Object.keys(CATC),mxm=Math.max.apply(null,mt.map(function(o){return Object.keys(o).reduce(function(a,k){return a+o[k];},0);}).concat([1]));
   var trend='<div class="card2"><h3>每月趨勢<small>近 6 個月・不含固定</small></h3><div class="vbars st">'+months.map(function(m,i){var o=mt[i],sum=Object.keys(o).reduce(function(a,k){return a+o[k];},0);
       return '<div><b>'+(sum?money(sum):'')+'</b><span class="stk" style="height:'+Math.max(2,Math.round(sum/mxm*100))+'%">'+Object.keys(o).sort(function(a,b){return tops.indexOf(a)-tops.indexOf(b);}).map(function(k){return '<i style="flex:'+o[k]+';background:'+(CATC[k]||'#94A3B8')+'"></i>';}).join('')+'</span><span>'+(+m.slice(5))+' 月</span></div>';}).join('')+'</div></div>';
-  return '<div class="anap"><div class="ahead"><span class="seg">'+seg('week','本週')+seg('month','本月')+seg('3m','近 3 個月')+seg('year','今年')+'</span>'+nav+'</div>'+kpi+
+  return '<div class="anap"><div class="ahead"><span class="seg">'+seg('week','本週')+seg('month','本月')+seg('3m','近 3 個月')+seg('year','今年')+'</span>'+nav+'</div>'+kpi+ioCard()+
     '<div class="arow">'+donut+daily+'</div><div class="arow3">'+(R.m===t.slice(0,7)?fixCard():'')+meal+big+'</div><div class="arow3">'+top+ins+'</div>'+trend+'</div>';
 }
 function anaItems(rows,n){var g={};rows.forEach(function(r){var k=r[3];g[k]=g[k]||{s:0,c:0};g[k].s+=r[4];g[k].c++;});
