@@ -2060,6 +2060,7 @@ body.nx.gx.gnt.gpic{--ga:var(--pga);--gb:var(--pgb)}body.nx.gx.gpic .nxb .pl{dis
 .dtxl div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #efe6d8;font-size:13px}.dtxl small{color:#8a7a68}.dtx ul{margin:8px 0;padding-left:18px;font-size:13px;line-height:1.8}
 /* v223 收入和支出折線 */
 .iob{margin:0 0 14px}.ioh{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin:0 0 8px}body .ioh h3{margin:0!important;font-size:17px;font-weight:700}.iol{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-size:14.5px;color:#5B5148}.iol i{display:inline-block;width:14px;height:4px;border-radius:2px;margin:0 7px 4px 0}.iol b{color:#2F2822;font-weight:700}.iob .vkg text.v{font-weight:700;fill:#2F2822;paint-order:stroke;stroke:#FFFDF9;stroke-width:3px}.iob .vkg text.fu{opacity:.45}.iob .vkp{z-index:2}body .iob .vkp em{color:#fff!important}.iob .lbl{margin-top:4px}.ior{margin:10px 0 8px}.ior>div{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline;padding:9px 0;border-top:1px solid rgba(120,100,80,.22);font-size:15px;color:#2F2822}.ior>div>span:first-child{min-width:104px;font-weight:700}.ior small{font-size:13px;font-weight:400;margin-left:6px;color:#5B5148}.ior .r{margin-left:auto}.ior .r b{margin-left:8px}.iom{border:0;background:none;padding:8px 0;font:inherit;font-size:14px;color:#5B5148;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.gask{margin:12px 0;padding:12px;border-radius:14px;border:1px solid var(--ac,#B5652B);background:var(--field);font-size:14px;color:var(--text);line-height:1.5}.gask div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.gask button{flex:1 1 auto;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--ln);background:#FFFEFB;color:var(--text);font-size:14px;font-weight:700;font-family:inherit}.gask button.on{background:var(--ac,#B5652B);border-color:var(--ac,#B5652B);color:#fff}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -2091,7 +2092,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v227',APP_NAME='工作整理區';
+var APPV='v228',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -3320,7 +3321,7 @@ function gasBox(){
 function saveGas(){
   var F=U.gas,amt=Math.round(Number(F.amt));
   if(!(amt>=0)||F.amt==='')return toast('輸入加油金額（填 0 會清掉）',true);
-  D.gas=D.gas||{};D.gas[F.payer]=amt;U.gas={payer:F.payer,amt:''};render();
+  if(F.payer==='本人')gasLocal(D.today,amt);else{D.gas=D.gas||{};D.gas[F.payer]=amt;}U.gas={payer:F.payer,amt:''};render();
   send({act:'gas',date:D.today,payer:F.payer,amount:amt},amt?'✓ 加油 '+money(amt)+(F.payer!=='本人'?'（'+F.payer+'）':''):'✓ 已清掉 '+F.payer+' 的加油');
 }
 function advBox(){
@@ -3364,10 +3365,27 @@ function fuelEst(S){var f=((S&&S.asset&&S.asset.fuel)||[]).filter(function(x){re
 function monDate(){return U.mon.date||D.today;}
 // 固定支出：依繳費日排；沒輸入金額就用預設金額，寫進試算表用原本的分類／項目
 function addFix(k){var f=FIXQ[k];addMoney(f[1],f[2],f[3],f[4],f[0]);}
+/* ⛽ 記一筆的「加油」＝油資表那天的「本人」加油（跟工作頁「今天加油」同一格，假日也可以），不進記帳表，所以不會又算一次花費。
+ * 油資表一天只有一格、寫入是整格換掉 → 那天已經有金額時先問要加上去還是改掉。
+ * 今天的金額看 D.gas；別天後台沒送，只知道這台裝置記過的（localStorage wa_gas，和快速記帳共用） */
+function gasOf(dt){return (dt===D.today&&Number((D.gas||{})['本人']))||Number(lsGet('wa_gas',{})[dt])||0;}
+function gasLocal(dt,v){var d=v-gasOf(dt),g=lsGet('wa_gas',{});g[dt]=v;Object.keys(g).sort().slice(0,-40).forEach(function(k){delete g[k];});lsSet('wa_gas',g);
+  if(dt===D.today){D.gas=D.gas||{};D.gas['本人']=v;}
+  ((D.asset||{}).fuel||[]).forEach(function(p){if(dt<p.from||dt>p.to)return;p.own+=d;p.gain-=d;p.inv=(p.inv||0)+d;p.short=Math.max(0,p.can-p.inv);});}
+function gasIn(dt){var P=(D.asset||{}).fuel||[];return !P.length||P.some(function(p){return dt>=p.from&&dt<=p.to;});}
+function gasPut(dt,v){U.gask=null;gasLocal(dt,v);render();send({act:'gas',date:dt,payer:'本人',amount:v},v?'✓ '+(dt===D.today?'':mdw(dt)+' ')+'⛽ 加油 '+money(v)+'・記到油資':'✓ 已清掉 '+(dt===D.today?'今天':mdw(dt))+'的加油');}
+function gasAdd(dt,amt){if(!gasIn(dt))return toast(md(dt)+' 還沒有油資月分頁，加油記不進去',true);
+  var old=gasOf(dt);U.mon.amt='';U.mon.note='';if(!old)return gasPut(dt,amt);
+  U.gask={dt:dt,amt:amt,old:old};render();var e=document.getElementById('gask');if(e)e.scrollIntoView({block:'center'});}
+function gaskHtml(dt){var g=U.gask;if(!g||g.dt!==dt)return '';
+  return '<div class="gask" id="gask">⛽ '+(dt===D.today?'今天':md(dt))+'的油資已經有加油 <b>'+money(g.old)+'</b>，這次 <b>'+money(g.amt)+'</b><div>'+
+    '<button onclick="gasPut(\''+dt+'\','+(g.old+g.amt)+')">又加一次，共 '+money(g.old+g.amt)+'</button>'+
+    (g.old===g.amt?'<button class="on" onclick="U.gask=null;render()">同一筆，不用再記</button>':'<button onclick="gasPut(\''+dt+'\','+g.amt+')">改成 '+money(g.amt)+'</button><button onclick="U.gask=null;render()">維持 '+money(g.old)+'</button>')+'</div></div>';}
 function addMoney(c,i,defAmt,defNote,label){
   var amt=Math.round(Number(U.mon.amt||defAmt)),dt=monDate();
   if(!(amt>0)){toast('先輸入金額',true);var e=document.getElementById('amt');if(e)e.focus();return;}
   if(dt>D.today)return toast('不能記到未來的日期',true);
+  if(i==='加油'&&c!=='收入')return gasAdd(dt,amt);
   var mo=D.money,note=(U.mon.note||'').trim()||defNote||'';
   mo.rows=(mo.rows||[]).concat([[dt,c==='收入'?1:0,c,i,amt]]);
   if(c!=='收入'&&dt.slice(0,7)===D.today.slice(0,7))mo.monthOut+=amt;
@@ -5265,6 +5283,7 @@ function recCard(){
   var mo=D.money||{},top=(mo.top||[]).slice(0,8),cats=mo.cats||{};
   var dt=monDate(),isT=dt===D.today,t=D.today,dayRows=(mo.rows||[]).filter(function(r){return r[0]===dt;}),dayOut=isT?mo.dayOut:dayRows.filter(function(r){return !r[1];}).reduce(function(a,r){return a+r[4];},0);
   var items=isT?(mo.list||[]).map(function(e){return {item:e.item,amount:e.amount,note:e.note,inc:e.io==='收入'};}):dayRows.map(function(r){return {item:r[3],amount:r[4],inc:!!r[1]};}),got={};
+  var gs=gasOf(dt);if(gs)items.push({item:'加油',amount:gs,note:'記在油資'});
   items.forEach(function(x){got[x.item]=1;});
   var ck=function(i){return got[i]?'<b class="ck">✓</b>':'';};
   var tile=function(c,i,extra,on){return '<button class="it" onclick="'+(on||'addMoney(\''+jsq(c)+'\',\''+jsq(i)+'\')')+'">'+ck(i)+'<i>'+(EMO[i]||'✏️')+'</i>'+esc(i)+(extra||'')+'</button>';};
@@ -5275,7 +5294,7 @@ function recCard(){
   if(io==='in')lower=(cats['收入']?'<div class="grid sm inc">'+cats['收入'].map(function(i){return tile('收入',i,(INC_DEF[i]&&i!=='薪資'?'<small>'+money(INC_DEF[i])+'</small>':'')+(i==='車補'?'<small>'+carSub()+'</small>':'')+(i==='油資＋代墊'&&fe?'<small>預估 '+(fe.gain>=0?'+':'−')+money(Math.abs(fe.gain))+'</small>':''),'addMoney(\'收入\',\''+jsq(i)+'\','+(INC_DEF[i]||0)+')');}).join('')+'</div>':'')+
     '<div class="hint">薪資、車補沒打金額＝直接記格子裡的數字；「其他」備註寫是什麼錢'+(fe?'<br>⛽ 這期跑 '+Math.round(fe.km).toLocaleString()+' km 可報 '+money(fe.can)+'，自己加油 '+money(fe.own)+' → 預估多 '+money(fe.gain)+(fe.short>0?'（發票還差 '+money(fe.short)+'）':'')+'。油資＋代墊要等公司發錢再打實際金額':'')+'</div>';
   else lower=(c==='常用'?'<div class="grid">'+top.map(function(x){return tile(x[0],x[1]);}).join('')+'</div>':c==='固定'?'<div class="hint" style="margin-top:0">沒輸入金額＝直接記格子裡的金額</div><div class="grid sm fx">'+FIXQ.map(function(f,k){return '<button class="it" onclick="addFix('+k+')"><i>'+f[5]+'</i>'+esc(f[0])+'<small>'+money(f[3])+'・'+f[6]+'號</small></button>';}).join('')+'</div>'
-     :'<div class="grid sm">'+(cats[c]||[]).map(function(i){return tile(c,i);}).join('')+'</div>');
+     :'<div class="grid sm">'+(cats[c]||[]).map(function(i){return tile(c,i);}).join('')+'</div>'+(c==='交通'?'<div class="hint">⛽ 加油會記到油資表（算在自己加的油），不算今天花費，也不存備註</div>':''));
   var ctabs='<div class="tabs ctabs">'+ks.map(function(k){return '<button class="'+(k===c?'on':'')+(k==='收入'?' inc':'')+'" onclick="U.mon.cat=\''+jsq(k)+'\';render()"><i>'+(k==='常用'?'⭐':k==='收入'?'💰':(CATI[k]||'•'))+'</i>'+esc(k)+'</button>';}).join('')+'</div>';
   return '<section class="mcard rec rq'+(NX?' nxr':'')+(isT?'':' back')+'"><h3>🧾 記一筆<small>'+(isT?'今天':mdw(dt))+' '+money(dayOut)+'</small></h3>'+(NX?'<div class="nxrl">':'')+strip+
     (isT?'':'<div class="mback">📅 正在補記 <b>'+mdw(dt)+'</b> 的帳</div>')+
@@ -5283,11 +5302,11 @@ function recCard(){
     '<div class="kp">'+['1','2','3','4','5','6','7','8','9','00','0','⌫'].map(function(k){return '<button type="button" onclick="rqKey(\''+k+'\')"'+(k==='⌫'?' class="bs"':'')+'>'+k+'</button>';}).join('')+'</div>'+
     '<input class="note" placeholder="備註（選填）" value="'+esc(U.mon.note)+'" oninput="U.mon.note=this.value">'+
     '<div class="dates">'+dc('今天',t)+dc('昨天',add(t,-1))+dc('前天',add(t,-2))+'<input type="date" max="'+t+'" value="'+dt+'" onchange="if(this.value){U.mon.date=this.value;render()}"></div>'+
-    '<div class="hint">輸入金額 → 點項目就記好了'+(WIDE()?'（電腦可以直接用鍵盤打數字）':'')+'</div>'+
+    '<div class="hint">輸入金額 → 點項目就記好了'+(WIDE()?'（電腦可以直接用鍵盤打數字）':'')+'</div>'+gaskHtml(dt)+
     (NX?'</div><div class="nxrr">':'')+ctabs+lower+
     (isT?(!mo.recorded?'<button class="zero" onclick="noSpend()">🙌 今天沒花錢</button>':mo.zero?'<div class="lbl" style="margin-top:10px;text-align:center">今天標記沒花錢 👍</div>':''):(!dayRows.length?'<button class="zero" onclick="noSpendOn(\''+dt+'\')">🙌 '+md(dt)+' 沒花錢</button>':''))+
-    (isT?((mo.list||[]).length?'<div class="sec"><h3>今天記的 <span>記錯可以刪</span></h3>'+mo.list.map(function(e,i){return '<div class="li"><span class="b">'+(EMO[e.item]||'・')+' '+esc(e.item)+(e.note?' <span style="color:var(--muted)">'+esc(e.note)+'</span>':'')+'</span><b class="num">'+money(e.amount)+'</b><button class="x" onclick="delMoney('+i+')">×</button></div>';}).join('')+'</div>':'')
-     :'<div class="sec"><h3>'+mdw(dt)+' <span>記錯可以刪</span></h3>'+(dayRows.length?dayRows.map(function(r,k){return '<div class="li"><span class="b">'+(EMO[r[3]]||'・')+' '+esc(r[3])+'</span><b class="num">'+(r[1]?'+':'')+money(r[4])+'</b><button class="x" onclick="delPast(\''+dt+'\','+k+')">×</button></div>';}).join(''):'<div class="empty">這天還沒有紀錄</div>')+'<button class="chip" style="margin-top:8px" onclick="U.mon.date=\'\';render()">← 回到今天</button></div>')+(NX?'</div>':'')+'</section>';
+    (isT?((mo.list||[]).length||gs?'<div class="sec"><h3>今天記的 <span>記錯可以刪</span></h3>'+(mo.list||[]).map(function(e,i){return '<div class="li"><span class="b">'+(EMO[e.item]||'・')+' '+esc(e.item)+(e.note?' <span style="color:var(--muted)">'+esc(e.note)+'</span>':'')+'</span><b class="num">'+money(e.amount)+'</b><button class="x" onclick="delMoney('+i+')">×</button></div>';}).join('')+(gs?'<div class="li"><span class="b">⛽ 加油 <span style="color:var(--muted)">記在油資，不算花費</span></span><b class="num">'+money(gs)+'</b><button class="x" aria-label="清掉加油" onclick="gasPut(\''+dt+'\',0)">×</button></div>':'')+'</div>':'')
+     :'<div class="sec"><h3>'+mdw(dt)+' <span>記錯可以刪</span></h3>'+(dayRows.length?dayRows.map(function(r,k){return '<div class="li"><span class="b">'+(EMO[r[3]]||'・')+' '+esc(r[3])+'</span><b class="num">'+(r[1]?'+':'')+money(r[4])+'</b><button class="x" onclick="delPast(\''+dt+'\','+k+')">×</button></div>';}).join(''):gs?'':'<div class="empty">這天還沒有紀錄</div>')+(gs?'<div class="li"><span class="b">⛽ 加油 <span style="color:var(--muted)">記在油資，不算花費</span></span><b class="num">'+money(gs)+'</b><button class="x" aria-label="清掉加油" onclick="gasPut(\''+dt+'\',0)">×</button></div>':'')+'<button class="chip" style="margin-top:8px" onclick="U.mon.date=\'\';render()">← 回到今天</button></div>')+(NX?'</div>':'')+'</section>';
 }
 /* 特效 */
 function coinFx(txt){var c=document.getElementById('pend')||document.getElementById('nw');var r=c?c.getBoundingClientRect():{left:innerWidth/2,top:80,width:0};
@@ -6718,7 +6737,8 @@ function impHtml(){var I=U.imp;if(!I)return '';
     '<div class="impb">'+(I.inbox?'<button onclick="U.imp=null;render()">晚點再看</button>':I.multi?'<button onclick="U.imp=null;render()">‹ 重講</button>':'<button onclick="U.imp.items=null;render()">‹ 重貼</button>')+'<button class="go" onclick="impRun()"'+(n||I.inbox?'':' disabled')+'>'+(n?'✓ 寫進去（'+n+' 筆）':'全部丟掉')+'</button></div></div>';}
 function impRun(){var I=U.imp,done=0,last='',fail=[];if(!I||I.busy)return;I.busy=true;U.imp=null;if(I.multi){U.modal=false;U.form={};}render(); // 先關面板：不會卡在畫面上被按第二次
   I.items.forEach(function(o){if(!o.on||o.err)return;var x=o.x,d=String(x.date||D.today).slice(0,10);try{
-    if(o.ty==='money'){var e={date:d,cat:x.cat||'其他',item:x.item,amount:Math.round(Number(x.amount)),note:x.note||''};send({act:'money',date:e.date,cat:e.cat,item:e.item,amount:e.amount,note:e.note},'');
+    if(o.ty==='money'&&String(x.item).trim()==='加油'&&x.cat!=='收入'){if(!gasIn(d))throw new Error(md(d)+' 還沒有油資月分頁');var gv=Math.round(Number(x.amount)),go=gasOf(d);if(gv!==go)gasPut(d,go+gv);done++;} // ⛽ 加油記到油資
+    else if(o.ty==='money'){var e={date:d,cat:x.cat||'其他',item:x.item,amount:Math.round(Number(x.amount)),note:x.note||''};send({act:'money',date:e.date,cat:e.cat,item:e.item,amount:e.amount,note:e.note},'');
       if(d===D.today&&D.money){(D.money.list=D.money.list||[]).push({io:e.cat==='收入'?'收入':'支出',cat:e.cat,item:e.item,amount:e.amount,note:e.note});if(e.cat!=='收入')D.money.dayOut=(D.money.dayOut||0)+e.amount;}
       if(D.money&&D.money.rows&&e.cat!=='收入')D.money.rows.push([d,0,e.cat,e.item,e.amount]);done++;}
     else if(o.ty==='stock_buy'){var q=Number(x.qty),fee=Math.round(Number(x.fee)||0),pr=Number(x.price)||0,amt=Math.round(Number(x.amount)||(q*pr+fee)),c=String(x.code).trim(),b=impBroker(x.broker);if(!c||!(q>0)||!(amt>0))throw new Error('代號／股數／金額不完整');if(!pr&&q)pr=Math.round((amt-fee)/q*100)/100;

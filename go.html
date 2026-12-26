@@ -64,12 +64,13 @@ body{background:var(--sky),var(--bg);background-attachment:fixed}
 .toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,140%);background:var(--on);color:var(--onT);padding:12px 18px;border-radius:14px;font-size:15px;font-weight:700;transition:transform .25s;z-index:9;white-space:nowrap}
 .toast.show{transform:translate(-50%,0)}.toast.err{background:#DC2626}
 .setup{padding:30px 6px;text-align:center;color:var(--text);line-height:1.7}
+.gask{margin:12px 0;padding:12px;border-radius:14px;border:1px solid var(--accent);background:var(--field);font-size:14px;color:var(--ink);line-height:1.5}.gask div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.gask button{flex:1 1 auto;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:700;font-family:inherit}.gask button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast"></div>
-<script>var APPV='v105',APP_NAME='快速記帳';
+<script>var APPV='v106',APP_NAME='快速記帳';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -124,7 +125,7 @@ function render(){pvUse();
   if(!CFG){document.getElementById('app').innerHTML='<div class="setup">第一次使用：請用 LINE 給的工作整理區連結，<br>把網址裡的 <b>work-app/</b> 改成 <b>work-app/go.html</b> 再打開一次。</div>';return;}
   var t=today(),d=new Date(t.replace(/-/g,'/')),m=(SNAP&&SNAP.money)||{},top=(m.top&&m.top.length?m.top:TOP).slice(0,8),cats=m.cats||CATS_DEF;
   if(MINE.d!==t)MINE={d:t,list:(MINE.list||[]).filter(function(x){return !x.ok;})}; // 換日：還沒寫進去的留著
-  var base=SNAP&&SNAP.today===t?(m.dayOut||0):0,dayOut=base+MINE.list.filter(function(x){return x.date===t&&x.cat!=='收入';}).reduce(function(a,x){return a+x.amount;},0);
+  var base=SNAP&&SNAP.today===t?(m.dayOut||0):0,dayOut=base+MINE.list.filter(function(x){return x.date===t&&x.cat!=='收入'&&!x.gas;}).reduce(function(a,x){return a+x.amount;},0);
   var dt=F.date||t;
   var done=(SNAP&&SNAP.today===t&&m.list?m.list:[]).map(function(e){return {item:e.item,amount:e.amount,note:e.note,date:t,io:e.io,ok:true};}),all=done.concat(MINE.list),got={};
   all.forEach(function(x){if(x.date===dt)got[x.item]=(got[x.item]||0)+x.amount;});
@@ -139,13 +140,13 @@ function render(){pvUse();
    '<div class="kp">'+['1','2','3','4','5','6','7','8','9','00','0','⌫'].map(function(k){return '<button type="button" onclick="kp(\''+k+'\')"'+(k==='⌫'?' class="bs"':'')+'>'+k+'</button>';}).join('')+'</div>'+
    '<input class="note" placeholder="備註（選填）" value="'+esc(F.note)+'" oninput="F.note=this.value">'+
    '<div class="dates">'+dbtn('今天',t)+dbtn('昨天',addD(t,-1))+dbtn('前天',addD(t,-2))+'</div>'+
-   '<div class="hint">輸入金額 → 點項目就記好了</div>'+
+   '<div class="hint">輸入金額 → 點項目就記好了</div>'+gaskHtml()+
    '<div class="grid">'+top.map(function(x){return '<button class="it" onclick="rec(\''+esc(x[0])+'\',\''+esc(x[1])+'\')">'+ck(x[1])+'<i>'+(EMO[x[1]]||'✏️')+'</i>'+esc(x[1])+'</button>';}).join('')+'</div>'+
    (cats?((function(){var io=F.io||'out',ks=Object.keys(cats).filter(function(k){return k!=='收入';}).concat(['固定']),c=io==='in'?'收入':(F.cat&&(F.cat==='固定'||cats[F.cat])&&F.cat!=='收入'?F.cat:ks[0]);
      return '<div class="iosw"><button class="'+(io==='out'?'on':'')+'" onclick="F.io=\'out\';render()">💸 花費</button><button class="'+(io==='in'?'on in':'')+'" onclick="F.io=\'in\';render()">💰 收入</button></div>'+
        (io==='in'?(cats['收入']?'<div class="grid sm inc">'+cats['收入'].map(function(i){return '<button class="it" onclick="rec(\'收入\',\''+esc(i)+'\','+(INC_DEF[i]||0)+')">'+ck(i)+'<i>'+(EMO[i]||'💵')+'</i>'+esc(i)+(INC_DEF[i]&&i!=='薪資'?'<small>'+money(INC_DEF[i])+'</small>':'')+(i==='車補'?'<small>'+carSub()+'</small>':'')+(i==='油資＋代墊'&&fuelEst(SNAP)?'<small>預估 '+(fuelEst(SNAP).gain>=0?'+':'−')+money(Math.abs(fuelEst(SNAP).gain))+'</small>':'')+'</button>';}).join('')+'</div><div class="hint">薪資、車補沒打金額＝直接記格子裡的數字；「其他」備註寫是什麼錢'+(function(e){return e?'<br>⛽ 這期跑 '+Math.round(e.km).toLocaleString()+' km 可報 '+money(e.can)+'，自己加油 '+money(e.own)+' → 預估多 '+money(e.gain)+(e.short>0?'（發票還差 '+money(e.short)+'）':'')+'。油資＋代墊要等公司發錢再打實際金額':'';})(fuelEst(SNAP))+'</div>':''):
-       '<div class="tabs">'+ks.map(function(k){return '<button class="'+(k===c?'on':'')+'" onclick="F.cat=\''+esc(k)+'\';render()"><i>'+(CATI[k]||'•')+'</i>'+esc(k)+'</button>';}).join('')+'</div>'+
-       (c==='固定'?'<div class="hint" style="margin-top:0">沒輸入金額＝直接記格子裡的金額</div><div class="grid sm fx">'+FIXQ.map(function(f,i){return '<button class="it" onclick="recFix('+i+')"><i>'+f[5]+'</i>'+esc(f[0])+'<small>'+money(f[3])+'・'+f[6]+'號</small></button>';}).join('')+'</div>':'<div class="grid sm">'+cats[c].map(function(i){return '<button class="it" onclick="rec(\''+esc(c)+'\',\''+esc(i)+'\')">'+ck(i)+'<i>'+(EMO[i]||'✏️')+'</i>'+esc(i)+'</button>';}).join('')+'</div>'));})()):'')+
+       '<div class="tabs">'+ks.map(function(k){return '<button class="'+(k===c?'on':'')+'" onclick="F.cat=\''+esc(k)+'\';if(F.cat===\'交通\')gasPeek();render()"><i>'+(CATI[k]||'•')+'</i>'+esc(k)+'</button>';}).join('')+'</div>'+
+       (c==='固定'?'<div class="hint" style="margin-top:0">沒輸入金額＝直接記格子裡的金額</div><div class="grid sm fx">'+FIXQ.map(function(f,i){return '<button class="it" onclick="recFix('+i+')"><i>'+f[5]+'</i>'+esc(f[0])+'<small>'+money(f[3])+'・'+f[6]+'號</small></button>';}).join('')+'</div>':'<div class="grid sm">'+cats[c].map(function(i){return '<button class="it" onclick="rec(\''+esc(c)+'\',\''+esc(i)+'\')">'+ck(i)+'<i>'+(EMO[i]||'✏️')+'</i>'+esc(i)+'</button>';}).join('')+'</div>'+(c==='交通'?'<div class="hint">⛽ 加油會記到油資表（算在自己加的油），不算今天花費，也不存備註</div>':'')));})()):'')+
    '</div>';
 }
 function amtTxt(){return F.amt?'$ '+Number(F.amt).toLocaleString():'<span class="ph">$ 0</span>';}
@@ -159,6 +160,7 @@ function recFix(i){var f=FIXQ[i];rec(f[1],f[2],f[3],f[4],f[0]);}
 function rec(cat,item,defAmt,defNote,label){
   var amt=Math.round(Number(F.amt||defAmt));
   if(!(amt>0)){toast('先用下面的數字鍵打金額',true);return;}
+  if(item==='加油'&&cat!=='收入')return recGas(F.date||today(),amt);
   var dt=F.date||today(),note=F.note.trim()||defNote||'',id=Date.now();
   var x={id:id,date:dt,cat:cat,item:item,amount:amt,note:note,ok:false};
   MINE.list.push(x);set('go_today',MINE);F.amt='';F.note='';render();
@@ -169,18 +171,43 @@ function rec(cat,item,defAmt,defNote,label){
 /* 送出一筆：25 秒沒回應就當沒送到，留在畫面上（暗的＝還沒寫進去），之後自動重送。
  * 同一筆帶一樣的 cid＋seq，後台 6 小時內收過就不會再寫一次 → 重送不會重複 */
 var DEV=get('go_dev','')||(function(){var d='go'+Math.random().toString(36).slice(2,8);set('go_dev',d);return d;})();
-function push(x){if(x.busy||x.ok)return;if(!x.op)x.op={act:'money',cat:x.cat,item:x.item,amount:x.amount,note:x.note,date:x.date,seq:x.id,cid:DEV};
+function push(x){if(x.busy||x.ok)return;if(x.gas){if(push.gas)return;push.gas=1;}if(!x.op)x.op={act:'money',cat:x.cat,item:x.item,amount:x.amount,note:x.note,date:x.date,seq:x.id,cid:DEV};
   x.busy=1;var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort();},25000);
   fetch(CFG.url+'?api=1',{method:'POST',body:JSON.stringify({k:CFG.k,ops:[x.op],lite:1}),signal:ac?ac.signal:undefined}).then(function(r){return r.json();}).then(function(res){
-    clearTimeout(tm);x.busy=0;var ok=res&&res.ok&&(res.results||[]).every(function(r){return r.ok;});
+    clearTimeout(tm);x.busy=0;if(x.gas)push.gas=0;var ok=res&&res.ok&&(res.results||[]).every(function(r){return r.ok;});
     if(!ok){x.bad=(res&&(res.error||(res.results&&res.results[0]&&res.results[0].error)))||'沒寫進去';
       // 後台設定不見（CFG）＝還沒辦法寫 → 當成還沒送到，每 20 秒自動重送
       if(/指令碼屬性/.test(x.bad)){x.bad='';x.tries=(x.tries||0)+1;set('go_today',MINE);render();if(x.tries===1)toast('後台修復中，'+x.item+' 先存在這台，修好會自動寫進去',true);return;}
+      if(x.gas)gasMemSet(x.date,x.prev||0); // 沒寫進去：那天還是原本的金額
       set('go_today',MINE);render();toast('⚠️ '+x.item+' 沒寫進去：'+x.bad,true);return;}
-    x.ok=true;x.bad='';x.wt=res.wt||0;if(res.snap){SNAP=res.snap;set(SNAP.lite?'go_snap':'wa_snap',SNAP);MINE.list=MINE.list.filter(function(y){return !y.ok;});}
+    x.ok=true;x.bad='';if(x.gas)gasMemSet(x.date,x.amount);x.wt=res.wt||0;if(res.snap){SNAP=res.snap;set(SNAP.lite?'go_snap':'wa_snap',SNAP);MINE.list=MINE.list.filter(function(y){return !y.ok||y.gas;});}
     set('go_today',MINE);render();
-  }).catch(function(){clearTimeout(tm);x.busy=0;x.tries=(x.tries||0)+1;set('go_today',MINE);render();if(x.tries===1)toast('網路不穩，'+x.item+' 等一下自動重送',true);});
+  }).catch(function(){clearTimeout(tm);x.busy=0;if(x.gas)push.gas=0;x.tries=(x.tries||0)+1;set('go_today',MINE);render();if(x.tries===1)toast('網路不穩，'+x.item+' 等一下自動重送',true);});
 }
+/* ⛽ 加油＝記到油資表那天的「本人」加油（跟工作頁「今天加油」同一格，假日也可以），不進記帳表，所以不會又算一次花費。
+ * 油資表一天只有一格、寫入是整格換掉 → 那天已經有金額時先問：加上去，還是改成這個數字（wa_gas：這台裝置知道的 日期→金額，和 App 共用） */
+function gasMem(dt){var g=get('wa_gas',{});return Number(g[dt])||0;}
+function gasMemSet(dt,v){var g=get('wa_gas',{});g[dt]=v;Object.keys(g).sort().slice(0,-40).forEach(function(k){delete g[k];});set('wa_gas',g);}
+function recGas(dt,amt){var old=gasMem(dt);F.amt='';F.note='';
+  if(old){F.gask={dt:dt,amt:amt,old:old};render();gaskShow();return;}
+  gasPut(dt,amt,amt);}
+function gasPut(dt,total,raw){var prev=gasMem(dt);F.gask=null;gasMemSet(dt,total);
+  MINE.list=MINE.list.filter(function(y){return !(y.gas&&y.date===dt);});
+  var id=Date.now(),x={id:id,date:dt,cat:'交通',item:'加油',amount:total,raw:raw,prev:prev,note:'',ok:false,gas:1,op:{act:'gas',date:dt,payer:'本人',amount:total,seq:id,cid:DEV}};
+  MINE.list.push(x);set('go_today',MINE);render();toast('✓ ⛽ 加油 '+money(total)+'・記到油資');push(x);}
+function gaskShow(){var e=document.getElementById('gask');if(e)e.scrollIntoView({block:'center'});}
+function gaskHtml(){var g=F.gask;if(!g)return '';var same=g.old===g.amt;
+  return '<div class="gask" id="gask">⛽ '+(g.dt===today()?'今天':g.dt.slice(5).replace('-','/'))+'的油資已經有加油 <b>'+money(g.old)+'</b>，這次 <b>'+money(g.amt)+'</b><div>'+
+    '<button onclick="gasPut(\''+g.dt+'\','+(g.old+g.amt)+','+g.amt+')">又加一次，共 '+money(g.old+g.amt)+'</button>'+
+    (same?'<button class="on" onclick="F.gask=null;render()">同一筆，不用再記</button>':'<button onclick="gasPut(\''+g.dt+'\','+g.amt+','+g.amt+')">改成 '+money(g.amt)+'</button><button onclick="F.gask=null;'+(g.sent?'gasPut(\''+g.dt+'\','+g.old+','+g.old+')':'render()')+'">維持 '+money(g.old)+'</button>')+'</div></div>';}
+/* 打開「交通」時讀一次今天油資表上的加油（可能是在 App 或油資表填的） */
+function gasPeek(){if(gasPeek.on||!CFG)return;gasPeek.on=1;
+  fetch(CFG.url+'?page=api&k='+encodeURIComponent(CFG.k)).then(function(r){return r.json();}).then(function(res){var s=res&&res.ok&&res.snap;if(!s||!s.gas||s.today!==today())return;
+    var t=s.today,v=Number(s.gas['本人'])||0,x=(MINE.list||[]).filter(function(y){return y.gas&&y.date===t;})[0];
+    if(!x||(x.ok&&x.wt&&(s.at||0)>=x.wt)){gasMemSet(t,v);if(x){if(v)x.amount=v;else MINE.list.splice(MINE.list.indexOf(x),1);set('go_today',MINE);}if(!F.amt&&!F.note)render();return;}
+    // 剛剛已經送出，才發現原本就有別的金額 → 補問一次
+    if(v&&v!==x.amount&&!x.raw2&&x.raw===x.amount){x.raw2=1;F.gask={dt:t,amt:x.amount,old:v,sent:1};render();gaskShow();}
+  }).catch(function(){gasPeek.on=0;});}
 function chipTap(id){var x=(MINE.list||[]).filter(function(y){return y.id===id;})[0];if(!x||x.ok)return;
   if(x.bad){if(confirm(x.item+' '+money(x.amount)+' 沒寫進去（'+x.bad+'）。\n按「確定」刪掉這筆，按「取消」再送一次')){MINE.list.splice(MINE.list.indexOf(x),1);set('go_today',MINE);render();}else{x.bad='';push(x);render();}return;}
   toast('還沒寫進去，正在重送…');push(x);}
@@ -190,7 +217,7 @@ render();
 document.addEventListener('visibilitychange',function(){if(!document.hidden)retryAll();});
 setTimeout(function(){var e=document.getElementById('amt');if(e&&CFG)e.focus();},250);
 // 背景抓一次最新資料（常用項目、今天花費），不擋畫面
-if(CFG)fetch(CFG.url+'?page=api&lite=1&k='+encodeURIComponent(CFG.k)).then(function(r){return r.json();}).then(function(res){if(res&&res.ok&&res.snap){SNAP=res.snap;set(res.snap.lite?'go_snap':'wa_snap',SNAP);if(SNAP.at)MINE.list=MINE.list.filter(function(y){return !(y.ok&&y.wt&&Math.max(SNAP.at||0,SNAP.mat||0)>=y.wt);});set('go_today',MINE);if(!F.amt&&!F.note)render();}}).catch(function(){});
+if(CFG)fetch(CFG.url+'?page=api&lite=1&k='+encodeURIComponent(CFG.k)).then(function(r){return r.json();}).then(function(res){if(res&&res.ok&&res.snap){SNAP=res.snap;set(res.snap.lite?'go_snap':'wa_snap',SNAP);if(SNAP.at)MINE.list=MINE.list.filter(function(y){return !(y.ok&&!y.gas&&y.wt&&Math.max(SNAP.at||0,SNAP.mat||0)>=y.wt);});set('go_today',MINE);if(!F.amt&&!F.note)render();}}).catch(function(){});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
 </body>
