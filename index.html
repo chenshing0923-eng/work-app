@@ -2054,6 +2054,11 @@ body.nx.gx.gnt.gpic{--ga:var(--pga);--gb:var(--pgb)}body.nx.gx.gpic .nxb .pl{dis
 .px-m{display:flex;flex-direction:column;align-items:flex-start;margin:0 0 9px}.px-m p{margin:0;max-width:86%;background:rgba(255,255,255,.8);border-radius:4px 16px 16px 16px;padding:8px 13px;font-size:15.5px;line-height:1.5;color:var(--ik)}.px-m small{font-size:13.5px;color:var(--mu);margin:0 4px 2px}.px-m.me{align-items:flex-end}.px-m.me p{background:hsl(var(--h),58%,87%);border-radius:16px 4px 16px 16px}.px-m.ot p{background:none;box-shadow:inset 0 0 0 1px var(--ln)}
 @media(max-width:899px){.px-g{grid-template-columns:repeat(3,minmax(0,1fr))}.px-sd{padding:12px 10px!important}.px-top{gap:10px}.px-top>svg{width:80px;height:80px}}
 @media(prefers-reduced-motion:reduce){.px-go .px-pl,.px-go .px-ct span{animation:none}.px-p{transition:none}}
+/* v219 📅 持股大事上日曆＋🧾 股利報稅小抄 */
+.zd span.zs{font-size:11px;font-weight:600;color:#B5652B;background:rgba(253,241,230,.85);border-radius:6px;padding:2px 0}.zd span.zs.ok{color:#2F6B4F;background:rgba(230,241,234,.85)}.zd span.zs.rv{color:#5b6f86;background:rgba(238,241,244,.85)}
+.zsk{display:block;width:100%;text-align:left;background:rgba(255,255,255,.55);border:0;border-radius:10px;padding:8px 10px;margin:4px 0;font-size:13.5px;line-height:1.5;color:inherit;cursor:pointer}.zsk small{display:block;font-size:12px;opacity:.7}
+.dtx{margin-top:12px;padding-top:12px;border-top:1px dashed #e2d3bd}.dtx h4{margin:0 0 4px;font-size:14px}.dtxn{display:block;font-size:22px;font-weight:800}.dtx>small{color:#8a7a68;font-size:12px}
+.dtxl div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #efe6d8;font-size:13px}.dtxl small{color:#8a7a68}.dtx ul{margin:8px 0;padding-left:18px;font-size:13px;line-height:1.8}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -2085,7 +2090,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v218',APP_NAME='工作整理區';
+var APPV='v219',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -5700,11 +5705,11 @@ function divFillHtml(x){var f=divFillInfo(x);if(!f)return '';
   if(f.done)return '<div class="dvf ok"><i style="width:100%"></i></div><small class="dvfs ok">✓ 第 '+(f.td||1)+' 個交易日填息（'+md(f.fd)+'）・股利等於白拿</small>';
   return '<div class="dvf"><i style="width:'+Math.round(f.r*100)+'%"></i></div><small class="dvfs">已漲回 '+Math.round(f.r*100)+'%（還差 '+f.gap+' 元）'+(f.td?'・第 '+f.td+' 個交易日':'')+'</small>';}
 function divFilling(){return divList().filter(function(x){if(x.d>D.today||x.d<add(D.today,-60)||!divGot(x))return false;var f=divFillInfo(x);return f&&(!f.done||f.fd>=add(D.today,-5));});}
-function divCard(){var T=divTodo(),N=divNext(),F=divFilling(),y=divYear();if(!T.length&&!N.length&&!F.length&&!y)return '';
+function divCard(){var T=divTodo(),N=divNext(),F=divFilling(),y=divYear(),tx=divTaxHtml();if(!T.length&&!N.length&&!F.length&&!y&&!tx)return '';
   return '<section class="mcard dvc"><h3>💵 接下來的股利<small>'+(y?'今年已領 '+money(y):'')+'</small></h3>'+
     T.map(function(x){return divRow(x,true);}).join('')+F.map(function(x){return divRow(x,false);}).join('')+N.map(function(x){return divRow(x,false);}).join('')+
     (!T.length&&!N.length&&!F.length?'<div class="empty">你的持股最近沒有要除息</div>':'')+
-    '<div class="lbl">只列你手上有的・金額是估的（券商會扣匯費，單筆 2 萬以上扣健保補充費）</div></section>';}
+    '<div class="lbl">只列你手上有的・金額是估的（券商會扣匯費，單筆 2 萬以上扣健保補充費）</div>'+tx+'</section>';}
 function divToday(x){var L=divList().filter(function(z){return z.c===x.c&&z.d===(x.qd||D.today);})[0];return L&&L.cash>0?'<small class="dvx">今天除息，每股 '+(+L.cash)+'（跌的是配掉的錢）</small>':'';}
 function stockPage(){
   var A=D.asset||{},hold=(A.hold||[]).slice();
@@ -6242,12 +6247,33 @@ function zDest(v){v=String(v||'').trim();if(!v||v==='-')return null;if(/居家/.
 function zGone(d){var m=((D.miles||{}).day||{})[d];if(d===D.today)return D.curDest?[D.curDest,(D.destKm||{})[D.curDest]||(m&&m[0]===D.curDest?m[1]:0)]:null;return m||null;}
 function zMiss(d){var dy=(D.miles||{}).day;return !!dy&&d<=D.today&&d>=add(D.today,-35)&&isWd(d)&&!zGone(d);}
 function zPlan(d){return (D.tracking||[]).concat(D.parked||[]).filter(function(t){return t.due===d;});}
+/* 🧾 去年股利報稅小抄（v219，口袋證券／Money101 報稅懶人包的點子，融選）：1～5 月在股利卡底下，
+ * 去年記帳收入「股利…」加總、合併計稅可抵減 8.5%（每戶上限 8 萬）、二代健保（單筆 ≥2 萬扣 2.11%）；
+ * 用 SALARY 估級距在背後比合併／分開（級距 40% 以上才分開省），畫面不顯示薪水 */
+function divTax(){var m=+D.today.slice(5,7);if(m>5)return null;var py=String(+D.today.slice(0,4)-1),L=((D.money||{}).rows||[]).filter(function(r){return r[1]&&String(r[0]).slice(0,4)===py&&/^股利/.test(r[3]||'')&&(+r[4]||0)>0;});
+  if(!L.length)return null;var sum=L.reduce(function(a,r){return a+(+r[4]);},0),by={};L.forEach(function(r){var n=String(r[3]).replace(/^股利\s*/,'')||'其他';(by[n]=by[n]||{n:n,a:0,d:r[0]}).a+=+r[4];if(r[0]>by[n].d)by[n].d=r[0];});
+  var net=SALARY>0?SALARY*12-97000-131000-218000:null,rate=net==null?null:net<=590000?.05:net<=1330000?.12:net<=2660000?.2:net<=4980000?.3:.4;
+  return {y:py,sum:sum,cr:Math.min(80000,Math.round(sum*.085)),big:L.filter(function(r){return +r[4]>=20000;}),by:Object.keys(by).map(function(k){return by[k];}).sort(function(a,b){return b.a-a.a;}),comb:rate==null?null:rate<.4};}
+function divTaxText(T){return T.y+' 年股利 '+T.sum.toLocaleString()+' 元'+(T.comb===false?'；分開計稅（28%）比較省':'；選合併計稅可抵減約 '+T.cr.toLocaleString()+' 元（×8.5%，每戶上限 8 萬）')+
+  (T.big.length?'；有 '+T.big.length+' 筆單筆 ≥2 萬，被扣二代健保約 '+Math.round(T.big.reduce(function(a,r){return a+(+r[4]);},0)*.0211).toLocaleString()+' 元（可列舉扣除）':'；沒有單筆 ≥2 萬，沒被扣二代健保');}
+function divTaxHtml(){var T=divTax();if(!T)return '';var top=T.by.slice(0,3),rest=T.by.slice(3);
+  return '<div class="dtx"><h4>🧾 '+T.y+' 年股利報稅小抄</h4><b class="mono dtxn">'+money(T.sum)+'</b><small>從記帳收入「股利…」加起來</small>'+
+    '<div class="dtxl">'+top.map(function(x){return '<div><span>'+esc(x.n)+'</span><small>'+md(x.d)+'・'+x.a.toLocaleString()+'</small></div>';}).join('')+(rest.length?'<div><span>另外 '+rest.length+' 筆</span><small>'+rest.reduce(function(a,x){return a+x.a;},0).toLocaleString()+'</small></div>':'')+'</div>'+
+    '<ul>'+(T.comb===false?'<li>🧚 用你的級距算過，<b>分開計稅</b>（28%）比較省</li>':'<li>選<b>合併計稅</b>：可抵減約 <b>'+T.cr.toLocaleString()+'</b> 元（'+T.sum.toLocaleString()+' × 8.5%）</li>'+(T.comb?'<li>🧚 用你的級距算過，合併比分開省</li>':'<li>大多數上班族合併比較省</li>'))+
+    '<li>'+(T.big.length?'有 '+T.big.length+' 筆單筆 ≥ 2 萬，被扣二代健保 2.11%（可列舉扣除）':'沒有單筆 ≥ 2 萬，沒被扣二代健保')+'</li></ul>'+
+    '<button class="chip" onclick="copyTxt(divTaxText(divTax()),\'✓ 複製好了，報稅時對照\')">📋 複製這段</button><div class="lbl">1～5 月才出現・參考用，以國稅局試算為準</div></div>';}
+/* 📅 持股大事上日曆（v219，Dcard 自製投資行事曆的點子，融選）：月曆每天加 💵 除息、✓ 填息、📊 每月 10 號營收公布（有個股才標），只列持股 */
+function zStk(d){var o=[],L=divList();L.forEach(function(x){if(x.d===d)o.push({k:'dv',s:'💵 '+divName(x).slice(0,4),t:'💵 '+divName(x)+' 除息'+(x.cash>0?'・每股 '+(+x.cash)+' × '+x.q.toLocaleString()+' 股・約領 '+money(divAmt(x)):'・金額待公告'),n:'前一天以前買才領得到，當天賣也領得到'});
+    var f=divFillInfo(x);if(f&&f.done&&f.fd===d&&x.d!==d)o.push({k:'ok',s:'✓ '+divName(x).slice(0,4),t:'✓ '+divName(x)+' 填息了（第 '+(f.td||1)+' 個交易日）',n:''});});
+  if(d.slice(8)==='10'&&((D.asset||{}).hold||[]).some(function(h){return h.q>0&&!/^00/.test(h.c)&&!/^AU\d{4}$/.test(h.c);}))o.push({k:'rv',s:'📊 營收',t:'📊 上個月營收公布（10 號前）',n:'公布後股票頁持股那行會更新營收年增'});
+  return o;}
 function zCal(){var m=U.zm||D.today.slice(0,7),y=+m.slice(0,4),mo=+m.slice(5),f=new Date(y,mo-1,1),st=ymd(new Date(y,mo-1,1-f.getDay())),dim=new Date(y,mo,0).getDate(),n=Math.ceil((f.getDay()+dim)/7)*7,c='',cnt={},days=0,km=0,late=(D.tracking||[]).filter(function(t){return t.due&&t.due<D.today;});
   for(var i=0;i<n;i++){var d=add(st,i),out=d.slice(0,7)!==m;if(out){c+='<div class="zd out"></div>';continue;}var G=zGone(d),g=G&&zDest(G[0]),L=d>=D.today?zPlan(d):[],Q=[];
     L.forEach(function(t){var u=String(t.customer||'其他'),o=Q.filter(function(x){return x[0]===u;})[0];if(o)o[1]++;else Q.push([u,1]);});
     if(g&&!g.q){days++;km+=+G[1]||0;cnt[g.c]=(cnt[g.c]||0)+1;}
     c+='<button class="zd'+(d===D.today?' now':'')+(isWd(d)?'':' off')+(U.zd===d?' sel':'')+'" '+(d>=D.today?'data-drop="d:'+d+'" ':'')+'aria-label="'+md(d)+(g?' 去 '+esc(G[0]):'')+(L.length?' 排 '+L.length+' 件':'')+'" onclick="U.zd=U.zd===\''+d+'\'?\'\':\''+d+'\';U.zed=\'\';render()"><i>'+(+d.slice(8))+'</i>'+
       (g?'<span class="'+(g.q?'zq':'zg')+'" style="--h:'+hue(g.c)+'">'+esc(g.c.slice(0,4))+(g.s?'<small>'+esc(g.s.slice(0,4))+'</small>':'')+'</span>':zMiss(d)&&d<D.today?'<span class="zm">沒記</span>':'')+
+      (function(){var S=zStk(d);return S.length?'<span class="zs '+S[0].k+'">'+esc(S[0].s)+(S.length>1?' +'+(S.length-1):'')+'</span>':'';})()+
       Q.slice(0,g?1:2).map(function(x){return '<span class="zp" style="--h:'+hue(x[0])+'">'+esc(x[0].slice(0,4))+(x[1]>1?' '+x[1]:'')+'</span>';}).join('')+(Q.length>(g?1:2)?'<em>+'+(Q.length-(g?1:2))+'</em>':'')+'</button>';}
   var ks=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];});
   return '<div class="zch"><h2>'+(y===+D.today.slice(0,4)?'':y+' 年 ')+mo+' 月</h2>'+(m!==D.today.slice(0,7)?'<button class="t" onclick="U.zm=\'\';U.zd=\'\';render()">回這個月</button>':'')+'<button aria-label="上個月" onclick="zMove(-1)">‹</button><button aria-label="下個月" onclick="zMove(1)">›</button></div>'+
@@ -6265,6 +6291,7 @@ function zDay(d){var G=zGone(d),P=d>=D.today?zPlan(d):[],all=(D.tracking||[]).co
     var T=[];all.forEach(function(t){var L=histReal(t).filter(function(x){return x.d===d;});if(L.length){T.push(row(t,dayTx(t,L)));seen[t.id]=1;}});
     (D.logs||[]).forEach(function(l){if(l.d===d&&!(l.tid&&seen[l.tid]))T.push('<div class="zr"><b style="--h:'+hue(l.c||'其他')+'">'+esc(l.c||'其他')+'</b><span>'+esc(cutS(l.t,30))+'</span></div>');});
     if(T.length)h+='<h4>那天的事</h4>'+T.join('');}
+  var SK=zStk(d);if(SK.length)h+='<h4>股票</h4>'+SK.map(function(x){return '<button class="zsk" onclick="go(\'stock\')">'+esc(x.t)+(x.n?'<small>'+esc(x.n)+'</small>':'')+'</button>';}).join('');
   if(P.length)h+='<h4>排在這天</h4>'+P.map(function(t){return row(t,t.ball==='park'?'擱置到這天':wkSite(t));}).join('');
   if(d>=D.today&&P.length){var S=(D.tracking||[]).filter(function(t){return P.indexOf(t)<0&&P.some(function(p){var a=wkSite(p),b=wkSite(t);return p.customer&&p.customer===t.customer&&(!a||!b||a===b);});}).slice(0,5);if(S.length)h+='<h4>同一家，可以順便處理</h4>'+S.map(function(t){return row(t,'');}).join('');}
   if(d>=D.today&&!P.length&&!G)h+='<p class="zno">'+(WIDE()?'還沒排事情，把左邊的卡片拖到這天就排好':'還沒排事情')+'</p>';
