@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><base target="_top">
+<script>/*BOOT_CFG*/</script>
+<style>body{font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;text-align:center;padding:56px 24px;color:#3A2E25;background:#F6EFE6}a{display:inline-block;margin-top:18px;padding:16px 28px;border-radius:14px;background:#B5652B;color:#fff;font-size:18px;font-weight:700;text-decoration:none}</style>
+</head><body>
+<p>工作整理區搬到新網址了</p>
+<a id="go" href="#">打開工作整理區 ›</a>
+<script>
+// App 本體在 GitHub Pages 的 index.html；這頁只負責把舊連結帶過去（連線設定由後台塞進 BOOT_CFG）
+var c=window.BOOT_CFG||{};
+document.getElementById('go').href=(c.app||'')+'#u='+encodeURIComponent(c.url||'')+'&k='+encodeURIComponent(c.k||'')+(c.tab?'&tab='+encodeURIComponent(c.tab):'');
+</script>
+</body></html>
