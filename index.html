@@ -2109,7 +2109,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v235',APP_NAME='工作整理區';
+var APPV='v236',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -7126,7 +7126,7 @@ function nsYmd(d){var m=/^(\d+)\/(\d+)/.exec(String(d||''));if(!m)return '';var 
 function nsTm(d){return (/(\d+:\d+)/.exec(String(d||''))||['',''])[1];}
 function nsList(S){var lim=add(D.today,-7);return ((S&&S.news)||[]).map(function(n){return {n:n,y:nsYmd(n.d),k:nsYmd(n.d)+' '+nsTm(n.d)};}).filter(function(x){return x.y&&x.y>=lim&&!NS_JUNK.test(x.n.t||'');}).sort(function(a,b){return a.k<b.k?-1:a.k>b.k?1:0;});}
 function nsDay(y){return y===D.today?'今天':y===add(D.today,-1)?'昨天':mdw(y);}
-function nsUpd(){var m=/^(\d{4}-\d\d-\d\d) (\d\d:\d\d)/.exec(String(((D.asset||{}).info||{}).at||''));return m?nsDay(m[1])+' '+m[2]+' 更新':'';}
+function nsUpd(){var m=/^(\d{4}-\d\d-\d\d) (\d\d:\d\d)/.exec(String(((D.asset||{}).info||{}).nat||((D.asset||{}).info||{}).at||''));return m?nsDay(m[1])+' '+m[2]+' 更新':'';}
 function nwStock(){var A=D.asset||{},I=(A.info||{}).s||{},out=[];
   (A.hold||[]).forEach(function(h){var S=I[h.c];if(!S)return;nsList(S).slice(-2).forEach(function(x){out.push({h:h,n:x.n,y:x.y,k:x.k});});});
   out.sort(function(a,b){return a.k<b.k?-1:a.k>b.k?1:0;});out=out.slice(-6);

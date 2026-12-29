@@ -103,13 +103,6 @@ function doGet(e) {
     if (p.fmt === 'json') return apiJson({ ctx: contactBrief() || '（還沒有）' }); // Make 用 JSON 拿，保證是文字
     return ContentService.createTextOutput(contactBrief());
   }
-  if (p.api === 'mailme') { // ✉️ 寄一封測試信給「自己」（只能寄給這個 Google 帳號本人，10 分鐘最多一封）
-    const ch = CacheService.getScriptCache(); if (ch.get('mailme')) return apiJson({ ok: false, wait: 1 }); ch.put('mailme', '1', 600);
-    const me = Session.getEffectiveUser().getEmail();
-    MailApp.sendEmail({ to: me, subject: '🧚 靈兒的測試信', name: '靈兒（小祕書）',
-      htmlBody: '<div style="font-family:sans-serif;font-size:15px;line-height:1.7;color:#333"><img src="https://chenshing0923-eng.github.io/work-app/ling-face.png" width="56" style="border-radius:50%;vertical-align:middle"> <b>融，你好：</b><br><br>這是靈兒從你自己的 Google 帳號寄出的測試信。收到就代表我可以幫你寄 Gmail 信了 ✉️<br><br>（' + Utilities.formatDate(new Date(), 'Asia/Taipei', 'M/d HH:mm') + '）</div>' });
-    return apiJson({ ok: true, to: me.replace(/^(.{3}).*(@.*)$/, '$1***$2') });
-  }
   if (p.api === 'inbox') return inboxPut(p.ik, p.d); // 📥 Claude（Duet 等）送來的紀錄：先放「待確認」，融在 App 確認才寫
   if (p.api === 'quota') { const q = lineQuota(); return apiJson({ used: q.used, limit: q.limit }); } // 只給用量數字
   if (p.api === 'upd') { // 叫後台去 GitHub 拿最新版（不用金鑰：只會換成 GitHub 上公開的那版，已經是最新就什麼都不做）
@@ -199,7 +192,7 @@ function handleLineEvent(ev) {
   reply(ev, '🤔 看不懂這句\n\n可以這樣用：\n・查人：「原廠 要聯絡誰」「某某 是誰」「某某 電話」\n・看圖表：下面選單，或傳「待辦清單」「本月開銷」\n・要開工作整理區：傳「連結」\n・全部功能：傳「說明」');
 }
 /* ============================== 🗣️ LINE 講一句話就辦好 ==============================
- * 記帳：「午餐 120」「加油1000」→ 直接記，附「↩️ 刪掉」
+ * 記帳：「午餐 120」→ 直接記，附「↩️ 刪掉」；「加油 1000」→ 記到油資表今天的「本人」加油，附「↩️ 改回」
  * 工作：「客戶 Z軸換好了」→ 找最像的事項 → 按鈕確認（結案／記進度／換一件／新增），按了才寫
  */
 function qr(items) { return { items: items.slice(0, 13).map(function (x) { return { type: 'action', action: { type: 'postback', label: x[0].slice(0, 20), data: x[1], displayText: x[2] || x[0] } }; }) }; }
@@ -208,12 +201,40 @@ function lineMoney(ev, raw) {
   if (!m || custAlias()[normCustomer(m[1])]) return false;
   const item = m[1].replace(/^(記帳|花了|買)\s*/, '').trim();
   if (!item || /^(第|共|約)$/.test(item)) return false;
+  if (item === '加油') return lineGas(ev, Math.round(Number(m[2])));
   const r = ledgerAdd([{ date: logDate(), io: /薪|收入|獎金|入帳/.test(item) ? '收入' : '支出', cat: /薪|收入|獎金|入帳/.test(item) ? '收入' : '', item: item, amount: m[2], src: 'LINE' }]);
   if (!r.length) return false;
   try { moneyUnzero(logDate()); } catch (e) { /* ignore */ }
   moneyWrote();
   replyMessages(ev, [{ type: 'text', text: '✓ 記帳：' + r[0].item + ' $' + r[0].amount.toLocaleString() + '（' + r[0].cat + '）', quickReply: qr([['↩️ 記錯了，刪掉', 'mu|' + r[0].row, '刪掉剛剛那筆']]) }]);
   return true;
+}
+/* ⛽ LINE「加油 1000」＝記到油資表今天的「本人」加油，不進記帳表（不然會又算一次花費）。今天已經有金額就加上去，按鈕可以改回 */
+function lineGas(ev, amt) {
+  const dk = logDate(), lock = LockService.getScriptLock();
+  let old = 0;
+  if (!(amt > 0)) return false;
+  lock.waitLock(20000);
+  try {
+    const loc = fuelRow(parseYmd(dk), fuelPeriods());
+    if (!loc) { reply(ev, '⚠️ 加油沒記到：今天不在油資月分頁的期間內，要先新增月分頁'); return true; }
+    old = Number(loc.sheet.getRange(loc.row, FUEL_PAYER_COL['本人']).getValue()) || 0;
+    fuelGasSet(dk, '本人', old + amt);
+  } finally { lock.releaseLock(); }
+  snapDirty();
+  const b = [['↩️ 記錯了，改回', 'gu|' + dk + '|' + old, '加油改回原本的']];
+  if (old && old !== amt) b.push(['改成 $' + amt.toLocaleString(), 'gu|' + dk + '|' + amt, '加油改成 $' + amt.toLocaleString()]);
+  replyMessages(ev, [{ type: 'text', text: '✓ ⛽ 加油 $' + amt.toLocaleString() + '，記到油資' + (old ? '\n今天原本有 $' + old.toLocaleString() + '，現在共 $' + (old + amt).toLocaleString() : ''), quickReply: qr(b) }]);
+  return true;
+}
+/* 油資表某天某人的加油（整格換掉，0＝清掉） */
+function fuelGasSet(dk, payer, amt) {
+  const d = parseYmd(dk), loc = fuelRow(d, fuelPeriods());
+  if (!loc) throw new Error(md(d) + ' 不在油資月分頁的期間內');
+  loc.sheet.getRange(loc.row, FUEL_PAYER_COL[payer]).setValue(amt || '');
+  SpreadsheetApp.flush();
+  milesDirty();
+  try { fuelViewRefresh(); } catch (e) { /* ignore */ }
 }
 function lineWork(ev, raw) {
   let cust = normCustomer(raw), byMach = null;
@@ -246,6 +267,13 @@ function lineWorkMsg(tok, tk, raw, more) {
 function lineDoPostback(ev) {
   const d = String((ev.postback && ev.postback.data) || ''), p = d.split('|');
   if (p[0] === 'mu') { ledgerClear([Number(p[1])]); moneyWrote(); return reply(ev, '↩️ 刪掉了'); }
+  if (p[0] === 'gu') { // ⛽ gu|日期|金額：加油改回／改成
+    const lock = LockService.getScriptLock(), v = Math.round(Number(p[2])) || 0;
+    lock.waitLock(20000);
+    try { fuelGasSet(p[1], '本人', v); } finally { lock.releaseLock(); }
+    snapDirty();
+    return reply(ev, v ? '✓ 今天加油改成 $' + v.toLocaleString() : '↩️ 加油清掉了');
+  }
   if (p[0] === 'mq') { // 🌙 晚安卡補記：mq|項目|金額|日期，或 mq|ok
     if (p[1] === 'ok') return reply(ev, '好，今天的帳收好了 🌙 晚安');
     const r = ledgerAdd([{ date: p[3] || logDate(), io: '支出', cat: '飲食', item: p[1], amount: p[2], src: 'LINE' }]);
@@ -898,15 +926,9 @@ function dashActCore(a) {
       if (!r && a.item) r = rows.filter(function (x) { return x.date === dk && x.item === a.item && x.amount === Number(a.amount); }).slice(-1)[0];
       if (r) ledgerClear([r.row]);
     } else if (a.act === 'gas') {
-      const d = parseYmd(String(a.date || logDate()).slice(0, 10));
-      const loc = fuelRow(d, fuelPeriods());
-      if (!loc) throw new Error(md(d) + ' 不在油資月分頁的期間內');
       const payer = FUEL_PAYER_COL[a.payer] ? a.payer : '本人';
       const amt = Math.round(Number(String(a.amount || '').replace(/[^\d.]/g, ''))) || 0;
-      loc.sheet.getRange(loc.row, FUEL_PAYER_COL[payer]).setValue(amt || '');
-      SpreadsheetApp.flush();
-      milesDirty();
-      try { fuelViewRefresh(); } catch (e) { /* ignore */ }
+      fuelGasSet(String(a.date || logDate()).slice(0, 10), payer, amt);
     } else if (a.act === 'advance') {
       advanceSave(String(a.date || logDate()).slice(0, 10), arr(a.list));
     } else if (a.act === 'zero') {
@@ -1582,6 +1604,7 @@ function dashSnapRefresh(e) {
 function dashSnapTick() {
   try { if (!prop('CFG')) cfgP('SPREADSHEET_ID'); } catch (e) { /* ignore */ }
   try { menuEnsure(); } catch (e) { /* ignore */ }
+  try { stockNewsTick(); } catch (e) { console.warn('持股新聞 ' + e); }
   const c = CacheService.getScriptCache(), w = c.get('dsnap_w') || '', bw = c.get('dsnap_bw');
   const n = Number(c.get('dsnap_n') || 0), age = Date.now() - Number(c.get('dsnap_at') || 0), day = c.get('dsnap_day');
   if (n && bw !== null && bw === w && age < 60 * 60000 && day === logDate() && (c.get('dsnap_cv') || '') === (prop('CODE_VER') || '')) return;
@@ -1655,7 +1678,10 @@ function autoUpdate(want) {
     const v = api('post', '/versions', { description: 'auto ' + ver }).versionNumber;
     api('put', '/deployments/' + dep, { deploymentConfig: { scriptId: id, versionNumber: v, manifestFileName: 'appsscript', description: 'auto ' + ver } });
     PropertiesService.getScriptProperties().setProperties({ CODE_VER: ver, CODE_AT: nowStr(), CODE_N: String((Number(prop('CODE_N')) || 1) + 1) });
-    if (v >= 185) alertMe('自動更新', '版本數已經到 ' + v + '（Google 上限 200），請到 Apps Script「部署 → 管理部署」旁的版本紀錄刪掉舊版本');
+    try { // 上限 200 算的是「留著的版本」；v 是流水號，刪掉舊的也不會變小，所以要真的數
+      const kept = (api('get', '/versions?pageSize=200').versions || []).length;
+      if (kept >= 185) alertMe('自動更新', '留著的版本已經有 ' + kept + ' 個（Google 上限 200），請到 Apps Script「專案記錄」刪掉舊版本');
+    } catch (e) { console.warn('數版本數失敗（不影響更新）：' + e); }
     return { ok: true, updated: 1, ver: ver, v: v };
   } catch (err) {
     alertMe('自動更新後台', err);
@@ -2511,9 +2537,10 @@ function stockInfoRefresh() {
     { u: 'https://www.tpex.org.tw/openapi/v1/tpex_exright_prepost', t: 'div' },  // 💵 除權除息預告（上櫃）
   ];
   const divNew = {};
+  const oldS = stockInfoRead().s || {};
   hold.forEach(function (h) {
-    const q = (h.n ? '"' + h.n + '"' : h.c) + ' ' + (/^00/.test(h.c) ? 'ETF' : '股價 OR 營收 OR 股票');
-    reqs.push({ u: 'https://news.google.com/rss/search?q=' + encodeURIComponent(q + ' when:7d') + '&hl=zh-TW&gl=TW&ceid=TW:zh-Hant', t: 'news', c: h.c });
+    if (oldS[h.c] && oldS[h.c].news) out.s[h.c].news = oldS[h.c].news; // 這次抓不到就先留上次的
+    reqs.push({ u: stockNewsUrl(h), t: 'news', c: h.c, h: h });
   });
   let res = [];
   try { res = UrlFetchApp.fetchAll(reqs.map(function (r) { return { url: r.u, muteHttpExceptions: true, headers: { 'User-Agent': 'Mozilla/5.0' } }; })); } catch (e) { console.warn('公司資料抓取 ' + e); return; }
@@ -2522,11 +2549,7 @@ function stockInfoRefresh() {
     if (!r || r.getResponseCode() !== 200) { console.warn(R.u + ' → ' + (r ? r.getResponseCode() : 'x')); return; }
     try {
       if (R.t === 'news') {
-        const items = XmlService.parse(r.getContentText()).getRootElement().getChild('channel').getChildren('item');
-        out.s[R.c].news = items.slice(0, 4).map(function (it) {
-          const t = it.getChildText('title') || '', src = it.getChildText('source') || '', d = new Date(it.getChildText('pubDate') || '');
-          return { t: src && t.slice(-(src.length + 3)) === ' - ' + src ? t.slice(0, -(src.length + 3)) : t, s: src, u: it.getChildText('link') || '', d: isNaN(d) ? '' : fmt(d, 'M/d HH:mm') };
-        });
+        out.s[R.c].news = stockNewsParse(r.getContentText(), R.h);
         return;
       }
       JSON.parse(r.getContentText()).forEach(function (o) {
@@ -2548,8 +2571,49 @@ function stockInfoRefresh() {
     } catch (e) { console.warn('解析失敗 ' + R.u + ' ' + e); }
   });
   out.div = divFill(divMerge(divNew, hold));
+  out.nat = out.at;
   stockInfoSheet().getRange(2, 1).setValue(JSON.stringify(out));
+  PropertiesService.getScriptProperties().setProperty('NEWS_AT', String(Date.now()));
   return out;
+}
+/* 📰 持股新聞：7～23 點每 3 小時抓一次（掛在 5 分鐘的 dashSnapTick 上，不多開觸發器），只換新聞，營收／本益比／股利不動。
+ * Google 照相關度排，所以整份拿來：濾掉行情網頁和排行榜、標題要有股票名字或代號，再照時間取最新 5 則 */
+const NEWS_JUNK = /委[買賣]前\s*\d+\s*名|個股概覽|持股明細|[-－]\s*持股\s*[-－]|熱門話題|爆料同學會|排行榜|成交量\s*TOP|(即時)?(股價|行情|走勢圖)\s*([-－|｜]|$)/i;
+function stockNewsUrl(h) {
+  const q = (h.n ? '"' + h.n + '"' : h.c) + ' ' + (/^00/.test(h.c) ? 'ETF' : '股價 OR 營收 OR 股票');
+  return 'https://news.google.com/rss/search?q=' + encodeURIComponent(q + ' when:7d') + '&hl=zh-TW&gl=TW&ceid=TW:zh-Hant';
+}
+function stockNewsParse(xml, h) {
+  const seen = {}, lim = Date.now() - 7 * 864e5;
+  return XmlService.parse(xml).getRootElement().getChild('channel').getChildren('item').map(function (it) {
+    const t = it.getChildText('title') || '', src = it.getChildText('source') || '';
+    return { t: src && t.slice(-(src.length + 3)) === ' - ' + src ? t.slice(0, -(src.length + 3)) : t, s: src, u: it.getChildText('link') || '', at: new Date(it.getChildText('pubDate') || '').getTime() };
+  }).filter(function (x) {
+    if (!(x.at >= lim) || NEWS_JUNK.test(x.t) || !((h.n && x.t.indexOf(h.n) >= 0) || x.t.indexOf(h.c) >= 0) || seen[x.t]) return false;
+    seen[x.t] = 1; return true;
+  }).sort(function (a, b) { return b.at - a.at; }).slice(0, 5)
+    .map(function (x) { return { t: x.t, s: x.s, u: x.u, d: fmt(new Date(x.at), 'M/d HH:mm') }; });
+}
+function stockNewsTick() {
+  const last = Number(prop('NEWS_AT')) || 0, now = Date.now(), hr = Number(Utilities.formatDate(new Date(), CONFIG.TZ, 'H'));
+  if (last && (hr < 7 || now - last < 3 * 3600000)) return;
+  const ps = PropertiesService.getScriptProperties();
+  ps.setProperty('NEWS_AT', String(now)); // 先記，抓到一半又被叫也不會重抓
+  const hold = assetHold().filter(function (h) { return !/^AU\d{4}$/.test(h.c); });
+  if (!hold.length) return;
+  const got = {};
+  try {
+    UrlFetchApp.fetchAll(hold.map(function (h) { return { url: stockNewsUrl(h), muteHttpExceptions: true, headers: { 'User-Agent': 'Mozilla/5.0' } }; })).forEach(function (r, i) {
+      if (r.getResponseCode() === 200) try { got[hold[i].c] = stockNewsParse(r.getContentText(), hold[i]); } catch (e) { console.warn('新聞解析 ' + e); }
+    });
+  } catch (e) { console.warn('新聞抓取 ' + e); }
+  if (!Object.keys(got).length) { ps.setProperty('NEWS_AT', String(now - 2.5 * 3600000)); return; } // 全部沒抓到：半小時後再試
+  const o = stockInfoRead(); // 抓完才讀，別的地方剛寫的不會被蓋掉
+  o.s = o.s || {};
+  hold.forEach(function (h) { if (got[h.c]) { o.s[h.c] = o.s[h.c] || { n: h.n, etf: /^00/.test(h.c) }; o.s[h.c].news = got[h.c]; } });
+  o.nat = nowStr();
+  stockInfoSheet().getRange(2, 1).setValue(JSON.stringify(o));
+  snapDirty();
 }
 /* 💵 接下來的股利：預告表只列最近的，舊的（除息過了、還沒領）從上次存的留著 60 天；
  * 股數在除息日前照現在持股更新，除息日過了就凍結（之後賣掉也算當時的股數） */
@@ -2989,23 +3053,6 @@ function isFixedSpend(e) {
   return e.cat === '固定' || FIXED_ITEMS.indexOf(e.item) >= 0 || priv('fixed', []).indexOf(e.item) >= 0 || (e.item === '停車' && e.amount >= 1000) || (e.item === '訂閱' && e.amount >= 550 && e.amount <= 750);
 }
 
-/* 🚬 菸錢預留（跟 App 一樣）：SMOKE_START 起每月先撥 SMOKE_MON，買菸從預留扣、不算生活花費；不夠的差額才算進當月生活花費 */
-function smokeCfg() { return priv('smoke', { mon: 0, start: '9999-12' }); }
-function isSmokeSpend(e) { return e.io === '支出' && /菸/.test(e.item || '') && e.date.slice(0, 7) >= smokeCfg().start; }
-function smokeFund(ym, all) {
-  all = (all || ledgerRows()).filter(function (e) { return e.src !== LEDGER_FUEL_SRC && isSmokeSpend(e); });
-  const SMOKE_START = smokeCfg().start, SMOKE_MON = Number(smokeCfg().mon) || 0;
-  if (ym < SMOKE_START) return { bal: 0, over: 0, used: 0, res: 0 };
-  let bal = 0, m = SMOKE_START, o = null;
-  while (m <= ym) {
-    const mm = m, u = all.filter(function (e) { return e.date.slice(0, 7) === mm; }).reduce(function (a, e) { return a + e.amount; }, 0), have = bal + SMOKE_MON;
-    bal = Math.max(0, have - u);
-    if (m === ym) o = { bal: bal, over: Math.max(0, u - have), used: u, res: SMOKE_MON };
-    const y = Number(m.slice(0, 4)), mo = Number(m.slice(5));
-    m = mo === 12 ? (y + 1) + '-01' : y + '-' + ('0' + (mo + 1)).slice(-2);
-  }
-  return o;
-}
 
 function moneyData(dateStr) {
   const d = parseYmd(String(dateStr || '').slice(0, 10)) || parseYmd(logDate());
@@ -3045,12 +3092,11 @@ function moneyData(dateStr) {
   // 本月各類別、上個月同期
   // catSum＝本月各類別「不含固定支出」（App 首頁、Scriptable、LINE 的「花在哪」都看這個）；catAll＝含固定
   const catSum = {}, catAll = {};
-  let fixOut = 0, smokeOut = 0;
+  let fixOut = 0;
   monRows.forEach(function (e) {
     if (e.io !== '支出') return;
     catAll[e.cat] = (catAll[e.cat] || 0) + e.amount;
     if (isFixedSpend(e)) { fixOut += e.amount; return; }
-    if (isSmokeSpend(e)) { smokeOut += e.amount; return; } // 菸錢從預留出，不算「花在哪」
     catSum[e.cat] = (catSum[e.cat] || 0) + e.amount;
   });
   const lm = new Date(d.getFullYear(), d.getMonth() - 1, 1);
@@ -3065,7 +3111,7 @@ function moneyData(dateStr) {
   }
   return {
     recent: recent,
-    week: week, catSum: catSum, catAll: catAll, fixOut: fixOut, smokeOut: smokeOut, smoke: smokeFund(mon, all), lastSame: lastSame, totalDays: total,
+    week: week, catSum: catSum, catAll: catAll, fixOut: fixOut, lastSame: lastSame, totalDays: total,
     date: key, label: md(d), isToday: key === logDate(),
     prev: ymd(addDays(d, -1)), next: key < logDate() ? ymd(addDays(d, 1)) : '',
     cats: cats, top: top,
@@ -3607,8 +3653,8 @@ function fixBillsB() {
 /* 本月還能花：薪水 − 固定清單 − 已花的生活花費，÷ 剩幾天（含今天） */
 function budgetB() {
   const m = moneyData(logDate()), F = fixBillsB();
-  const S = m.smoke, life = m.monthOut - m.fixOut - m.smokeOut + S.over, can = Number(priv('salary', 0)) - F.tot - S.res, left = can - life, dl = m.daysInMonth - m.dayOfMonth + 1;
-  return { m: m, F: F, S: S, life: life, can: can, left: left, dl: dl, day: Math.floor(left / dl) };
+  const life = m.monthOut - m.fixOut, can = Number(priv('salary', 0)) - F.tot, left = can - life, dl = m.daysInMonth - m.dayOfMonth + 1;
+  return { m: m, F: F, life: life, can: can, left: left, dl: dl, day: Math.floor(left / dl) };
 }
 function cardLeft() {
   // 融想花就花：只講數字，不警告、不預估月底、不用紅字（2026-12-16）
@@ -3621,7 +3667,7 @@ function cardLeft() {
     kvRow('已花生活費', '$' + B.life.toLocaleString()),
     kvRow('今天花了', '$' + m.dayOut.toLocaleString()),
     kvRow('平均每天可以用', '$' + Math.max(0, B.day).toLocaleString() + '・剩 ' + B.dl + ' 天'),
-    fx('可花＝已扣固定 $' + B.F.tot.toLocaleString() + '、菸錢預留・🚬 預留還有 $' + B.S.bal.toLocaleString(), { size: 'xxs', color: C.gray, margin: 'sm', wrap: true }),
+    fx('可花＝已扣固定 $' + B.F.tot.toLocaleString(), { size: 'xxs', color: C.gray, margin: 'sm', wrap: true }),
   ];
   return fcard({ money: true, eyebrow: 'BUDGET・本月還能花', title: B.left >= 0 ? '還能花 $' + B.left.toLocaleString() : '已花 $' + B.life.toLocaleString(), sub: (t.getMonth() + 1) + ' 月・剩 ' + B.dl + ' 天（含今天）', body: body, alt: '本月還能花 $' + B.left, button: goBtn('打開花費頁', 'rec') });
 }
