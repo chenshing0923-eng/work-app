@@ -2078,6 +2078,11 @@ body .cal2 .d.sel{outline:3px solid #1F5FA8!important;outline-offset:1px}.iob{sc
 .wrpc em{font-style:normal;font-size:11.5px;color:#a8977f}.wrpn{margin-top:auto;font-size:11.5px;color:#a8977f;text-align:right}
 @media(min-width:900px){.wrpc{min-height:0}}
 .wrp0{display:flex;justify-content:space-between;width:100%;margin:10px 0;padding:10px 16px;border-radius:14px;border:1px solid rgba(181,101,43,.3);background:rgba(255,255,255,.85);font-size:14px;font-weight:700;color:#5b4a3a;cursor:pointer}.wrp0 span{color:#B5652B;font-weight:600}
+/* v237 同一天的事一件一行 */
+d-l{display:block;position:relative;padding-left:.85em}d-l+d-l{margin-top:4px}d-l::before{content:'・';position:absolute;left:-.12em}
+.wkc.mini .wkm:has(d-l){display:flex!important;align-items:baseline}.wkc.mini .wkm:has(d-l)>i{flex:none}.wkc.mini .wkm:has(d-l)>span{min-width:0}.wkm d-l{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.wkm d-l+d-l{margin-top:2px}
+.wkst d-l{overflow:hidden;text-overflow:ellipsis}.wkst d-l+d-l{margin-top:1px}
+.tl .hs.ln{display:block;position:relative;padding-left:.85em;white-space:pre-line}.tl .hs.ln::before{content:'・';position:absolute;left:-.12em}.tl .hs.ln+.hs.ln{margin-top:4px}.tl .hs.br{white-space:pre-line}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -2109,7 +2114,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v236',APP_NAME='工作整理區';
+var APPV='v237',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -2407,7 +2412,7 @@ function lingJudge(t,col){var wd=waitDays(t),id=idleDays(t),od=t.due&&t.due<D.to
 function wkMini(t,col){var h=histReal(t).slice(-1)[0],m=mailOf(t),di=dueInfo(t.due),n=wkUpN(t),uw=col==='wait'?[5,10]:[4,7],lv=lingJudge(t,col).lv,
     r=col==='park'?'<i class="wkr t">擱置到期</i>':t.due?'<i class="wkr sch'+(t.due<D.today?' r':di.k==='today'?' t':'')+'">'+(t.due<D.today?'逾期 ':'')+esc(di.t)+'</i>':t.mat?'<i class="wkr t">時間到了</i>':n>=uw[0]&&!/^park/.test(col)?'<i class="wkr ux '+(n>=uw[1]?'r':'w')+'">'+n+' 天沒更新</i>':'';
   return '<div class="wkc mini lv'+lv+(t.red?' urg':'')+'" data-drag="'+t.id+'" data-pk="'+t.id+'"><div class="wkt" onclick="pick(\'t:'+t.id+'\')"><div class="wkr1"><div class="wkr1t"><b>'+esc(t.short||shortOf(t.title))+'</b>'+(isNew(t)||(m&&m.fresh)?'<i class="dotn" title="新的"></i>':'')+'</div>'+(r?'<span class="wkrs">'+r+'</span>':'')+'</div>'+
-    (h?'<div class="wkm" title="'+esc(plainH(h))+'"><i>'+(h.d?esc(md(h.d)):'')+'</i>'+esc(dayTx(t,dayLast(t)))+'</div>':'')+'</div></div>';}
+    (h?'<div class="wkm" title="'+esc(plainH(h))+'"><i>'+(h.d?esc(md(h.d)):'')+'</i><span>'+dayLi(t,dayLast(t))+'</span></div>':'')+'</div></div>';}
 function wkCard(t,col){if(!wkFull())return wkMini(t,col);var WD=WIDE(),m=mailOf(t),wd=waitDays(t),di=dueInfo(t.due),id=t.id,b=[],acts=[];
   if(t.red)b.push('<i class="wb r">急</i>');if(isNew(t))b.push('<i class="wb n">NEW</i>');if(m&&m.fresh)b.push('<i class="wb m">📧 新信</i>');
   if(looksDone(t))b.push('<i class="wb ok">好像做完了</i>');var atn=(((D.mlink||{}).fl||{})[t.id]||[]).length;if(atn)b.push('<i class="wb" title="附件存在電腦裡">📎 '+atn+'</i>');var rpg=rpTag(t);if(rpg)b.push(rpg);var rt=[],un=wkUpN(t),uw=col==='wait'?[5,10]:[4,7];
@@ -2420,7 +2425,7 @@ function wkCard(t,col){if(!wkFull())return wkMini(t,col);var WD=WIDE(),m=mailOf(
   var J=lingJudge(t,col);
   var cu=t.customer||'其他';
   return '<div class="wkc lv'+J.lv+'" data-pk="'+id+'"><div class="wkt" onclick="pick(\'t:'+id+'\')"><div class="wkr1"><span class="wcu" style="--h:'+hue(cu)+'">'+esc(cu)+'</span><div class="wkr1t"><b>'+esc(t.short||shortOf(t.title))+'</b>'+wkMachSmall(t)+'</div>'+(rt.length?'<span class="wkrs">'+rt.join('')+'</span>':'')+'</div>'+
-    '<div class="wks">'+wkStageTag(t,col)+qPill(t)+'<span class="wkst">'+esc(dayTx(t,dayLast(t),plainH)||(m?m.sum||m.subj:'')||'')+'</span>'+wkUp(t)+'</div>'+(b.length?'<div class="wkb">'+b.join('')+'</div>':'')+(J.say?'<div class="wkl">🧚 '+J.say+'</div>':'')+'</div>'+
+    '<div class="wks">'+wkStageTag(t,col)+qPill(t)+'<span class="wkst">'+(dayLi(t,dayLast(t),plainH)||esc((m?m.sum||m.subj:'')||''))+'</span>'+wkUp(t)+'</div>'+(b.length?'<div class="wkb">'+b.join('')+'</div>':'')+(J.say?'<div class="wkl">🧚 '+J.say+'</div>':'')+'</div>'+
     (acts.length?'<div class="wka">'+acts.map(function(a){return '<button class="'+a[2]+'" onclick="'+a[1]+'">'+a[0]+'</button>';}).join('')+'</div>':'')+'</div>';}
 /* 👁️ 偷看最新進度（v204，Linear Peek 的點子，融選的）：電腦滑過工作頁卡片 0.3 秒 → 旁邊出現最新 4 行進度＋寫進度／催過了／打開全部；
  * 手機長按卡片。不 render，直接放一個 #peek（在頁面上浮著，滑鼠移開就收），不是彈窗 */
@@ -6514,12 +6519,12 @@ function zCal(){var m=U.zm||D.today.slice(0,7),y=+m.slice(0,4),mo=+m.slice(5),f=
 function zMove(n){var m=(U.zm||D.today.slice(0,7)).split('-');U.zm=ymd(new Date(+m[0],+m[1]-1+n,1)).slice(0,7);if(U.zm===D.today.slice(0,7))U.zm='';U.zd='';render();}
 /* 點一天：去了哪裡（沒記可以補）、那天動過的事、排的事、同客戶可以順便處理的事 */
 function zDay(d){var G=zGone(d),P=d>=D.today?zPlan(d):[],all=(D.tracking||[]).concat(D.wmat||[],D.parked||[],D.watch||[]),g=G&&zDest(G[0]),h='',seen={},
-    row=function(t,x){return '<button class="zr" onclick="pick(\'t:'+t.id+'\')"><b style="--h:'+hue(t.customer||'其他')+'">'+esc(t.customer||'其他')+'</b><span>'+esc(t.short||shortOf(t.title))+(x?'<small>'+esc(x)+'</small>':'')+'</span></button>';};
+    row=function(t,x,li){return '<button class="zr" onclick="pick(\'t:'+t.id+'\')"><b style="--h:'+hue(t.customer||'其他')+'">'+esc(t.customer||'其他')+'</b><span>'+esc(t.short||shortOf(t.title))+(x?'<small>'+(li?x:esc(x))+'</small>':'')+'</span></button>';};
   h+='<div class="zdh"><h3>'+esc(mdw(d))+'</h3><button aria-label="關掉" onclick="U.zd=\'\';render()">×</button></div>';
   if(d<=D.today){var ed=U.zed===d||(!G&&zMiss(d)),ds=(D.dests||[]);
     if(G)h+='<p class="zgo">'+(g?'去了 <b>'+esc(G[0].replace(/^🏠\s*|^🏖️\s*/,''))+'</b>'+(+G[1]?'・'+G[1]+' km':''):'沒出門')+(D.fuelReady&&d>=add(D.today,-35)?'<button onclick="U.zed=U.zed===\''+d+'\'?\'\':\''+d+'\';render()">改</button>':'')+'</p>';
     if(ed&&D.fuelReady&&ds.length)h+='<select class="zse" aria-label="這天去了哪裡" onchange="zSet(\''+d+'\',this.value)"><option value="">'+(G?'改成…':d===D.today?'今天去了哪裡？':'這天沒記，補選去了哪裡')+'</option>'+ds.map(function(x){return '<option value="'+esc(x)+'">'+esc(x==='🌴🌴🌴'?'沒出門':x)+'</option>';}).join('')+'</select>';
-    var T=[];all.forEach(function(t){var L=histReal(t).filter(function(x){return x.d===d;});if(L.length){T.push(row(t,dayTx(t,L)));seen[t.id]=1;}});
+    var T=[];all.forEach(function(t){var L=histReal(t).filter(function(x){return x.d===d;});if(L.length){T.push(row(t,dayLi(t,L),1));seen[t.id]=1;}});
     (D.logs||[]).forEach(function(l){if(l.d===d&&!(l.tid&&seen[l.tid]))T.push('<div class="zr"><b style="--h:'+hue(l.c||'其他')+'">'+esc(l.c||'其他')+'</b><span>'+esc(cutS(l.t,30))+'</span></div>');});
     if(T.length)h+='<h4>那天的事</h4>'+T.join('');}
   var SK=zStk(d);if(SK.length)h+='<h4>股票</h4>'+SK.map(function(x){return '<button class="zsk" onclick="go(\'stock\')">'+esc(x.t)+(x.n?'<small>'+esc(x.n)+'</small>':'')+'</button>';}).join('');
@@ -6541,6 +6546,9 @@ function cutS(x,n){n=n||26;var ng=/[不沒未無壞]|維修後測試正常|警�
 function briefH(t,h){var x=plainH(h),hb=((D.ling||{})[t.id]||{}).hb||{};return hb[(h.d?md(h.d):'')+'|'+x.slice(0,10)]||cutS(x);}
 function dayG(L){var o=[];L.forEach(function(h){var g=o[o.length-1];if(g&&h.d&&g.d===h.d)g.a.push(h);else o.push({d:h.d,a:[h]});});return o;}
 function dayTx(t,a,f){var s=[];a.forEach(function(h){var x=(f?f(h):!wkFull()?briefH(t,h):plainH(h)).replace(/[。；;]$/,'');if(x&&s.indexOf(x)<0)s.push(x);});return s.join('；');}
+/* 同一天有兩件以上：一件一行（融 12/30）。只給畫面用，週報那種純文字還是 dayTx。原文裡的「；」也分開；at(h) 可以給那一行加屬性 */
+function dayLi(t,a,f,at,max){var o=[],seen=[];a.forEach(function(h){(f?f(h):!wkFull()?briefH(t,h):plainH(h)).split(/[；\n]+/).forEach(function(x){x=x.trim().replace(/[。；;]$/,'');if(x&&seen.indexOf(x)<0){seen.push(x);o.push({x:max&&x.length>max?x.slice(0,max)+'…':x,h:h});}});});
+  return o.length<2?(o[0]?esc(o[0].x):''):o.map(function(l){return '<d-l'+(at?at(l.h):'')+'>'+esc(l.x)+'</d-l>';}).join('');}
 function dayLast(t){return (dayG(histReal(t)).slice(-1)[0]||{}).a||[];}
 function histReal(t){return workHist(t).filter(function(x){return !RPL.test(String(x.t))&&x.t!=='排這天處理'&&String(x.t||'').trim();});}
 function wkFull(){return !NX||!!lsGet('wa_full',0);}
@@ -7339,7 +7347,7 @@ function pkHtml(t){var col=t.ball==='wait'?'wait':'me',H=dayG(histReal(t)).slice
   meta=[wkStageTag(t,col),qPill(t)].join('')+(t._m?'<span class="pkm">'+esc(t._m)+'</span>':''),m=rwMail(t),off=/^(park|watch|mat)$/.test(t.ball||'');
   var one=m&&m.sub?mlOne(Object.assign({},m,{t:pkWd(m.t)})):'<p class="pke">還沒有對到這件事的信</p>';
   return '<div class="pqw l"><div class="pkt"><span class="pkc" style="--h:'+hue(t.customer||'其他')+'">'+esc(t.customer||'其他')+'</span>'+esc(t.short||shortOf(t.title))+'</div>'+(meta?'<div class="pkmeta">'+meta+'</div>':'')+
-    '<h5>最近更新</h5>'+(H.length?'<div class="pkh">'+H.map(function(x){var tx=dayTx(t,x.a);return '<div><b>'+(x.d?mdw(x.d):'')+'</b><span>'+esc(tx.length>140?tx.slice(0,140)+'…':tx)+'</span></div>';}).join('')+'</div>':'<p class="pke">還沒有進度紀錄</p>')+
+    '<h5>最近更新</h5>'+(H.length?'<div class="pkh">'+H.map(function(x){return '<div><b>'+(x.d?mdw(x.d):'')+'</b><span>'+dayLi(t,x.a,null,null,140)+'</span></div>';}).join('')+'</div>':'<p class="pke">還沒有進度紀錄</p>')+
     '<div class="pkml"><h5>最近一封信</h5>'+one+'</div>'+
     '<div class="pkft">'+(off?'':'<div class="pkx" role="button" tabindex="0">'+IC2.plus+'<span>填更新</span></div>')+(m&&m.sub?'<button onclick="rwTask(\''+t.id+'\',\'reply\')">回信</button>':'')+'<button onclick="pick(\'t:'+t.id+'\')">打開 ›</button></div></div>'+
     '<div class="pqw r" hidden></div>';};
@@ -7401,13 +7409,13 @@ function pkRe(t){var e=document.getElementById('peek'),A=e.children[0],B=e.child
   var q=B.querySelector('.pqset');if(q)q.outerHTML=pqRows(t,0);var i=document.getElementById('pkIn');if(i)i.value='';B.querySelectorAll('.pqd small').forEach(function(s){s.textContent=pkWd(s.textContent);});
   PK.card=document.querySelector('[data-pk="'+t.id+'"]')||PK.card;if(e.classList.contains('mob'))return;
   var a=A.offsetTop,ih=innerHeight;if(e.classList.contains('st')){var y=Math.max(8,Math.min(a,ih-18-A.offsetHeight-B.offsetHeight));A.style.top=y+'px';B.style.top=(y+A.offsetHeight+10)+'px';}else A.style.top=Math.max(8,Math.min(a,ih-8-A.offsetHeight))+'px';if(window.gLens)gLens(e);}
-function histMini(t){var G=dayG(histReal(t)),n=G.length,sh=G.slice(-4);return n?'<div class="hmi">'+sh.map(function(g,i){var li=g.a[g.a.length-1],ix=workHist(t).filter(function(x){return !RPL.test(String(x.t));}).indexOf(li);return '<div class="'+(i<sh.length-1?'':'n')+(ix>=0?' hck':'')+'"'+(ix>=0?' onclick="histEdit(\''+t.id+'\','+ix+');"':'')+' title="'+esc(g.a.map(plainH).join('；'))+'"><i>'+(g.d?esc(md(g.d)):'')+'</i><span>'+esc(dayTx(t,g.a))+'</span></div>';}).join('')+'</div>':'<div class="empty">還沒有進度紀錄</div>';};
+function histMini(t){var G=dayG(histReal(t)),n=G.length,sh=G.slice(-4);return n?'<div class="hmi">'+sh.map(function(g,i){var W=workHist(t).filter(function(x){return !RPL.test(String(x.t));}),ix=W.indexOf(g.a[g.a.length-1]);return '<div class="'+(i<sh.length-1?'':'n')+(ix>=0?' hck':'')+'"'+(ix>=0?' onclick="histEdit(\''+t.id+'\','+ix+');"':'')+' title="'+esc(g.a.map(plainH).join('；'))+'"><i>'+(g.d?esc(md(g.d)):'')+'</i><span>'+dayLi(t,g.a,null,function(h){var k=W.indexOf(h);return k<0?'':' onclick="event.stopPropagation();histEdit(\''+t.id+'\','+k+')"';})+'</span></div>';}).join('')+'</div>':'<div class="empty">還沒有進度紀錄</div>';};
 function histHtml(t){var L=workHist(t).filter(function(x){return !RPL.test(String(x.t));});L.forEach(function(x,i){x._i=i;});
   var h=dayG(L).map(function(g){var ed=g.a.some(function(x){return U.he&&U.he.id===t.id&&U.he.i===x._i;}),many=g.a.length>1;
     return '<div class="ti k-'+g.a[g.a.length-1].k+(ed?' hed':'')+'"><span class="d">'+(g.d?esc(mdw(g.d)):'')+'</span>'+g.a.map(function(x,j){var i=x._i;
       if(U.he&&U.he.id===t.id&&U.he.i===i)return '<textarea id="hedt" rows="3" oninput="if(U.he)U.he.v=this.value">'+esc(U.he.v)+'</textarea><div class="hedb"><button class="ok" onclick="histSave(\''+t.id+'\','+i+')">儲存</button><button onclick="U.he=null;render()">取消</button><button class="del'+(U.he.del?' on':'')+'" onclick="histDel(\''+t.id+'\','+i+')">'+(U.he.del?'確定刪掉這句？':'🗑 刪掉')+'</button></div>';
       var tx=many?String(x.t||'').replace(/^(進度|處理)[：:]\s*/,'').replace(/[。；;]$/,''):x.t;
-      return '<span class="hs">'+esc(tx)+(x.k!=='new'&&String(x.t||'').trim()?'<button class="hedit" title="改這一句" aria-label="改這一句" onclick="histEdit(\''+t.id+'\','+i+')">'+(many?'✏️':'✏️ 改')+'</button>':'')+(j<g.a.length-1?'；':'')+'</span>';}).join('')+'</div>';}).join('');
+      return '<span class="hs'+(many?' ln':/；/.test(tx)?' br':'')+'">'+esc(String(tx||'').replace(/；\s*(?=.)/g,'\n'))+(x.k!=='new'&&String(x.t||'').trim()?'<button class="hedit" title="改這一句" aria-label="改這一句" onclick="histEdit(\''+t.id+'\','+i+')">'+(many?'✏️':'✏️ 改')+'</button>':'')+'</span>';}).join('')+'</div>';}).join('');
   return h?'<div class="tl">'+h+'</div>':'<div class="empty">還沒有進度紀錄</div>';};
 
 /* 🔧 修好了要寫做了什麼（融 12/24）：先寫動作，再按結果 →「更換Z軸馬達，維修後測試正常」。開頭字照他寫過的維修紀錄 */
