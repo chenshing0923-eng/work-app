@@ -3644,7 +3644,7 @@ function fixBillsB() {
   const p1 = ymd(new Date(y, m - 2, 1)).slice(0, 7), p2 = ymd(new Date(y, m - 3, 1)).slice(0, 7);
   const all = ledgerRows().filter(function (e) { return e.io === '支出' && e.src !== LEDGER_FUEL_SRC && isFixedSpend(e); });
   const exp = {}, paid = {};
-  all.filter(function (e) { const k = e.date.slice(0, 7); return k === p1 || k === p2; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (e) { exp[fixName(e)] = e.amount; });
+  all.filter(function (e) { const k = e.date.slice(0, 7); return k === p1 || k === p2; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (e) { const k = fixName(e); if (!fixOff(k, e.date.slice(0, 7), ym)) exp[k] = e.amount; });
   all.filter(function (e) { return e.date.slice(0, 7) === ym; }).forEach(function (e) { const k = fixName(e); paid[k] = paid[k] || { a: 0, d: e.date }; paid[k].a += e.amount; if (exp[k] === undefined) exp[k] = e.amount; });
   const list = Object.keys(exp).map(function (k) { return { n: k, a: paid[k] ? paid[k].a : exp[k], due: priv('fix_due', {})[k] || 1, paid: !!paid[k], d: paid[k] ? paid[k].d : '' }; })
     .sort(function (a, b) { return a.paid !== b.paid ? (a.paid ? 1 : -1) : a.due - b.due; });
@@ -4061,6 +4061,8 @@ function bubble(color, eyebrow, title, sub, contents, eyeColor) {
 }
 
 /* 📌 今天到期的固定支出（到期日在「私人設定」fix_due，沒寫的算 1 號）：近 2 個月有的項目、這個月還沒記 → 早上提醒 */
+/* 停掉的固定支出：「私人設定」fix_off {名稱:'YYYY-MM'}＝從那個月起，之前的紀錄不再帶進來；之後又記了一筆就自動恢復（跟 App fixOff 一樣） */
+function fixOff(k, m, ym) { const o = priv('fix_off', {})[k]; return !!o && ym >= o && m < o; }
 function fixName(e) { return e.item === '停車' ? '停車月租' : e.item === '訂閱' ? 'Claude 訂閱' : e.item; }
 function fixDueToday() {
   try {
@@ -4068,7 +4070,7 @@ function fixDueToday() {
     const p1 = ymd(new Date(Number(ym.slice(0, 4)), Number(ym.slice(5)) - 2, 1)).slice(0, 7), p2 = ymd(new Date(Number(ym.slice(0, 4)), Number(ym.slice(5)) - 3, 1)).slice(0, 7);
     const fx0 = ledgerRows().filter(function (e) { return e.io !== '收入' && isFixedSpend(e); });
     const exp = {}, paid = {};
-    fx0.filter(function (e) { const m = e.date.slice(0, 7); return m === p1 || m === p2; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (e) { exp[fixName(e)] = e.amount; });
+    fx0.filter(function (e) { const m = e.date.slice(0, 7); return m === p1 || m === p2; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (e) { const k = fixName(e); if (!fixOff(k, e.date.slice(0, 7), ym)) exp[k] = e.amount; });
     fx0.filter(function (e) { return e.date.slice(0, 7) === ym; }).forEach(function (e) { paid[fixName(e)] = 1; });
     return Object.keys(exp).filter(function (k) { return !paid[k] && (priv('fix_due', {})[k] || 1) === dd; }).map(function (k) { return k + ' $' + exp[k].toLocaleString(); });
   } catch (e) { return []; }

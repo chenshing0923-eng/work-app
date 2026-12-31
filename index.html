@@ -2117,7 +2117,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v239',APP_NAME='工作整理區';
+var APPV='v240',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -5592,8 +5592,10 @@ function anaBudget(){var cur=(D.money&&D.money.budget)||'';var v=prompt('每個�
   D.money.budget=n;render();send({act:'budget',amount:n},n?'✓ 每月預算 '+money(n):'✓ 已取消預算');}
 /* 記帳第一頁上方：今天／本月生活花費＋股票今日漲跌（只給當天漲跌，不露總資產、股票總額） */
 /* 📌 本月固定：從近 2 個月的固定支出抓項目和金額，這個月記到就打勾（到期日在私人設定 fix_due，沒寫的算 1 號） */
+/* 停掉的固定支出：私人設定 fix_off {名稱:'YYYY-MM'}＝從那個月起，之前的紀錄不再帶進來；之後又記了一筆就自動恢復 */
+function fixOff(k,m,ym){var o=(PV.fix_off||{})[k];return !!o&&ym>=o&&m<o;}
 function fixBills(){var t=D.today,ym=t.slice(0,7),p1=add(ym+'-01',-1).slice(0,7),p2=add(p1+'-01',-1).slice(0,7),all=anaRows().filter(isFix),exp={},paid={};
-  all.filter(function(r){var m=r[0].slice(0,7);return m===p1||m===p2;}).sort(function(a,b){return a[0]<b[0]?-1:1;}).forEach(function(r){exp[fixName(r)]=r[4];});
+  all.filter(function(r){var m=r[0].slice(0,7);return m===p1||m===p2;}).sort(function(a,b){return a[0]<b[0]?-1:1;}).forEach(function(r){var k=fixName(r);if(!fixOff(k,r[0].slice(0,7),ym))exp[k]=r[4];});
   all.filter(function(r){return r[0].slice(0,7)===ym;}).forEach(function(r){var k=fixName(r);paid[k]=paid[k]||{a:0,d:r[0]};paid[k].a+=r[4];if(exp[k]===undefined)exp[k]=r[4];});
   var list=Object.keys(exp).map(function(k){return {n:k,a:paid[k]?paid[k].a:exp[k],due:FIX_DUE[k]||1,paid:!!paid[k],d:paid[k]?paid[k].d:''};});
   list.sort(function(a,b){return a.paid!==b.paid?(a.paid?1:-1):a.due-b.due;});
