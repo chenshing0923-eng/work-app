@@ -2082,6 +2082,10 @@ d-l{display:block;position:relative;padding-left:.85em}d-l+d-l{margin-top:4px}d-
 .wkc.mini .wkm:has(d-l){display:flex!important;align-items:baseline}.wkc.mini .wkm:has(d-l)>i{flex:none}.wkc.mini .wkm:has(d-l)>span{min-width:0}.wkm d-l{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.wkm d-l+d-l{margin-top:2px}
 .wkst d-l{overflow:hidden;text-overflow:ellipsis}.wkst d-l+d-l{margin-top:1px}
 .tl .hs.ln{display:block;position:relative;padding-left:.85em;white-space:pre-line}.tl .hs.ln::before{content:'・';position:absolute;left:-.12em}.tl .hs.ln+.hs.ln{margin-top:4px}.tl .hs.br{white-space:pre-line}
+/* v239 💵 連股利一起算 */
+.dvc .dvt{display:block;font-size:30px;font-weight:900;margin:2px 0 8px}.dvbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:rgba(0,0,0,.06)}.dvbar i{display:block;height:100%;flex:none;margin:0;border-radius:0}.dvbar .dvp{background:#c0392b}.dvbar .dvd{background:#B5652B}
+.dvl{display:flex;justify-content:space-between;font-size:13px;margin:6px 0 4px}.dvr{display:flex;align-items:baseline;gap:10px;padding:8px 0;border-top:1px dashed rgba(0,0,0,.1);font-size:14px}.dvr b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dvr small{font-size:12px;opacity:.7;white-space:nowrap}.dvr em{font-style:normal;font-weight:800;white-space:nowrap}
+.dvg{display:flex;align-items:center;gap:8px;font-size:13px;margin:8px 0 0}.dvg img{width:26px;height:26px;border-radius:50%;object-fit:cover}.dvh{display:block;font-size:11.5px;opacity:.85}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -2113,7 +2117,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v238',APP_NAME='工作整理區';
+var APPV='v239',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -5709,14 +5713,14 @@ function vkCheck(hold,mv){var I=((D.asset||{}).info||{}).s||{},B=[],G=[],nm=func
   return L.length?'<div class="vkx"><h2>靈兒看到的</h2>'+L.map(function(z){var x=z[1][2],t='<i class="'+z[0]+'"></i><span><b>'+z[1][0]+'</b><small>'+z[1][1]+'</small></span>';return x?'<button onclick="vkSel(\''+jsq(vkKey(x))+'\')">'+t+'</button>':'<div>'+t+'</div>';}).join('')+'</div>':'';}
 /* 一檔的細節 */
 function vkBuy(c,b){openBuy();U.form.c=c;U.form.b=b||U.form.b;render();focusLater('byC');}
-function vkOne(x,mv){var A=D.asset||{},S=((A.info||{}).s||{})[x.c]||{},R=S.rev,ch=x.p&&x.y?(x.p-x.y)/x.y*100:0,un=vkUn(x),pp=x.cost?((x.p||x.cost)/x.cost-1)*100:0,O=vkOut(x),p=x.p||x.cost,hd=stkHoldDays(x),i=(A.hold||[]).indexOf(x),u=stkUnit(x.c),fx=function(v){return (v>=1000?Math.round(v):Math.round(v*100)/100).toLocaleString();},
+function vkOne(x,mv){var dv1=dvOf(x),A=D.asset||{},S=((A.info||{}).s||{})[x.c]||{},R=S.rev,ch=x.p&&x.y?(x.p-x.y)/x.y*100:0,un=vkUn(x),pp=x.cost?((x.p||x.cost)/x.cost-1)*100:0,O=vkOut(x),p=x.p||x.cost,hd=stkHoldDays(x),i=(A.hold||[]).indexOf(x),u=stkUnit(x.c),fx=function(v){return (v>=1000?Math.round(v):Math.round(v*100)/100).toLocaleString();},
     lo=Math.min(x.cost,p,O.be),hi=Math.max(x.cost,p,O.be),sp=(hi-lo)||1,Z=function(v){return 8+(v-lo)/sp*84;},a=Z(x.cost),q=Z(p),
     tr=(A.buys||[]).map(function(t){return ['買',t];}).concat((A.sells||[]).map(function(t){return ['賣',t];})).filter(function(t){return t[1].c===x.c;}).sort(function(m,n){return m[1].d<n[1].d?1:-1;}),nw=nsList(S).slice(-3),f=[];
   if(R&&R.yoy!==null&&R.yoy!==undefined)f.push(['營收年增',vkPct(R.yoy,0),upc(R.yoy)]);if(S.pe)f.push(['本益比',S.pe,'']);if(S.dy)f.push(['殖利率',S.dy+'%','']);
   return '<div class="vko"><div class="vkh"><h2>'+esc(x.n||x.c)+'</h2><button class="vkz" aria-label="關掉" onclick="vkSel(\''+jsq(vkKey(x))+'\')">×</button></div><p class="vks">'+esc(x.c)+(x.b?'，'+esc(x.b):'')+'，抱 '+hd.n+(hd.known?'':'+')+' 天，占股票 '+(mv?Math.round(vkVal(x)/mv*100):0)+'%</p>'+
     '<div class="vkbig"><b class="'+upc(ch)+'">'+(x.p?x.p.toLocaleString():'—')+'</b><span class="'+upc(ch)+'">'+(ch>0?'▲ ':ch<0?'▼ ':'')+Math.abs(ch).toFixed(2)+'%</span></div>'+divToday(x)+(x.l?'<p class="vkn e">興櫃看今天均價。昨天均價 '+fx(x.y)+'，最後成交 '+fx(x.l)+'</p>':'')+
     '<div class="vkrg"><u></u><i class="'+upc(un)+'" style="left:'+Math.min(a,q).toFixed(1)+'%;width:'+Math.abs(a-q).toFixed(1)+'%"></i><em style="left:'+a.toFixed(1)+'%" class="'+(a>50?'e':'')+'">成本 '+fx(x.cost)+'</em><em class="n'+(q>50?' e':'')+'" style="left:'+q.toFixed(1)+'%">現在 '+fx(p)+'</em></div>'+
-    '<div class="vkf"><div><small>到現在</small><b class="vn '+upc(un)+'">'+sgn(un)+'</b><small class="'+upc(pp)+'">'+vkPct(pp)+'</small></div><div><small>現在全賣約拿回</small><b class="vn">'+money(O.net)+'</b><small>'+x.q.toLocaleString()+' '+u+'，已扣費用和稅</small></div></div>'+
+    '<div class="vkf"><div><small>到現在</small><b class="vn '+upc(un)+'">'+sgn(un)+'</b><small class="'+upc(pp)+'">'+vkPct(pp)+'</small>'+(dv1>0?'<small class="dvh">連股利 <span class="vn '+upc(un+dv1)+'">'+sgn(un+dv1)+'</span>（股利 '+sgn(dv1)+'）</small>':'')+'</div><div><small>現在全賣約拿回</small><b class="vn">'+money(O.net)+'</b><small>'+x.q.toLocaleString()+' '+u+'，已扣費用和稅</small></div></div>'+
     '<p class="vkbe">'+(p<O.be?'漲到 <b>'+fx(O.be)+'</b> 才回本，還差 <b>'+((O.be/p-1)*100).toFixed(1)+'%</b>':'跌破 <b>'+fx(O.be)+'</b> 才會賠，還有 <b>'+((1-O.be/p)*100).toFixed(1)+'%</b> 空間')+'</p>'+
     '<div class="vka"><button class="go" onclick="vkBuy(\''+jsq(x.c)+'\',\''+jsq(x.b||'')+'\')">加買</button><button class="go ghostbtn" onclick="openSell('+i+')">賣出</button></div>'+
     (f.length?'<div class="vkf fk">'+f.map(function(z){return '<div><small>'+z[0]+'</small><b class="'+z[2]+'">'+z[1]+'</b></div>';}).join('')+'</div>':'')+
@@ -5730,13 +5734,24 @@ function vkOps(){var T=stkStats(),A=D.asset||{},S=(A.sells||[]).slice().reverse(
 function vkLog(){var A=D.asset||{},L=(A.buys||[]).map(function(x){return ['b',x];}).concat((A.sells||[]).map(function(x){return ['s',x];})).sort(function(a,b){return a[1].d<b[1].d?1:a[1].d>b[1].d?-1:0;}),n=U.stlAll?200:6;if(!L.length)return '';
   return '<section class="vkc"><div class="vkh"><h3>買賣紀錄</h3><p>'+L.length+' 筆</p></div>'+(L.length>6?'<button class="vkb" onclick="U.stlAll=!U.stlAll;render()">'+(U.stlAll?'只看最近 6 筆':'看更早的 '+(L.length-6)+' 筆')+'</button>':'')+L.slice(0,n).reverse().map(function(o){var x=o[1],b=o[0]==='b',I=b?null:stkSellInfo(x),pr=b?x.price:I.price;
     return '<div class="vkw l"><span>'+md(x.d)+'</span><span><i class="'+o[0]+'">'+(b?'買':'賣')+'</i>'+esc(stkName(x))+'<small>'+(pr?'每'+stkUnit(x.c)+' '+(I&&I.est?'約 ':'')+pr:'')+(b?'':'，<em class="vn '+upc(x.pl)+'">'+sgn(x.pl)+'</em>')+(x.why?'，'+esc(x.why):'')+'</small></span><b>'+x.q.toLocaleString()+' '+stkUnit(x.c)+'</b><button class="vkz" aria-label="刪掉這筆" title="記錯了，刪掉" onclick="'+(b?'delBuy':'delSell')+'('+x.row+')">×</button></div>';}).join('')+'</section>';}
+/* v239 💵 連股利一起算（每天找點子，參考存股筆記「報酬率含股息」，融選）：記帳收入「股利 名稱／代號」對到持股，同代號多個券商照股數分；帳面損益拆成股價＋股利 */
+function dvOf(x){var hold=(D.asset||{}).hold||[],same=hold.filter(function(h){return h.c===x.c;}),qs=same.reduce(function(a,h){return a+(h.q||0);},0)||1,
+    keys=['股利 '+x.c].concat(x.n?['股利 '+x.n]:[]),s=((D.money||{}).rows||[]).filter(function(r){return r[1]&&keys.indexOf(String(r[3]||'').trim())>=0;}).reduce(function(a,r){return a+(+r[4]||0);},0);
+  return s*(x.q||0)/qs;}
+function dvCard(hold){var L=hold.map(function(x){return {x:x,un:vkUn(x),dv:dvOf(x)};}),dv=L.reduce(function(a,o){return a+o.dv;},0);if(dv<=0)return '';
+  var un=L.reduce(function(a,o){return a+o.un;},0),t=un+dv,pu=Math.max(0,un),w=pu+dv?pu/(pu+dv)*100:0,flip=L.filter(function(o){return o.un<0&&o.un+o.dv>=0;})[0];
+  return '<section class="vkc dvc"><div class="vkh"><h3>💵 連股利一起算</h3><p>持股到現在</p></div><b class="vn dvt '+upc(t)+'">'+sgn(t)+'</b>'+
+    '<div class="dvbar">'+(pu>0?'<i class="dvp" style="width:'+w.toFixed(1)+'%"></i>':'')+'<i class="dvd" style="width:'+(100-w).toFixed(1)+'%"></i></div>'+
+    '<div class="dvl"><span>📈 股價 <b class="vn '+upc(un)+'">'+sgn(un)+'</b></span><span>💵 股利 <b class="vn au">'+sgn(dv)+'</b></span></div>'+
+    L.filter(function(o){return o.dv>0||o.un;}).sort(function(a,b){return b.dv-a.dv;}).map(function(o){return '<div class="dvr"><b>'+esc(o.x.n||o.x.c)+'</b><small>股價 <span class="vn">'+sgn(o.un)+'</span></small><small>股利 <span class="vn">'+(o.dv>0?sgn(o.dv):'—')+'</span></small><em class="vn '+upc(o.un+o.dv)+'">'+sgn(o.un+o.dv)+'</em></div>';}).join('')+
+    (flip?'<p class="dvg"><img src="'+LING_IMG+'" alt="">'+esc(flip.x.n||flip.x.c)+' 股價看起來賠，算上股利其實'+(flip.un+flip.dv>0?'是賺的喔':'剛好打平')+'</p>':'')+'</section>';}
 function vkStock(){var A=D.asset||{},hold=(A.hold||[]).slice().sort(function(a,b){return vkVal(b)-vkVal(a);}),mv=hold.reduce(function(a,x){return a+vkVal(x);},0)||1,L=vkDays(),P=vkPl(L),W=WIDE(),
-    day=hold.reduce(function(a,x){return a+(x.p&&x.y?x.q*(x.p-x.y):0);},0),un=hold.reduce(function(a,x){return a+vkUn(x);},0),cost=hold.reduce(function(a,x){return a+x.q*x.cost;},0),base=mv-day,qd=hold.reduce(function(a,h){return h.t&&/\d:\d/.test(h.t)?h.t:a;},'')||(hold[0]||{}).t||'',
+    day=hold.reduce(function(a,x){return a+(x.p&&x.y?x.q*(x.p-x.y):0);},0),un=hold.reduce(function(a,x){return a+vkUn(x);},0),cost=hold.reduce(function(a,x){return a+x.q*x.cost;},0),base=mv-day,dvT=hold.reduce(function(a,x){return a+dvOf(x);},0),qd=hold.reduce(function(a,h){return h.t&&/\d:\d/.test(h.t)?h.t:a;},'')||(hold[0]||{}).t||'',
     sel=hold.filter(function(x){return vkKey(x)===U.vs;})[0],form=U.sform==='buy'?buyFormIn():U.sform==='sell'&&hold.length?sellFormIn():'';
   var hero='<section class="vkc vkhero"><div class="m"><small>'+vkDay()+(qd?'（股價 '+esc(qd)+'）':'')+'</small><b class="vn '+upc(Math.round(day))+'">'+(day>0?'▲ ':day<0?'▼ ':'')+money(Math.abs(Math.round(day)))+'</b><small class="'+upc(day)+'">'+vkPct(base?day/base*100:0)+'</small></div>'+
-      '<div><small>股票現在值</small><b class="vn">'+money(Math.round(hold.length?mv:0))+'</b></div><div><small>手上的賺賠</small><b class="vn '+upc(un)+'">'+sgn(un)+'</b><small class="'+upc(un)+'">'+(cost?vkPct(un/cost*100):'')+'</small></div>'+
+      '<div><small>股票現在值</small><b class="vn">'+money(Math.round(hold.length?mv:0))+'</b></div><div><small>手上的賺賠</small><b class="vn '+upc(un)+'">'+sgn(un)+'</b><small class="'+upc(un)+'">'+(cost?vkPct(un/cost*100):'')+'</small>'+(dvT>0?'<small class="dvh">連股利 <span class="vn '+upc(un+dvT)+'">'+sgn(un+dvT)+'</span></small>':'')+'</div>'+
       '<div class="vka"><button class="go" onclick="openBuy()">買進</button>'+(hold.length?'<button class="go ghostbtn" onclick="openSell()">賣出</button>':'')+'<span><button class="vkb" onclick="send({act:\'stock_refresh\'},\'更新股價中…\')">更新股價</button><button class="vkb" onclick="openHold()">改持股</button>'+vkEye()+'</span></div></section>',
-    side=form?'<div class="sform">'+form+'</div>':sel?vkOne(sel,mv):'',idle=vkCal(P)+(hold.length?vkCheck(hold,mv):''),map=hold.length?vkMap(hold,mv):'<section class="vkc"><h3>還沒有股票</h3><p class="vkn">按「買進」記第一筆</p></section>',bars=hold.length?vkBars(hold):'',cv=vkCurve(L),dv=divCard(),ops=vkOps(),lg=vkLog();
+    side=form?'<div class="sform">'+form+'</div>':sel?vkOne(sel,mv):'',idle=vkCal(P)+(hold.length?vkCheck(hold,mv):''),map=hold.length?vkMap(hold,mv):'<section class="vkc"><h3>還沒有股票</h3><p class="vkn">按「買進」記第一筆</p></section>',bars=hold.length?vkBars(hold):'',cv=vkCurve(L),dv=dvCard(hold)+divCard(),ops=vkOps(),lg=vkLog();
   if(!W)return vkWrap(hero+(form?'<section class="vkc">'+side+'</section>':'')+map+(sel&&!form?'<section class="vkc" id="vkOne">'+side+'</section>':'')+'<section class="vkc">'+idle+'</section>'+cv+bars+dv+ops+lg);
   return vkWrap(hero+'<div class="vkgr"><div>'+map+cv+bars+dv+(ops&&lg?'<div class="vk2">'+ops+lg+'</div>':ops+lg)+'</div><aside class="vkc">'+(side||idle)+'</aside></div>');}
 /* ---------- 資產 ---------- */
@@ -5886,7 +5901,7 @@ function divSkip(c,d){var L=lsGet('wa_divx',[]);L.push(c+'|'+d);lsSet('wa_divx',
 function divRow(x,ask){var a=divAmt(x),past=x.d<=D.today;
   return '<div class="dvr"><div><b>'+esc(divName(x))+'</b><small>'+esc(x.c)+'・'+(past?md(x.d)+' 除息了':md(x.d)+'（'+WK[pd(x.d).getDay()]+'）除息')+'</small></div>'+
     '<div class="dva"><b class="mono">'+(a?'約 '+money(a):'待公告')+'</b><small>'+(x.cash>0?'每股 '+(+x.cash)+' × '+x.q.toLocaleString()+' 股':x.q.toLocaleString()+' 股')+'</small></div>'+
-    (past?'<div class="dvfw">'+divFillHtml(x)+'</div>':'')+(ask?'<div class="dvb"><button class="chip on" onclick="divRec(\''+x.c+'\',\''+x.d+'\')">✓ 領到了，記成收入</button><button class="chip" onclick="divSkip(\''+x.c+'\',\''+x.d+'\')">不用記</button></div>':'')+'</div>';}
+    (past?'<div class="dvfw">'+divFillHtml(x)+'</div>':'')+(ask?'<div class="dvbar"><button class="chip on" onclick="divRec(\''+x.c+'\',\''+x.d+'\')">✓ 領到了，記成收入</button><button class="chip" onclick="divSkip(\''+x.c+'\',\''+x.d+'\')">不用記</button></div>':'')+'</div>';}
 /* 📈 填息了沒（v215）：後台 divFill 給 pre（除息前一天收盤）、fd（填息日）、td（除息後第幾個交易日）、last（最新收盤）。
  * 現價有持股就用持股的 p（盤中會動），漲回比例＝(現價−(pre−股利))÷股利；填完 5 天後收起來 */
 function divNow(x){var h=((D.asset||{}).hold||[]).filter(function(z){return z.c===x.c;})[0];return h&&h.p>0?+h.p:(x.last>0?+x.last:null);}
@@ -7140,7 +7155,7 @@ function nwStock(){var A=D.asset||{},I=(A.info||{}).s||{},out=[];
   var rev=(A.hold||[]).map(function(h){var R=(I[h.c]||{}).rev;return R&&R.yoy!==null&&R.yoy!==undefined?'<span>'+esc(h.n||h.c)+' 營收年增 <b class="'+(R.yoy>0?'au':R.yoy<0?'ad':'')+'">'+(R.yoy>0?'+':'')+(Math.round(R.yoy*10)/10)+'%</b></span>':'';}).filter(Boolean);
   var dvT=divTodo(),dvN=divNext().filter(function(x){return x.d<=add(D.today,14);}),
     dvh=dvT.map(function(x){var a=divAmt(x);return '<div class="nwr nwdv"><span>💵</span><div><b>'+esc(divName(x))+' '+md(x.d)+' 除息了'+(a?'，你可以領約 '+money(a):'')+'</b><small>入帳了嗎？</small>'+
-      '<div class="dvb"><button class="chip on" onclick="divRec(\''+x.c+'\',\''+x.d+'\')">✓ 領到了，記成收入</button><button class="chip" onclick="divSkip(\''+x.c+'\',\''+x.d+'\')">不用記</button></div></div></div>';}).join('')+
+      '<div class="dvbar"><button class="chip on" onclick="divRec(\''+x.c+'\',\''+x.d+'\')">✓ 領到了，記成收入</button><button class="chip" onclick="divSkip(\''+x.c+'\',\''+x.d+'\')">不用記</button></div></div></div>';}).join('')+
     dvN.map(function(x){var a=divAmt(x);return '<div class="nwr nwdv"><span>💵</span><div><b>'+esc(divName(x))+' '+md(x.d)+'（'+WK[pd(x.d).getDay()]+'）除息'+(a?'，你 '+x.q.toLocaleString()+' 股約領 '+money(a):'，金額待公告')+'</b><small>股利預告</small></div></div>';}).join('');
   return '<section class="nwc"><div class="nwh"><b>📈 持股新聞</b><small>'+esc(nsUpd()||'近 7 天')+'</small><button onclick="send({act:\'stock_refresh\'},\'正在抓最新新聞和股價，約半分鐘…\')">更新</button></div>'+dvh+
     (out.length?out.map(function(o){return '<a class="nwr" href="'+esc(o.n.u||'#')+'" target="_blank" rel="noopener"><span>📰</span><div><b>'+esc(o.n.t||'')+'</b><small>'+esc(o.h.n||o.h.c)+(o.n.s?'・'+esc(o.n.s):'')+'</small></div><em class="nwdt">'+esc(nsDay(o.y))+'<br>'+esc(nsTm(o.n.d))+'</em></a>';}).join(''):'<div class="nwe">這 7 天持股沒有新聞</div>')+
