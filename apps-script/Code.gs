@@ -4174,6 +4174,10 @@ function eveningCard() {
   }
   const m = moneyData(key);
   rows.push(check(m.recorded, '記帳', m.recorded ? (m.zero ? '今天沒花錢 👍' : '今天 $' + m.dayOut.toLocaleString() + '・🔥 ' + m.streak + ' 天') : (m.streak ? '還沒記，別斷了 ' + m.streak + ' 天' : '今天還沒記'), quickUrl(), C.green));
+  try { // 💵 每晚花費小結（融要 23:30 跟晚安卡一起收）：只講數字，不顯示薪水、不警告
+    const B = budgetB();
+    rows.push(fx('💵 本月還能花 ' + (B.left < 0 ? '−' : '') + '$' + Math.abs(B.left).toLocaleString() + '・每天 $' + Math.max(0, B.day).toLocaleString() + '（剩 ' + B.dl + ' 天）', { size: 'xs', color: '#475569', margin: 'md', wrap: true }));
+  } catch (e) { console.warn('晚安卡花費：' + e); }
   const ml = mealsOf(m);
   rows.push(fx('🍽️ ' + ['早餐', '午餐', '晚餐'].map(function (k) { return k + (ml.got[k] ? ' ✓' : ' ○'); }).join('　') + (ml.other ? '　其他 ' + ml.other + ' 筆' : ''), { size: 'xs', color: '#475569', margin: 'md', wrap: true }));
   if (ml.miss.length >= 2) rows.push(fx('有吃的話，按下面的按鈕補記；買了東西忘記記，直接打「宵夜 80」', { size: 'xxs', color: C.amber, margin: 'sm', wrap: true }));
