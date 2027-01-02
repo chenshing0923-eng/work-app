@@ -2086,6 +2086,16 @@ d-l{display:block;position:relative;padding-left:.85em}d-l+d-l{margin-top:4px}d-
 .dvc .dvt{display:block;font-size:30px;font-weight:900;margin:2px 0 8px}.dvbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:rgba(0,0,0,.06)}.dvbar i{display:block;height:100%;flex:none;margin:0;border-radius:0}.dvbar .dvp{background:#c0392b}.dvbar .dvd{background:#B5652B}
 .dvl{display:flex;justify-content:space-between;font-size:13px;margin:6px 0 4px}.dvr{display:flex;align-items:baseline;gap:10px;padding:8px 0;border-top:1px dashed rgba(0,0,0,.1);font-size:14px}.dvr b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dvr small{font-size:12px;opacity:.7;white-space:nowrap}.dvr em{font-style:normal;font-weight:800;white-space:nowrap}
 .dvg{display:flex;align-items:center;gap:8px;font-size:13px;margin:8px 0 0}.dvg img{width:26px;height:26px;border-radius:50%;object-fit:cover}.dvh{display:block;font-size:11.5px;opacity:.85}
+/* v241 🗓️ 股利月曆 */
+.dm{margin:4px 0 12px;padding-bottom:10px;border-bottom:1px dashed rgba(0,0,0,.1)}.dmh{display:flex;justify-content:space-between;align-items:baseline}.dmh b{font-size:15px}.dmh small{font-size:12px;opacity:.65}
+.dmb{display:flex;align-items:flex-end;gap:4px;height:130px;margin-top:10px;border-bottom:1px solid rgba(0,0,0,.12)}
+.dmc{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;background:none;border:0;padding:0;cursor:pointer;border-radius:6px 6px 0 0}
+.dmc.on{background:rgba(181,101,43,.1)}.dmc small{font-size:9.5px;opacity:.7;text-align:center;white-space:nowrap;margin-bottom:2px;letter-spacing:-.3px}
+.dmc i{display:block;flex:none;margin:0;border-radius:0}.dmc i.a{background:#B5652B}.dmc i.e{border:1.5px dashed #B5652B;border-bottom:0;box-sizing:border-box}.dmc i:first-of-type{border-radius:4px 4px 0 0}
+.dml{display:flex;gap:4px;margin-top:3px}.dml span{flex:1;min-width:0;text-align:center;font-size:10.5px;opacity:.65;white-space:nowrap}.dml span.on{color:#B5652B;opacity:1;font-weight:800}
+.dmd{margin-top:8px}.dmr{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-top:1px dashed rgba(0,0,0,.08);font-size:13.5px}.dmr span{width:38px;opacity:.65;font-size:12px}.dmr b{flex:1;font-weight:600}.dmr em{font-style:normal;font-weight:700}.dmr.f em,.dmr.f b{opacity:.75}
+.dmk{display:flex;gap:10px;margin-top:10px}.dmk div{flex:1;background:rgba(181,101,43,.07);border-radius:12px;padding:8px 10px}.dmk small{display:block;font-size:11.5px;opacity:.7}.dmk b{font-size:17px}
+.dmg{display:flex;align-items:center;gap:8px;font-size:13px;margin:10px 0 0}.dmg img{width:26px;height:26px;border-radius:50%;object-fit:cover}
 </style>
 <script src="https://chenshing0923-eng.github.io/work-app/theme.js"></script>
 </head>
@@ -2117,7 +2127,7 @@ var CFG=lsGet('wa_cfg',null),START_TAB='';
   START_TAB=c.tab||'';
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 })();
-var APPV='v240',APP_NAME='工作整理區';
+var APPV='v241',APP_NAME='工作整理區';
 /* 🐞 出錯回報：App 出錯就送回後台記下來（同一種錯只送一次、一次開啟最多 8 筆），後台會用 LINE 通知 */
 var ERRQ=[],ERRSEEN={},ERRN=0;
 function devName(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):/Windows/.test(u)?'Windows 電腦':/Mac/.test(u)?'Mac':'其他裝置';}
@@ -5915,8 +5925,31 @@ function divFillHtml(x){var f=divFillInfo(x);if(!f)return '';
   if(f.done)return '<div class="dvf ok"><i style="width:100%"></i></div><small class="dvfs ok">✓ 第 '+(f.td||1)+' 個交易日填息（'+md(f.fd)+'）・股利等於白拿</small>';
   return '<div class="dvf"><i style="width:'+Math.round(f.r*100)+'%"></i></div><small class="dvfs">已漲回 '+Math.round(f.r*100)+'%（還差 '+f.gap+' 元）'+(f.td?'・第 '+f.td+' 個交易日':'')+'</small>';}
 function divFilling(){return divList().filter(function(x){if(x.d>D.today||x.d<add(D.today,-60)||!divGot(x))return false;var f=divFillInfo(x);return f&&(!f.done||f.fd>=add(D.today,-5));});}
-function divCard(){var T=divTodo(),N=divNext(),F=divFilling(),y=divYear(),tx=divTaxHtml();if(!T.length&&!N.length&&!F.length&&!y&&!tx)return '';
-  return '<section class="mcard dvc"><h3>💵 接下來的股利<small>'+(y?'今年已領 '+money(y):'')+'</small></h3>'+
+/* v241 🗓️ 股利月曆（每天找點子，參考 Snowball Analytics，融選）：近 12 個月實心＝記帳收入「股利…」，後面虛線＝除息預告×股數；點一個月看明細 */
+function dmData(){var t=D.today,ym=t.slice(0,7),mAdd=function(m,k){var d=new Date(+m.slice(0,4),+m.slice(5,7)-1+k,1);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);},M=[],i;
+  for(i=-11;i<=0;i++)M.push({m:mAdd(ym,i),a:0,e:0,ra:[],re:[]});
+  var R=((D.money||{}).rows||[]).filter(function(r){return r[1]&&/^股利/.test(String(r[3]||''))&&r[0]>=M[0].m;});
+  R.forEach(function(r){var o=M.filter(function(x){return x.m===r[0].slice(0,7);})[0];if(o){o.a+=+r[4]||0;o.ra.push(r);}});
+  divNext().forEach(function(x){var v=divAmt(x);if(!v)return;var m=x.d.slice(0,7),o=M.filter(function(z){return z.m===m;})[0];
+    if(!o){if(m>mAdd(ym,3))return;o={m:m,a:0,e:0,ra:[],re:[],fut:1};M.push(o);}o.e+=v;o.re.push(x);});
+  var last=M.reduce(function(a,o){return o.m>a?o.m:a;},ym);for(i=1;mAdd(ym,i)<last;i++)if(!M.some(function(o){return o.m===mAdd(ym,i);}))M.push({m:mAdd(ym,i),a:0,e:0,ra:[],re:[],fut:1});
+  M.sort(function(a,b){return a.m<b.m?-1:1;});
+  var sum=R.reduce(function(a,r){return a+(+r[4]||0);},0),f0=R.map(function(r){return r[0];}).sort()[0],nm=f0?Math.min(12,(+ym.slice(0,4)-+f0.slice(0,4))*12+(+ym.slice(5,7))-(+f0.slice(5,7))+1):0;
+  return {M:M,R:R,sum:sum,nm:nm,f0:f0};}
+function dmHtml(){var Z=dmData(),M=Z.M;if(!Z.R.length&&!M.some(function(o){return o.e;}))return '';
+  var mx=Math.max.apply(null,M.map(function(o){return o.a+o.e;}).concat([1])),sel=M.filter(function(o){return o.m===U.dmm;})[0],ym=D.today.slice(0,7),
+    nms={};Z.R.forEach(function(r){nms[String(r[3]).replace(/^股利\s*/,'')]=1;});var nk=Object.keys(nms),etf=nk.filter(function(n){return /^00|ETF|高股息/i.test(n);}).length;
+  var bars='<div class="dmb">'+M.map(function(o){var ha=o.a/mx*80,he=o.e/mx*80,lb=o.a+o.e?(o.e&&!o.a?'約':'')+money(Math.round(o.a+o.e)).replace('$','$'):'';
+    return '<button class="dmc'+(o.m===U.dmm?' on':'')+'" onclick="U.dmm=U.dmm===\''+o.m+'\'?\'\':\''+o.m+'\';render()" aria-label="'+(+o.m.slice(5,7))+' 月 '+lb+'">'+(lb?'<small>'+lb+'</small>':'')+(o.e?'<i class="e" style="height:'+he.toFixed(1)+'%"></i>':'')+(o.a?'<i class="a" style="height:'+ha.toFixed(1)+'%"></i>':'')+'</button>';}).join('')+'</div>'+
+    '<div class="dml">'+M.map(function(o,i){var m=+o.m.slice(5,7);return '<span class="'+(o.m===ym?'on':'')+'">'+(i===0||m===1?m+'月':m)+'</span>';}).join('')+'</div>';
+  var det=sel?'<div class="dmd">'+(sel.ra.map(function(r){return '<div class="dmr"><span>'+md(r[0])+'</span><b>'+esc(String(r[3]).replace(/^股利\s*/,''))+'</b><em class="vn">'+money(r[4])+'</em></div>';}).join('')+
+      sel.re.map(function(x){return '<div class="dmr f"><span>'+md(x.d)+'</span><b>'+esc(divName(x))+' 除息</b><em class="vn">約 '+money(divAmt(x))+'</em></div>';}).join('')||'<div class="dmr"><span></span><b>這個月沒有股利</b><em></em></div>')+'</div>':'';
+  var say=Z.R.length?'近 12 個月領了 '+Z.R.length+' 次'+(nk.length?'，'+(etf===nk.length?'都是 ETF':etf?'ETF '+etf+' 檔、個股 '+(nk.length-etf)+' 檔':'都是個股'):''):'還沒記過領到的股利，除息後記一下就會長出來';
+  return '<div class="dm"><div class="dmh"><b>🗓️ 股利月曆</b><small>點一個月看是哪幾檔</small></div>'+bars+det+
+    (Z.R.length?'<div class="dmk"><div><small>近 12 個月領到</small><b class="vn">'+money(Math.round(Z.sum))+'</b></div><div><small>平均每個月'+(Z.nm<12?'（從 '+(+Z.f0.slice(5,7))+' 月開始記）':'')+'</small><b class="vn">'+money(Math.round(Z.sum/Math.max(1,Z.nm)))+'</b></div></div>':'')+
+    '<p class="dmg"><img src="'+LING_IMG+'" alt="">'+esc(say)+'</p></div>';}
+function divCard(){var T=divTodo(),N=divNext(),F=divFilling(),y=divYear(),tx=divTaxHtml(),dm=dmHtml();if(!T.length&&!N.length&&!F.length&&!y&&!tx&&!dm)return '';
+  return '<section class="mcard dvc"><h3>💵 接下來的股利<small>'+(y?'今年已領 '+money(y):'')+'</small></h3>'+dm+
     T.map(function(x){return divRow(x,true);}).join('')+F.map(function(x){return divRow(x,false);}).join('')+N.map(function(x){return divRow(x,false);}).join('')+
     (!T.length&&!N.length&&!F.length?'<div class="empty">你的持股最近沒有要除息</div>':'')+
     '<div class="lbl">只列你手上有的・金額是估的（券商會扣匯費，單筆 2 萬以上扣健保補充費）</div>'+tx+'</section>';}
